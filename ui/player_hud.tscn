@@ -1,0 +1,158 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player_hud.gd" id="1_hud"]
+
+[node name="PlayerHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TopLeft" type="Control" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 264.0
+offset_bottom = 104.0
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="TopLeft"]
+offset_right = 36.0
+offset_bottom = 22.0
+text = "HP"
+mouse_filter = 2
+
+[node name="HealthBar" type="ProgressBar" parent="TopLeft"]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 2.0
+offset_right = 220.0
+offset_bottom = 20.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="ResourceLabel" type="Label" parent="TopLeft"]
+offset_top = 32.0
+offset_right = 60.0
+offset_bottom = 50.0
+text = "KUPRIT"
+mouse_filter = 2
+
+[node name="ResourceBar" type="ProgressBar" parent="TopLeft"]
+unique_name_in_owner = true
+offset_left = 64.0
+offset_top = 34.0
+offset_right = 184.0
+offset_bottom = 48.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="TopRight" type="Control" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -192.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 124.0
+mouse_filter = 2
+
+[node name="HealButton" type="Button" parent="TopRight"]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_right = 152.0
+offset_bottom = 42.0
+text = "3x  HEAL"
+tooltip_text = "Életputtony: 3/3 töltet"
+
+[node name="ShieldLabel" type="Label" parent="TopRight"]
+unique_name_in_owner = true
+offset_top = 50.0
+offset_right = 72.0
+offset_bottom = 68.0
+text = "SHIELD"
+mouse_filter = 2
+
+[node name="ShieldIndicator" type="ProgressBar" parent="TopRight"]
+unique_name_in_owner = true
+offset_left = 76.0
+offset_top = 52.0
+offset_right = 152.0
+offset_bottom = 66.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="BottomLeft" type="Control" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -112.0
+offset_right = 224.0
+offset_bottom = -24.0
+mouse_filter = 2
+
+[node name="LeftButton" type="Button" parent="BottomLeft"]
+unique_name_in_owner = true
+offset_right = 88.0
+offset_bottom = 72.0
+text = "LEFT"
+tooltip_text = "Balra (duplakopp: Dash)"
+
+[node name="RightButton" type="Button" parent="BottomLeft"]
+unique_name_in_owner = true
+offset_left = 96.0
+offset_right = 184.0
+offset_bottom = 72.0
+text = "RIGHT"
+tooltip_text = "Jobbra (duplakopp: Dash)"
+
+[node name="BottomRight" type="Control" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = -168.0
+offset_right = -24.0
+offset_bottom = -24.0
+mouse_filter = 2
+
+[node name="JumpButton" type="Button" parent="BottomRight"]
+unique_name_in_owner = true
+offset_left = 184.0
+offset_top = 64.0
+offset_right = 272.0
+offset_bottom = 136.0
+text = "JUMP"
+
+[node name="AttackButton" type="Button" parent="BottomRight"]
+unique_name_in_owner = true
+offset_left = 88.0
+offset_top = 32.0
+offset_right = 176.0
+offset_bottom = 104.0
+text = "ATTACK"
+
+[node name="SlotOneButton" type="Button" parent="BottomRight"]
+unique_name_in_owner = true
+offset_left = 8.0
+offset_top = 64.0
+offset_right = 80.0
+offset_bottom = 112.0
+toggle_mode = true
+text = "SLOT 1"
+tooltip_text = "Fegyver / varázslat"
+
+[node name="SlotTwoButton" type="Button" parent="BottomRight"]
+unique_name_in_owner = true
+offset_left = 88.0
+offset_top = 112.0
+offset_right = 160.0
+offset_bottom = 160.0
+toggle_mode = true
+text = "SLOT 2"
+tooltip_text = "Fegyver / varázslat"
+
+[node name="DebugMarker" type="Label" parent="."]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 112.0
+offset_bottom = 26.0
+text = "DEBUG"
+mouse_filter = 2
