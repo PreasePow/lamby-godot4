@@ -1,4 +1,4 @@
-# Projekt specifikáció
+# Lamby – Projekt specifikáció
 
 ## Cél és hangulat
 
