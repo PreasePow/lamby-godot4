@@ -118,6 +118,7 @@ offset_left = 136.0
 offset_top = 128.0
 offset_right = 240.0
 offset_bottom = 232.0
+action_mode = 0
 text = "JUMP"
 
 [node name="AttackButton" type="Button" parent="BottomRight"]
@@ -125,6 +126,7 @@ unique_name_in_owner = true
 offset_top = 136.0
 offset_right = 88.0
 offset_bottom = 224.0
+action_mode = 0
 text = "ATTACK"
 
 [node name="SlotOneButton" type="Button" parent="BottomRight"]
