@@ -33,7 +33,9 @@
 Ellenőrizve headless Godot 4.8-ban, szimulált érintésekkel, 2400×1080, 1920×1080 és 2048×1536 méreten. **Valódi Android-eszközön még nem futott.**
 
 ## Ismert hiányok
-- A `bind_shield_controller()` és a `bind_heal_bag()` kész, de még semmi sem hívja meg őket; játékjelenet sincs, a fő jelenet maga a HUD.
+- A `scenes/main_game.tscn` beköti a `HealBag` és a `ShieldTimerController` node-ot a `PlayerHUD`-hoz, de a fő jelenet (`run/main_scene`) még maga a HUD.
+- A pajzsot még semmi sem indítja el, a HEAL pedig csak töltetet fogyaszt, mert a játékosnak nincs HP-ja.
+- A `scripts/main_game.gd` `TODO_` konstansai helyőrzők, nem balanszdöntések.
 
 ## Következő lépések (külön, szűk commitokban)
 1. **Valódi Android-eszközös próba.** Ha hibát talál, a javítás külön commit.
@@ -42,7 +44,7 @@ Ellenőrizve headless Godot 4.8-ban, szimulált érintésekkel, 2400×1080, 1920
    - [ ] Visszatérés háttérből: a mozgás nem ragad be, az elrendezés helyes marad.
    - [ ] Visszatérés szünetből: ugyanez; ehhez előbb szünet funkció vagy ideiglenes tesztkapcsoló kell.
    - [ ] Többujjas érintés: mozgás közben JUMP, ATTACK és slotváltás.
-2. **`bind_shield_controller()` és `bind_heal_bag()` játék közbeni bekötése.** A HUD-on kívül, egy játékjelenetben, mert a `PlayerHUD` csak jelbekötés. A gyógyítás mennyisége és a pajzs időtartama TODO, ezért legfeljebb jelölt helyőrző kerülhet be.
+2. **A játékjelenet folytatása.** Döntés kell a pajzs indításáról, a játékos HP-járól és a helyőrző értékekről; utána a `scenes/main_game.tscn` lehet a fő jelenet.
 
 ## Repó-állapot (2026-12-26)
 - URL: https://github.com/PreasePow/lamby-godot4 (`main`)
