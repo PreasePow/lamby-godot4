@@ -218,6 +218,8 @@ func _on_shield_started(duration_seconds: float) -> void:
 
 
 func _on_shield_tick(remaining_seconds: float) -> void:
+	# A running shield can be extended past its original duration.
+	_shield_indicator.max_value = maxf(_shield_indicator.max_value, remaining_seconds)
 	_shield_indicator.value = remaining_seconds
 
 
