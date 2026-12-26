@@ -46,34 +46,34 @@ mouse_filter = 2
 [node name="TopRight" type="Control" parent="."]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -192.0
+offset_left = -176.0
 offset_top = 24.0
 offset_right = -24.0
-offset_bottom = 124.0
+offset_bottom = 128.0
 mouse_filter = 2
 
 [node name="HealButton" type="Button" parent="TopRight"]
 unique_name_in_owner = true
 offset_left = 0.0
 offset_right = 152.0
-offset_bottom = 42.0
+offset_bottom = 72.0
 text = "3x  HEAL"
 tooltip_text = "Életputtony: 3/3 töltet"
 
 [node name="ShieldLabel" type="Label" parent="TopRight"]
 unique_name_in_owner = true
-offset_top = 50.0
+offset_top = 80.0
 offset_right = 72.0
-offset_bottom = 68.0
+offset_bottom = 98.0
 text = "SHIELD"
 mouse_filter = 2
 
 [node name="ShieldIndicator" type="ProgressBar" parent="TopRight"]
 unique_name_in_owner = true
 offset_left = 76.0
-offset_top = 52.0
+offset_top = 82.0
 offset_right = 152.0
-offset_bottom = 66.0
+offset_bottom = 96.0
 show_percentage = false
 mouse_filter = 2
 
@@ -82,22 +82,22 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
 offset_top = -112.0
-offset_right = 224.0
+offset_right = 216.0
 offset_bottom = -24.0
 mouse_filter = 2
 
 [node name="LeftButton" type="Button" parent="BottomLeft"]
 unique_name_in_owner = true
 offset_right = 88.0
-offset_bottom = 72.0
+offset_bottom = 88.0
 text = "LEFT"
 tooltip_text = "Balra (duplakopp: Dash)"
 
 [node name="RightButton" type="Button" parent="BottomLeft"]
 unique_name_in_owner = true
-offset_left = 96.0
-offset_right = 184.0
-offset_bottom = 72.0
+offset_left = 104.0
+offset_right = 192.0
+offset_bottom = 88.0
 text = "RIGHT"
 tooltip_text = "Jobbra (duplakopp: Dash)"
 
@@ -106,44 +106,42 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -304.0
-offset_top = -168.0
+offset_left = -264.0
+offset_top = -256.0
 offset_right = -24.0
 offset_bottom = -24.0
 mouse_filter = 2
 
 [node name="JumpButton" type="Button" parent="BottomRight"]
 unique_name_in_owner = true
-offset_left = 184.0
-offset_top = 64.0
-offset_right = 272.0
-offset_bottom = 136.0
+offset_left = 136.0
+offset_top = 128.0
+offset_right = 240.0
+offset_bottom = 232.0
 text = "JUMP"
 
 [node name="AttackButton" type="Button" parent="BottomRight"]
 unique_name_in_owner = true
-offset_left = 88.0
-offset_top = 32.0
-offset_right = 176.0
-offset_bottom = 104.0
+offset_top = 136.0
+offset_right = 88.0
+offset_bottom = 224.0
 text = "ATTACK"
 
 [node name="SlotOneButton" type="Button" parent="BottomRight"]
 unique_name_in_owner = true
-offset_left = 8.0
-offset_top = 64.0
-offset_right = 80.0
-offset_bottom = 112.0
+offset_left = 50.0
+offset_top = 42.0
+offset_right = 122.0
+offset_bottom = 114.0
 toggle_mode = true
 text = "SLOT 1"
 tooltip_text = "Fegyver / varázslat"
 
 [node name="SlotTwoButton" type="Button" parent="BottomRight"]
 unique_name_in_owner = true
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 80.0
-offset_bottom = 56.0
+offset_left = 152.0
+offset_right = 224.0
+offset_bottom = 72.0
 toggle_mode = true
 text = "SLOT 2"
 tooltip_text = "Fegyver / varázslat"
