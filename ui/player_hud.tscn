@@ -140,10 +140,10 @@ tooltip_text = "Fegyver / varázslat"
 
 [node name="SlotTwoButton" type="Button" parent="BottomRight"]
 unique_name_in_owner = true
-offset_left = 88.0
-offset_top = 112.0
-offset_right = 160.0
-offset_bottom = 160.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 80.0
+offset_bottom = 56.0
 toggle_mode = true
 text = "SLOT 2"
 tooltip_text = "Fegyver / varázslat"
