@@ -18,8 +18,34 @@
 2. Névváltás Kuprit -> Lamby / Életputtony a kódszintű semlegesség megőrzésével.
 3. Copilot cloud session előkészítés (`/root/lamby-godot4`), `403` jogosultsági akadály után kézi repó-létrehozás és első push (`c6998043a2dfb7add426cd4b35f0bcf07527ef4f`).
 4. `AGENTS.md` és `PROJECT_SPEC.md` fejlécfrissítés (`d3d8115ae875259e946114873a7f89d26293d3a4`, `main...origin/main`).
+5. Godot 4.8 projektfájl, `.uid` fájlok és fő jelenet (`res://ui/player_hud.tscn`), majd a HUD- és inputkörök (lásd lent).
 
-## Repó-állapot (2026-12-24)
+## Elkészült HUD- és inputmunka
+- `01aad67e771221adce361d07f1bcc42082785ae1` — Corner-Anchored Safe Margin + Thumb-Arc HUD:
+  - `canvas_items` + `expand` stretch; a 4 zóna és az overlay elemek `mouse_filter = 2` értéke megmaradt.
+  - A zónák a kijelző biztonsági területéhez igazodnak; asztali gépen az eltolás 0.
+  - Mobilon a legkisebb gomb legalább 48 dp, tableten a méret felülről korlátozott. Ezek érintés-ergonómiai értékek, nem játékbalansz.
+- `19d8b71a11dc5acfc0a0d97e088dcf258da54279` — szünet és fókuszvesztés elengedi a lenyomott HUD-gombokat, akció kiváltása nélkül (`scripts/player_hud.gd`).
+- `3f1269a174488316c52aeddaf9e8d80ba74a914b` — a JUMP és az ATTACK lenyomáskor aktiválódik (`action_mode = 0`, `ui/player_hud.tscn`); a HEAL és a két slot továbbra is felengedéskor.
+- `9f541191d9a9846a484fd8873b6a52d522f71bb3` — a pajzssáv maximuma együtt nő a meghosszabbított idővel, ezért a sáv rögtön csökken tovább (`scripts/player_hud.gd`; csak visszajelzés, sebzésszámítás nélkül).
+- Többujjas érintés: a Godot 4.8 `Button` ujjanként kezeli, saját érintéskód nem kell hozzá.
+
+Ellenőrizve headless Godot 4.8-ban, szimulált érintésekkel, 2400×1080, 1920×1080 és 2048×1536 méreten. **Valódi Android-eszközön még nem futott.**
+
+## Ismert hiányok
+- A `bind_shield_controller()` és a `bind_heal_bag()` kész, de még semmi sem hívja meg őket; játékjelenet sincs, a fő jelenet maga a HUD.
+
+## Következő lépések (külön, szűk commitokban)
+1. **Valódi Android-eszközös próba.** Ha hibát talál, a javítás külön commit.
+   - [ ] Kamerakivágás (notch): egyik zóna sem kerül alá, és a gombok mérete kényelmes.
+   - [ ] Gesztussáv: a szélső gombok nem váltanak ki rendszergesztust (a biztonsági terület ezt nem feltétlenül fedi le).
+   - [ ] Visszatérés háttérből: a mozgás nem ragad be, az elrendezés helyes marad.
+   - [ ] Visszatérés szünetből: ugyanez; ehhez előbb szünet funkció vagy ideiglenes tesztkapcsoló kell.
+   - [ ] Többujjas érintés: mozgás közben JUMP, ATTACK és slotváltás.
+2. **`bind_shield_controller()` és `bind_heal_bag()` játék közbeni bekötése.** A HUD-on kívül, egy játékjelenetben, mert a `PlayerHUD` csak jelbekötés. A gyógyítás mennyisége és a pajzs időtartama TODO, ezért legfeljebb jelölt helyőrző kerülhet be.
+
+## Repó-állapot (2026-12-26)
 - URL: https://github.com/PreasePow/lamby-godot4 (`main`)
 - Alap commit: `c6998043a2dfb7add426cd4b35f0bcf07527ef4f`
 - Frissített spec/agent commit: `d3d8115ae875259e946114873a7f89d26293d3a4`
+- Legutóbbi kódcommit: `9f541191d9a9846a484fd8873b6a52d522f71bb3` (`main...origin/main`, `--force` nélkül; a `.godot/` nincs verziókezelve)
