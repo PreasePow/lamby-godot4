@@ -62,6 +62,21 @@ func _notification(what: int) -> void:
 	# The cutout may only be known, or may change, once the app has focus.
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready():
 		_update_safe_layout()
+	# The release of a held button may never arrive in these states.
+	elif (
+		(what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_PAUSED)
+		and is_node_ready()
+	):
+		_release_held_buttons()
+
+
+# Hiding a button makes it drop its press: it emits button_up, but not pressed.
+# Toggling `disabled` instead would leave it stuck while the tree is paused.
+func _release_held_buttons() -> void:
+	for zone in _zones:
+		if zone.visible:
+			zone.hide()
+			zone.show()
 
 
 func _update_safe_layout() -> void:
