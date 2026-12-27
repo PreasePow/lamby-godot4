@@ -4,6 +4,10 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.25 – Lentebb tartott szablya
+- Csípőmagasságban, hegyével lefelé viszi; csak vágáskor emeli fel.
+- [Videó](docs/media/lamby_teszt-21.mp4)
+
 ## 0.24 – Igazi futás
 - Repülő fázis, hosszabb lépés, rugózás, pumpáló kar. A lépés a megtett úthoz igazodik.
 - [Videó](docs/media/lamby_teszt-20.mp4)

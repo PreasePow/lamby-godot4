@@ -390,16 +390,18 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 
 
 func _advance_action(delta: float) -> void:
-	var goal := 20.0 if _combat > 0.0 else -25.0
+	# Vágáson kívül a hegye lefelé néz, harcban csak egy kicsit emeli meg.
+	var goal := -36.0 if _combat > 0.0 else -42.0
+	var rest := goal
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
 		# Lendítés hátra, gyors vágás le, majd vissza.
 		if t < 0.3:
-			goal = lerpf(20.0, 140.0, t / 0.3)
+			goal = lerpf(rest, 140.0, t / 0.3)
 		elif t < 0.6:
 			goal = lerpf(140.0, -60.0, (t - 0.3) / 0.3)
 		else:
-			goal = lerpf(-60.0, 20.0, (t - 0.6) / 0.4)
+			goal = lerpf(-60.0, rest, (t - 0.6) / 0.4)
 		# A vágás íve a célzás magassága felé billen.
 		_sabre_angle = goal + rad_to_deg(_elevation()) * sin(PI * clampf(t, 0.0, 1.0))
 		if t >= 0.3 and t <= 0.65:
@@ -517,9 +519,6 @@ func _targets() -> Dictionary:
 		var foot := Vector3(6.0 * side, -28, 0) + _stride(step) * run
 		# Behajlított könyökkel pumpál, mindig az ellenkező lábával együtt.
 		var pump := Vector3(16.5 * side, -8, -11).lerp(Vector3(13.0 * side, 1, 14), 0.5 - 0.5 * cos(step))
-		if _slot == SABRE and side == -_facing:
-			# A szablyás kezét kijjebb tartja, hogy a penge ne akadjon a karjába.
-			pump.x = 20.5 * side
 		var hand := Vector3(19.0 * side, -12, 0).lerp(pump, run)
 		if _combat > 0.0 and run < 0.05:
 			# Harcállás: terpesz, egyik láb elöl, a szabad kéz védésben.
@@ -534,6 +533,17 @@ func _targets() -> Dictionary:
 		t["foot_" + s] = foot
 		if not air:
 			hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
+		if _slot == SABRE and side == -_facing:
+			# A szablyát csípőmagasságban viszi, csak vágáskor emeli fel.
+			var carried := Vector3(19.0 * side, -12, 3)
+			carried = carried.lerp(Vector3(20.5 * side, -11, lerpf(-3.0, 8.0, 0.5 - 0.5 * cos(step))), run)
+			if _combat > 0.0 and run < 0.05:
+				carried = Vector3(18.0 * side, -9, 9)
+			if air:
+				carried = Vector3(21.0 * side, -8, 2)
+			hand = carried
+			if not air:
+				hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
 		if _action != -1:
 			hand = _action_hand(side, hand)
 		t["hand_" + s] = _torso.transform * hand
