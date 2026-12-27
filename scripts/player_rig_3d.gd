@@ -404,12 +404,12 @@ func _build_sabre() -> void:
 		previous = point
 
 
-func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
+func _box(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.material_override = material
+	node.material_override = mat
 	node.position = at
 	parent.add_child(node)
 	return node
@@ -483,23 +483,23 @@ func _between(limb: MeshInstance3D, from: Vector3, to: Vector3) -> void:
 	limb.quaternion = Quaternion(Vector3.UP, axis / length)
 
 
-func _capsule(radius: float, material: Material) -> MeshInstance3D:
+func _capsule(radius: float, mat: Material) -> MeshInstance3D:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.material_override = material
+	node.material_override = mat
 	_model.add_child(node)
 	return node
 
 
-func _ball(parent: Node3D, at: Vector3, radius: float, material: Material) -> MeshInstance3D:
+func _ball(parent: Node3D, at: Vector3, radius: float, mat: Material) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius * 2.0
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
-	node.material_override = material
+	node.material_override = mat
 	node.position = at
 	parent.add_child(node)
 	return node
@@ -507,11 +507,11 @@ func _ball(parent: Node3D, at: Vector3, radius: float, material: Material) -> Me
 
 # Rajzfilmes árnyalás, körvonallal.
 func _material(color: Color, outline := true, width := 1.1) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 1.0
-	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 1.0
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	if outline:
 		var line := StandardMaterial3D.new()
 		line.albedo_color = Color(0.17, 0.13, 0.15)
@@ -519,6 +519,6 @@ func _material(color: Color, outline := true, width := 1.1) -> StandardMaterial3
 		line.cull_mode = BaseMaterial3D.CULL_FRONT
 		line.grow = true
 		line.grow_amount = width
-		material.next_pass = line
-	return material
+		mat.next_pass = line
+	return mat
 
