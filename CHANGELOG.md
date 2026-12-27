@@ -3,6 +3,10 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.15 – Csillag nélkül
+- Kikerült az induláskori csillag alakú villanás.
+- [Videó](docs/media/17_v0.15_dash_vegso.mp4) (a végén lassítva)
+
 ## 0.14 – Szürke Dash
 - Minden Dash-effekt halványszürke és átlátszó.
 - [Videó](docs/media/16_v0.14_dash_szurke.mp4) (a végén lassítva)

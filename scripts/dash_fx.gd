@@ -99,11 +99,6 @@ func _draw() -> void:
 		draw_set_transform(r.at - here, 0.0, Vector2(0.4, 1.0))
 		draw_arc(Vector2.ZERO, 14.0 + 46.0 * t, 0.0, TAU, 40, Color(0.75, 0.75, 0.75, 0.4 * (1.0 - t)), 5.0 * (1.0 - t), true)
 		draw_set_transform(Vector2.ZERO)
-		if r.age < 0.1:
-			for i in 8:
-				var ray := Vector2.from_angle(TAU * i / 8.0 + 0.4)
-				draw_line(r.at - here + ray * 16.0, r.at - here + ray * (30.0 + 90.0 * r.age / 0.1),
-					Color(0.8, 0.8, 0.8, 0.4 - r.age * 3.5), 2.0, true)
 	for d in _dust:
 		var t: float = d.age / DUST_LIFE
 		draw_circle(d.at - here, 3.0 + 5.0 * t, Color(0.55, 0.55, 0.55, 0.4 * (1.0 - t)))
