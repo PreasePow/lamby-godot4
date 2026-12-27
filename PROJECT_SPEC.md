@@ -17,7 +17,8 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - Bal oldali érintőfelületen balra/jobbra mozgás.
 - Irányonkénti duplakopp Dash: `double_tap_window`, cooldown és levegőbeli
   buffer. Időzítések és távolságok: **TODO – nincs végleges balanszdöntés**.
-- Jobb oldalon Ugrás, Támadás, valamint két váltóslot fegyverhez/varázslathoz.
+- Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad),
+  valamint egy váltógomb a fegyver (szablya) és a varázslat között.
 - Fegyver- és varázslat-akciók közös animációs vázat használjanak.
 
 ## HUD és visszajelzés
