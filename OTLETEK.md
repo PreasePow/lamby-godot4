@@ -9,7 +9,9 @@
 - A küldetésben kapható.
 - Folyamatosan és gyorsan lő; a nyilak ráállnak az ellenfélre.
 - Nagyon keveset sebez: ha egy mini-bossra kb. 50 varázslat kell, számszeríjból
-  kb. háromszor annyi (kb. 150 találat).
+  kb. háromszor annyi (kb. 150 találat; ez még változik attól függően, milyen
+  hosszú legyen egy harc, és ki kell tapasztalni, mennyit sebezzen).
+- A nyílvesszők a különböző ellenfeleken máshogy hatnak majd.
 - Egy kb. 30 másodperces mini-boss harc **túl rövid** lenne; a tűzgyorsaságot
   és a sebzést ennek megfelelően kell beállítani.
 
