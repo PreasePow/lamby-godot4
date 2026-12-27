@@ -24,6 +24,7 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
 ## 0.8 – Pályajavítás
 - A peremek feljebb kerültek és alulról átjárhatók; Lamby nem akad be.
+- Ehhez a verzióhoz nincs videó.
 
 ## 0.7 – Látványos mágia
 - Töltés varázskörrel és villámokkal, nagy gömb, robbanás (`scripts/magic_burst.gd`).
