@@ -8,37 +8,43 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 - A gombcsoport közelebb került a jobb szélhez.
 - Négyzetes HEAL gomb, a pajzsjelző alatta.
 - Nagy, kerek LEFT / RIGHT gombok.
-- [Videó](docs/media/lamby_v0.11.mp4) · [Kép](docs/media/hud_v0.11.png)
+- [Videó](docs/media/13_v0.11_hud.mp4) · Képek: [JUMP jobbra](docs/media/hud_v0.11a_jump_jobbra.png) · [JUMP fent](docs/media/hud_v0.11b_jump_fent.png) · [kerek gombok](docs/media/hud_v0.11d_kerek_gombok.png) · [végső](docs/media/hud_v0.11_vegso.png)
 
 ## 0.10 – Célzás
 - ATTACK joystick (`ui/aim_stick.gd`): húzás céloz, elengedés támad.
 - Egyetlen SZABLYA / MÁGIA váltógomb a két slot helyett.
 - A támadás lenyomás helyett elengedéskor indul.
-- [Videó](docs/media/lamby_v0.10.mp4)
+- [Videó](docs/media/12_v0.10_joystick.mp4)
 
 ## 0.9 – Ellenfelek
 - Sínen mozgó próbacélpontok (`scripts/rail_enemy.gd`), 3 találat, visszatérés.
 - A varázsgömb 18%-ban fordul a célpont felé.
 - Harcállás: harc közben nem fut a pihenő animáció.
+- Videók: [ellenfelek](docs/media/10_v0.9a_ellenfelek.mp4) · [harcállás](docs/media/11_v0.9b_harcallas.mp4)
 
 ## 0.8 – Pályajavítás
 - A peremek feljebb kerültek és alulról átjárhatók; Lamby nem akad be.
 
 ## 0.7 – Látványos mágia
 - Töltés varázskörrel és villámokkal, nagy gömb, robbanás (`scripts/magic_burst.gd`).
+- [Videó](docs/media/09_v0.7_nagy_magia.mp4)
 
 ## 0.6 – Fegyverek
 - Magyar szablya és varázslat (csak látvány, sebzés nélkül).
+- [Videó](docs/media/08_v0.6_szablya_magia.mp4)
 
 ## 0.5 – Életjelek
 - Légzés, lihegés, nézelődés, pislogás, fülrándítás, farokcsóválás, gyapjúrezgés.
+- [Videó](docs/media/07_v0.5_eletjelek.mp4)
 
 ## 0.4 – 3D figura
 - 3D-ben renderelt Lamby a 2D pályán (`scripts/player_rig_3d.gd`).
+- [Videó](docs/media/06_v0.4_3d.mp4)
 
 ## 0.3 – 2D figura
 - Fej, nyak, karok, lábak rugós utánlengéssel (`scripts/player_rig.gd`, már nem használt).
 - Törzsanimáció, körvonal, érkezési por.
+- Videók: [végtagok](docs/media/01_v0.3a_vegtagok.mp4) · [törzsanimáció](docs/media/02_v0.3b_torzsanimacio.mp4) · [csiszolás](docs/media/03_v0.3c_csiszolas.mp4) · [nyak](docs/media/04_v0.3d_nyak.mp4) · [rövidebb nyak](docs/media/05_v0.3e_rovidebb_nyak.mp4)
 - [Korai próbakép](docs/media/figura_2d_v0.3.png)
 
 ## 0.2 – Próbapálya
@@ -51,4 +57,4 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 - A `TODO_` értékek helyőrzők, nem balanszdöntések.
 - Valódi Android-eszközön még nem futott.
 - A `PROJECT_SPEC.md` még két váltóslotot ír.
-- A korábbi tesztvideók többségét a következő felvétel felülírta, ezért nincsenek itt.
+- A videók sorszáma (01–13) a felvétel sorrendje.
