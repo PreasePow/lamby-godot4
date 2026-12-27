@@ -5,12 +5,12 @@ extends Control
 
 const PATH := "user://settings.cfg"
 const QUALITY_NAMES: Array[String] = ["Alacsony", "Közepes", "Magas"]
-const FPS_VALUES: Array[int] = [30, 60, 0]
-const FPS_NAMES: Array[String] = ["30", "60", "Nincs"]
+const FPS_VALUES: Array[int] = [30, 45, 60, 75, 90, 120, 0]
+const FPS_NAMES: Array[String] = ["30", "45", "60", "75", "90", "120", "Nincs"]
 
 var _volume := 1.0
 var _quality := 2
-var _fps := 1
+var _fps := 2
 var _volume_label := Label.new()
 
 
@@ -96,9 +96,11 @@ func _build() -> void:
 		_apply()))
 
 	var performance := _tab(tabs, "Teljesítmény")
-	_row(performance, _title("FPS-limit", 24), _choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
+	var rates := _choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
 		_fps = i
-		_apply()))
+		_apply())
+	rates.custom_minimum_size.x = 640
+	_row(performance, _title("FPS-limit", 24), rates)
 
 	var done := Button.new()
 	done.name = "Close"
@@ -199,12 +201,14 @@ func _load() -> void:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
 	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 2)
-	_fps = clampi(config.get_value("graphics", "fps", _fps), 0, 2)
+	var saved := FPS_VALUES.find(int(config.get_value("graphics", "max_fps", 60)))
+	if saved >= 0:
+		_fps = saved
 
 
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
 	config.set_value("graphics", "quality", _quality)
-	config.set_value("graphics", "fps", _fps)
+	config.set_value("graphics", "max_fps", FPS_VALUES[_fps])
 	config.save(PATH)

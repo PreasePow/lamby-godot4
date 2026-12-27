@@ -3,6 +3,9 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.18 – Több FPS-mód
+- FPS-limit: 30, 45, 60, 75, 90, 120 vagy nincs.
+
 ## 0.17 – Fülek a beállításokban
 - Teljes képernyős menü böngészőszerű fülekkel: Hang, Grafika, Teljesítmény.
 - [Képek](docs/media/beallitasok_v0.17.png)
