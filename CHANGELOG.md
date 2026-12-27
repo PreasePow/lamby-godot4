@@ -82,4 +82,4 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 ## Megjegyzések
 - A `TODO_` értékek helyőrzők, nem balanszdöntések.
 - Valódi Android-eszközön még nem futott.
-- A videók sorszáma (01–17) a felvétel sorrendje.
+- A videófájlok elején lévő szám (01–17) a verziók szerinti sorrend: a nagyobb szám újabb állapotot mutat. A 15–16-os videót utólag vettük fel újra.
