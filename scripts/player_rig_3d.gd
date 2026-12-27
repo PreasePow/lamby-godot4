@@ -270,6 +270,7 @@ func _physics_process(delta: float) -> void:
 			v.y = maxf(v.y, 0.0)
 		_pos[key] = p
 		_vel[key] = v
+	_swing_ears(velocity, delta)
 	_pose()
 
 

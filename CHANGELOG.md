@@ -4,6 +4,10 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.21 – Fülfizika
+- A fülek rugón lógnak: futásnál hátracsapódnak, érkezéskor meglendülnek, néha megrándulnak.
+- [Videó](docs/media/lamby_teszt-18.mp4) (a végén lassítva)
+
 ## 0.20 – Egybeolvasztott felület
 - A fej, a törzs, a sál, a kezek és a paták egy-egy sima háló (`assets/lamby/`, sütő script: `tools/bake_lamby.gd`).
 - Az arc, a tapasz és a ruha mintáját shader festi a felületre (`shaders/`).
