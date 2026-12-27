@@ -1,0 +1,197 @@
+shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
+// Lamby festése. Az arc, a tapasz és a ruha mintái egyetlen felületre vannak
+// festve, nem külön tárgyak, ezért sehol nincs köztük lépcső vagy rés.
+#include "lamby_ears.gdshaderinc"
+#include "lamby_limb.gdshaderinc"
+
+// 0 = fej, 1 = felsőtest, 2 = láb, 3 = kéz, 4 = egyszínű, 5 = nadrágszár, 6 = ruhaujj
+uniform int part = 4;
+uniform float side = 1.0;
+uniform float blink = 0.0;
+uniform vec3 plain : source_color = vec3(0.8, 0.78, 0.76);
+uniform vec3 skin : source_color = vec3(0.82, 0.745, 0.665);
+uniform vec3 fleece : source_color = vec3(0.885, 0.84, 0.74);
+uniform vec3 ear_inner : source_color = vec3(0.79, 0.62, 0.41);
+uniform vec3 blush : source_color = vec3(0.93, 0.55, 0.52);
+uniform vec3 patch_color : source_color = vec3(0.6, 0.61, 0.69);
+uniform vec3 ink : source_color = vec3(0.1, 0.075, 0.1);
+uniform vec3 blood : source_color = vec3(0.52, 0.035, 0.035);
+uniform vec3 cloth : source_color = vec3(0.15, 0.15, 0.17);
+uniform vec3 trim : source_color = vec3(0.47, 0.48, 0.52);
+uniform vec3 hoof : source_color = vec3(0.36, 0.26, 0.27);
+
+varying vec3 at;
+varying vec4 mask;
+
+void vertex() {
+	at = VERTEX;
+	mask = COLOR;
+	bend_ears(VERTEX, NORMAL, part == 0 ? COLOR.g : 0.0);
+	if (part >= 5) {
+		bend_limb(VERTEX, NORMAL, UV);
+		at = vec3(at.x * limb_radius.x, UV.x, at.z * limb_radius.x);
+		mask = vec4(0.0, 0.0, 0.0, 1.0);
+	}
+}
+
+// Élsimított kitöltés a távolságból.
+float fill(float d) {
+	float w = max(fwidth(d), 0.0005) * 0.75;
+	return 1.0 - smoothstep(-w, w, d);
+}
+
+float segment(vec2 p, vec2 a, vec2 b) {
+	vec2 axis = b - a;
+	return length(p - a - axis * clamp(dot(p - a, axis) / dot(axis, axis), 0.0, 1.0));
+}
+
+float rounded(vec2 p, vec2 size, float radius) {
+	vec2 q = abs(p) - size;
+	return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+}
+
+// Négyágú csillag, homorú oldalakkal.
+float star(vec2 p, float size) {
+	p = abs(p) / size;
+	return (pow(p.x + 0.0001, 0.55) + pow(p.y + 0.0001, 0.55) - 1.0) * size * 0.4;
+}
+
+// Visszaadja a színt, az "a" pedig azt, mennyire ne érje árnyék (szem, csillogás).
+vec4 paint_head() {
+	vec2 face = vec2(atan(at.x, at.z), atan(at.y, length(at.xz)));
+	vec3 color = skin;
+	float flat_light = 0.0;
+
+	// Lágyan elmosódó pír, él nélkül.
+	vec2 left = (face - vec2(-0.76, -0.47)) / vec2(0.24, 0.15);
+	vec2 right = (face - vec2(0.72, -0.5)) / vec2(0.24, 0.15);
+	color = mix(color, blush, 0.75 * exp(-dot(left, left)));
+	color = mix(color, blush, 0.75 * exp(-dot(right, right)));
+
+	// Pántok a tapasztól a fej köré; a bunda takarja a végüket.
+	vec3 band = patch_color * 0.93;
+	vec3 seam = mix(patch_color, ink, 0.72);
+	float straps = min(segment(face, vec2(-0.7, 0.27), vec2(-1.9, 0.36)), segment(face, vec2(-0.7, -0.1), vec2(-1.9, -0.02)));
+	straps = min(straps, segment(face, vec2(-0.16, -0.12), vec2(1.45, -0.86)));
+	// A fülre nem fut rá a pánt.
+	straps += smoothstep(11.3, 12.2, abs(at.x)) * 0.2;
+	color = mix(color, seam, fill(straps - 0.046));
+	color = mix(color, band, fill(straps - 0.03));
+	float cord = segment(face, vec2(-0.2, 0.3), vec2(0.85, 1.05));
+	color = mix(color, ink * 1.7, fill(cord - 0.034));
+
+	// Vércsíkok a tapasz alól.
+	float wave = 0.018 * sin(face.y * 22.0);
+	vec2 run = face + vec2(wave, 0.0);
+	float drip = segment(run, vec2(-0.62, -0.1), vec2(-0.625, -0.3)) - 0.024;
+	drip = min(drip, length(run - vec2(-0.625, -0.31)) - 0.036);
+	drip = min(drip, segment(run, vec2(-0.45, -0.1), vec2(-0.5, -0.5)) - 0.028);
+	drip = min(drip, length(run - vec2(-0.505, -0.52)) - 0.046);
+	drip = min(drip, segment(run, vec2(-0.29, -0.1), vec2(-0.3, -0.34)) - 0.022);
+	drip = min(drip, length(run - vec2(-0.3, -0.35)) - 0.034);
+	color = mix(color, blood, fill(drip));
+	color = mix(color, blood * 1.7 + 0.06, 0.6 * smoothstep(-0.014, -0.03, drip));
+
+	// Tapasz: puha varrott párna.
+	vec2 q = face - vec2(-0.45, 0.08);
+	float pad = rounded(q, vec2(0.27, 0.2), 0.07);
+	color = mix(color, seam, fill(pad));
+	vec3 fabric = patch_color * mix(0.86, 1.05, smoothstep(-0.27, 0.27, q.y));
+	color = mix(color, fabric, fill(pad + 0.022));
+	float stitch = abs(rounded(q, vec2(0.215, 0.145), 0.05)) - 0.008;
+	float dash = sin((abs(q.x) > abs(q.y) * 1.3 ? q.y : q.x) * 62.0);
+	color = mix(color, seam, fill(stitch) * smoothstep(-0.15, 0.25, dash) * 0.85);
+
+	// Nagy szem: sötét alapból lágyan világosodó lila, fölötte pillasor.
+	vec2 e = face - vec2(0.44, -0.02);
+	float lid = mix(0.25, -0.12, blink) + e.x * -0.1 - e.x * e.x * mix(0.55, -0.6, blink);
+	float eye = max((length(e / vec2(0.3, 0.37)) - 1.0) * 0.3, e.y - lid);
+	float open = 1.0 - smoothstep(0.75, 0.95, blink);
+	vec3 iris = mix(vec3(0.012, 0.008, 0.025), vec3(0.2, 0.09, 0.36), smoothstep(0.02, -0.36, e.y));
+	iris += vec3(0.16, 0.08, 0.24) * exp(-dot((e - vec2(0.02, -0.26)) / vec2(0.15, 0.08), (e - vec2(0.02, -0.26)) / vec2(0.15, 0.08)));
+	float shine = fill(star(e - vec2(-0.09, 0.07), 0.15));
+	shine = max(shine, fill(star(e - vec2(0.12, -0.09), 0.1)));
+	shine = max(shine, 0.9 * fill(length(e - vec2(0.13, 0.11)) - 0.028));
+	iris = mix(iris, vec3(1.0), shine);
+	float seen = fill(eye) * open;
+	color = mix(color, iris, seen);
+	flat_light = max(flat_light, seen);
+
+	float along = clamp((e.x + 0.33) / 0.7, 0.0, 1.0);
+	float lash = max(abs(e.y - lid) - mix(0.012, 0.045, along), abs(e.x - 0.01) - 0.33);
+	lash = min(lash, segment(e, vec2(0.3, lid), vec2(0.45, lid + 0.13)) - 0.016);
+	lash = min(lash, segment(e, vec2(0.2, lid), vec2(0.3, lid + 0.15)) - 0.015);
+	lash = min(lash, segment(e, vec2(0.32, lid), vec2(0.5, lid + 0.03)) - 0.016);
+	color = mix(color, ink * 0.5, fill(lash));
+
+	float brow = segment(face, vec2(0.24, 0.5), vec2(0.58, 0.47));
+	color = mix(color, ink * 0.6, fill(brow - mix(0.026, 0.01, smoothstep(0.24, 0.58, face.x))));
+
+	// Lekerekített, háromszög orr és sima csík száj.
+	vec2 n = face - vec2(0.0, -0.27);
+	n.x = sqrt(n.x * n.x + 0.0009);
+	float nose = max((n.x - 0.1 * (n.y + 0.075) / 0.1) * 0.72, n.y - 0.025 + n.x * n.x * 0.8) - 0.045;
+	color = mix(color, ink * vec3(0.8, 0.7, 1.2), fill(nose));
+	vec2 gleam = (n - vec2(-0.04, 0.035)) / vec2(0.05, 0.02);
+	color += 0.22 * exp(-dot(gleam, gleam));
+	color = mix(color, ink * 0.7, fill(segment(face, vec2(-0.12, -0.55), vec2(0.12, -0.55)) - 0.02));
+
+	// Fül belseje és a bunda: lágy átmenettel.
+	color = mix(color, ear_inner, smoothstep(0.1, 0.85, mask.b));
+	float wool = smoothstep(0.3, 0.75, mask.r);
+	color = mix(color, fleece, wool);
+	return vec4(color, flat_light * (1.0 - wool));
+}
+
+vec3 paint_torso() {
+	vec3 color = cloth;
+	float stripe = abs(at.z + 0.5) - 1.3;
+	color = mix(color, trim, fill(stripe) * step(4.0, abs(at.x)));
+	float front = step(0.0, at.z);
+	color = mix(color, trim * 0.55, fill(abs(at.x) - 0.75) * front);
+	color = mix(color, trim * 1.25, fill(abs(at.x) - 0.32) * front);
+	// Bordás derékpasszé.
+	float ribs = 0.88 + 0.12 * smoothstep(-0.4, 0.4, sin(atan(at.x, at.z) * 44.0));
+	color = mix(color, trim * ribs, fill(abs(at.y + 13.4) - 1.3));
+	return mix(color, cloth, fill(at.y + 14.7));
+}
+
+vec3 paint_trousers(float outer) {
+	return mix(cloth, trim, fill(abs(at.z) - 0.8) * step(0.0, outer));
+}
+
+float ribbing() {
+	return 0.88 + 0.12 * smoothstep(-0.4, 0.4, sin(atan(at.x, at.z) * 18.0));
+}
+
+vec3 paint_foot() {
+	vec3 color = trim * ribbing();
+	color = mix(color, hoof, fill(at.y + 0.55 - at.z * 0.06));
+	// Hasított pata elöl.
+	return mix(color, hoof * 0.5, fill(max(abs(at.x) - 0.3, 3.4 - at.z)) * step(at.y, -0.9));
+}
+
+void fragment() {
+	vec4 color = vec4(plain, 0.0);
+	if (part == 0) {
+		color = paint_head();
+	} else if (part == 1) {
+		color.rgb = paint_torso();
+	} else if (part == 2) {
+		color.rgb = paint_foot();
+	} else if (part == 3) {
+		color.rgb = mix(skin, trim * ribbing(), fill(1.5 - at.y));
+	} else if (part == 5) {
+		color.rgb = paint_trousers(at.x * side);
+	} else if (part == 6) {
+		color.rgb = cloth;
+	}
+	// A mélyedések lágyan, melegen sötétednek.
+	vec3 deep = part == 0 ? mix(vec3(0.8, 0.69, 0.66), vec3(0.84, 0.77, 0.7), mask.r) : vec3(0.72);
+	vec3 shade = mix(deep, vec3(1.0), smoothstep(0.0, 0.85, mask.a));
+	color.rgb *= mix(shade, vec3(1.0), color.a);
+	ALBEDO = color.rgb * (1.0 - color.a);
+	EMISSION = color.rgb * color.a;
+	ROUGHNESS = 1.0;
+}

@@ -1,0 +1,28 @@
+shader_type spatial;
+render_mode unshaded, cull_front, shadows_disabled;
+// Rajzfilmes körvonal. Kicsit hátrébb tolva rajzolódik, így csak a valódi
+// széleken látszik, a lágy mélyedésekben nem lesznek belőle foltok.
+#include "lamby_ears.gdshaderinc"
+#include "lamby_limb.gdshaderinc"
+
+uniform vec3 line_color : source_color = vec3(0.3, 0.2, 0.2);
+uniform float width = 0.9;
+uniform float push = 2.0;
+uniform bool limb = false;
+
+void vertex() {
+	vec3 point = VERTEX;
+	vec3 normal = NORMAL;
+	bend_ears(point, normal, COLOR.g);
+	if (limb) {
+		bend_limb(point, normal, UV);
+	}
+	vec4 view = MODELVIEW_MATRIX * vec4(point, 1.0);
+	view.xyz += normalize(MODELVIEW_NORMAL_MATRIX * normal) * width;
+	view.z -= push;
+	POSITION = PROJECTION_MATRIX * view;
+}
+
+void fragment() {
+	ALBEDO = line_color;
+}
