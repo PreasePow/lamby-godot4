@@ -82,5 +82,4 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 ## Megjegyzések
 - A `TODO_` értékek helyőrzők, nem balanszdöntések.
 - Valódi Android-eszközön még nem futott.
-- A `PROJECT_SPEC.md` még két váltóslotot ír.
 - A videók sorszáma (01–17) a felvétel sorrendje.
