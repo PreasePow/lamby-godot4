@@ -4,12 +4,15 @@ class_name PlayerHUD
 signal move_left_changed(pressed: bool)
 signal move_right_changed(pressed: bool)
 signal jump_requested
-signal attack_requested
+signal attack_requested(direction: Vector2)
+signal aim_changed(direction: Vector2)
 signal slot_selected(slot_index: int)
 signal heal_requested
 
 # Touch ergonomics, not gameplay balance. One dp is 1/160 inch.
 # The smallest button is 72 canvas units, so the lower bound keeps it at 48 dp.
+const WEAPON_NAMES: Array[String] = ["SZABLYA", "MÁGIA"]
+
 const MIN_DP_PER_UNIT: float = 48.0 / 72.0
 # Upper bound: stops the controls from growing with the screen on tablets.
 const MAX_DP_PER_UNIT: float = 0.8
@@ -26,6 +29,7 @@ const MAX_ZONE_SCALE: float = 1.25
 var _heal_bag: HealBag
 var _shield_controller: ShieldTimerController
 var _zone_base_positions: Array[Vector2] = []
+var _slot_index := 0
 
 
 func _enter_tree() -> void:
@@ -50,9 +54,9 @@ func _ready() -> void:
 	%RightButton.button_down.connect(_on_right_button_down)
 	%RightButton.button_up.connect(_on_right_button_up)
 	%JumpButton.pressed.connect(func() -> void: jump_requested.emit())
-	%AttackButton.pressed.connect(func() -> void: attack_requested.emit())
-	%SlotOneButton.pressed.connect(func() -> void: slot_selected.emit(0))
-	%SlotTwoButton.pressed.connect(func() -> void: slot_selected.emit(1))
+	%AttackStick.released.connect(func(direction: Vector2) -> void: attack_requested.emit(direction))
+	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
+	%WeaponButton.pressed.connect(_on_weapon_button_pressed)
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
 	_shield_indicator.hide()
 	_shield_label.hide()
@@ -175,6 +179,12 @@ func set_resource(current: float, maximum: float) -> void:
 func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
 	bar.max_value = maxf(0.0, maximum)
 	bar.value = clampf(current, 0.0, bar.max_value)
+
+
+func _on_weapon_button_pressed() -> void:
+	_slot_index = (_slot_index + 1) % WEAPON_NAMES.size()
+	%WeaponButton.text = WEAPON_NAMES[_slot_index]
+	slot_selected.emit(_slot_index)
 
 
 func _on_left_button_down() -> void:
