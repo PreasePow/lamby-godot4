@@ -3,6 +3,7 @@
 Kompakt, érintésközpontú 2D flow-akció-platformer Godot 4-hez, Androidra.
 
 Lamby és az Életputtony induló specifikációja: [`PROJECT_SPEC.md`](PROJECT_SPEC.md).
+Fő motívum: a Kuprit, lásd [`LORE_DRAFT.md`](LORE_DRAFT.md).
 Aktuális állapot és következő lépések: [`STATUS.md`](STATUS.md).
 Próbapálya, irányítás és fájlok: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).
 Változások és videók: [`CHANGELOG.md`](CHANGELOG.md).

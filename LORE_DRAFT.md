@@ -30,3 +30,21 @@ aktív pajzs alatt gyógyítani, mit jelent az 50% HP-nál felmerült második e
 és mibe kerül a második slot — mindez még kérdés. A történet folytatása is
 nyitva marad. Ez tehát nem kánon, hanem egy tábortűznél továbbadott, élő
 koncepciós váz: bármelyik sora átírható, ahogy új ötlet lobban fel a parázsban.
+
+## Kuprit — fő motívum
+
+**Mi ez?** Egyszerre történeti jelkép és erőforrás Lamby körül. A HUD bal felső
+sávja ezt a nevet viseli.
+
+**Honnan a neve?** A kuprit valódi réz-oxid ásvány (Cu₂O), mélyvörös, néha szinte
+vérvörös. A neve a latin *cuprum* (réz) szóból jön.
+
+**Hangulat:** kimerült isten, törékeny áldozat, nehéz erőforrás. Nem sima
+fantasy-mana.
+
+**Kinézet (vázlat):** szögletes, törékeny, sötétvörös sziluett, például batyu vagy
+kristály az Életputtonynál; harcban halvány ásványfény Lamby körül.
+
+**Még nincs eldöntve:** hogy pontosan mi (kristálymag a puttonyban vagy
+megszilárdult isteni vér/érc), és hogyan kapcsolódik a pajzshoz és a második
+esélyhez.
