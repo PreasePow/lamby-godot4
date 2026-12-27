@@ -44,7 +44,7 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
 
 ## Ismert hiányok
-- Igazi Android telefonon még nem próbáltuk; nem tudjuk, elég gyorsan fut-e a 3D figura és a fényhatások.
+- Valódi Android-eszközön nem futott; a 3D nézet és a fényhatások teljesítménye ismeretlen.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - Még nincs hang a játékban, ezért a hangerő-csúszkának nincs hallható hatása.

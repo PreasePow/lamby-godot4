@@ -81,5 +81,5 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
 ## Megjegyzések
 - A `TODO_` kezdetű számok (pl. futási sebesség, ugrás, Dash) csak ideiglenes próbaértékek. A végleges játékbeli erősséget még nem döntöttük el, szabadon átírhatók.
-- A játékot még nem próbáltuk igazi Android telefonon, csak számítógépes teszten. Telefonon más lehet az érzete és a sebessége.
+- Valódi Android-eszközön még nem futott.
 - A videófájlok elején lévő szám (01–17) a verziók szerinti sorrend: a nagyobb szám újabb állapotot mutat. A 15–16-os videót utólag vettük fel újra.
