@@ -4,6 +4,9 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.27 – Friss minőség-összehasonlító kép
+- [Alacsony, közepes és magas figuraminőség a mostani Lambyvel](docs/media/minoseg_v0.27.png)
+
 ## 0.26 – Hosszabb szablya, új vágás
 - Kb. harmadával hosszabb penge; a hatótáv 64-ről 90 képpontra nőtt (`TODO_SLASH_REACH`).
 - Kilendítés a fej mögé, rövid megállás, gyors csapás; a törzs belefordul, a csóva a penge útját követi.
