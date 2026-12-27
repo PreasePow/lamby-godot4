@@ -21,6 +21,8 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | --- | --- |
 | `scripts/player_controller.gd` | mozgás és ugrás (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
+| `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
+| `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, FPS-limit (`SettingsMenu`) |
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
@@ -44,7 +46,7 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
 
 ## Ismert hiányok
-- Valódi Android-eszközön nem futott; a 3D nézet és a fényhatások teljesítménye ismeretlen.
+- A 0.18-as változat simán futott Android-eszközön; a 0.19 utáni új figura ott még nincs kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - Még nincs hang a játékban, ezért a hangerő-csúszkának nincs hallható hatása.

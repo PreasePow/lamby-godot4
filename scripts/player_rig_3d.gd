@@ -12,6 +12,11 @@ const MAGIC := 1
 const COMBAT_HOLD := 2.5
 const ALERT_RADIUS := 220.0
 const TODO_SLASH_TIME := 0.38
+# A szablya hatótávja a test közepétől, pixelben.
+const TODO_SLASH_REACH := 90.0
+# A penge hossza és görbülete a modellben.
+const BLADE_LENGTH := 44.0
+const BLADE_CURVE := 10.0
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
@@ -90,6 +95,7 @@ var _sabre := Node3D.new()
 var _sabre_angle := -25.0
 var _slashed: Array[RailEnemy] = []
 var _trail := Node2D.new()
+var _camera: Camera3D
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
 var _pixels := PIXELS
@@ -113,6 +119,7 @@ func _ready() -> void:
 	camera.size = VIEW
 	camera.position = Vector3(0, LOOK_UP, 200)
 	view.add_child(camera)
+	_camera = camera
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-40, -35, 0)
@@ -246,6 +253,8 @@ func _physics_process(delta: float) -> void:
 
 	# Ha egy ideje áll, kicsit a néző felé fordul.
 	var turn := turn_angle - 22.0 * smoothstep(1.0, 2.5, _idle) + 10.0 * clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
+	# Vágás közben oldalra fordul, hogy az ív jól látsszon.
+	turn += 18.0 * absf(_slash_weight())
 	_model.rotation.y = rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
@@ -261,6 +270,12 @@ func _physics_process(delta: float) -> void:
 		twist = -0.22 * cos(_phase) * run
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
 	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0), 1.0 - exp(-10.0 * delta))
+	# Vágás: a törzse hátracsavarodik, aztán az egész teste belefordul a csapásba.
+	var swing := _slash_weight()
+	if _action == SABRE:
+		_torso.rotation.y = twist + swing * _facing * (0.5 if swing < 0.0 else 0.38)
+		_torso.rotation.x = lean_angle * run + swing * (0.14 if swing < 0.0 else 0.26)
+		_torso.position.y -= 2.5 * maxf(0.0, swing)
 	# Belégzéskor a mellkas előre és felfelé tágul.
 	var wide := 1.0 + _squash
 	_torso.scale = Vector3(
@@ -282,6 +297,12 @@ func _physics_process(delta: float) -> void:
 		var v: Vector3 = _vel[key] - kick
 		# Akció közben a kéz, futáskor a fej és a kéz is feszesebben követi a célt.
 		var stiff := 900.0 if _action != -1 and key.begins_with("hand") else lerpf(260.0, 800.0, run)
+		# A szablyás kéz vágáskor pontosan a pályán halad, rugózás nélkül.
+		var sword_hand := "hand_l" if _facing > 0.0 else "hand_r"
+		if _action == SABRE and key == sword_hand:
+			_vel[key] = Vector3.ZERO
+			_pos[key] = target
+			continue
 		if key.begins_with("foot") and on_floor:
 			var step: Vector3 = _pos[key].lerp(target, 1.0 - exp(-40.0 * delta))
 			_vel[key] = ((step - _pos[key]) / delta).limit_length(200.0)
@@ -391,23 +412,14 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 
 func _advance_action(delta: float) -> void:
 	# Vágáson kívül a hegye lefelé néz, harcban csak egy kicsit emeli meg.
-	var goal := -36.0 if _combat > 0.0 else -42.0
-	var rest := goal
+	var rest := -28.0 if _combat > 0.0 else -32.0
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
-		# Lendítés hátra, gyors vágás le, majd vissza.
-		if t < 0.3:
-			goal = lerpf(rest, 140.0, t / 0.3)
-		elif t < 0.6:
-			goal = lerpf(140.0, -60.0, (t - 0.3) / 0.3)
-		else:
-			goal = lerpf(-60.0, rest, (t - 0.6) / 0.4)
-		# A vágás íve a célzás magassága felé billen.
-		_sabre_angle = goal + rad_to_deg(_elevation()) * sin(PI * clampf(t, 0.0, 1.0))
-		if t >= 0.3 and t <= 0.65:
+		_sabre_angle = _slash_angle(t, rest)
+		if t >= 0.5 and t <= 0.74:
 			_slash_hits()
 	else:
-		_sabre_angle = lerpf(_sabre_angle, goal, 1.0 - exp(-12.0 * delta))
+		_sabre_angle = lerpf(_sabre_angle, rest, 1.0 - exp(-12.0 * delta))
 	if _action == -1:
 		_trail.queue_redraw()
 		return
@@ -421,7 +433,7 @@ func _advance_action(delta: float) -> void:
 func _slash_hits() -> void:
 	for enemy: RailEnemy in get_tree().get_nodes_in_group("enemies"):
 		var to := enemy.global_position - _body.global_position
-		if enemy not in _slashed and to.length() < 64.0 and to.normalized().dot(_aim) > 0.2:
+		if enemy not in _slashed and to.length() < TODO_SLASH_REACH and to.normalized().dot(_aim) > 0.2:
 			_slashed.append(enemy)
 			enemy.hit()
 
@@ -435,8 +447,64 @@ func _action_hand(side: float, rest: Vector3) -> Vector3:
 		return Vector3(10.0 * side, 0.0, 22.0)
 	if side != -_facing:
 		return rest
-	var a := deg_to_rad(_sabre_angle)
-	return Vector3(17.0 * side, -4.0 + sin(a) * 11.0, 6.0 + cos(a) * 9.0)
+	return _slash_hand(_action_t / TODO_SLASH_TIME, side, rest)
+
+
+# A vágás szakaszai: nagy kilendítés a fej mögé, egy pillanat megállás,
+# villámgyors suhintás előre-le, kifutás, majd vissza alaphelyzetbe.
+func _slash_hand(t: float, side: float, rest: Vector3) -> Vector3:
+	var back := Vector3(18.0 * side, 10.0, -6.0)
+	var top := Vector3(17.0 * side, 11.0, -6.0)
+	var through := Vector3(17.0 * side, -6.0, 14.0)
+	var low := Vector3(16.0 * side, -10.0, 11.0)
+	if t < 0.3:
+		return rest.lerp(back, ease(t / 0.3, 0.45))
+	if t < 0.42:
+		return back.lerp(top, (t - 0.3) / 0.12)
+	if t < 0.58:
+		# Ívben csap le, nem a vállán keresztül.
+		var f := smoothstep(0.0, 1.0, (t - 0.42) / 0.16)
+		var bow := Vector3(18.0 * side, 13.0, 15.0)
+		return top.lerp(bow, f).lerp(bow.lerp(through, f), f)
+	if t < 0.76:
+		return through.lerp(low, ease((t - 0.58) / 0.18, 0.4))
+	return low.lerp(rest, smoothstep(0.76, 1.0, t))
+
+
+func _slash_angle(t: float, rest: float) -> float:
+	var angle: float
+	if t < 0.3:
+		angle = lerpf(rest, 150.0, ease(t / 0.3, 0.45))
+	elif t < 0.42:
+		angle = lerpf(150.0, 162.0, (t - 0.3) / 0.12)
+	elif t < 0.58:
+		angle = lerpf(162.0, -18.0, smoothstep(0.0, 1.0, (t - 0.42) / 0.16))
+	elif t < 0.76:
+		angle = lerpf(-18.0, -28.0, ease((t - 0.58) / 0.18, 0.4))
+	else:
+		angle = lerpf(-28.0, rest, smoothstep(0.76, 1.0, t))
+	# A vágás íve a célzás magassága felé billen.
+	return angle + rad_to_deg(_elevation()) * sin(PI * clampf(t, 0.0, 1.0))
+
+
+# -1 = teljes kilendítés, 1 = teljes rácsapás, 0 = alaphelyzet.
+func _slash_weight() -> float:
+	if _action != SABRE:
+		return 0.0
+	var t := _action_t / TODO_SLASH_TIME
+	if t < 0.3:
+		return -ease(t / 0.3, 0.45)
+	if t < 0.42:
+		return -1.0
+	if t < 0.58:
+		return lerpf(-1.0, 1.0, smoothstep(0.0, 1.0, (t - 0.42) / 0.16))
+	return 1.0 - smoothstep(0.72, 1.0, t)
+
+
+# A modell egy pontja a 2D-s figurához képest, a csóva rajzolásához.
+func _on_screen(point: Vector3) -> Vector2:
+	var pixel := _camera.unproject_position(_model.to_global(point))
+	return (pixel - Vector2.ONE * _pixels * 0.5) * VIEW / _pixels + Vector2(0, -LOOK_UP)
 
 
 # A célzás szöge a vízszinteshez képest, felfelé pozitív.
@@ -450,15 +518,33 @@ func _draw_trail() -> void:
 			_trail.draw_circle(_aim_preview * i * 17.0, 2.5, Color(1, 1, 1, 0.75 - i * 0.05))
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
-		if t < 0.32 or t > 0.75:
+		if t < 0.45 or t > 0.82:
 			return
-		var alpha := 1.0 - clampf((t - 0.55) / 0.2, 0.0, 1.0)
-		var tip := -PI * 0.6 + PI * 0.95 * clampf((t - 0.3) / 0.3, 0.0, 1.0)
-		for i in 4:
-			var from := maxf(-PI * 0.6, tip - 1.4 + i * 0.3)
-			var color := Color(0.85, 0.93, 1.0, alpha * (0.15 + 0.2 * i))
-			_trail.draw_set_transform(Vector2(6.0 * _facing, 2), -_elevation() * _facing, Vector2(_facing, 1))
-			_trail.draw_arc(Vector2.ZERO, 40.0, from, tip, 24, color, 2.0 + i, true)
+		# Félhold alakú csóva, pontosan a penge útján.
+		var head := minf(t, 0.6)
+		var tail := maxf(0.43, t - 0.2)
+		var alpha := 1.0 - smoothstep(0.62, 0.82, t)
+		var side := -_facing
+		const STEPS := 12
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for i in STEPS + 1:
+			var f := i / float(STEPS)
+			var at := lerpf(tail, head, f)
+			var hand: Vector3 = _torso.transform * _slash_hand(at, side, Vector3.ZERO)
+			var turn := Basis(Vector3.RIGHT, -deg_to_rad(_slash_angle(at, -30.0)))
+			var tip := Vector3(0, BLADE_CURVE, 4.0 + BLADE_LENGTH)
+			outer.append(_on_screen(hand + turn * tip))
+			inner.append(_on_screen(hand + turn * (tip * lerpf(0.95, 0.5, f))))
+		for i in STEPS:
+			var strength := alpha * (i + 1.0) / STEPS
+			_trail.draw_colored_polygon(
+				PackedVector2Array([outer[i], outer[i + 1], inner[i + 1]]),
+				Color(0.8, 0.9, 1.0, 0.55 * strength))
+			_trail.draw_colored_polygon(
+				PackedVector2Array([outer[i], inner[i + 1], inner[i]]),
+				Color(0.8, 0.9, 1.0, 0.55 * strength))
+			_trail.draw_line(outer[i], outer[i + 1], Color(1, 1, 1, strength), 1.5, true)
 
 
 # Magyar szabja: ívelt penge, egyenes keresztvas pengenyelvekkel, markolatkupak.
@@ -481,8 +567,8 @@ func _blade_mesh() -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in STEPS + 1:
 		var f := i / float(STEPS)
-		var middle := Vector3(0, 9.0 * f * f, 4 + 32.0 * f)
-		var across := Vector3(0, 32.0, -18.0 * f).normalized()
+		var middle := Vector3(0, BLADE_CURVE * f * f, 4 + BLADE_LENGTH * f)
+		var across := Vector3(0, BLADE_LENGTH, -2.0 * BLADE_CURVE * f).normalized()
 		var width := 2.1 * sqrt(clampf((1.0 - f) / 0.3, 0.0, 1.0)) + 0.05
 		for corner: Vector3 in [across * width, Vector3(0.75, 0, 0), -across * width, Vector3(-0.75, 0, 0)]:
 			tool.set_normal(corner.normalized())
@@ -530,6 +616,11 @@ func _targets() -> Dictionary:
 			var tucked := Vector3(6.5 * side, -19, 7) if side > 0.0 else Vector3(6.5 * side, -25, -8)
 			foot = Vector3(7.0 * side, -26, 3.0 * side).lerp(tucked, rising)
 			hand = Vector3(22.0 * side, 4.0 if _body.velocity.y < 0.0 else 10.0, 0.0)
+		# Rácsapáskor az elülső lábával előrelép.
+		var strike := maxf(0.0, _slash_weight())
+		if not air and run < 0.3:
+			var ahead := 12.0 if side == -_facing else -11.0
+			foot = foot.lerp(Vector3(8.0 * side, -28.0, ahead), strike)
 		t["foot_" + s] = foot
 		if not air:
 			hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
