@@ -83,3 +83,4 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 - A `TODO_` kezdetű számok (pl. futási sebesség, ugrás, Dash) csak ideiglenes próbaértékek. A végleges játékbeli erősséget még nem döntöttük el, szabadon átírhatók.
 - Valódi Android-eszközön még nem futott.
 - A videófájlok elején lévő szám (01–17) a verziók szerinti sorrend: a nagyobb szám újabb állapotot mutat. A 15–16-os videót utólag vettük fel újra.
+- Az új videók neve a feltöltött tesztvideók mintáját követi, sorban számozva: `lamby_teszt-18.mp4`, `lamby_teszt-19.mp4` stb.
