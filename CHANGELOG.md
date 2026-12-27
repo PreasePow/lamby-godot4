@@ -1,7 +1,12 @@
 # Changelog – próbapálya (`scenes/player_test.tscn`)
 
-Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
-nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
+Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
+állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
+(a 0.23 és a 0.24 közös).
+
+## 0.19 – Új kinézet a rajz alapján
+- Lamby a saját rajz alapján: szemtapasz, egyenes vonal száj, piros sál, fekete-szürke sportos ruha.
+- Még külön elemekből áll; a 0.20 olvasztja egybe.
 
 ## 0.18 – Több FPS-mód
 - FPS-limit: 30, 45, 60, 75, 90, 120 vagy nincs.

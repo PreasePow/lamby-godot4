@@ -10,6 +10,7 @@ const DUST_LIFE := 0.4
 
 var _view: SubViewport
 var _size := 144.0
+var _raise := 0.0
 var _snapshot: Texture2D
 var _ghosts: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
@@ -21,8 +22,9 @@ var _ghost_timer := 0.0
 var _was_dashing := false
 
 
-func setup(view: SubViewport, world_size: float) -> void:
+func setup(view: SubViewport, world_size: float, raise := 0.0) -> void:
 	_view = view
+	_raise = raise
 	_size = world_size
 
 
@@ -93,7 +95,7 @@ func _draw() -> void:
 		for g in _ghosts:
 			var t: float = g.age / GHOST_LIFE
 			var tint := Color(0.85, 0.85, 0.85, 0.28 * (1.0 - t))
-			draw_texture_rect(_snapshot, Rect2(g.at - here - size / 2.0, size), false, tint)
+			draw_texture_rect(_snapshot, Rect2(g.at - here - size / 2.0 - Vector2(0, _raise), size), false, tint)
 	for r in _rings:
 		var t: float = r.age / RING_LIFE
 		draw_set_transform(r.at - here, 0.0, Vector2(0.4, 1.0))

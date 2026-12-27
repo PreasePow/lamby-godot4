@@ -15,20 +15,35 @@ const TODO_SLASH_TIME := 0.38
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
-@export var lean_angle := 0.22
+@export var lean_angle := 0.34
 @export var bob_height := 3.0
 @export var squash_amount := 0.25
 
-var _wool := _material(Color(0.96, 0.94, 0.9))
-var _skin := _material(Color(0.4, 0.31, 0.33))
+var _wool := _material(Color(0.82, 0.8, 0.78))
+var _skin := _material(Color(0.8, 0.73, 0.65))
+var _hair := _material(Color(0.87, 0.82, 0.71), true, 0.35)
+var _ear_inner := _material(Color(0.79, 0.64, 0.4), false)
+var _patch := _material(Color(0.6, 0.61, 0.68), true, 0.45)
+var _strap := _material(Color(0.16, 0.14, 0.15), false)
+var _blood := _material(Color(0.5, 0.04, 0.04), false)
+var _nose := _material(Color(0.1, 0.07, 0.13), false)
+var _blush := _material(Color(0.93, 0.63, 0.6), false)
+var _iris := _material(Color(0.2, 0.12, 0.3), false)
+var _hoof := _material(Color(0.36, 0.26, 0.27))
+var _robe := _material(Color(0.6, 0.05, 0.08))
+var _robe_dark := _material(Color(0.36, 0.02, 0.06))
+var _gold := _material(Color(0.88, 0.68, 0.25), false)
+var _mouth := _material(Color(0.45, 0.14, 0.17), false)
+var _denim := _material(Color(0.14, 0.14, 0.16))
+var _denim_dark := _material(Color(0.42, 0.43, 0.46))
 var _white := _material(Color.WHITE, false)
 var _black := _material(Color(0.05, 0.04, 0.05), false)
-var _pink := _material(Color(0.93, 0.6, 0.63), false)
 
 var _model := Node3D.new()
 var _torso := Node3D.new()
 var _head := Node3D.new()
 var _neck: MeshInstance3D
+var _scarf: Array[MeshInstance3D] = []
 var _limbs := {}
 var _ends := {}
 var _eyes: Array[Node3D] = []
@@ -66,7 +81,7 @@ var _slot := SABRE
 var _action := -1
 var _action_t := 0.0
 var _sabre := Node3D.new()
-var _sabre_angle := 35.0
+var _sabre_angle := -25.0
 var _slashed: Array[RailEnemy] = []
 var _trail := Node2D.new()
 var _sprite := Sprite2D.new()
@@ -163,39 +178,223 @@ func attack(direction := Vector2.ZERO) -> void:
 
 func _build() -> void:
 	_model.add_child(_torso)
-	_ball(_torso, Vector3(0, -5, 0), 12.0, _wool)
+	_ball(_torso, Vector3(0, -7, 0), 10.0, _wool)
 	for i in 8:
 		var a := TAU * i / 8.0
-		_puffs.append(_ball(_torso, Vector3(cos(a) * 8.0, -5 + sin(a) * 7.0, 0), 7.0, _wool))
-		_puffs.append(_ball(_torso, Vector3(cos(a) * 7.0, -5, sin(a) * 8.0), 7.0, _wool))
+		_puffs.append(_ball(_torso, Vector3(cos(a) * 6.2, -7 + sin(a) * 5.0, 0), 5.6, _wool))
+		_puffs.append(_ball(_torso, Vector3(cos(a) * 5.4, -7, sin(a) * 6.2), 5.6, _wool))
 	for puff in _puffs:
 		_puff_home.append(puff.position)
 	_tail = _ball(_torso, Vector3(0, -3, -15), 5.0, _wool)
 
-	_neck = _capsule(3.5, _skin)
+	# Gyapjas gallér a nyak tövében.
+	for i in 9:
+		var a := TAU * i / 9.0
+		_ball(_torso, Vector3(cos(a) * 4.6, 4.0, sin(a) * 4.6 + 1.0), 3.0, _wool)
+	_build_overall()
+	_neck = _capsule(3.6, _skin)
 	_model.add_child(_head)
-	_ball(_head, Vector3.ZERO, 11.5, _skin)
-	for x: float in [-6.0, 0.0, 6.0]:
-		_ball(_head, Vector3(x, 10, 0), 5.5, _wool)
-	for side: float in [-1.0, 1.0]:
-		var ear := Node3D.new()
-		ear.position = Vector3(9.0 * side, 3, -1)
-		_head.add_child(ear)
-		var flap := _ball(ear, Vector3(6.0 * side, -2, 0), 4.0, _skin)
-		flap.scale = Vector3(1.9, 0.8, 0.7)
-		_ears.append(ear)
-		var eye := Node3D.new()
-		eye.position = Vector3(4.2 * side, 1.5, 10.3)
-		_head.add_child(eye)
-		_ball(eye, Vector3.ZERO, 3.0, _white)
-		_ball(eye, Vector3(0, 0, 2.4), 1.5, _black)
-		_eyes.append(eye)
-	_ball(_head, Vector3(0, -4.5, 11), 1.8, _pink)
+	_build_head()
 
 	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
-		_limbs[key] = _capsule(3.0, _skin)
+		# A lábakon bő nadrágszár van.
+		_limbs[key] = _capsule(3.0 if key.begins_with("hand") else 4.4 if key.begins_with("foot") else 3.8, _denim)
 		_ends[key] = _ball(_model, Vector3.ZERO, 4.0, _skin)
+		var end: MeshInstance3D = _ends[key]
+		if key.begins_with("foot"):
+			# Kis pata és gyapjas bokapamacs.
+			_ball(end, Vector3(0, -1.6, 0.8), 3.8, _hoof).scale = Vector3(1.1, 0.75, 1.25)
+			_frustum(end, Vector3(0, 2.8, 0), 4.7, 4.9, 2.4, _denim_dark)
+		else:
+			_ball(end, Vector3(0, 2.4, -0.6), 3.5, _wool).scale = Vector3(1.05, 0.65, 1.05)
 	_build_sabre()
+
+
+# Lamby feje a rajz alapján: kócos világos bunda, jobb szemén tapasz, alóla vércsík,
+# a másik szeme nagy és csillogó, sötét háromszög orr.
+func _build_head() -> void:
+	# Nagy, gömbölyű fej pufók pofival: ettől babásabb.
+	_head.scale = Vector3.ONE * 1.36
+	_ball(_head, Vector3.ZERO, 11.5, _skin)
+	_ball(_head, Vector3(0, -3.6, 3.2), 8.8, _skin)
+	for side: float in [-1.0, 1.0]:
+		_ball(_head, Vector3(5.0 * side, -4.6, 3.6), 6.0, _skin)
+
+	# Puha, kócos üstök: gömbök, a szélén pár kunkori tinccsel.
+	for puff: Array in [[0, 10.5, 3, 4.6], [-4.5, 10, 3.5, 4.0], [4.5, 10, 3.5, 4.0], [-8, 7.5, 1, 3.6],
+			[8, 7.5, 1, 3.6], [-3, 12.5, -1, 4.4], [3, 12.5, -1, 4.2], [-7, 10, -4, 4.2], [7, 10, -4, 4.2],
+			[0, 10, -7, 5.0], [-5, 5, -9, 4.6], [5, 5, -9, 4.6], [0, 0, -10, 4.8]]:
+		_ball(_head, Vector3(puff[0], puff[1], puff[2]), puff[3], _hair)
+	for tuft: Array in [[-10.5, 10.5, 1, 1.0], [-5, 15.5, 0, 0.5], [0.5, 16.8, 1, -0.1], [5.5, 15.5, -1, -0.6],
+			[10.8, 10, 0, -1.1], [-1.5, 13.0, 6.5, 0.7]]:
+		var spike := _cone(_head, Vector3(tuft[0], tuft[1], tuft[2]), 1.6, 4.0, _hair)
+		spike.rotation.z = tuft[3]
+
+	for side: float in [-1.0, 1.0]:
+		var ear := Node3D.new()
+		ear.position = Vector3(10.0 * side, 1.5, -1)
+		_head.add_child(ear)
+		var flap := _ball(ear, Vector3(6.0 * side, -1.5, 0), 4.6, _skin)
+		flap.scale = Vector3(1.75, 1.0, 0.6)
+		var inner := _ball(ear, Vector3(6.4 * side, -1.8, 1.9), 3.2, _ear_inner)
+		inner.scale = Vector3(1.7, 0.85, 0.35)
+		_ears.append(ear)
+
+	# Nagy, csillogó szem hosszú pillákkal; csak ez tud pislogni.
+	var eye := Node3D.new()
+	eye.position = _on_face(4.8, -0.4, 11.2)
+	eye.rotation.y = 0.4
+	_head.add_child(eye)
+	_ball(eye, Vector3.ZERO, 4.4, _black).scale = Vector3(0.98, 1.14, 0.4)
+	_ball(eye, Vector3(0, -1.6, 0.95), 2.9, _iris).scale = Vector3(1.05, 0.8, 0.35)
+	_sparkle(eye, Vector3(-1.3, 1.5, 2.1), 1.8)
+	_sparkle(eye, Vector3(1.6, -1.1, 2.1), 1.1)
+	_ball(eye, Vector3(1.7, 2.2, 1.8), 0.75, _white)
+	_ball(eye, Vector3(-1.5, -2.2, 1.6), 0.45, _white)
+	_segment(eye, Vector3(-3.6, 2.7, 1.0), Vector3(0.0, 4.3, 1.4), 0.65, _black)
+	_segment(eye, Vector3(0.0, 4.3, 1.4), Vector3(3.7, 2.9, 0.8), 0.65, _black)
+	for lash: Array in [[2.2, 3.7, 3.6, 5.4], [3.4, 3.0, 5.4, 4.1]]:
+		_segment(eye, Vector3(lash[0], lash[1], 1.1), Vector3(lash[2], lash[3], 0.6), 0.4, _black)
+	_eyes.append(eye)
+	_segment(_head, _on_face(2.8, 7.4, 11.9), _on_face(6.4, 6.2, 11.9), 0.38, _black)
+
+	# Pirospozsgás arc.
+	for side: float in [-1.0, 1.0]:
+		var cheek := _ball(_head, _front(8.4 * side if side < 0.0 else 7.4, -6.4, 0.0), 1.9 if side < 0.0 else 2.1, _blush)
+		cheek.scale = Vector3(1.3, 0.75, 0.35)
+		cheek.rotation.y = 0.65 * side
+
+	_build_patch()
+
+	# Könnycseppszerű vércsíkok a tapasz alól.
+	for drip: Array in [[-6.4, 1.8], [-5.0, 4.2], [-3.6, 2.2]]:
+		var x: float = drip[0]
+		var length: float = drip[1]
+		var previous := _front(x, -2.0, 0.35)
+		for i in range(1, 5):
+			var point := _front(x - 0.2 * i * length / 5.0, -2.0 - length * i / 4.0, 0.35)
+			_segment(_head, previous, point, 0.42, _blood)
+			previous = point
+		_ball(_head, previous, 0.75, _blood)
+
+	# A száj sima, egyenes csík.
+	_segment(_head, _front(-1.4, -6.7, 0.25), _front(0.2, -6.7, 0.25), 0.34, _black)
+	_segment(_head, _front(0.2, -6.7, 0.25), _front(1.8, -6.7, 0.25), 0.34, _black)
+
+	# Apró orr.
+	var nose := _ball(_head, _front(0.2, -3.4, 0.3), 1.5, _nose)
+	nose.scale = Vector3(1.1, 0.75, 0.6)
+
+
+# Laza melegítő: fekete felső és nadrág, szürke derékrész, cipzár és oldalcsíkok.
+func _build_overall() -> void:
+	# A testgyapjút a ruha takarja, csak a gallér és a farok látszik ki.
+	_torso.get_child(0).visible = false
+	for puff in _puffs:
+		puff.visible = false
+	_frustum(_torso, Vector3(0, -3.5, 0), 7.8, 11.8, 11.0, _denim)
+	_frustum(_torso, Vector3(0, -13.0, 0), 11.8, 10.4, 8.0, _denim)
+	_frustum(_torso, Vector3(0, -9.6, 0), 12.0, 12.0, 2.6, _denim_dark)
+	_segment(_torso, Vector3(0, 0.0, 9.6), Vector3(0, -7.6, 11.8), 0.45, _denim_dark)
+	for side: float in [-1.0, 1.0]:
+		_segment(_torso, Vector3(8.4 * side, -0.5, 1.0), Vector3(11.9 * side, -8.0, 1.0), 0.9, _denim_dark)
+	_frustum(_torso, Vector3(0, 1.8, 1.0), 7.6, 10.2, 4.6, _robe)
+	for i in 12:
+		_scarf.append(_capsule(3.2 if i % 6 < 4 else 2.6, _robe))
+
+
+func _frustum(parent: Node3D, at: Vector3, top: float, bottom: float, height: float, mat: Material) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top
+	mesh.bottom_radius = bottom
+	mesh.height = height
+	return _mesh_node(parent, mesh, at, mat)
+
+
+# Lekerekített tapasz varrással és pántokkal.
+func _build_patch() -> void:
+	var patch := Node3D.new()
+	patch.position = _on_face(-5.0, 1.0, 12.1)
+	patch.rotation = Vector3(-0.05, -0.42, 0.05)
+	_head.add_child(patch)
+	_box(patch, Vector3.ZERO, Vector3(5.4, 6.0, 1.2), _patch)
+	_box(patch, Vector3.ZERO, Vector3(7.6, 3.8, 1.2), _patch)
+	for x: float in [-2.7, 2.7]:
+		for y: float in [-1.9, 1.9]:
+			var corner := _cylinder(patch, Vector3(x, y, 0), 1.1, 1.2, _patch)
+			corner.rotation.x = PI / 2.0
+	for x: float in [-1.8, 0.0, 1.8]:
+		_box(patch, Vector3(x, 2.0, 0.75), Vector3(0.9, 0.3, 0.2), _strap)
+		_box(patch, Vector3(x, -2.0, 0.75), Vector3(0.9, 0.3, 0.2), _strap)
+	_strap_line(Vector3(-4.8, 3.8, 12.0), Vector3(6.0, 10.5, 5.0), _strap)
+	_strap_line(Vector3(6.0, 10.5, 5.0), Vector3(9.0, 8.0, -6.0), _strap)
+	_strap_line(Vector3(-8.2, 2.6, 8.8), Vector3(-9.0, 4.0, -7.0), _patch)
+	_strap_line(Vector3(-2.2, -1.6, 12.0), Vector3(10.5, -5.0, 2.0), _patch)
+
+
+func _cylinder(parent: Node3D, at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	return _mesh_node(parent, mesh, at, mat)
+
+
+# Az arc legelső pontja az adott helyen (fej, pofa és pufók orcák együtt).
+func _front(x: float, y: float, lift := 0.15) -> Vector3:
+	var z := 0.0
+	for ball: Array in [[Vector3.ZERO, 11.5], [Vector3(0, -3.6, 3.2), 8.8],
+			[Vector3(5.0, -4.6, 3.6), 6.0], [Vector3(-5.0, -4.6, 3.6), 6.0]]:
+		var center: Vector3 = ball[0]
+		var square: float = ball[1] * ball[1] - (x - center.x) ** 2 - (y - center.y) ** 2
+		if square > 0.0:
+			z = maxf(z, center.z + sqrt(square))
+	return Vector3(x, y, z + lift)
+
+
+# A megadott irányba eső pont a fej felszínén.
+func _on_face(x: float, y: float, radius: float) -> Vector3:
+	var z := sqrt(maxf(1.0, radius * radius - x * x - y * y))
+	return Vector3(x, y, z)
+
+
+func _strap_line(from: Vector3, to: Vector3, mat: Material) -> void:
+	var previous := from.normalized() * 12.0
+	for i in range(1, 9):
+		var point := from.normalized().slerp(to.normalized(), i / 8.0) * 12.0
+		_segment(_head, previous, point, 0.55, mat)
+		previous = point
+
+
+func _segment(parent: Node3D, from: Vector3, to: Vector3, radius: float, mat: Material) -> void:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = from.distance_to(to) + 2.0 * radius
+	var node := _mesh_node(parent, mesh, (from + to) * 0.5, mat)
+	node.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
+
+
+func _sparkle(parent: Node3D, at: Vector3, size: float) -> void:
+	_box(parent, at, Vector3(size * 0.35, size * 2.0, 0.3), _white)
+	_box(parent, at, Vector3(size * 2.0, size * 0.35, 0.3), _white)
+	_box(parent, at, Vector3(size * 0.7, size * 0.7, 0.3), _white).rotation.z = PI / 4.0
+
+
+func _cone(parent: Node3D, at: Vector3, radius: float, height: float, mat: Material) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = radius
+	mesh.height = height
+	return _mesh_node(parent, mesh, at, mat)
+
+
+func _mesh_node(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = at
+	parent.add_child(node)
+	return node
 
 
 func _physics_process(delta: float) -> void:
@@ -313,16 +512,16 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 
 
 func _advance_action(delta: float) -> void:
-	var goal := 55.0 if _combat > 0.0 else 35.0
+	var goal := 20.0 if _combat > 0.0 else -25.0
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
 		# Lendítés hátra, gyors vágás le, majd vissza.
 		if t < 0.3:
-			goal = lerpf(55.0, 140.0, t / 0.3)
+			goal = lerpf(20.0, 140.0, t / 0.3)
 		elif t < 0.6:
 			goal = lerpf(140.0, -60.0, (t - 0.3) / 0.3)
 		else:
-			goal = lerpf(-60.0, 55.0, (t - 0.6) / 0.4)
+			goal = lerpf(-60.0, 20.0, (t - 0.6) / 0.4)
 		# A vágás íve a célzás magassága felé billen.
 		_sabre_angle = goal + rad_to_deg(_elevation()) * sin(PI * clampf(t, 0.0, 1.0))
 		if t >= 0.3 and t <= 0.65:
@@ -418,13 +617,13 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> MeshInst
 func _targets() -> Dictionary:
 	var run := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
 	var air := not _body.is_on_floor()
-	var t := {"head": _torso.transform * Vector3(0, 19, 4)}
+	var t := {"head": _torso.transform * Vector3(0, 21, 4)}
 	for side: float in [-1.0, 1.0]:
 		var s := "l" if side < 0.0 else "r"
 		var step := _phase + (0.0 if side < 0.0 else PI)
 		var swing := sin(step) * run
-		var foot := Vector3(6.0 * side, -28.0 + 9.0 * maxf(0.0, cos(step)) * run, 12.0 * swing)
-		var hand := Vector3(19.0 * side, -12.0, -10.0 * swing)
+		var foot := Vector3(6.0 * side, -28.0 + 11.0 * maxf(0.0, cos(step)) * run, 15.0 * swing)
+		var hand := Vector3(19.0 * side, -12.0 + 4.0 * run, -15.0 * swing)
 		if _combat > 0.0 and run < 0.05:
 			# Harcállás: terpesz, egyik láb elöl, a szabad kéz védésben.
 			foot = Vector3(9.0 * side, -28.0, -7.0 * side * _facing)
@@ -463,6 +662,8 @@ func _pose() -> void:
 	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME
 	_model.position.y = move_toward(_model.position.y, 7.0 if lifting else 0.0, 0.6)
 
+	_pose_scarf()
+
 	var grip := "hand_l" if _facing > 0.0 else "hand_r"
 	_sabre.position = _pos[grip]
 	_sabre.rotation.x = -deg_to_rad(_sabre_angle)
@@ -471,8 +672,28 @@ func _pose() -> void:
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var twitch := sin(_twitch * 18.0) * _twitch * 0.5 if i == _twitch_ear else 0.0
-		_ears[i].rotation.z = (flop + twitch) * side
-		_eyes[i].scale.y = 0.15 if _blink_timer <= 0.0 else 1.0
+		var rush := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
+		_ears[i].rotation.z = (flop + twitch - 0.18 + 0.22 * rush) * side
+		_ears[i].rotation.y = 0.65 * rush * side
+	for eye in _eyes:
+		eye.scale.y = 0.15 if _blink_timer <= 0.0 else 1.0
+
+
+# Két sálvég: állva lelóg, futás és ugrás közben hátrafelé lobog.
+func _pose_scarf() -> void:
+	var speed := clampf(_body.velocity.length() / 260.0, 0.0, 1.0)
+	for tail in 2:
+		var previous: Vector3 = _torso.transform * Vector3(-6.0 + 3.0 * tail, 2.0, -7.0)
+		for i in range(1, 7):
+			var wave := sin(_time * (5.0 + 8.0 * speed) - i * 0.9 + tail * 1.8) * (0.3 + 0.35 * i * speed)
+			var step := Vector3(
+				lerpf(-3.0, -1.6, speed) + 1.1 * tail,
+				lerpf(-2.6, 0.7 - 1.6 * tail, speed) + wave,
+				lerpf(-1.6, -5.2, speed)
+			)
+			var point := previous + step
+			_between(_scarf[tail * 6 + i - 1], previous, point)
+			previous = point
 
 
 func _between(limb: MeshInstance3D, from: Vector3, to: Vector3) -> void:
@@ -514,7 +735,7 @@ func _material(color: Color, outline := true, width := 1.1) -> StandardMaterial3
 	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	if outline:
 		var line := StandardMaterial3D.new()
-		line.albedo_color = Color(0.17, 0.13, 0.15)
+		line.albedo_color = Color(0.3, 0.2, 0.2)
 		line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		line.cull_mode = BaseMaterial3D.CULL_FRONT
 		line.grow = true
