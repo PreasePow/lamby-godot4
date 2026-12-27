@@ -12,6 +12,7 @@
   kb. háromszor annyi (kb. 150 találat; ez még változik attól függően, milyen
   hosszú legyen egy harc, és ki kell tapasztalni, mennyit sebezzen).
 - A nyílvesszők a különböző ellenfeleken máshogy hatnak majd.
+- Egy bizonyos ellenféltípuson akár kétszeres sebzést is el lehet érni vele.
 - Egy kb. 30 másodperces mini-boss harc **túl rövid** lenne; a tűzgyorsaságot
   és a sebzést ennek megfelelően kell beállítani.
 
