@@ -24,9 +24,6 @@ var _was_dashing := false
 func setup(view: SubViewport, sprite_scale: float) -> void:
 	_view = view
 	_scale = sprite_scale
-	var add := CanvasItemMaterial.new()
-	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = add
 
 
 func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> void:
@@ -67,6 +64,8 @@ func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> vo
 func _capture() -> void:
 	var image := _view.get_texture().get_image()
 	if image != null and not image.is_empty():
+		# Szürkeárnyalatos másolat, hogy az utóképeknek ne legyen színe.
+		image.convert(Image.FORMAT_LA8)
 		_snapshot = ImageTexture.create_from_image(image)
 
 
@@ -81,8 +80,8 @@ func _draw() -> void:
 	if _streak_life > 0.0:
 		var from := _streak_from - here
 		var to := _streak_to - here
-		for layer: Array in [[20.0, Color(0.35, 0.2, 1.0, 0.35)], [9.0, Color(0.2, 0.75, 1.0, 0.6)],
-				[2.5, Color(1.0, 1.0, 1.0, 0.9)]]:
+		for layer: Array in [[16.0, Color(0.7, 0.7, 0.7, 0.1)], [7.0, Color(0.75, 0.75, 0.75, 0.16)],
+				[2.0, Color(0.85, 0.85, 0.85, 0.28)]]:
 			var color: Color = layer[1]
 			var half: float = layer[0] * _streak_life
 			if from.distance_to(to) > 2.0 and half > 0.3:
@@ -93,19 +92,18 @@ func _draw() -> void:
 		var size := _snapshot.get_size() * _scale
 		for g in _ghosts:
 			var t: float = g.age / GHOST_LIFE
-			var tint := Color(0.2, 0.9, 1.0).lerp(Color(0.7, 0.2, 1.0), t)
-			tint.a = 0.75 * (1.0 - t)
+			var tint := Color(0.85, 0.85, 0.85, 0.28 * (1.0 - t))
 			draw_texture_rect(_snapshot, Rect2(g.at - here - size / 2.0, size), false, tint)
 	for r in _rings:
 		var t: float = r.age / RING_LIFE
 		draw_set_transform(r.at - here, 0.0, Vector2(0.4, 1.0))
-		draw_arc(Vector2.ZERO, 14.0 + 46.0 * t, 0.0, TAU, 40, Color(0.6, 0.85, 1.0, 1.0 - t), 7.0 * (1.0 - t), true)
+		draw_arc(Vector2.ZERO, 14.0 + 46.0 * t, 0.0, TAU, 40, Color(0.75, 0.75, 0.75, 0.4 * (1.0 - t)), 5.0 * (1.0 - t), true)
 		draw_set_transform(Vector2.ZERO)
 		if r.age < 0.1:
 			for i in 8:
 				var ray := Vector2.from_angle(TAU * i / 8.0 + 0.4)
 				draw_line(r.at - here + ray * 16.0, r.at - here + ray * (30.0 + 90.0 * r.age / 0.1),
-					Color(1, 1, 1, 0.9 - r.age * 8.0), 2.0, true)
+					Color(0.8, 0.8, 0.8, 0.4 - r.age * 3.5), 2.0, true)
 	for d in _dust:
 		var t: float = d.age / DUST_LIFE
-		draw_circle(d.at - here, 3.0 + 5.0 * t, Color(0.45, 0.45, 0.55, 0.6 * (1.0 - t)))
+		draw_circle(d.at - here, 3.0 + 5.0 * t, Color(0.55, 0.55, 0.55, 0.4 * (1.0 - t)))
