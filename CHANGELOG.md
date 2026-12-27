@@ -3,6 +3,10 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.16 – Beállítások
+- Beállítás gomb felül középen: hangerő, a figura grafikai minősége, FPS-limit. Nyitva a játék megáll, a választás megmarad.
+- [Képernyőkép](docs/media/beallitasok_v0.16.png)
+
 ## 0.15 – Csillag nélkül
 - Kikerült az induláskori csillag alakú villanás.
 - [Videó](docs/media/17_v0.15_dash_vegso.mp4) (a végén lassítva)

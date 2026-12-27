@@ -9,7 +9,7 @@ const RING_LIFE := 0.28
 const DUST_LIFE := 0.4
 
 var _view: SubViewport
-var _scale := 1.0
+var _size := 144.0
 var _snapshot: Texture2D
 var _ghosts: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
@@ -21,9 +21,9 @@ var _ghost_timer := 0.0
 var _was_dashing := false
 
 
-func setup(view: SubViewport, sprite_scale: float) -> void:
+func setup(view: SubViewport, world_size: float) -> void:
 	_view = view
-	_scale = sprite_scale
+	_size = world_size
 
 
 func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> void:
@@ -89,7 +89,7 @@ func _draw() -> void:
 					PackedColorArray([Color(color, 0.0), Color(color, color.a * _streak_life),
 						Color(color, color.a * _streak_life)]))
 	if _snapshot != null:
-		var size := _snapshot.get_size() * _scale
+		var size := Vector2(_size, _size)
 		for g in _ghosts:
 			var t: float = g.age / GHOST_LIFE
 			var tint := Color(0.85, 0.85, 0.85, 0.28 * (1.0 - t))

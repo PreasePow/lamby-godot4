@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/aim_stick.gd" id="2_stick"]
+[ext_resource type="Script" path="res://ui/settings_menu.gd" id="3_settings"]
 
 [sub_resource type="StyleBoxFlat" id="round_normal"]
 bg_color = Color(0.1, 0.1, 0.1, 0.6)
@@ -193,6 +194,27 @@ offset_bottom = 96.0
 action_mode = 0
 text = "SZABLYA"
 tooltip_text = "Fegyverváltás"
+
+[node name="TopCenter" type="Control" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 16.0
+offset_right = 90.0
+offset_bottom = 88.0
+mouse_filter = 2
+
+[node name="SettingsButton" type="Button" parent="TopCenter"]
+unique_name_in_owner = true
+offset_right = 180.0
+offset_bottom = 72.0
+focus_mode = 0
+text = "BEÁLLÍTÁS"
+
+[node name="SettingsMenu" type="Control" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_settings")
 
 [node name="DebugMarker" type="Label" parent="."]
 visible = false

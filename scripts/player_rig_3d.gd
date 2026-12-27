@@ -70,13 +70,16 @@ var _sabre_angle := 35.0
 var _slashed: Array[RailEnemy] = []
 var _trail := Node2D.new()
 var _sprite := Sprite2D.new()
+var _view := SubViewport.new()
+var _pixels := PIXELS
 var _dash_fx := DashFx.new()
 
 @onready var _body: CharacterBody2D = get_parent()
 
 
 func _ready() -> void:
-	var view := SubViewport.new()
+	add_to_group("graphics")
+	var view := _view
 	view.size = Vector2i(PIXELS, PIXELS)
 	view.transparent_bg = true
 	view.own_world_3d = true
@@ -106,7 +109,7 @@ func _ready() -> void:
 	_build()
 
 	# A sprite elé kerül a fában, így mögötte rajzolódik ki.
-	_dash_fx.setup(view, VIEW / PIXELS)
+	_dash_fx.setup(view, VIEW)
 	add_child(_dash_fx)
 	_sprite.texture = view.get_texture()
 	_sprite.scale = Vector2.ONE * VIEW / PIXELS
@@ -119,6 +122,14 @@ func _ready() -> void:
 	for key: String in targets:
 		_pos[key] = targets[key]
 		_vel[key] = Vector3.ZERO
+
+
+## 0 = alacsony, 1 = közepes, 2 = magas. Csak a figura renderelését érinti.
+func set_quality(level: int) -> void:
+	_pixels = [288, 432, PIXELS][level]
+	_view.size = Vector2i(_pixels, _pixels)
+	_view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
+	_sprite.scale = Vector2.ONE * VIEW / _pixels
 
 
 func select_slot(slot_index: int) -> void:
@@ -257,7 +268,7 @@ func _animate_dash(delta: float) -> void:
 	_dash_fx.update(dashing, signf(player.velocity.x), player.is_on_floor(), delta)
 	# Megnyúlik Dash közben, utána rugalmasan visszaáll.
 	var stretch := Vector2(1.35, 0.78) if dashing else Vector2.ONE
-	_sprite.scale = _sprite.scale.lerp(stretch * VIEW / PIXELS, minf(1.0, delta * 22.0))
+	_sprite.scale = _sprite.scale.lerp(stretch * VIEW / _pixels, minf(1.0, delta * 22.0))
 
 
 func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:

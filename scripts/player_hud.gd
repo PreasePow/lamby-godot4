@@ -19,7 +19,7 @@ const MAX_DP_PER_UNIT: float = 0.8
 # Keeps the zones from colliding on very small or misreported screens.
 const MAX_ZONE_SCALE: float = 1.25
 
-@onready var _zones: Array[Control] = [$TopLeft, $TopRight, $BottomLeft, $BottomRight]
+@onready var _zones: Array[Control] = [$TopLeft, $TopRight, $BottomLeft, $BottomRight, $TopCenter]
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _resource_bar: ProgressBar = %ResourceBar
 @onready var _heal_button: Button = %HealButton
@@ -60,6 +60,9 @@ func _ready() -> void:
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
 	_shield_indicator.hide()
 	_shield_label.hide()
+	%SettingsButton.pressed.connect(%SettingsMenu.open)
+	# A menü a többi vezérlő fölött legyen.
+	move_child(%SettingsMenu, -1)
 
 
 func _notification(what: int) -> void:
@@ -121,8 +124,9 @@ func _apply_safe_layout(window_rect: Rect2, safe_rect: Rect2, dpi: int) -> void:
 	for i in _zones.size():
 		var zone := _zones[i]
 		var zone_size := zone.size
+		# A középre horgonyzott zóna a biztonságos terület közepére kerül.
 		var shift := Vector2(
-			inset_start.x if zone.anchor_left == 0.0 else -inset_end.x,
+			lerpf(inset_start.x, -inset_end.x, zone.anchor_left),
 			inset_start.y if zone.anchor_top == 0.0 else -inset_end.y
 		)
 		var start := _zone_base_positions[i] + shift
