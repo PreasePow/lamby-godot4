@@ -2,6 +2,12 @@
 
 > Fontos: Ez NEM egy kész vagy végleges játék leírása, hanem egy élő, bővíthető koncepciós váz a 2026-12-24-es indulási állapothoz. A mechanikák, számok, elnevezések és a történeti keret bármikor változhatnak.
 
+## Legfrissebb (2026-12-27)
+Elkészült egy játszható próbapálya (`scenes/player_test.tscn`): mozgás, 3D-s Lamby,
+szablya, mágia, mozgó próbacélpontok és célzó joystick. A HUD elrendezése
+megváltozott, a két váltóslot helyett egy fegyverváltó gomb van. Az alábbi, korábbi
+HUD-leírás ahol eltér, elavult. Részletek: `docs/DOKUMENTACIO.md`, `CHANGELOG.md`.
+
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.
 - Irányítás: Bal oldalon bal/jobb nyilak duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, Támadás és 2 váltóslot (fegyver/varázslat) közös animációs vázon.

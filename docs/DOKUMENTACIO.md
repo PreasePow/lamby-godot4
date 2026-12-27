@@ -1,0 +1,46 @@
+# Próbapálya – dokumentáció
+
+Állapot: 2026-12-27. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
+
+## Futtatás
+Godot 4.8-ban nyisd meg a `scenes/player_test.tscn` jelenetet, és nyomj **F6**-ot.
+A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
+
+## Irányítás
+| Elem | Mit csinál |
+| --- | --- |
+| LEFT / RIGHT (kerek gombok) | mozgás |
+| JUMP | ugrás (coyote time és pufferelés) |
+| ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába |
+| SZABLYA / MÁGIA | fegyverváltás |
+| HEAL | a próbapályán nincs bekötve |
+
+## Fájlok
+| Fájl | Szerep |
+| --- | --- |
+| `scripts/player_controller.gd` | mozgás és ugrás (`PlayerController`) |
+| `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
+| `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
+| `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
+| `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
+| `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
+| `scenes/player_test.tscn` | próbapálya |
+| `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
+
+## HUD-jelek
+`move_left_changed(pressed)`, `move_right_changed(pressed)`, `jump_requested`,
+`aim_changed(direction)`, `attack_requested(direction)`, `slot_selected(index)`
+(0 = szablya, 1 = mágia), `heal_requested`. A nulla irány azt jelenti: amerre a figura néz.
+
+## Hangolható értékek
+A `TODO_` nevűek helyőrzők, nem balanszdöntések.
+- Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
+- Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
+- Varázslat: `HOMING` (0.18), `CHARGE_TIME` (0.7 s), `FLY_TIME`, `BLAST_RADIUS`.
+- Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
+
+## Ismert hiányok
+- Valódi Android-eszközön nem futott; a 3D nézet és a fényhatások teljesítménye ismeretlen.
+- A támadások csak a próbacélpontokra hatnak; nincs sebzésrendszer, játékos HP, várakozási idő.
+- A duplakoppos Dash nincs megvalósítva.
+- A magas HUD-gombok kisebb vagy eltérő arányú kijelzőn nincsenek ellenőrizve.
