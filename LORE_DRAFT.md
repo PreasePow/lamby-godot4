@@ -33,18 +33,18 @@ koncepciós váz: bármelyik sora átírható, ahogy új ötlet lobban fel a par
 
 ## Kuprit — fő motívum
 
-**Mi ez?** Egyszerre történeti jelkép és erőforrás Lamby körül. A HUD bal felső
-sávja ezt a nevet viseli.
+**Mi ez?** Faragott kristályflaska, benne Lamby vére. Ha a `3/3` életereje
+túlcsordul, a vére mágiával beleömlik.
 
-**Honnan a neve?** A kuprit valódi réz-oxid ásvány (Cu₂O), mélyvörös, néha szinte
-vérvörös. A neve a latin *cuprum* (réz) szóból jön.
+**Hol látszik?** Lamby övén, fénylő vöröses kristályflaskaként. A HUD jobb felső
+körében, a 3-as számnál is megjelenik, folyamatosan animált rajzként.
 
-**Hangulat:** kimerült isten, törékeny áldozat, nehéz erőforrás. Nem sima
-fantasy-mana.
+**Töltés:** harcon kívül 40 másodpercenként +1 felhasználható gyógyítás, harcban
+80 másodpercenként. Ez nem megy egyből az életcsíkba. Ha mind a három feltöltött,
+pajzsot ad.
 
-**Kinézet (vázlat):** szögletes, törékeny, sötétvörös sziluett, például batyu vagy
-kristály az Életputtonynál; harcban halvány ásványfény Lamby körül.
+**Az isten:** egy kimerült isten a Kuprittal táplálkozhat, hogy ne haljon meg,
+Lamby pedig cserébe plusz képességet kap.
 
-**Még nincs eldöntve:** hogy pontosan mi (kristálymag a puttonyban vagy
-megszilárdult isteni vér/érc), és hogyan kapcsolódik a pajzshoz és a második
-esélyhez.
+**Még nincs eldöntve:** a pajzs erőssége és időtartama, és hogy egy gyógyítás
+mennyit tölt vissza.
