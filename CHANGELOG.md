@@ -4,6 +4,14 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.24 – Igazi futás
+- Repülő fázis, hosszabb lépés, rugózás, pumpáló kar. A lépés a megtett úthoz igazodik.
+- [Videó](docs/media/lamby_teszt-20.mp4)
+
+## 0.23 – Egyenes fej, térd és könyök
+- Futás közben a fej nem bukik előre.
+- A lábak térdben, a karok könyökben hajlanak.
+
 ## 0.22 – Breaktánc (vicc)
 - Saját koreográfia és zene. Csak videó, a játékban nincs benne.
 - [Videó](docs/media/lamby_teszt-19.mp4)

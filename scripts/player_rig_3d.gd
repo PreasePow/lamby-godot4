@@ -15,8 +15,8 @@ const TODO_SLASH_TIME := 0.38
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
-@export var lean_angle := 0.34
-@export var bob_height := 3.0
+@export var lean_angle := 0.2
+@export var bob_height := 8.0
 @export var squash_amount := 0.25
 
 const PAINT := preload("res://shaders/lamby.gdshader")
@@ -28,7 +28,16 @@ const FOOT_MESH := preload("res://assets/lamby/foot.res")
 const HAND_MESH := preload("res://assets/lamby/hand.res")
 const TAIL_MESH := preload("res://assets/lamby/tail.res")
 # A festő shader "part" értékei.
-enum Paint { HEAD, TORSO, FOOT, HAND, PLAIN, LEG }
+enum Paint { HEAD, TORSO, FOOT, HAND, PLAIN, LEG, ARM }
+# A comb és a lábszár, illetve a felkar és az alkar hossza.
+const LEG_BONE := 9.5
+const ARM_BONE := 8.4
+# Ennyivel áll magasabban a test, hogy a lábnak legyen helye behajlani.
+const STAND := 4.5
+# Futáskor egy láb a lépés ekkora részében van a talajon; a két láb között repül.
+const STANCE := 0.24
+# A kamera ennyivel néz feljebb, hogy a feje ugrálás közben se vágódjon le.
+const LOOK_UP := 14.0
 
 const SKIN := Color(0.82, 0.745, 0.665)
 const CLOTH := Color(0.15, 0.15, 0.17)
@@ -102,7 +111,7 @@ func _ready() -> void:
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = VIEW
-	camera.position = Vector3(0, 0, 200)
+	camera.position = Vector3(0, LOOK_UP, 200)
 	view.add_child(camera)
 
 	var sun := DirectionalLight3D.new()
@@ -121,10 +130,11 @@ func _ready() -> void:
 	_build()
 
 	# A sprite elé kerül a fában, így mögötte rajzolódik ki.
-	_dash_fx.setup(view, VIEW)
+	_dash_fx.setup(view, VIEW, LOOK_UP)
 	add_child(_dash_fx)
 	_sprite.texture = view.get_texture()
 	_sprite.scale = Vector2.ONE * VIEW / PIXELS
+	_sprite.offset.y = -LOOK_UP * PIXELS / VIEW
 	add_child(_sprite)
 
 	add_child(_trail)
@@ -142,6 +152,7 @@ func set_quality(level: int) -> void:
 	_view.size = Vector2i(_pixels, _pixels)
 	_view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
 	_sprite.scale = Vector2.ONE * VIEW / _pixels
+	_sprite.offset.y = -LOOK_UP * _pixels / VIEW
 
 
 func select_slot(slot_index: int) -> void:
@@ -194,10 +205,10 @@ func _build() -> void:
 	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
 		var side := -1.0 if key.ends_with("l") else 1.0
 		if key.begins_with("foot"):
-			_limbs[key] = _capsule(4.2, _paint(Paint.PLAIN, CLOTH))
+			_limbs[key] = _limb(Vector2(4.6, 4.0), _paint(Paint.LEG, CLOTH, side))
 			_ends[key] = _mesh_node(_model, FOOT_MESH, Vector3.ZERO, _paint(Paint.FOOT, CLOTH, side))
 		else:
-			_limbs[key] = _capsule(3.6, _paint(Paint.PLAIN, CLOTH))
+			_limbs[key] = _limb(Vector2(3.8, 3.5), _paint(Paint.ARM, CLOTH))
 			_ends[key] = _mesh_node(_model, HAND_MESH, Vector3.ZERO, _paint(Paint.HAND))
 	_build_sabre()
 
@@ -219,8 +230,9 @@ func _physics_process(delta: float) -> void:
 	var on_floor := _body.is_on_floor()
 	if _action == -1 and absf(velocity.x) > 5.0:
 		_facing = signf(velocity.x)
+	# A lépés hossza a megtett úthoz igazodik, ezért a pata nem csúszkál a talajon.
 	if on_floor:
-		_phase = fmod(_phase + absf(velocity.x) * delta * 0.07, TAU)
+		_phase = fmod(_phase + absf(velocity.x) * delta * 0.052, TAU)
 
 	if on_floor and not _was_on_floor:
 		_squash_vel += squash_amount * 14.0 * clampf(_prev_velocity.y / 520.0, 0.3, 1.0)
@@ -233,14 +245,21 @@ func _physics_process(delta: float) -> void:
 	_live(velocity, on_floor, delta)
 
 	# Ha egy ideje áll, kicsit a néző felé fordul.
-	var turn := turn_angle - 22.0 * smoothstep(1.0, 2.5, _idle)
+	var turn := turn_angle - 22.0 * smoothstep(1.0, 2.5, _idle) + 10.0 * clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
 	_model.rotation.y = rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
 
 	var run := clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
 	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired)
-	_torso.position.y = absf(sin(_phase)) * bob_height * run if on_floor else 0.0
+	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
+	_torso.position.y = STAND - _squash * 16.0
+	var twist := 0.0
+	if on_floor:
+		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
+		_torso.position.y += (bounce - 0.4) * bob_height * run
+		twist = -0.22 * cos(_phase) * run
+	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
 	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0), 1.0 - exp(-10.0 * delta))
 	# Belégzéskor a mellkas előre és felfelé tágul.
 	var wide := 1.0 + _squash
@@ -261,13 +280,17 @@ func _physics_process(delta: float) -> void:
 	for key: String in targets:
 		var target: Vector3 = targets[key]
 		var v: Vector3 = _vel[key] - kick
-		# Akció közben a kéz feszesebben követi a célt.
-		var stiff := 900.0 if _action != -1 and key.begins_with("hand") else 260.0
+		# Akció közben a kéz, futáskor a fej és a kéz is feszesebben követi a célt.
+		var stiff := 900.0 if _action != -1 and key.begins_with("hand") else lerpf(260.0, 800.0, run)
+		if key.begins_with("foot") and on_floor:
+			var step: Vector3 = _pos[key].lerp(target, 1.0 - exp(-40.0 * delta))
+			_vel[key] = ((step - _pos[key]) / delta).limit_length(200.0)
+			_pos[key] = step
+			continue
+		# Futáskor a fej nem válik el a rugózó testtől, így nem nyúlik meg a nyaka.
+		var slack := lerpf(10.0, 1.5, run) if key == "head" else 10.0
 		v += ((target - _pos[key]) * stiff - v * sqrt(stiff) * 1.2) * delta
-		var p: Vector3 = target + (_pos[key] + v * delta - target).limit_length(10.0)
-		if key.begins_with("foot") and on_floor and p.y < -28.0:
-			p.y = -28.0
-			v.y = maxf(v.y, 0.0)
+		var p: Vector3 = target + (_pos[key] + v * delta - target).limit_length(slack)
 		_pos[key] = p
 		_vel[key] = v
 	_swing_ears(velocity, delta)
@@ -485,19 +508,28 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> MeshInst
 func _targets() -> Dictionary:
 	var run := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
 	var air := not _body.is_on_floor()
-	var t := {"head": _torso.transform * Vector3(0, 21, 4)}
+	# A fej a test fölött marad, a dőlést csak kicsit követi.
+	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
+	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y, 1.8)}
 	for side: float in [-1.0, 1.0]:
 		var s := "l" if side < 0.0 else "r"
 		var step := _phase + (0.0 if side < 0.0 else PI)
-		var swing := sin(step) * run
-		var foot := Vector3(6.0 * side, -28.0 + 11.0 * maxf(0.0, cos(step)) * run, 15.0 * swing)
-		var hand := Vector3(19.0 * side, -12.0 + 4.0 * run, -15.0 * swing)
+		var foot := Vector3(6.0 * side, -28, 0) + _stride(step) * run
+		# Behajlított könyökkel pumpál, mindig az ellenkező lábával együtt.
+		var pump := Vector3(16.5 * side, -8, -11).lerp(Vector3(13.0 * side, 1, 14), 0.5 - 0.5 * cos(step))
+		if _slot == SABRE and side == -_facing:
+			# A szablyás kezét kijjebb tartja, hogy a penge ne akadjon a karjába.
+			pump.x = 20.5 * side
+		var hand := Vector3(19.0 * side, -12, 0).lerp(pump, run)
 		if _combat > 0.0 and run < 0.05:
 			# Harcállás: terpesz, egyik láb elöl, a szabad kéz védésben.
 			foot = Vector3(9.0 * side, -28.0, -7.0 * side * _facing)
 			hand = Vector3(17.0 * side, -3.0, 9.0)
 		if air:
-			foot = Vector3(7.0 * side, -25.0, 2.0)
+			# Felfelé az egyik térdét felhúzza, esés közben a talajért nyúl.
+			var rising := clampf(-_body.velocity.y / 300.0, 0.0, 1.0)
+			var tucked := Vector3(6.5 * side, -19, 7) if side > 0.0 else Vector3(6.5 * side, -25, -8)
+			foot = Vector3(7.0 * side, -26, 3.0 * side).lerp(tucked, rising)
 			hand = Vector3(22.0 * side, 4.0 if _body.velocity.y < 0.0 else 10.0, 0.0)
 		t["foot_" + s] = foot
 		if not air:
@@ -508,22 +540,65 @@ func _targets() -> Dictionary:
 	return t
 
 
+# Egy láb útja futás közben: rövid elrugaszkodás a talajon, aztán a sarka
+# felcsapódik, magas térddel előrelendül, és előrenyúlva érkezik.
+const SWING_TIMES: Array[float] = [0.0, 0.24, 0.5, 0.74, 0.92, 1.0]
+const SWING_PATH: Array[Vector3] = [
+	Vector3(0, 0, -17), Vector3(0, 12, -20), Vector3(0, 16, -4),
+	Vector3(0, 13, 13), Vector3(0, 6, 18), Vector3(0, 0, 14),
+]
+
+
+func _stride(step: float) -> Vector3:
+	var cycle := fposmod(step, TAU) / TAU
+	if cycle < STANCE:
+		return Vector3(0, 0, lerpf(14.0, -17.0, cycle / STANCE))
+	var t := (cycle - STANCE) / (1.0 - STANCE)
+	var i := 0
+	while i < SWING_TIMES.size() - 2 and t > SWING_TIMES[i + 1]:
+		i += 1
+	var a := SWING_TIMES[i]
+	var b := SWING_TIMES[i + 1]
+	var before := maxi(i - 1, 0)
+	var after := mini(i + 2, SWING_PATH.size() - 1)
+	return SWING_PATH[i].cubic_interpolate_in_time(
+		SWING_PATH[i + 1], SWING_PATH[before], SWING_PATH[after], (t - a) / (b - a),
+		b - a, SWING_TIMES[before] - a if before < i else -0.1, SWING_TIMES[after] - a if after > i + 1 else b - a + 0.1
+	)
+
+
 func _pose() -> void:
 	var head: Vector3 = _pos["head"]
 	_head.position = head
-	_head.rotation = Vector3(_torso.rotation.x * 0.3 - _look.y, _look.x, _look.x * 0.2)
+	# Futás közben az arcát kicsit a néző felé tartja.
+	var show := 0.24 * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * _facing
+	_head.rotation = Vector3(-_look.y, _look.x - show, _look.x * 0.2)
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = Vector3(wag, -6, -13) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))
 	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
 		var side := -1.0 if key.ends_with("l") else 1.0
-		var root := Vector3(10.0 * side, -2, 0) if key.begins_with("hand") else Vector3(6.0 * side, -12, 0)
-		var end: Vector3 = _pos[key]
-		var from: Vector3 = _torso.transform * root
-		# A végtag a passzé fölött ér véget, hogy ne takarja el.
-		_between(_limbs[key], from, end + (from - end).limit_length(6.0))
-		# A kéz és a láb a végtag irányába fordul, így a passzé mindig illeszkedik.
-		_ends[key].transform = Transform3D(_limb_basis(from - end), end)
+		var target: Vector3 = _pos[key]
+		var limb: MeshInstance3D = _limbs[key]
+		var end: MeshInstance3D = _ends[key]
+		if key.begins_with("foot"):
+			var hip: Vector3 = _torso.transform * Vector3(6.0 * side, -12, 0)
+			# Ha a láb nem éri el a talajt, a pata elemelkedik: ettől valódi az elrugaszkodás.
+			var ankle := hip + (target + Vector3(0, 2.2, 0) - hip).limit_length(LEG_BONE * 2.15)
+			target = ankle - Vector3(0, 2.2, 0)
+			var knee := _joint(hip, ankle, LEG_BONE, Vector3(0.12 * side, 0, 1))
+			# A szár a passzé fölött ér véget, hogy ne takarja el.
+			_bend(limb, hip, knee, ankle + (knee - ankle).normalized() * 2.4)
+			# A talajon laposan áll, a levegőben a lábszárral együtt billen.
+			var planted := smoothstep(-24.0, -27.0, target.y) if _body.is_on_floor() else 0.0
+			var up := (knee - ankle).normalized().lerp(Vector3.UP, 0.15 + 0.8 * planted)
+			end.transform = Transform3D(_limb_basis(up), target)
+		else:
+			var shoulder: Vector3 = _torso.transform * Vector3(9.0 * side, -2, 0)
+			var elbow := _joint(shoulder, target, ARM_BONE, Vector3(0.5 * side, -0.4, -1))
+			var up := (elbow - target).normalized()
+			_bend(limb, shoulder, elbow, target + up * 6.2)
+			end.transform = Transform3D(_limb_basis(up), target)
 
 	# Töltés közben a figura megemelkedik a földről.
 	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME
@@ -604,6 +679,61 @@ func _limb_basis(up: Vector3) -> Basis:
 	var y := up.normalized()
 	var z := Vector3.RIGHT.cross(y).normalized()
 	return Basis(y.cross(z), y, z)
+
+
+# Kétcsontos végtag: hol van a térd vagy a könyök, ha a két vége adott.
+func _joint(from: Vector3, to: Vector3, bone: float, pole: Vector3) -> Vector3:
+	var axis := to - from
+	var half := axis.length() * 0.5
+	var direction := axis.normalized()
+	var out := (pole - direction * pole.dot(direction)).normalized()
+	return from + axis * 0.5 + out * sqrt(maxf(0.0, bone * bone - half * half))
+
+
+func _bend(limb: MeshInstance3D, from: Vector3, joint: Vector3, to: Vector3) -> void:
+	var mat: ShaderMaterial = limb.material_override
+	for layer: ShaderMaterial in [mat, mat.next_pass]:
+		layer.set_shader_parameter("limb_from", from)
+		layer.set_shader_parameter("limb_joint", joint)
+		layer.set_shader_parameter("limb_to", to)
+
+
+func _limb(radius: Vector2, mat: ShaderMaterial) -> MeshInstance3D:
+	mat.set_shader_parameter("limb_radius", radius)
+	var outline: ShaderMaterial = mat.next_pass
+	outline.set_shader_parameter("limb_radius", radius)
+	outline.set_shader_parameter("limb", true)
+	return _mesh_node(_model, _limb_mesh(), Vector3.ZERO, mat)
+
+
+# Lekerekített végű egységcső; a hajlítást a shader végzi.
+func _limb_mesh() -> ArrayMesh:
+	const SIDES := 20
+	const CAP := 4
+	const RINGS := 22
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := RINGS + 2 * CAP + 1
+	for row in rows:
+		var t := clampf((row - CAP) / float(RINGS), 0.0, 1.0)
+		var over := (row - CAP if row < CAP else maxi(0, row - CAP - RINGS)) / float(CAP)
+		var cap := sin(over * PI / 2.0)
+		var width := cos(over * PI / 2.0)
+		for k in SIDES + 1:
+			var a := TAU * k / SIDES
+			tool.set_uv(Vector2(t, cap))
+			tool.set_normal(Vector3(cos(a), 0, sin(a)))
+			tool.add_vertex(Vector3(cos(a) * width, 0, sin(a) * width))
+	for row in rows - 1:
+		for k in SIDES:
+			var a := row * (SIDES + 1) + k
+			var b := a + SIDES + 1
+			for corner: int in [a, b, a + 1, a + 1, b, b + 1]:
+				tool.add_index(corner)
+	var mesh := tool.commit()
+	# A shader mozgatja a csúcsokat, ezért a látható tartományt kézzel adjuk meg.
+	mesh.custom_aabb = AABB(Vector3.ONE * -80.0, Vector3.ONE * 160.0)
+	return mesh
 
 
 func _between(limb: MeshInstance3D, from: Vector3, to: Vector3) -> void:
