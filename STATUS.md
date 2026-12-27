@@ -10,8 +10,8 @@ HUD-leírás ahol eltér, elavult. Részletek: `docs/DOKUMENTACIO.md`, `CHANGELO
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.
-- Irányítás: Bal oldalon bal/jobb nyilak duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, Támadás és 2 váltóslot (fegyver/varázslat) közös animációs vázon.
-- HUD: Biztonsági margós, 4 zónás horgonyzás (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`), overlay elemeken `mouse_filter = 2`. Bal fent HP-sáv + kisebb erőforrás-/kuprit-sáv; jobb fent `3/3` töltetjelző + kattintható heal-gomb, elkülönített `ShieldTimerController` visszajelzéssel (pl. 60%-os sebzéscsökkentés gyűrű/sáv/shader) és rejtett/tiszta debug jelöléssel. `PlayerHUD` csak jelbekötés, játéklogika nélkül.
+- Irányítás: Bal oldalon bal/jobb nyilak duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, célzó Támadás-joystick és egy váltógomb (szablya/mágia) közös animációs vázon.
+- HUD: Biztonsági margós, 5 zónás horgonyzás (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `TopCenter` a beállítás gombbal), overlay elemeken `mouse_filter = 2`. Bal fent HP-sáv + kisebb erőforrás-/kuprit-sáv; jobb fent `3/3` töltetjelző + kattintható heal-gomb, elkülönített `ShieldTimerController` visszajelzéssel (pl. 60%-os sebzéscsökkentés gyűrű/sáv/shader) és rejtett/tiszta debug jelöléssel. `PlayerHUD` csak jelbekötés, játéklogika nélkül.
 
 ## Történet, lore és elnevezés
 - Főhős: Lamby (Bárányka; korábbi munkanév: Kuprit).

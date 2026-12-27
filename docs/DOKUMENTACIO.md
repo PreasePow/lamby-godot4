@@ -13,7 +13,8 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | JUMP | ugrás (coyote time és pufferelés) |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába |
 | SZABLYA / MÁGIA | fegyverváltás |
-| HEAL | a próbapályán nincs bekötve |
+| HEAL | a próbapályán még nem csinál semmit |
+| BEÁLLÍTÁS (felül középen) | hangerő, figura minősége, FPS-limit; nyitva a játék megáll |
 
 ## Fájlok
 | Fájl | Szerep |
@@ -35,7 +36,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 (0 = szablya, 1 = mágia), `heal_requested`. A nulla irány azt jelenti: amerre a figura néz.
 
 ## Hangolható értékek
-A `TODO_` nevűek helyőrzők, nem balanszdöntések.
+A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
@@ -43,6 +44,7 @@ A `TODO_` nevűek helyőrzők, nem balanszdöntések.
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
 
 ## Ismert hiányok
-- Valódi Android-eszközön nem futott; a 3D nézet és a fényhatások teljesítménye ismeretlen.
-- A támadások csak a próbacélpontokra hatnak; nincs sebzésrendszer, játékos HP, várakozási idő.
-- A magas HUD-gombok kisebb vagy eltérő arányú kijelzőn nincsenek ellenőrizve.
+- Igazi Android telefonon még nem próbáltuk; nem tudjuk, elég gyorsan fut-e a 3D figura és a fényhatások.
+- A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
+- Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
+- Még nincs hang a játékban, ezért a hangerő-csúszkának nincs hallható hatása.
