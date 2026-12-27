@@ -4,12 +4,12 @@ extends Control
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
-const QUALITY_NAMES: Array[String] = ["Alacsony", "Közepes", "Magas"]
+const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
 const FPS_VALUES: Array[int] = [30, 45, 60, 75, 90, 120, 0]
 const FPS_NAMES: Array[String] = ["30", "45", "60", "75", "90", "120", "Nincs"]
 
 var _volume := 1.0
-var _quality := 2
+var _quality := 1
 var _fps := 2
 var _volume_label := Label.new()
 
@@ -91,7 +91,7 @@ func _build() -> void:
 	_row(sound, _volume_label, slider)
 
 	var graphics := _tab(tabs, "Grafika")
-	_row(graphics, _title("Figura minősége", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
+	_row(graphics, _title("Felbontás", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
 		_quality = i
 		_apply()))
 
@@ -200,7 +200,7 @@ func _load() -> void:
 	if config.load(PATH) != OK:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
-	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 2)
+	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 1)
 	var saved := FPS_VALUES.find(int(config.get_value("graphics", "max_fps", 60)))
 	if saved >= 0:
 		_fps = saved

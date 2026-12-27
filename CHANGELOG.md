@@ -4,6 +4,11 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.28 – Full HD és 4K felbontás
+- A figura a kijelző tényleges képpontméretéhez igazodva renderelődik (kétszeres mintavétellel).
+- A Grafika fülön: Full HD (gyengébb eszközre) vagy 4K (a kijelző felbontásáig, legfeljebb 4K).
+- Képfájl-textúra nincs a játékban, a felületeket shader festi, ezért minden méretben élesek.
+
 ## 0.27 – Friss minőség-összehasonlító kép
 - [Alacsony, közepes és magas figuraminőség a mostani Lambyvel](docs/media/minoseg_v0.27.png)
 

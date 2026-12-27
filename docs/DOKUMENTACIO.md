@@ -14,7 +14,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába |
 | SZABLYA / MÁGIA | fegyverváltás |
 | HEAL | a próbapályán még nem csinál semmit |
-| BEÁLLÍTÁS (felül középen) | hangerő, figura minősége, FPS-limit; nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit; nyitva a játék megáll |
 
 ## Fájlok
 | Fájl | Szerep |

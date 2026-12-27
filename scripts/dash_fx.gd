@@ -66,6 +66,9 @@ func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> vo
 func _capture() -> void:
 	var image := _view.get_texture().get_image()
 	if image != null and not image.is_empty():
+		# A halvány utóképhez elég a kisebb másolat, így 4K-n sem akad meg a Dash.
+		if image.get_width() > 480:
+			image.resize(480, 480, Image.INTERPOLATE_BILINEAR)
 		# Szürkeárnyalatos másolat, hogy az utóképeknek ne legyen színe.
 		image.convert(Image.FORMAT_LA8)
 		_snapshot = ImageTexture.create_from_image(image)

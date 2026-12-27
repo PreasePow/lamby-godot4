@@ -4,7 +4,10 @@ extends Node2D
 ## Csak látvány, a játékmenetet nem befolyásolja. 1 egység = 1 2D pixel.
 
 const VIEW := 144.0
-const PIXELS := 576
+# Felbontás-fokozatok a képernyő magassága szerint: Full HD és 4K.
+const TIERS: Array[float] = [1080.0, 2160.0]
+# A figura kétszeres méretben renderelődik, és pontosan felezve kerül ki: éles és sima.
+const SUPERSAMPLE := 2.0
 const SABRE := 0
 const MAGIC := 1
 # Látványidőzítések, nem harci balanszértékek.
@@ -98,7 +101,8 @@ var _trail := Node2D.new()
 var _camera: Camera3D
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
-var _pixels := PIXELS
+var _pixels := 480
+var _tier := 1
 var _dash_fx := DashFx.new()
 
 @onready var _body: CharacterBody2D = get_parent()
@@ -107,10 +111,10 @@ var _dash_fx := DashFx.new()
 func _ready() -> void:
 	add_to_group("graphics")
 	var view := _view
-	view.size = Vector2i(PIXELS, PIXELS)
+	view.size = Vector2i(_pixels, _pixels)
 	view.transparent_bg = true
 	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_4X
+	view.msaa_3d = Viewport.MSAA_2X
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(view)
 
@@ -140,8 +144,8 @@ func _ready() -> void:
 	_dash_fx.setup(view, VIEW, LOOK_UP)
 	add_child(_dash_fx)
 	_sprite.texture = view.get_texture()
-	_sprite.scale = Vector2.ONE * VIEW / PIXELS
-	_sprite.offset.y = -LOOK_UP * PIXELS / VIEW
+	_sprite.scale = Vector2.ONE * VIEW / _pixels
+	_sprite.offset.y = -LOOK_UP * _pixels / VIEW
 	add_child(_sprite)
 
 	add_child(_trail)
@@ -155,11 +159,22 @@ func _ready() -> void:
 
 ## 0 = alacsony, 1 = közepes, 2 = magas. Csak a figura renderelését érinti.
 func set_quality(level: int) -> void:
-	_pixels = [288, 432, PIXELS][level]
-	_view.size = Vector2i(_pixels, _pixels)
-	_view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
-	_sprite.scale = Vector2.ONE * VIEW / _pixels
-	_sprite.offset.y = -LOOK_UP * _pixels / VIEW
+	_tier = clampi(level, 0, TIERS.size() - 1)
+	_fit_resolution()
+
+
+# A render mérete a kijelzőhöz igazodik, legfeljebb a választott fokozatig.
+func _fit_resolution() -> void:
+	var on_screen := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().y
+	var base: float = ProjectSettings.get_setting("display/window/size/viewport_height")
+	var pixels := roundi(VIEW * minf(absf(on_screen), TIERS[_tier] / base) * SUPERSAMPLE / 2.0) * 2
+	pixels = clampi(pixels, 288, 960)
+	if pixels == _pixels:
+		return
+	_pixels = pixels
+	_view.size = Vector2i(pixels, pixels)
+	_sprite.scale = Vector2.ONE * VIEW / pixels
+	_sprite.offset.y = -LOOK_UP * pixels / VIEW
 
 
 func select_slot(slot_index: int) -> void:
@@ -230,6 +245,7 @@ func _mesh_node(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshI
 
 
 func _physics_process(delta: float) -> void:
+	_fit_resolution()
 	_animate_dash(delta)
 	_time += delta
 	_advance_action(delta)
