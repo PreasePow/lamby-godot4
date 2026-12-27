@@ -3,6 +3,10 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.17 – Fülek a beállításokban
+- Teljes képernyős menü böngészőszerű fülekkel: Hang, Grafika, Teljesítmény.
+- [Képek](docs/media/beallitasok_v0.17.png)
+
 ## 0.16 – Beállítások
 - Beállítás gomb felül középen: hangerő, a figura grafikai minősége, FPS-limit. Nyitva a játék megáll, a választás megmarad.
 - [Képernyőkép](docs/media/beallitasok_v0.16.png)

@@ -35,68 +35,136 @@ func close() -> void:
 	_save()
 
 
+const PANEL := Color(0.15, 0.15, 0.17)
+const BACK := Color(0.05, 0.05, 0.06, 0.97)
+const ACCENT := Color(0.85, 0.82, 0.7)
+
+
 func _build() -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
+	shade.color = BACK
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var center := CenterContainer.new()
-	add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
+	# Teljes képernyős menü, széles margóval (a kijelzőkivágás miatt is).
 	var margin := MarginContainer.new()
-	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 28)
-	panel.add_child(margin)
-	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 480
-	box.add_theme_constant_override("separation", 16)
-	margin.add_child(box)
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 72)
+	for side: String in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	margin.add_child(column)
 
-	box.add_child(_title("BEÁLLÍTÁSOK", 30))
+	var tabs := TabContainer.new()
+	tabs.name = "Tabs"
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_font_size_override("font_size", 26)
+	tabs.add_theme_color_override("font_selected_color", Color.WHITE)
+	tabs.add_theme_color_override("font_unselected_color", Color(0.6, 0.6, 0.62))
+	tabs.add_theme_constant_override("side_margin", 18)
+	# Böngészőfül: lekerekített tető, az aktív egybeolvad a lappal.
+	tabs.add_theme_stylebox_override("tab_selected", _tab_style(PANEL, true))
+	tabs.add_theme_stylebox_override("tab_unselected", _tab_style(Color(0.09, 0.09, 0.1), false))
+	tabs.add_theme_stylebox_override("tab_hovered", _tab_style(Color(0.11, 0.11, 0.12), false))
+	tabs.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
+	var body := StyleBoxFlat.new()
+	body.bg_color = PANEL
+	body.set_corner_radius_all(18)
+	body.set_content_margin_all(28)
+	tabs.add_theme_stylebox_override("panel", body)
+	column.add_child(tabs)
 
-	box.add_child(_volume_label)
+	var sound := _tab(tabs, "Hang")
 	var slider := HSlider.new()
 	slider.name = "Volume"
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = _volume
-	slider.custom_minimum_size.y = 56
+	slider.custom_minimum_size = Vector2(420, 56)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void:
 		_volume = value
 		_apply())
-	box.add_child(slider)
+	_row(sound, _volume_label, slider)
 
-	box.add_child(_title("Grafikai minőség (figura)", 20))
-	box.add_child(_choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
+	var graphics := _tab(tabs, "Grafika")
+	_row(graphics, _title("Figura minősége", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
 		_quality = i
 		_apply()))
-	box.add_child(_title("FPS-limit", 20))
-	box.add_child(_choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
+
+	var performance := _tab(tabs, "Teljesítmény")
+	_row(performance, _title("FPS-limit", 24), _choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
 		_fps = i
 		_apply()))
 
 	var done := Button.new()
 	done.name = "Close"
 	done.text = "KÉSZ"
-	done.custom_minimum_size.y = 72
+	done.custom_minimum_size = Vector2(220, 72)
+	done.size_flags_horizontal = Control.SIZE_SHRINK_END
 	done.pressed.connect(close)
-	box.add_child(done)
+	column.add_child(done)
+
+
+func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = 18
+	style.corner_radius_top_right = 18
+	style.content_margin_left = 40
+	style.content_margin_right = 40
+	style.content_margin_top = 20
+	style.content_margin_bottom = 20
+	if selected:
+		style.border_width_top = 4
+		style.border_color = ACCENT
+	return style
+
+
+# A fül neve a csomópont neve.
+func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.name = title
+	page.add_theme_constant_override("separation", 10)
+	tabs.add_child(page)
+	return page
+
+
+# Egy beállítássor: balra a név, jobbra a vezérlő.
+func _row(page: VBoxContainer, label: Label, control: Control) -> void:
+	var row := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1, 1, 1, 0.04)
+	style.set_content_margin_all(14)
+	style.content_margin_left = 28
+	style.set_corner_radius_all(10)
+	row.add_theme_stylebox_override("panel", style)
+	var line := HBoxContainer.new()
+	row.add_child(line)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(label)
+	line.add_child(control)
+	page.add_child(row)
 
 
 func _title(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	return label
 
 
 func _choices(prefix: String, names: Array[String], selected: int, chosen: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.custom_minimum_size.x = 420
 	var group := ButtonGroup.new()
+	var active := StyleBoxFlat.new()
+	active.bg_color = ACCENT
+	active.set_corner_radius_all(8)
 	for i in names.size():
 		var button := Button.new()
 		button.name = prefix + str(i)
@@ -106,14 +174,18 @@ func _choices(prefix: String, names: Array[String], selected: int, chosen: Calla
 		button.button_pressed = i == selected
 		button.custom_minimum_size.y = 72
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_stylebox_override("pressed", active)
+		button.add_theme_stylebox_override("hover_pressed", active)
+		button.add_theme_color_override("font_pressed_color", Color.BLACK)
+		button.add_theme_color_override("font_hover_pressed_color", Color.BLACK)
 		button.pressed.connect(chosen.bind(i))
 		row.add_child(button)
 	return row
 
 
 func _apply() -> void:
+	_volume_label.add_theme_font_size_override("font_size", 24)
 	_volume_label.text = "Hangerő: %d%%" % roundi(_volume * 100.0)
-	_volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(_volume))
 	AudioServer.set_bus_mute(bus, _volume <= 0.0)
