@@ -11,3 +11,7 @@ Változások és videók: [`CHANGELOG.md`](CHANGELOG.md).
 Az első HUD- és játékrendszer-vázak a `scripts/` és `ui/` könyvtárban találhatók.
 
 > A projekt kezdeti váz: a játékmeneti egyensúlyhoz szükséges értékek TODO/helyőrzők.
+
+## Jogok
+
+© 2026 PreasePow. Minden jog fenntartva. A kód, a figurák és a többi tartalom az engedélyem nélkül nem másolható, nem módosítható és nem használható fel.
