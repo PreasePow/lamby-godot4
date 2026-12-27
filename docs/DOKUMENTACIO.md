@@ -9,7 +9,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## Irányítás
 | Elem | Mit csinál |
 | --- | --- |
-| LEFT / RIGHT (kerek gombok) | mozgás |
+| LEFT / RIGHT (kerek gombok) | mozgás; dupla koppintás: Dash |
 | JUMP | ugrás (coyote time és pufferelés) |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába |
 | SZABLYA / MÁGIA | fegyverváltás |
@@ -35,6 +35,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## Hangolható értékek
 A `TODO_` nevűek helyőrzők, nem balanszdöntések.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
+- Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
 - Varázslat: `HOMING` (0.18), `CHARGE_TIME` (0.7 s), `FLY_TIME`, `BLAST_RADIUS`.
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
@@ -42,5 +43,4 @@ A `TODO_` nevűek helyőrzők, nem balanszdöntések.
 ## Ismert hiányok
 - Valódi Android-eszközön nem futott; a 3D nézet és a fényhatások teljesítménye ismeretlen.
 - A támadások csak a próbacélpontokra hatnak; nincs sebzésrendszer, játékos HP, várakozási idő.
-- A duplakoppos Dash nincs megvalósítva.
 - A magas HUD-gombok kisebb vagy eltérő arányú kijelzőn nincsenek ellenőrizve.

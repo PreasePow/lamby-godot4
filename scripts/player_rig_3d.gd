@@ -339,6 +339,12 @@ func _elevation() -> float:
 
 
 func _draw_trail() -> void:
+	# Sebességcsíkok Dash közben.
+	if _body is PlayerController and (_body as PlayerController).is_dashing():
+		for i in 4:
+			var from := Vector2(-18.0 * _facing, -16.0 + i * 13.0)
+			var length := 34.0 + 14.0 * (i % 2)
+			_trail.draw_line(from, from - Vector2(length * _facing, 0), Color(1, 1, 1, 0.55), 2.5, true)
 	if _aim_preview != Vector2.ZERO:
 		for i in range(2, 12):
 			_trail.draw_circle(_aim_preview * i * 17.0, 2.5, Color(1, 1, 1, 0.75 - i * 0.05))

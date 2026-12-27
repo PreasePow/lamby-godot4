@@ -3,6 +3,11 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.12 – Dash
+- Duplakoppos Dash irányonként, cooldownnal és rövid pufferrel; levegőben is működik.
+- Sebességcsíkok Dash közben. Minden időzítés és sebesség `TODO_` helyőrző.
+- [Videó](docs/media/14_v0.12_dash.mp4)
+
 ## 0.11 – HUD-elrendezés
 - Nagyobb ATTACK stick; JUMP a stick fölött balra, fegyverváltó jobbra.
 - A gombcsoport közelebb került a jobb szélhez.
