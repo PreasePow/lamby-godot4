@@ -144,6 +144,10 @@ func _ready() -> void:
 	_dash_fx.setup(view, VIEW, LOOK_UP)
 	add_child(_dash_fx)
 	_sprite.texture = view.get_texture()
+	# A SubViewport képe előszorzott alfájú; enélkül elmosódott sötét perem lesz a szélén.
+	var blend := CanvasItemMaterial.new()
+	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	_sprite.material = blend
 	_sprite.scale = Vector2.ONE * VIEW / _pixels
 	_sprite.offset.y = -LOOK_UP * _pixels / VIEW
 	add_child(_sprite)

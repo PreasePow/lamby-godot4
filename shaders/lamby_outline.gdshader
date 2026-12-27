@@ -5,7 +5,7 @@ render_mode unshaded, cull_front, shadows_disabled;
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
 
-uniform vec3 line_color : source_color = vec3(0.3, 0.2, 0.2);
+uniform vec3 line_color : source_color = vec3(0.11, 0.055, 0.065);
 uniform float width = 0.9;
 uniform float push = 2.0;
 uniform bool limb = false;

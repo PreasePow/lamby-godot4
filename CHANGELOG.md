@@ -4,6 +4,10 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.29 – Élesebb körvonalak
+- A körvonal sötétebb, határozottabb lett.
+- A figura képe előszorzott alfával kerül a képernyőre, nincs lágy sötét perem a szélén.
+
 ## 0.28 – Full HD és 4K felbontás
 - A figura a kijelző tényleges képpontméretéhez igazodva renderelődik (kétszeres mintavétellel).
 - A Grafika fülön: Full HD (gyengébb eszközre) vagy 4K (a kijelző felbontásáig, legfeljebb 4K).
