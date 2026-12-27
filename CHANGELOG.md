@@ -3,6 +3,10 @@
 Minden 2026-12-27-én készült. A verziószámok utólagos címkék: a köztes állapotok
 nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
+## 0.13 – Látványosabb Dash
+- Színes (kékeszöld-lila) utóképek, fénycsík, induló gyűrű csillanással, por a talajon és nyúlás Dash közben. Csak látvány.
+- [Videó](docs/media/15_v0.13_dash_fx.mp4) (a végén lassítva)
+
 ## 0.12 – Dash
 - Duplakoppos Dash irányonként, cooldownnal és rövid pufferrel; levegőben is működik.
 - Sebességcsíkok Dash közben. Minden időzítés és sebesség `TODO_` helyőrző.
@@ -63,4 +67,4 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 - A `TODO_` értékek helyőrzők, nem balanszdöntések.
 - Valódi Android-eszközön még nem futott.
 - A `PROJECT_SPEC.md` még két váltóslotot ír.
-- A videók sorszáma (01–13) a felvétel sorrendje.
+- A videók sorszáma (01–17) a felvétel sorrendje.

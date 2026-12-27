@@ -69,6 +69,8 @@ var _sabre := Node3D.new()
 var _sabre_angle := 35.0
 var _slashed: Array[RailEnemy] = []
 var _trail := Node2D.new()
+var _sprite := Sprite2D.new()
+var _dash_fx := DashFx.new()
 
 @onready var _body: CharacterBody2D = get_parent()
 
@@ -103,10 +105,12 @@ func _ready() -> void:
 	view.add_child(_model)
 	_build()
 
-	var sprite := Sprite2D.new()
-	sprite.texture = view.get_texture()
-	sprite.scale = Vector2.ONE * VIEW / PIXELS
-	add_child(sprite)
+	# A sprite elé kerül a fában, így mögötte rajzolódik ki.
+	_dash_fx.setup(view, VIEW / PIXELS)
+	add_child(_dash_fx)
+	_sprite.texture = view.get_texture()
+	_sprite.scale = Vector2.ONE * VIEW / PIXELS
+	add_child(_sprite)
 
 	add_child(_trail)
 	_trail.draw.connect(_draw_trail)
@@ -184,6 +188,7 @@ func _build() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_animate_dash(delta)
 	_time += delta
 	_advance_action(delta)
 	var velocity := _body.velocity
@@ -242,6 +247,17 @@ func _physics_process(delta: float) -> void:
 		_pos[key] = p
 		_vel[key] = v
 	_pose()
+
+
+func _animate_dash(delta: float) -> void:
+	var player := _body as PlayerController
+	if player == null:
+		return
+	var dashing := player.is_dashing()
+	_dash_fx.update(dashing, signf(player.velocity.x), player.is_on_floor(), delta)
+	# Megnyúlik Dash közben, utána rugalmasan visszaáll.
+	var stretch := Vector2(1.35, 0.78) if dashing else Vector2.ONE
+	_sprite.scale = _sprite.scale.lerp(stretch * VIEW / PIXELS, minf(1.0, delta * 22.0))
 
 
 func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
@@ -339,12 +355,6 @@ func _elevation() -> float:
 
 
 func _draw_trail() -> void:
-	# Sebességcsíkok Dash közben.
-	if _body is PlayerController and (_body as PlayerController).is_dashing():
-		for i in 4:
-			var from := Vector2(-18.0 * _facing, -16.0 + i * 13.0)
-			var length := 34.0 + 14.0 * (i % 2)
-			_trail.draw_line(from, from - Vector2(length * _facing, 0), Color(1, 1, 1, 0.55), 2.5, true)
 	if _aim_preview != Vector2.ZERO:
 		for i in range(2, 12):
 			_trail.draw_circle(_aim_preview * i * 17.0, 2.5, Color(1, 1, 1, 0.75 - i * 0.05))

@@ -20,6 +20,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | --- | --- |
 | `scripts/player_controller.gd` | mozgás és ugrás (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
+| `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
 | `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
