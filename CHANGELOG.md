@@ -5,6 +5,7 @@ nem kaptak külön commitot, a fájlok a végső változatot tartalmazzák.
 
 ## 0.18 – Több FPS-mód
 - FPS-limit: 30, 45, 60, 75, 90, 120 vagy nincs.
+- [Képen: alacsony, közepes és magas figuraminőség](docs/media/minoseg_v0.18.png)
 
 ## 0.17 – Fülek a beállításokban
 - Teljes képernyős menü böngészőszerű fülekkel: Hang, Grafika, Teljesítmény.
