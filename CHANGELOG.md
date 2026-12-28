@@ -4,6 +4,13 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.30 – Képek és videók
+- [23. tesztvideó: vágások, 4K](docs/media/lamby_teszt-23.mp4) (4×-es közelítés; a figura ehhez teljes felbontáson készült)
+- [Full HD és 4K összehasonlítás (0.28)](docs/media/fullhd_4k_v0.28.png)
+- [Körvonal előtte és utána (0.29)](docs/media/korvonal_v0.29.png)
+- [Teljes képernyő 4K-ban](docs/media/kepernyo_4k_v0.29.png)
+- [Timelapse a fejlődésről (9:16)](docs/media/lamby_timelapse.mp4)
+
 ## 0.29 – Élesebb körvonalak
 - A körvonal sötétebb, határozottabb lett.
 - A figura képe előszorzott alfával kerül a képernyőre, nincs lágy sötét perem a szélén.
