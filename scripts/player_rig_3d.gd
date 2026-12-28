@@ -123,6 +123,8 @@ var _hold_t := 0.0
 var _spell: MagicBurst
 var _sabre := Node3D.new()
 var _sabre_angle := -25.0
+# Fal előtt hátrafelé fordítva tartja a szablyát.
+var _blade_back := false
 var _slashed: Array[RailEnemy] = []
 var _trail := Node2D.new()
 var _camera: Camera3D
@@ -131,6 +133,12 @@ var _view := SubViewport.new()
 var _pixels := 480
 var _tier := 1
 var _dash_fx := DashFx.new()
+var _space := BodySpace.new()
+# Minden festett felület és körvonal: ezek igazodnak a pályához.
+var _skins: Array[ShaderMaterial] = []
+var _duck := 0.0
+var _hair := 0.0
+var _hair_vel := 0.0
 var _fidgets := IdleFidgets.new()
 var _bubble := ThoughtBubble.new()
 
@@ -171,6 +179,8 @@ func _ready() -> void:
 
 	# A sprite elé kerül a fában, így mögötte rajzolódik ki.
 	_dash_fx.setup(view, VIEW, LOOK_UP)
+	# Az utóképek a platformok mögött maradnak.
+	_dash_fx.z_index = -1
 	add_child(_dash_fx)
 	_sprite.texture = view.get_texture()
 	# A SubViewport képe előszorzott alfájú; enélkül elmosódott sötét perem lesz a szélén.
@@ -296,6 +306,7 @@ func _build() -> void:
 	_head.scale = Vector3.ONE * 1.36
 	_head.material_override = _paint(Paint.HEAD)
 	_head.material_override.next_pass.set_shader_parameter("push", 4.0)
+	_head.material_override.next_pass.set_shader_parameter("head", true)
 	_model.add_child(_head)
 
 	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
@@ -320,6 +331,8 @@ func _mesh_node(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshI
 
 func _physics_process(delta: float) -> void:
 	_fit_resolution()
+	var gravity := (_body as PlayerController).TODO_gravity if _body is PlayerController else 1400.0
+	_space.sense(_body, gravity, _duck, delta)
 	_animate_dash(delta)
 	_time += delta
 	_hold_spell(delta)
@@ -366,14 +379,14 @@ func _physics_process(delta: float) -> void:
 	var creep := _creep_weight()
 	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired)
 	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
-	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch
+	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch - _duck * 0.75
 	var twist := 0.0
 	if on_floor:
 		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
 		_torso.position.y += (bounce - 0.4) * bob_height * run
 		twist = -0.22 * cos(_phase) * run
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
-	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0), 1.0 - exp(-10.0 * delta))
+	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0) + 0.016 * _duck, 1.0 - exp(-10.0 * delta))
 	# Vágás: a törzse hátracsavarodik, aztán az egész teste belefordul a csapásba.
 	var swing := _slash_weight()
 	if _action == SABRE:
@@ -422,9 +435,30 @@ func _physics_process(delta: float) -> void:
 		var p: Vector3 = target + (_pos[key] + v * delta - target).limit_length(slack)
 		_pos[key] = p
 		_vel[key] = v
+	_fit_space(velocity, delta)
 	_swing_ears(velocity, run, delta)
 	_swing_scarf(run, delta)
 	_pose()
+
+
+# Alacsony helyen behúzza a fejét. A haja a platformhoz simul, a mozgással ellentétesen
+# elhajlik, és kiérve rugózva áll vissza.
+func _fit_space(velocity: Vector2, delta: float) -> void:
+	_duck = lerpf(_duck, _space.duck() * maxf(0.0, 1.0 - _crouch), 1.0 - exp(-20.0 * delta))
+	var rub := _space.rubbing()
+	var drag := clampf(-velocity.x * 0.03, -7.0, 7.0) * rub
+	_hair_vel += ((drag - _hair) * 260.0 - _hair_vel * lerpf(9.0, 22.0, rub)) * delta
+	_hair += _hair_vel * delta
+	var tight := _space.is_tight()
+	# A tincsek egyenként is megmozdulnak, ahogy végigsúrolják.
+	var ruffle := 1.1 * rub * minf(1.0, absf(velocity.x) / 120.0) * sin(_body.global_position.x * 0.45)
+	for skin in _skins:
+		skin.set_shader_parameter("hair_sway", _hair)
+		skin.set_shader_parameter("hair_ruffle", ruffle)
+		skin.set_shader_parameter("confined", tight)
+		if tight:
+			skin.set_shader_parameter("roof", _space.roof)
+			skin.set_shader_parameter("walls", _space.walls)
 
 
 # A fülek súlyosan, puhán lógnak: a légellenállás lassan hátra- vagy felviszi őket,
@@ -455,6 +489,11 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 			# A túlsó fül: éppen annyira kerül előre, hogy a hegye kilátsszon a feje mögül.
 			goal.y = _peek_angle(absf(facing)) + wind.y * 0.3
 			low = -1.15
+		else:
+			# Ha a fal mellett áll, a füle nem kifelé áll, hanem lecsüng.
+			var squeeze := smoothstep(30.0, 21.0, _space.ahead(side))
+			goal.x = lerpf(goal.x, -0.85, squeeze)
+			droop = minf(droop, lerpf(-0.34, -1.0, squeeze))
 		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.0045, jerk.z * 0.004)
 		speed.y -= turned * side * 2.0
 		speed += ((goal - _ear_angle[i]) * stiff - speed * 12.0) * delta
@@ -514,7 +553,9 @@ func _animate_dash(delta: float) -> void:
 	var dashing := player.is_dashing()
 	_dash_fx.update(dashing, signf(player.velocity.x), player.is_on_floor(), delta)
 	# Megnyúlik Dash közben, utána rugalmasan visszaáll.
-	var stretch := Vector2(1.35, 0.78) if dashing else Vector2.ONE
+	# Fal előtt nem, hogy ne érjen bele.
+	var free := _space.ahead(signf(player.velocity.x)) > 50.0
+	var stretch := Vector2(1.35, 0.78) if dashing and free else Vector2.ONE
 	_sprite.scale = _sprite.scale.lerp(stretch * VIEW / _pixels, minf(1.0, delta * 22.0))
 
 
@@ -566,13 +607,14 @@ func _advance_action(delta: float) -> void:
 	var rest := -28.0 if _combat > 0.0 else -32.0
 	# Guggolva feljebb tartja, hogy a hegye ne érjen a földbe.
 	rest = lerpf(rest, 4.0, _crouch)
+	rest = _blade_room(rest)
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
 		_sabre_angle = _slash_angle(t, rest)
 		if t >= SLASH_FROM and t <= SLASH_FADE:
 			_slash_hits(t)
 	else:
-		_sabre_angle = lerpf(_sabre_angle, rest, 1.0 - exp(-12.0 * delta))
+		_sabre_angle = lerpf(_sabre_angle, rest, 1.0 - exp(-24.0 * delta))
 	if _action == -1:
 		_trail.queue_redraw()
 		return
@@ -583,6 +625,20 @@ func _advance_action(delta: float) -> void:
 	if _action_t >= (TODO_SLASH_TIME if _action == SABRE else TODO_CAST_TIME):
 		_action = -1
 	_trail.queue_redraw()
+
+
+# Úgy tartja a szablyát, hogy a hegye ne érjen se a földbe, se a falba.
+func _blade_room(rest: float) -> float:
+	var tip := Vector2(4.0 + BLADE_LENGTH, BLADE_CURVE)
+	var bow := rad_to_deg(tip.angle())
+	var hand: Vector3 = _pos["hand_l" if _facing > 0.0 else "hand_r"]
+	if _body.is_on_floor():
+		rest = maxf(rest, rad_to_deg(asin(clampf((-26.0 - hand.y) / tip.length(), -1.0, 1.0))) - bow)
+	# Fal előtt átfordítja, és a hegyével hátrafelé tartja.
+	var room := _space.ahead(_facing) - _facing * (_model.basis * hand).x
+	var need := tip.length() * sin(deg_to_rad(turn_angle)) * cos(deg_to_rad(rest + bow))
+	_blade_back = room < need + (24.0 if _blade_back else 8.0)
+	return 187.0 if _blade_back else rest
 
 
 # Mindenkit eltalál egyszer, akihez a csóva vagy a penge éppen hozzáér, bárhol legyen az íven.
@@ -712,6 +768,9 @@ func _draw_trail() -> void:
 			var blade := _blade_at(lerpf(span.x, span.y, f))
 			outer.append(blade[1])
 			inner.append(blade[0].lerp(blade[1], lerpf(0.95, 0.5, f)))
+			# A csóva sem lóg bele a falba.
+			outer[i].x = clampf(outer[i].x, _space.walls.x, _space.walls.y)
+			inner[i].x = clampf(inner[i].x, _space.walls.x, _space.walls.y)
 		for i in STEPS:
 			var strength := alpha * (i + 1.0) / STEPS
 			_trail.draw_colored_polygon(
@@ -725,9 +784,9 @@ func _draw_trail() -> void:
 
 # Magyar szabja: ívelt penge, egyenes keresztvas pengenyelvekkel, markolatkupak.
 func _build_sabre() -> void:
-	var steel := _material(Color(0.82, 0.86, 0.92), 0.55)
-	var brass := _material(Color(0.86, 0.68, 0.25), 0.55)
-	var leather := _material(Color(0.35, 0.12, 0.1), 0.55)
+	var steel := _paint(Paint.PLAIN, Color(0.82, 0.86, 0.92), 1.0, 0.55)
+	var brass := _paint(Paint.PLAIN, Color(0.86, 0.68, 0.25), 1.0, 0.55)
+	var leather := _paint(Paint.PLAIN, Color(0.35, 0.12, 0.1), 1.0, 0.55)
 	_model.add_child(_sabre)
 	_box(_sabre, Vector3(0, 0, -1), Vector3(2.6, 2.6, 9), leather)
 	_box(_sabre, Vector3(0, -1.0, -6.5), Vector3(3.2, 4.2, 2.4), brass)
@@ -775,7 +834,7 @@ func _targets() -> Dictionary:
 	var air := not _body.is_on_floor()
 	# A fej a test fölött marad, a dőlést csak kicsit követi.
 	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
-	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 5.0 * _crouch, 1.8 + 5.0 * _crouch)}
+	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 5.0 * _crouch - 0.25 * _duck, 1.8 + 5.0 * _crouch + 0.2 * _duck)}
 	# Lopakodás közben a feje szintben marad, nem bólogat a testével.
 	t["head"].y += 0.9 * cos(2.0 * _phase - 1.0) * creep
 	for side: float in [-1.0, 1.0]:
@@ -794,6 +853,8 @@ func _targets() -> Dictionary:
 			var rising := clampf(-_body.velocity.y / 300.0, 0.0, 1.0)
 			var tucked := Vector3(6.5 * side, -19, 7) if side > 0.0 else Vector3(6.5 * side, -25, -8)
 			foot = Vector3(7.0 * side, -26, 3.0 * side).lerp(tucked, rising)
+			# Platform alatt összekuporodik: a lábát maga alá húzza.
+			foot = foot.lerp(Vector3(7.5 * side, -31.0, 7.0 if side > 0.0 else -4.0), clampf(_duck / 16.0, 0.0, 1.0))
 			hand = Vector3(22.0 * side, 4.0 if _body.velocity.y < 0.0 else 10.0, 0.0)
 		if _crouch > 0.01 and not air:
 			# Guggolás: egyik láb elöl, a másik hátrébb, mindkét keze lent, a teste előtt.
@@ -1140,13 +1201,14 @@ func _capsule(radius: float, mat: Material) -> MeshInstance3D:
 	return node
 
 
-func _paint(part: Paint, plain := Color(0.8, 0.78, 0.76), side := 1.0) -> ShaderMaterial:
+func _paint(part: Paint, plain := Color(0.8, 0.78, 0.76), side := 1.0, line := 0.9) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = PAINT
 	mat.set_shader_parameter("part", part)
 	mat.set_shader_parameter("plain", plain)
 	mat.set_shader_parameter("side", side)
-	mat.next_pass = _outline(0.9)
+	mat.next_pass = _outline(line)
+	_skins.append(mat)
 	return mat
 
 
@@ -1154,16 +1216,5 @@ func _outline(width: float) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = OUTLINE
 	mat.set_shader_parameter("width", width)
+	_skins.append(mat)
 	return mat
-
-
-# Rajzfilmes árnyalás a szablyához.
-func _material(color: Color, width := 1.1) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 1.0
-	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	mat.next_pass = _outline(width)
-	return mat
-

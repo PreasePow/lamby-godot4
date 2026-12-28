@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.43 – Nem lóg bele a platformokba
+- Platform alatt behúzza a fejét, a haja pedig a platformhoz simul, elhajlik, és kiérve visszarugózik.
+- Ha platform alá ugrik, összekuporodik. Ha átugrik rajta, a feje a platform előtt bukik át.
+- A füle és a szablyája sem lóg bele a falba, a Dash utóképei a platform mögött maradnak.
+- A szablya csóvája továbbra is átér a platformon, mert ott is sebez.
+- [Kép](docs/media/v0.43_haj.png), [videó](docs/media/v0.43_haj.mp4).
+
 ## 0.42 – Új várakozó animációk
 - Ha pár másodpercig nem irányítják, Lamby játszik a fülével, nézegeti a lábát, vagy elábrándozik.
 - Ábrándozáskor gondolatbuborék jelenik meg, amelyben a plüssét simogatják.

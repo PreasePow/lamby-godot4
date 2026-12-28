@@ -4,11 +4,13 @@ render_mode unshaded, cull_front, shadows_disabled;
 // széleken látszik, a lágy mélyedésekben nem lesznek belőle foltok.
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
+#include "lamby_space.gdshaderinc"
 
 uniform vec3 line_color : source_color = vec3(0.11, 0.055, 0.065);
 uniform float width = 0.9;
 uniform float push = 2.0;
 uniform bool limb = false;
+uniform bool head = false;
 
 void vertex() {
 	vec3 point = VERTEX;
@@ -19,6 +21,7 @@ void vertex() {
 	}
 	vec4 view = MODELVIEW_MATRIX * vec4(point, 1.0);
 	view.xyz += normalize(MODELVIEW_NORMAL_MATRIX * normal) * width;
+	view.xyz = fit_space(view.xyz, head ? hair_weight(VERTEX, COLOR.r) : 0.0, 0.3);
 	view.z -= push;
 	POSITION = PROJECTION_MATRIX * view;
 }

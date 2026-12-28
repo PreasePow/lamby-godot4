@@ -4,6 +4,7 @@ render_mode diffuse_toon, specular_disabled;
 // festve, nem külön tárgyak, ezért sehol nincs köztük lépcső vagy rés.
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
+#include "lamby_space.gdshaderinc"
 
 // 0 = fej, 1 = felsőtest, 2 = láb, 3 = kéz, 4 = egyszínű, 5 = nadrágszár, 6 = ruhaujj
 uniform int part = 4;
@@ -33,6 +34,9 @@ void vertex() {
 		at = vec3(at.x * limb_radius.x, UV.x, at.z * limb_radius.x);
 		mask = vec4(0.0, 0.0, 0.0, 1.0);
 	}
+	float hair = part == 0 ? hair_weight(at, mask.r) : 0.0;
+	vec3 view = fit_space((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, hair, 1.2);
+	POSITION = PROJECTION_MATRIX * vec4(view, 1.0);
 }
 
 // Élsimított kitöltés a távolságból.
