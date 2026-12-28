@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.38 – A farok színe
+- Lamby farka nem fehér, hanem olyan színű, mint a bundája.
+- [Kép](docs/media/v0.38_farok.png).
+
 ## 0.37 – Fülek beljebb
 - A fülek közelebb kerültek a fejéhez, és a túlsó fül hegye is kilátszik a feje mögül.
 - A szemkötő pántja körbeér a fején, és nem fut rá a fülére.

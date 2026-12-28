@@ -58,6 +58,8 @@ const EAR_PEEK := 17.5
 
 const SKIN := Color(0.82, 0.745, 0.665)
 const CLOTH := Color(0.15, 0.15, 0.17)
+# Ugyanaz, mint a feje bundája a festő shaderben.
+const FLEECE := Color(0.885, 0.84, 0.74)
 const SCARF := Color(0.6, 0.05, 0.08)
 
 var _model := Node3D.new()
@@ -229,7 +231,7 @@ func _build() -> void:
 	_model.add_child(_torso)
 	_mesh_node(_torso, TORSO_MESH, Vector3.ZERO, _paint(Paint.TORSO))
 	_mesh_node(_torso, SCARF_MESH, Vector3.ZERO, _paint(Paint.PLAIN, SCARF))
-	_tail = _mesh_node(_torso, TAIL_MESH, Vector3(0, -6, -13), _paint(Paint.PLAIN))
+	_tail = _mesh_node(_torso, TAIL_MESH, Vector3(0, -6, -13), _paint(Paint.PLAIN, FLEECE))
 	_neck = _capsule(3.6, _paint(Paint.PLAIN, SKIN))
 
 	_scarf.mesh = _scarf_mesh
