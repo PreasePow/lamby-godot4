@@ -103,6 +103,7 @@ TODO_speed = 60.0
 
 [connection signal="move_left_changed" from="PlayerHUD" to="Player" method="set_move_left"]
 [connection signal="move_right_changed" from="PlayerHUD" to="Player" method="set_move_right"]
+[connection signal="move_down_changed" from="PlayerHUD" to="Player" method="set_move_down"]
 [connection signal="jump_requested" from="PlayerHUD" to="Player" method="request_jump"]
 [connection signal="attack_requested" from="PlayerHUD" to="Player/Rig" method="attack"]
 [connection signal="slot_selected" from="PlayerHUD" to="Player/Rig" method="select_slot"]

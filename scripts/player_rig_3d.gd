@@ -15,8 +15,10 @@ const MAGIC := 1
 const COMBAT_HOLD := 2.5
 const ALERT_RADIUS := 220.0
 const TODO_SLASH_TIME := 0.38
-# A szablya hatótávja a test közepétől, pixelben.
-const TODO_SLASH_REACH := 90.0
+# A suhintás látható szakasza a vágás idejéhez képest: eddig sebez, és eddig látszik a csóva.
+const SLASH_FROM := 0.43
+const SLASH_TO := 0.6
+const SLASH_FADE := 0.8
 # A penge hossza és görbülete a modellben.
 const BLADE_LENGTH := 44.0
 const BLADE_CURVE := 10.0
@@ -42,6 +44,8 @@ const LEG_BONE := 9.5
 const ARM_BONE := 8.4
 # Ennyivel áll magasabban a test, hogy a lábnak legyen helye behajlani.
 const STAND := 4.5
+# Guggoláskor ennyivel ereszkedik lejjebb a teste.
+const CROUCH_DROP := 13.0
 # Futáskor egy láb a lépés ekkora részében van a talajon; a két láb között repül.
 const STANCE := 0.24
 # A kamera ennyivel néz feljebb, hogy a feje ugrálás közben se vágódjon le.
@@ -66,6 +70,8 @@ var _prev_velocity := Vector2.ZERO
 var _phase := 0.0
 var _time := 0.0
 var _squash := 0.0
+# 0 = áll, 1 = teljesen leguggolt.
+var _crouch := 0.0
 var _squash_vel := 0.0
 var _facing := 1.0
 var _aim := Vector2.RIGHT
@@ -87,7 +93,11 @@ var _ear_speed: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _ear_tip: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _ear_tip_speed: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _ear_drive := Vector3.ZERO
+var _ear_wind := Vector3.ZERO
 var _ear_turn := 0.0
+# A két sálvég pontjai a világban: most és egy lépéssel korábban.
+var _scarf_now: Array[PackedVector3Array] = []
+var _scarf_was: Array[PackedVector3Array] = []
 var _jiggle := Vector3.ZERO
 var _jiggle_vel := Vector3.ZERO
 var _tail: Node3D
@@ -269,6 +279,10 @@ func _physics_process(delta: float) -> void:
 	_squash_vel += (-_squash * 220.0 - _squash_vel * 14.0) * delta
 	_squash = clampf(_squash + _squash_vel * delta, -squash_amount, squash_amount)
 
+	var player := _body as PlayerController
+	var low := 1.0 if player != null and player.is_crouching() else 0.0
+	_crouch = lerpf(_crouch, low, 1.0 - exp(-18.0 * delta))
+
 	_live(velocity, on_floor, delta)
 
 	# Ha egy ideje áll, kicsit a néző felé fordul.
@@ -282,7 +296,7 @@ func _physics_process(delta: float) -> void:
 	var run := clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
 	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired)
 	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
-	_torso.position.y = STAND - _squash * 16.0
+	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch
 	var twist := 0.0
 	if on_floor:
 		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
@@ -295,7 +309,8 @@ func _physics_process(delta: float) -> void:
 	if _action == SABRE:
 		_torso.rotation.y = twist + swing * _facing * (0.5 if swing < 0.0 else 0.38)
 		_torso.rotation.x = lean_angle * run + swing * (0.14 if swing < 0.0 else 0.26)
-		_torso.position.y -= 2.5 * maxf(0.0, swing)
+		_torso.position.y -= 2.5 * maxf(0.0, swing) * (1.0 - _crouch)
+	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(_torso.rotation.x, 0.3), _crouch)
 	# Belégzéskor a mellkas előre és felfelé tágul.
 	var wide := 1.0 + _squash
 	_torso.scale = Vector3(
@@ -334,38 +349,41 @@ func _physics_process(delta: float) -> void:
 		var p: Vector3 = target + (_pos[key] + v * delta - target).limit_length(slack)
 		_pos[key] = p
 		_vel[key] = v
-	_swing_ears(velocity, delta)
+	_swing_ears(velocity, run, delta)
+	_swing_scarf(run, delta)
 	_pose()
 
 
-# A fülek rugón lógnak: a légellenállás hátra- vagy felfújja, a fej gyorsulása és
-# elfordulása meglendíti őket. A hegyük lazább rugóval, késve követi a tövüket.
-func _swing_ears(velocity: Vector2, delta: float) -> void:
-	var drive: Vector3 = _model.basis.inverse() * Vector3(velocity.x, -velocity.y, 0) + _vel["head"]
-	var jerk := drive - _ear_drive
+# A fülek súlyosan, puhán lógnak: a légellenállás lassan hátra- vagy felviszi őket,
+# ugráskor és érkezéskor egyet lendülnek, aztán megnyugszanak. A hegyük késve követi a tövüket.
+func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
+	var drive: Vector3 = _model.basis.inverse() * Vector3(velocity.x, -velocity.y, 0)
+	var jerk := (drive - _ear_drive).limit_length(320.0)
 	_ear_drive = drive
+	_ear_wind = _ear_wind.lerp(drive, 1.0 - exp(-9.0 * delta))
 	var facing := _model.rotation.y + _head.rotation.y
 	var turned := angle_difference(_ear_turn, facing)
 	_ear_turn = facing
 	var wind := Vector2(
-		-0.12 + clampf(-drive.y * 0.0016, -0.3, 0.75),
-		clampf(drive.z * 0.0026, -0.25, 0.75)
+		-0.12 + clampf(-_ear_wind.y * 0.0007, -0.14, 0.34),
+		clampf(_ear_wind.z * 0.0015, -0.08, 0.36)
 	)
+	# Futás közben a lépések ütemére alig láthatóan rugóznak.
+	wind.x += 0.05 * sin(2.0 * _phase) * run
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		# A két fül kicsit eltérő ütemben leng, így nem tükörképei egymásnak.
-		var stiff := 150.0 if i == 0 else 175.0
-		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.016, jerk.z * 0.014)
-		speed.y -= turned * side * 9.0
-		speed += ((wind - _ear_angle[i]) * stiff - speed * 5.5) * delta
+		var stiff := 92.0 if i == 0 else 100.0
+		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.0045, jerk.z * 0.004)
+		speed.y -= turned * side * 2.0
+		speed += ((wind - _ear_angle[i]) * stiff - speed * 12.0) * delta
 		_ear_angle[i] += speed * delta
-		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(-0.5, -0.12), Vector2(0.95, 1.0))
+		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(-0.34, -0.12), Vector2(0.42, 0.45))
 
 		var tip := _ear_tip_speed[i]
-		tip += ((_ear_angle[i] - _ear_tip[i]) * 95.0 + (speed - tip) * 4.0) * delta
+		tip += ((_ear_angle[i] - _ear_tip[i]) * 70.0 - (tip - speed) * 9.0) * delta
 		_ear_tip[i] += tip * delta
 		var home := _ear_angle[i]
-		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.4, 0.15), home + Vector2(0.6, 0.5))
+		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1), home + Vector2(0.24, 0.2))
 
 
 # A határon megállítja a lengést, hogy a fül ne forduljon bele a fejbe.
@@ -421,7 +439,7 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 	if _twitch_timer <= 0.0:
 		_twitch_timer = randf_range(1.0, 3.0)
 		# Fülrándítás: egy kis lökés, a többit a rugó intézi.
-		_ear_speed[randi() % 2].x += 7.0
+		_ear_speed[randi() % 2].x += 3.0
 
 	var change := velocity - _prev_velocity
 	var push := Vector3(change.x, -change.y, 0) * 0.35
@@ -433,11 +451,13 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 func _advance_action(delta: float) -> void:
 	# Vágáson kívül a hegye lefelé néz, harcban csak egy kicsit emeli meg.
 	var rest := -28.0 if _combat > 0.0 else -32.0
+	# Guggolva feljebb tartja, hogy a hegye ne érjen a földbe.
+	rest = lerpf(rest, 4.0, _crouch)
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
 		_sabre_angle = _slash_angle(t, rest)
-		if t >= 0.5 and t <= 0.74:
-			_slash_hits()
+		if t >= SLASH_FROM and t <= SLASH_FADE:
+			_slash_hits(t)
 	else:
 		_sabre_angle = lerpf(_sabre_angle, rest, 1.0 - exp(-12.0 * delta))
 	if _action == -1:
@@ -449,13 +469,37 @@ func _advance_action(delta: float) -> void:
 	_trail.queue_redraw()
 
 
-# Vágás közben az előtte lévő, elérhető célpontot egyszer találja el.
-func _slash_hits() -> void:
+# Mindenkit eltalál egyszer, akihez a csóva vagy a penge éppen hozzáér, bárhol legyen az íven.
+func _slash_hits(t: float) -> void:
+	const STEPS := 16
+	var span := _slash_span(t)
+	var blades: Array[PackedVector2Array] = []
+	for i in STEPS + 1:
+		blades.append(_blade_at(lerpf(span.x, span.y, i / float(STEPS))))
 	for enemy: RailEnemy in get_tree().get_nodes_in_group("enemies"):
-		var to := enemy.global_position - _body.global_position
-		if enemy not in _slashed and to.length() < TODO_SLASH_REACH and to.normalized().dot(_aim) > 0.2:
-			_slashed.append(enemy)
-			enemy.hit()
+		if enemy in _slashed:
+			continue
+		var at := _trail.to_local(enemy.global_position)
+		for blade in blades:
+			var near := Geometry2D.get_closest_point_to_segment(at, blade[0], blade[1])
+			if near.distance_to(at) <= RailEnemy.BODY_RADIUS:
+				_slashed.append(enemy)
+				enemy.hit()
+				break
+
+
+# A csóva eleje és vége a vágás idejében: a rajz és a sebzés is ezt használja.
+func _slash_span(t: float) -> Vector2:
+	return Vector2(clampf(t - 0.2, SLASH_FROM, SLASH_TO), clampf(t, SLASH_FROM, SLASH_TO))
+
+
+# A markolat és a penge hegye a 2D-s figurához képest, a vágás egy adott pillanatában.
+func _blade_at(t: float) -> PackedVector2Array:
+	var hand: Vector3 = _torso.transform * _slash_hand(t, -_facing, Vector3.ZERO)
+	var turn := Basis(Vector3.RIGHT, -deg_to_rad(_slash_angle(t, -30.0)))
+	return PackedVector2Array([
+		_on_screen(hand), _on_screen(hand + turn * Vector3(0, BLADE_CURVE, 4.0 + BLADE_LENGTH))
+	])
 
 
 func _action_hand(side: float, rest: Vector3) -> Vector3:
@@ -503,6 +547,7 @@ func _slash_angle(t: float, rest: float) -> float:
 		angle = lerpf(-18.0, -28.0, ease((t - 0.58) / 0.18, 0.4))
 	else:
 		angle = lerpf(-28.0, rest, smoothstep(0.76, 1.0, t))
+	angle = maxf(angle, lerpf(-90.0, -2.0, _crouch))
 	# A vágás íve a célzás magassága felé billen.
 	return angle + rad_to_deg(_elevation()) * sin(PI * clampf(t, 0.0, 1.0))
 
@@ -538,24 +583,19 @@ func _draw_trail() -> void:
 			_trail.draw_circle(_aim_preview * i * 17.0, 2.5, Color(1, 1, 1, 0.75 - i * 0.05))
 	if _action == SABRE:
 		var t := _action_t / TODO_SLASH_TIME
-		if t < 0.45 or t > 0.82:
+		if t < SLASH_FROM or t > SLASH_FADE:
 			return
 		# Félhold alakú csóva, pontosan a penge útján.
-		var head := minf(t, 0.6)
-		var tail := maxf(0.43, t - 0.2)
-		var alpha := 1.0 - smoothstep(0.62, 0.82, t)
-		var side := -_facing
+		var span := _slash_span(t)
+		var alpha := 1.0 - smoothstep(0.62, SLASH_FADE, t)
 		const STEPS := 12
 		var outer := PackedVector2Array()
 		var inner := PackedVector2Array()
 		for i in STEPS + 1:
 			var f := i / float(STEPS)
-			var at := lerpf(tail, head, f)
-			var hand: Vector3 = _torso.transform * _slash_hand(at, side, Vector3.ZERO)
-			var turn := Basis(Vector3.RIGHT, -deg_to_rad(_slash_angle(at, -30.0)))
-			var tip := Vector3(0, BLADE_CURVE, 4.0 + BLADE_LENGTH)
-			outer.append(_on_screen(hand + turn * tip))
-			inner.append(_on_screen(hand + turn * (tip * lerpf(0.95, 0.5, f))))
+			var blade := _blade_at(lerpf(span.x, span.y, f))
+			outer.append(blade[1])
+			inner.append(blade[0].lerp(blade[1], lerpf(0.95, 0.5, f)))
 		for i in STEPS:
 			var strength := alpha * (i + 1.0) / STEPS
 			_trail.draw_colored_polygon(
@@ -618,7 +658,7 @@ func _targets() -> Dictionary:
 	var air := not _body.is_on_floor()
 	# A fej a test fölött marad, a dőlést csak kicsit követi.
 	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
-	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y, 1.8)}
+	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 4.0 * _crouch, 1.8 + 1.5 * _crouch)}
 	for side: float in [-1.0, 1.0]:
 		var s := "l" if side < 0.0 else "r"
 		var step := _phase + (0.0 if side < 0.0 else PI)
@@ -636,6 +676,10 @@ func _targets() -> Dictionary:
 			var tucked := Vector3(6.5 * side, -19, 7) if side > 0.0 else Vector3(6.5 * side, -25, -8)
 			foot = Vector3(7.0 * side, -26, 3.0 * side).lerp(tucked, rising)
 			hand = Vector3(22.0 * side, 4.0 if _body.velocity.y < 0.0 else 10.0, 0.0)
+		if _crouch > 0.01 and not air:
+			# Guggolás: egyik láb elöl, a térdek kifelé, a szabad kéz a térde fölött.
+			foot = foot.lerp(Vector3(8.5 * side, -28.0, -5.0 * side * _facing), _crouch)
+			hand = hand.lerp(Vector3(15.0 * side, -5.0, 12.0), _crouch)
 		# Rácsapáskor az elülső lábával előrelép.
 		var strike := maxf(0.0, _slash_weight())
 		if not air and run < 0.3:
@@ -652,6 +696,8 @@ func _targets() -> Dictionary:
 				carried = Vector3(18.0 * side, -9, 9)
 			if air:
 				carried = Vector3(21.0 * side, -8, 2)
+			if not air:
+				carried = carried.lerp(Vector3(18.0 * side, -4, 10), _crouch)
 			hand = carried
 			if not air:
 				hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
@@ -743,30 +789,106 @@ func _pose() -> void:
 	paint.set_shader_parameter("blink", sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0)))
 
 
-# Két sálvég: állva lelóg, futás és ugrás közben hátrafelé lobog.
+# Két sálvég: valódi kötélként lógnak. Súlyuk van, a levegő fékezi őket, ezért futáskor
+# maguktól lobognak hátra, megálláskor pedig puhán visszahullanak a hátára.
+const SCARF_POINTS := 13
+const SCARF_LINK: Array[float] = [2.3, 1.9]
+
+
+func _swing_scarf(run: float, delta: float) -> void:
+	var place := _body.global_position
+	var frame := Transform3D(_model.basis, _model.position + Vector3(place.x, -place.y, 0))
+	var back := frame.basis * Vector3(0, -0.55, -0.83)
+	var head: Vector3 = frame * (_pos["head"] + Vector3(0, 2, 0))
+	const PARTS := 2
+	var step := delta / PARTS
+	for tail in 2:
+		var link := SCARF_LINK[tail]
+		var root := frame * (_torso.transform * Vector3(-5.0 + 3.5 * tail, 1.5, -5.0))
+		if _scarf_now.size() <= tail or _scarf_now[tail][0].distance_to(root) > 80.0:
+			# Induláskor és áthelyezéskor nyugodtan lóg.
+			var line := PackedVector3Array()
+			for i in SCARF_POINTS:
+				line.append(root + (back * minf(i, 3) + Vector3.DOWN * maxf(0.0, i - 3)) * link)
+			if _scarf_now.size() <= tail:
+				_scarf_now.append(line)
+				_scarf_was.append(line.duplicate())
+			else:
+				_scarf_now[tail] = line
+				_scarf_was[tail] = line.duplicate()
+		var now := _scarf_now[tail]
+		var was := _scarf_was[tail]
+		var start := now[0]
+		for part in PARTS:
+			for i in range(1, SCARF_POINTS):
+				var f := i / (SCARF_POINTS - 1.0)
+				var speed := (now[i] - was[i]) / step
+				# Álló helyzetben alig érezhető szellő, futás közben lágy hullám fut végig rajta.
+				var air := Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
+					sin(_time * 9.0 - i * 0.45 + tail * 1.7) * 60.0 * f * run)
+				# Függőlegesen kevésbé kap bele a szél, így eséskor nem csapódik az arcába.
+				speed += Vector3(0, -520.0, 0) * step
+				speed += (air - speed) * Vector3(1, 0.45, 1) * minf(1.0, (9.0 - 3.0 * tail) * step)
+				was[i] = now[i]
+				now[i] += speed.limit_length(900.0) * step
+			now[0] = start.lerp(root, (part + 1.0) / PARTS)
+			for pass_ in 8:
+				now[1] = now[1].lerp(now[0] + back * link, 0.35)
+				for i in range(2, SCARF_POINTS):
+					# Nem törik meg élesen: a másodszomszédok nem kerülhetnek túl közel.
+					var bend := now[i] - now[i - 2]
+					var short := link * 1.94 - bend.length()
+					if short > 0.0:
+						var push := bend.normalized() * short * 0.5
+						now[i] += push
+						if i > 2:
+							now[i - 2] -= push
+				for i in range(1, SCARF_POINTS):
+					var gap := now[i] - now[i - 1]
+					var fix := gap.normalized() * (gap.length() - link)
+					if i == 1:
+						now[i] -= fix
+					else:
+						now[i] -= fix * 0.5
+						now[i - 1] += fix * 0.5
+			var inverse := frame.affine_inverse()
+			var ground := -place.y - 29.0 if _body.is_on_floor() else -INF
+			for i in range(1, SCARF_POINTS):
+				now[i].y = maxf(now[i].y, ground)
+				# Nem megy át a testén és a fején, és forduláskor a háta mögé simul.
+				var out := now[i] - head
+				if out.length() < 17.0:
+					now[i] = head + out.normalized() * 17.0
+				var local := inverse * now[i] - _torso.position
+				var ring := Vector2(local.x, local.z)
+				if local.y < 4.0 and local.y > -18.0 and ring.length() < 10.0:
+					ring = ring.normalized() * 10.0 if ring.length() > 0.01 else Vector2(0, -10)
+				if ring.y > -7.0:
+					ring.y = lerpf(ring.y, -7.0, minf(1.0, 14.0 * step))
+				now[i] = frame * (Vector3(ring.x, local.y, ring.y) + _torso.position)
+			now[0] = start.lerp(root, (part + 1.0) / PARTS)
+		_scarf_now[tail] = now
+		_scarf_was[tail] = was
+
+
 # Végenként egyetlen, elvékonyodó szalag, hogy ne látszódjanak illesztések.
 func _pose_scarf() -> void:
-	const STEPS := 13
 	const RING := 10
-	var speed := clampf(_body.velocity.length() / 260.0, 0.0, 1.0)
+	var steps := SCARF_POINTS
+	var place := _body.global_position
+	var inverse := Transform3D(_model.basis, _model.position + Vector3(place.x, -place.y, 0)).affine_inverse()
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var triangles := PackedInt32Array()
 	for tail in 2:
-		var line := PackedVector3Array()
-		line.append(_torso.transform * Vector3(-5.0 + 3.0 * tail, 1.5, -5.0))
-		for i in range(1, STEPS):
-			var wave := sin(_time * (5.0 + 8.0 * speed) - i * 0.5 + tail * 1.8) * (0.15 + 0.1 * i * speed)
-			line.append(line[i - 1] + Vector3(
-				lerpf(-1.35, -0.75, speed) + 0.45 * tail,
-				lerpf(-1.2, 0.3 - 0.7 * tail, speed) + wave,
-				lerpf(-0.75, -2.35, speed)
-			))
+		var line := inverse * _scarf_now[tail]
 		var first := points.size()
-		for i in STEPS:
-			var f := i / (STEPS - 1.0)
-			var axis := (line[mini(i + 1, STEPS - 1)] - line[maxi(i - 1, 0)]).normalized()
-			var across := axis.cross(Vector3.RIGHT).normalized()
+		var across := Vector3.UP
+		for i in steps:
+			var f := i / (steps - 1.0)
+			var axis := (line[mini(i + 1, steps - 1)] - line[maxi(i - 1, 0)]).normalized()
+			# A szalag síkja pontról pontra továbbfut, ezért hajláskor nem csavarodik meg.
+			across = (axis.cross(Vector3.RIGHT) if i == 0 else across - axis * across.dot(axis)).normalized()
 			var out := across.cross(axis)
 			# Lapos szalag, a közepén a legszélesebb, a vége lekerekítve.
 			var round_end := sqrt(1.0 - pow(maxf(0.0, (f - 0.78) / 0.23), 2.0))
@@ -776,14 +898,14 @@ func _pose_scarf() -> void:
 				var a := TAU * k / RING
 				points.append(line[i] + across * cos(a) * width + out * sin(a) * thick)
 				normals.append((across * cos(a) / width + out * sin(a) / thick).normalized())
-		for i in STEPS - 1:
+		for i in steps - 1:
 			for k in RING:
 				var a := first + i * RING + k
 				var b := first + i * RING + (k + 1) % RING
 				for corner: int in [a, b, a + RING, b, b + RING, a + RING]:
 					triangles.append(corner)
 		for k in range(1, RING - 1):
-			var last := first + (STEPS - 1) * RING
+			var last := first + (steps - 1) * RING
 			for corner: int in [last, last + k, last + k + 1]:
 				triangles.append(corner)
 	var arrays := []

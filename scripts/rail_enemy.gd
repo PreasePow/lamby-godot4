@@ -3,6 +3,9 @@ extends Node2D
 ## Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
 ## A TODO_ értékek helyőrzők, nem balanszdöntések. A játékost nem sebzi.
 
+# A tüskés test sugara: eddig számít találatnak, ha hozzáér a penge.
+const BODY_RADIUS := 20.0
+
 @export var rail_length := 200.0
 @export var TODO_speed := 90.0
 @export var TODO_hits_to_defeat := 3

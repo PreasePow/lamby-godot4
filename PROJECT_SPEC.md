@@ -14,7 +14,8 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 
 ## Irányítás és harc
 
-- Bal oldali érintőfelületen balra/jobbra mozgás.
+- Bal oldali mozgató joystick: balra/jobbra futás, lehúzva a földön guggolás,
+  átjárható platformon leugrás.
 - Irányonkénti duplakopp Dash: `double_tap_window`, cooldown és levegőbeli
   buffer. Időzítések és távolságok: **TODO – nincs végleges balanszdöntés**.
 - Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad),

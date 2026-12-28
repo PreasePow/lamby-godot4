@@ -3,6 +3,7 @@ class_name PlayerHUD
 
 signal move_left_changed(pressed: bool)
 signal move_right_changed(pressed: bool)
+signal move_down_changed(pressed: bool)
 signal jump_requested
 signal attack_requested(direction: Vector2)
 signal aim_changed(direction: Vector2)
@@ -49,10 +50,9 @@ func _ready() -> void:
 		zone.pivot_offset = zone.size * Vector2(zone.anchor_left, zone.anchor_top)
 	_update_safe_layout()
 
-	%LeftButton.button_down.connect(_on_left_button_down)
-	%LeftButton.button_up.connect(_on_left_button_up)
-	%RightButton.button_down.connect(_on_right_button_down)
-	%RightButton.button_up.connect(_on_right_button_up)
+	%MoveStick.left_changed.connect(move_left_changed.emit)
+	%MoveStick.right_changed.connect(move_right_changed.emit)
+	%MoveStick.down_changed.connect(move_down_changed.emit)
 	%JumpButton.pressed.connect(func() -> void: jump_requested.emit())
 	%AttackStick.released.connect(func(direction: Vector2) -> void: attack_requested.emit(direction))
 	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
@@ -189,22 +189,6 @@ func _on_weapon_button_pressed() -> void:
 	_slot_index = (_slot_index + 1) % WEAPON_NAMES.size()
 	%WeaponButton.text = WEAPON_NAMES[_slot_index]
 	slot_selected.emit(_slot_index)
-
-
-func _on_left_button_down() -> void:
-	move_left_changed.emit(true)
-
-
-func _on_left_button_up() -> void:
-	move_left_changed.emit(false)
-
-
-func _on_right_button_down() -> void:
-	move_right_changed.emit(true)
-
-
-func _on_right_button_up() -> void:
-	move_right_changed.emit(false)
 
 
 func _on_charges_changed(current_charges: int, maximum_charges: int) -> void:

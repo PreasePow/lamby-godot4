@@ -1,49 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/aim_stick.gd" id="2_stick"]
 [ext_resource type="Script" path="res://ui/settings_menu.gd" id="3_settings"]
-
-[sub_resource type="StyleBoxFlat" id="round_normal"]
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.35)
-corner_radius_top_left = 84
-corner_radius_top_right = 84
-corner_radius_bottom_right = 84
-corner_radius_bottom_left = 84
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="round_hover"]
-bg_color = Color(0.16, 0.16, 0.16, 0.7)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.35)
-corner_radius_top_left = 84
-corner_radius_top_right = 84
-corner_radius_bottom_right = 84
-corner_radius_bottom_left = 84
-corner_detail = 16
-
-[sub_resource type="StyleBoxFlat" id="round_pressed"]
-bg_color = Color(0.45, 0.45, 0.5, 0.85)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.35)
-corner_radius_top_left = 84
-corner_radius_top_right = 84
-corner_radius_bottom_right = 84
-corner_radius_bottom_left = 84
-corner_detail = 16
-
-[sub_resource type="StyleBoxEmpty" id="round_empty"]
+[ext_resource type="Script" path="res://ui/move_stick.gd" id="4_move"]
 
 [node name="PlayerHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -123,38 +83,18 @@ mouse_filter = 2
 [node name="BottomLeft" type="Control" parent="."]
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -192.0
-offset_right = 384.0
+offset_left = 42.0
+offset_top = -204.0
+offset_right = 222.0
 offset_bottom = -24.0
 mouse_filter = 2
 
-[node name="LeftButton" type="Button" parent="BottomLeft"]
+[node name="MoveStick" type="Control" parent="BottomLeft"]
 unique_name_in_owner = true
-offset_right = 168.0
-offset_bottom = 168.0
-text = "LEFT"
-tooltip_text = "Balra (duplakopp: Dash)"
-theme_override_styles/normal = SubResource("round_normal")
-theme_override_styles/hover = SubResource("round_hover")
-theme_override_styles/pressed = SubResource("round_pressed")
-theme_override_styles/hover_pressed = SubResource("round_pressed")
-theme_override_styles/focus = SubResource("round_empty")
-theme_override_font_sizes/font_size = 26
-
-[node name="RightButton" type="Button" parent="BottomLeft"]
-unique_name_in_owner = true
-offset_left = 192.0
-offset_right = 360.0
-offset_bottom = 168.0
-text = "RIGHT"
-tooltip_text = "Jobbra (duplakopp: Dash)"
-theme_override_styles/normal = SubResource("round_normal")
-theme_override_styles/hover = SubResource("round_hover")
-theme_override_styles/pressed = SubResource("round_pressed")
-theme_override_styles/hover_pressed = SubResource("round_pressed")
-theme_override_styles/focus = SubResource("round_empty")
-theme_override_font_sizes/font_size = 26
+offset_right = 180.0
+offset_bottom = 180.0
+mouse_filter = 0
+script = ExtResource("4_move")
 
 [node name="BottomRight" type="Control" parent="."]
 anchor_left = 1.0

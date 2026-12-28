@@ -1,6 +1,6 @@
 class_name PlayerController
 extends CharacterBody2D
-## Futás, ugrás és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
+## Futás, ugrás, guggolás, leugrás a platformról és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
 ## A TODO_ értékek kipróbálható helyőrzők, nem balanszdöntések.
 
 @export var TODO_run_speed := 260.0
@@ -15,9 +15,16 @@ extends CharacterBody2D
 @export var TODO_dash_time := 0.16
 @export var TODO_dash_cooldown := 0.6
 @export var TODO_dash_buffer := 0.15
+# Guggolva ekkora részére csökken a test magassága.
+@export var TODO_crouch_height := 0.65
 
 var _left := false
 var _right := false
+var _down := false
+var _crouching := false
+# Az a platform, amelyiken éppen átesik.
+var _dropping: PhysicsBody2D
+var _drop_from := 0.0
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _clock := 0.0
@@ -27,6 +34,15 @@ var _dash_direction := 0.0
 var _dash_left := 0.0
 var _cooldown_left := 0.0
 var _dash_buffer_left := 0.0
+var _stand_height := 0.0
+
+@onready var _shape: CollisionShape2D = $Shape
+
+
+func _ready() -> void:
+	# Saját alak, mert guggoláskor változik.
+	_shape.shape = _shape.shape.duplicate()
+	_stand_height = _shape.shape.size.y
 
 
 func set_move_left(pressed: bool) -> void:
@@ -41,12 +57,66 @@ func set_move_right(pressed: bool) -> void:
 	_right = pressed
 
 
+# Lehúzva a földön guggol, átjárható platformról pedig leugrik.
+func set_move_down(pressed: bool) -> void:
+	_down = pressed
+
+
 func request_jump() -> void:
 	_buffer_left = TODO_jump_buffer
 
 
 func is_dashing() -> bool:
 	return _dash_left > 0.0
+
+
+func is_crouching() -> bool:
+	return _crouching
+
+
+# Az átjárható (egyirányú) platform, amelyiken áll, vagy null.
+func _platform_below() -> PhysicsBody2D:
+	var touch := KinematicCollision2D.new()
+	if not is_on_floor() or not test_move(global_transform, Vector2(0, 4), touch):
+		return null
+	var shape := touch.get_collider_shape() as CollisionShape2D
+	return touch.get_collider() as PhysicsBody2D if shape != null and shape.one_way_collision else null
+
+
+func _drop_through(platform: PhysicsBody2D) -> void:
+	_dropping = platform
+	_drop_from = global_position.y
+	add_collision_exception_with(platform)
+	_coyote_left = 0.0
+	_buffer_left = 0.0
+	velocity.y = maxf(velocity.y, 0.0)
+
+
+# Amint a teste már nem ér a platformhoz, az újra szilárd lesz.
+func _finish_drop() -> void:
+	if _dropping == null or global_position.y < _drop_from + 8.0:
+		return
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = _shape.shape
+	query.transform = _shape.global_transform
+	query.exclude = [get_rid()]
+	for hit in get_world_2d().direct_space_state.intersect_shape(query):
+		if hit.collider == _dropping:
+			return
+	remove_collision_exception_with(_dropping)
+	_dropping = null
+
+
+# A talpa a helyén marad, csak a teteje lesz alacsonyabb. Alacsony helyen nem tud felállni.
+func _set_crouch(crouch: bool) -> void:
+	if crouch == _crouching:
+		return
+	var low := _stand_height * TODO_crouch_height
+	if not crouch and test_move(global_transform, Vector2(0, low - _stand_height)):
+		return
+	_crouching = crouch
+	_shape.shape.size.y = low if crouch else _stand_height
+	_shape.position.y = (_stand_height - _shape.shape.size.y) * 0.5
 
 
 func _register_tap(direction: float) -> void:
@@ -61,6 +131,7 @@ func _register_tap(direction: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	_finish_drop()
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	# A cooldown vége előtt kért Dash rövid ideig megmarad a pufferben.
 	if _dash_buffer_left > 0.0 and _cooldown_left <= 0.0:
@@ -71,6 +142,7 @@ func _physics_process(delta: float) -> void:
 		_dash_buffer_left = maxf(0.0, _dash_buffer_left - delta)
 	if is_dashing():
 		_dash_left -= delta
+		_set_crouch(false)
 		velocity = Vector2(_dash_direction * TODO_dash_speed, 0.0)
 		_buffer_left = maxf(0.0, _buffer_left - delta)
 		move_and_slide()
@@ -78,10 +150,16 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _dash_direction * TODO_run_speed
 		return
 
-	var direction := float(_right) - float(_left)
+	if _down and is_on_floor() and _dropping == null:
+		var platform := _platform_below()
+		if platform != null:
+			_drop_through(platform)
+	_set_crouch(_down and is_on_floor() and _dropping == null)
+
+	var direction := 0.0 if _crouching else float(_right) - float(_left)
 	velocity.x = move_toward(velocity.x, direction * TODO_run_speed, TODO_acceleration * delta)
 
-	if is_on_floor():
+	if is_on_floor() and _dropping == null:
 		_coyote_left = TODO_coyote_time
 	else:
 		_coyote_left = maxf(0.0, _coyote_left - delta)
