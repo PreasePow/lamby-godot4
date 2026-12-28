@@ -2,18 +2,20 @@
 
 > Fontos: Ez NEM egy kész vagy végleges játék leírása, hanem egy élő, bővíthető koncepciós váz a 2026-12-24-es indulási állapothoz. A mechanikák, számok, elnevezések és a történeti keret bármikor változhatnak.
 
-## Legfrissebb (2026-12-27)
+## Legfrissebb (2026-12-28)
 Elkészült egy játszható próbapálya (`scenes/player_test.tscn`): mozgás, 3D-s Lamby,
 szablya, mágia, mozgó próbacélpontok és célzó joystick. A HUD elrendezése
 megváltozott, a két váltóslot helyett egy fegyverváltó gomb van. Az alábbi, korábbi
 HUD-leírás ahol eltér, elavult. Részletek: `docs/DOKUMENTACIO.md`, `CHANGELOG.md`.
 
 Azóta: Full HD / 4K felbontás a figurához, élesebb körvonalak, és elkészült az
-első boss (durbincs) zenéje, még bekötés nélkül (`docs/BOSS_ZENE.md`).
+első boss (durbincs) zenéje, még bekötés nélkül (`docs/BOSS_ZENE.md`), valamint az
+első 3D modellje (`models/durbincs/`). A mozgás bal oldali joystickkel megy,
+lehúzva Lamby guggol, platformon leugrik.
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.
-- Irányítás: Bal oldalon bal/jobb nyilak duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, célzó Támadás-joystick és egy váltógomb (szablya/mágia) közös animációs vázon.
+- Irányítás: Bal oldalon mozgató joystick (lehúzva guggolás, platformon leugrás) duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, célzó Támadás-joystick és egy váltógomb (szablya/mágia) közös animációs vázon.
 - HUD: Biztonsági margós, 5 zónás horgonyzás (`TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `TopCenter` a beállítás gombbal), overlay elemeken `mouse_filter = 2`. Bal fent HP-sáv + kisebb erőforrás-/kuprit-sáv; jobb fent `3/3` töltetjelző + kattintható heal-gomb, elkülönített `ShieldTimerController` visszajelzéssel (pl. 60%-os sebzéscsökkentés gyűrű/sáv/shader) és rejtett/tiszta debug jelöléssel. `PlayerHUD` csak jelbekötés, játéklogika nélkül.
 
 ## Történet, lore és elnevezés

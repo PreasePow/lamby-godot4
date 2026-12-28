@@ -21,7 +21,8 @@ ezt a fegyvert.
 
 ## Első boss: a durbincs
 - Szúrós hal („a horgászok rémálma”), nagy szőrös lábakkal (papucs nélkül).
-- Az első 3D modellje elkészült, de még nem mozog, és nincs a játékban.
+- Az első 3D modellje elkészült ([models/durbincs](models/durbincs/README.md)), de még nem mozog, és nincs a játékban.
+- Ellene még nem lesz meg az automata számszeríj.
 - Tóban lakik (angolul: ruffe); a harc előtt rövidfilm, terve a `docs/BOSS_ZENE.md`-ben.
 - A zenéje kész: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md). Ha a boss nem esik el egy kör alatt,
   a zene újrakezdődik; legyőzéskor simán átvált a befejezésbe.

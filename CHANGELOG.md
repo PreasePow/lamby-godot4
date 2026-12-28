@@ -1,8 +1,22 @@
 # Changelog – próbapálya (`scenes/player_test.tscn`)
 
-Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
+Minden 2026-12-27-én és 28-án készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
+
+## 0.36 – Durbincs 3D modellje
+- Kész az első boss modellje: tüskés hal, valósághű, szőrös emberi lábakkal ([models/durbincs](models/durbincs/README.md)).
+  Még nem mozog, és nincs a játékban.
+- Képek: [több nézet](docs/media/durbincs_3d_nezetek.png), [körbeforgó videó](docs/media/durbincs_3d_korbe.mp4).
+- A boss zenéje MIDI-ben is megvan (`tools/boss_music/midi/`), és fent vannak a [korábbi zenei változatok](docs/media/zene_verziok/README.md).
+
+## 0.35 – Mozgató joystick, guggolás, új fül- és sálmozgás
+- A LEFT és RIGHT gomb helyett mozgató joystick (`ui/move_stick.gd`). Dash: kétszer gyorsan ugyanarra koppintva vagy lökve.
+- Lehúzva a földön guggol (alacsonyabb találati terület, guggolva is üt), platformon pedig leugrik alá.
+- Az ATTACK stick koppintásra középen marad, és arra üt, amerre Lamby néz; célozni húzással kell.
+- A szablya mindenkit sebez, akihez a látható csapás hozzáér, felül és hátul is, de csak azt. A `TODO_SLASH_REACH` megszűnt.
+- A fülek nem csapkodnak: puhán lengenek, aztán megnyugszanak. A sál valódi kötélként lóg és lobog.
+- Videók: [régi és új mozgás](docs/media/lamby_teszt-24.mp4), [joystick, guggolás, leugrás](docs/media/lamby_teszt-25.mp4).
 
 ## 0.34 – TikTok mappa, papucs nélkül
 - Új mappa a TikTok videóknak: [marketing/tiktok](marketing/tiktok/README.md).

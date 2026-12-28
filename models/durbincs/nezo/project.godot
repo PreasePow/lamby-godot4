@@ -1,0 +1,6 @@
+config_version=5
+[application]
+config/name="Durbincs nézegető"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/anisotropic_filtering_level=3

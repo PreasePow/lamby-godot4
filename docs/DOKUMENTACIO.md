@@ -1,6 +1,6 @@
 # Próbapálya – dokumentáció
 
-Állapot: 2026-12-27. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
+Állapot: 2026-12-28. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Futtatás
 Godot 4.8-ban nyisd meg a `scenes/player_test.tscn` jelenetet, és nyomj **F6**-ot.
@@ -9,9 +9,10 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## Irányítás
 | Elem | Mit csinál |
 | --- | --- |
-| LEFT / RIGHT (kerek gombok) | mozgás; dupla koppintás: Dash |
+| Mozgató stick (bal oldalt) | balra-jobbra futás; kétszer gyorsan ugyanarra koppintva vagy lökve: Dash |
+| Mozgató stick lehúzva | a földön guggol, átjárható platformon leugrik alá |
 | JUMP | ugrás (coyote time és pufferelés) |
-| ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába |
+| ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | SZABLYA / MÁGIA | fegyverváltás |
 | HEAL | a próbapályán még nem csinál semmit |
 | BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit; nyitva a játék megáll |
@@ -19,7 +20,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## Fájlok
 | Fájl | Szerep |
 | --- | --- |
-| `scripts/player_controller.gd` | mozgás és ugrás (`PlayerController`) |
+| `scripts/player_controller.gd` | mozgás, ugrás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
@@ -27,28 +28,33 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
 | `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
+| `ui/touch_stick.gd` | a két joystick közös alapja (`TouchStick`) |
+| `ui/move_stick.gd` | mozgató joystick (`MoveStick`) |
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
 | `scenes/player_test.tscn` | próbapálya |
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
+| `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek
-`move_left_changed(pressed)`, `move_right_changed(pressed)`, `jump_requested`,
+`move_left_changed(pressed)`, `move_right_changed(pressed)`,
+`move_down_changed(pressed)`, `jump_requested`,
 `aim_changed(direction)`, `attack_requested(direction)`, `slot_selected(index)`
 (0 = szablya, 1 = mágia), `heal_requested`. A nulla irány azt jelenti: amerre a figura néz.
 
 ## Hangolható értékek
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
+- Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága).
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
 - Varázslat: `HOMING` (0.18), `CHARGE_TIME` (0.7 s), `FLY_TIME`, `BLAST_RADIUS`.
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
 
 ## Ismert hiányok
-- A 0.18-as változat simán futott Android-eszközön; a 0.19 utáni új figura ott még nincs kipróbálva.
+- Android-eszközön a 0.34-es változatig futott; a 0.35-ös joystick, guggolás, fül- és sálmozgás ott még nincs kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.

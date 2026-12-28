@@ -29,6 +29,7 @@ A film zenéje a boss téma lassú (100 BPM), nyugodt változata; 15 mp-től vis
 | `assets/audio/bosses/durbincs/durbincs_outro.ogg` (6,7 s) | befejezés, ha a boss legyőzve |
 | [`docs/media/boss_durbincs.mp3`](media/boss_durbincs.mp3) | meghallgatásra: egy kör és a befejezés |
 | `assets/audio/bosses/durbincs/durbincs_intro.ogg` | a rövidfilm zenéje és zajai |
+| `tools/boss_music/midi/` | hangjegyek MIDI-ben: harc, bevezető, a kettő egyben (`export_midi.py`) |
 | [`docs/media/boss_durbincs_intro.mp3`](media/boss_durbincs_intro.mp3) | meghallgatásra: film, majd a harc eleje |
 | `tools/boss_music/` | a zene előállítása: `python3 make_boss.py`, majd `python3 intro.py` (numpy, scipy, soundfile, librosa) |
 
