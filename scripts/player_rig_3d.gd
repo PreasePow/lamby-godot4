@@ -24,6 +24,8 @@ const BLADE_LENGTH := 44.0
 const BLADE_CURVE := 10.0
 # Ennél rövidebb nyomás még koppintásnak számít, attól nem áll meg.
 const HOLD_TIME := 0.15
+# Ennyi ideig tart előhúzni vagy eltenni a szablyát. Csak látvány: ütni közben is azonnal lehet.
+const DRAW_TIME := 0.5
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
@@ -129,6 +131,15 @@ var _sabre_angle := -25.0
 # Fal előtt hátrafelé fordítva tartja a szablyát.
 var _blade_back := false
 var _slashed: Array[RailEnemy] = []
+var _scabbard := Node3D.new()
+# 0 = a hüvelyben, a hátán, 1 = a kezében. A kihúzás és az elrakás ugyanaz a mozdulat oda-vissza.
+var _drawn := 1.0
+# Merre dől a hüvely a hátán; forduláskor átlendül a másik vállához.
+var _sling := 1.0
+# Kézváltáskor rövid idő alatt adja át a másik kezébe.
+var _grip := "hand_l"
+var _swap_from := Vector3.ZERO
+var _swap_t := 1.0
 var _trail := Node2D.new()
 var _camera: Camera3D
 var _sprite := Sprite2D.new()
@@ -235,7 +246,6 @@ func _fit_resolution() -> void:
 
 func select_slot(slot_index: int) -> void:
 	_slot = slot_index
-	_sabre.visible = slot_index == SABRE
 
 
 # Közös akcióváz: a szablya és a varázslat ugyanazt az időzítőt használja.
@@ -349,6 +359,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_hold_spell(delta)
 	_advance_action(delta)
+	_carry_sabre(delta)
 	var velocity := _body.velocity
 	var on_floor := _body.is_on_floor()
 	_touch_wall(delta)
@@ -444,6 +455,10 @@ func _physics_process(delta: float) -> void:
 		if _action == SABRE and key == sword_hand:
 			_vel[key] = Vector3.ZERO
 			_pos[key] = target
+			continue
+		if key == sword_hand and _drawn > 0.2 and _drawn < 1.0:
+			_pos[key] = _pos[key].lerp(target, 1.0 - exp(-50.0 * delta))
+			_vel[key] = Vector3.ZERO
 			continue
 		if key == ("hand_l" if _wall_side < 0.0 else "hand_r") and _wall_hold > 0.5:
 			# A falon tartott keze nem rugózik.
@@ -699,6 +714,69 @@ func _blade_room(rest: float) -> float:
 	return 187.0 if _blade_back else rest
 
 
+# Fegyverváltáskor előhúzza a szablyát a háta mögül, vagy visszateszi.
+func _carry_sabre(delta: float) -> void:
+	if _action != -1:
+		_drawn = 1.0 if _action == SABRE else 0.0
+	else:
+		_drawn = move_toward(_drawn, float(_slot == SABRE), delta / DRAW_TIME)
+	_sling = lerpf(_sling, _facing, 1.0 - exp(-16.0 * delta))
+	var grip := "hand_l" if _facing > 0.0 else "hand_r"
+	if grip != _grip:
+		_grip = grip
+		_swap_from = _sabre.position
+		_swap_t = 0.0
+	_swap_t = minf(1.0, _swap_t + delta / 0.12)
+
+
+# A hüvely a törzshöz képest: a markolat a kamera felőli válla mögött, a vége a másik csípőjénél.
+func _scabbard_place() -> Transform3D:
+	var angle := deg_to_rad(-90.0 + 47.0 * _sling)
+	var along := Vector3(cos(angle), sin(angle), 0)
+	var roll := deg_to_rad(90.0 * (1.0 - _sling))
+	var curve := Vector3(-along.y, along.x, 0) * cos(roll) + Vector3(0, 0, -1) * sin(roll)
+	return Transform3D(Basis(curve.cross(along), curve, along), Vector3(-10.5 * _sling, 9.0, -10.0))
+
+
+# A szablyás kéz útja: hátranyúl a válla fölött, kirántja, és előrehozza.
+func _sabre_hand(side: float, free: Vector3, carried: Vector3) -> Vector3:
+	var hilt := _scabbard_place().origin
+	var over := Vector3(19.0 * side, 15.0, -2.0)
+	if _drawn < 0.38:
+		return _arc(free, Vector3(22.0 * side, 3.0, -7.0), hilt, smoothstep(0.0, 0.38, _drawn))
+	if _drawn < 0.62:
+		return _arc(hilt, Vector3(17.0 * side, 20.0, -11.0), over, smoothstep(0.38, 0.62, _drawn))
+	return _arc(over, Vector3(22.0 * side, 6.0, 12.0), carried, smoothstep(0.62, 1.0, _drawn))
+
+
+func _arc(a: Vector3, middle: Vector3, b: Vector3, t: float) -> Vector3:
+	return a.lerp(middle, t).lerp(middle.lerp(b, t), t)
+
+
+# A szablya helye: a hüvelyben, kihúzás közben a kezével együtt átfordulva, vagy a kezében.
+func _place_sabre() -> void:
+	var rest := _scabbard_place()
+	# Forduláskor a hüvely a testétől kicsit eltávolodva lendül át, ezért rövidebbnek látszik.
+	_scabbard.transform = rest.scaled_local(Vector3(1, 1, 0.72 + 0.28 * absf(_sling)))
+	var sheathed := _torso.transform * _scabbard.transform
+	if _drawn < 0.38:
+		_sabre.transform = sheathed
+		return
+	var at := _swap_from.lerp(_pos[_grip], smoothstep(0.0, 1.0, _swap_t))
+	var turn: Basis
+	if _drawn < 0.6:
+		var first := (_torso.basis * rest.basis).orthonormalized().get_rotation_quaternion()
+		var second := _held_basis(195.0).get_rotation_quaternion()
+		turn = Basis(first.slerp(second, smoothstep(0.42, 0.6, _drawn)))
+	else:
+		turn = _held_basis(lerpf(195.0, _sabre_angle, smoothstep(0.6, 1.0, _drawn)))
+	_sabre.transform = Transform3D(turn, at)
+
+
+func _held_basis(angle: float) -> Basis:
+	return Basis(Vector3.RIGHT, -deg_to_rad(angle))
+
+
 # Mindenkit eltalál egyszer, akihez a csóva vagy a penge éppen hozzáér, bárhol legyen az íven.
 func _slash_hits(t: float) -> void:
 	const STEPS := 16
@@ -851,6 +929,11 @@ func _build_sabre() -> void:
 	_box(_sabre, Vector3(0, 0, 4.2), Vector3(2.4, 11, 1.8), brass)
 	_box(_sabre, Vector3(0, 0, 6.5), Vector3(2.8, 1.4, 5), brass)
 	_mesh_node(_sabre, _blade_mesh(), Vector3.ZERO, steel)
+	# A hüvely a hátán: bőr, réz torkolat, gyűrű és vasalt vég, a penge ívét követve.
+	_torso.add_child(_scabbard)
+	_mesh_node(_scabbard, _scabbard_mesh(0.05, 1.03, 1.0), Vector3.ZERO, leather)
+	for band: Vector2 in [Vector2(0.03, 0.12), Vector2(0.4, 0.46), Vector2(0.88, 1.05)]:
+		_mesh_node(_scabbard, _scabbard_mesh(band.x, band.y, 1.18), Vector3.ZERO, brass)
 
 
 # Egyetlen, ívelt és hegyes penge.
@@ -871,6 +954,34 @@ func _blade_mesh() -> ArrayMesh:
 			var a := i * 4 + k
 			var b := i * 4 + (k + 1) % 4
 			for corner: int in [a, b, a + 4, b, b + 4, a + 4]:
+				tool.add_index(corner)
+	return tool.commit()
+
+
+# Ívelt, lapított cső a penge körül; from és to a penge hosszának aránya.
+func _scabbard_mesh(from: float, to: float, grow: float) -> ArrayMesh:
+	const STEPS := 14
+	const RING := 12
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in STEPS + 3:
+		# Az első és az utolsó gyűrű egy pontba húzódva zárja le a végét.
+		var cap := i == 0 or i == STEPS + 2
+		var f := lerpf(from, to, clampf((i - 1) / float(STEPS), 0.0, 1.0))
+		var middle := Vector3(0, BLADE_CURVE * f * f, 4 + BLADE_LENGTH * f)
+		var across := Vector3(0, BLADE_LENGTH, -2.0 * BLADE_CURVE * f).normalized()
+		var narrow := lerpf(1.0, 0.72, f * f) * grow
+		for k in RING:
+			var a := TAU * k / RING
+			var out := across * cos(a) * 2.9 + Vector3(sin(a) * 1.7, 0, 0)
+			var end := Vector3(0, 0, -1.0 if i == 0 else 1.0)
+			tool.set_normal(end if cap else (across * cos(a) / 2.9 + Vector3(sin(a) / 1.7, 0, 0)).normalized())
+			tool.add_vertex(middle + out * (0.05 if cap else narrow))
+	for i in STEPS + 2:
+		for k in RING:
+			var a := i * RING + k
+			var b := i * RING + (k + 1) % RING
+			for corner: int in [a, b, a + RING, b, b + RING, a + RING]:
 				tool.add_index(corner)
 	return tool.commit()
 
@@ -933,7 +1044,7 @@ func _targets() -> Dictionary:
 		t["foot_" + s] = foot
 		if not air:
 			hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
-		if _slot == SABRE and side == -_facing:
+		if _drawn > 0.0 and side == -_facing:
 			# A szablyát csípőmagasságban viszi, csak vágáskor emeli fel.
 			var carried := Vector3(19.0 * side, -12, 3)
 			carried = carried.lerp(Vector3(20.5 * side, -11, lerpf(-3.0, 8.0, 0.5 - 0.5 * cos(step))), run)
@@ -943,9 +1054,9 @@ func _targets() -> Dictionary:
 				carried = Vector3(21.0 * side, -8, 2)
 			if not air:
 				carried = carried.lerp(Vector3(16.5 * side, -7.0, 5.0 - 2.0 * cos(step) * creep), minf(1.0, _crouch))
-			hand = carried
 			if not air:
-				hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
+				carried.y += sin(_breath_phase - 0.8) * (1.0 - run)
+			hand = _sabre_hand(side, hand, carried)
 		if side == _wall_side and _wall_hold > 0.0:
 			hand = hand.lerp(_wall_point(), smoothstep(0.0, 1.0, _wall_hold))
 		if _action != -1:
@@ -1037,9 +1148,7 @@ func _pose() -> void:
 
 	_pose_scarf()
 
-	var grip := "hand_l" if _facing > 0.0 else "hand_r"
-	_sabre.position = _pos[grip]
-	_sabre.rotation.x = -deg_to_rad(_sabre_angle)
+	_place_sabre()
 
 	var paint: ShaderMaterial = _head.material_override
 	for i in 2:
