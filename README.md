@@ -15,3 +15,6 @@ Az első HUD- és játékrendszer-vázak a `scripts/` és `ui/` könyvtárban ta
 ## Jogok
 
 © 2026 PreasePow. Minden jog fenntartva. A kód, a figurák és a többi tartalom az engedélyem nélkül nem másolható, nem módosítható és nem használható fel.
+
+Kivétel: a `marketing/tiktok/02_durbincs_boss_zene.mp4` videóban látható halrajz
+nem saját munka, a jogai a rajzolóé.

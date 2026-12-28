@@ -4,6 +4,11 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.34 – TikTok mappa, papucs nélkül
+- Új mappa a TikTok videóknak: [marketing/tiktok](marketing/tiktok/README.md).
+- Új videó: az első főellenség zenéje, nappal–éjszaka váltással.
+- A durbincs nincs papucsban: a leírások javítva, a bevezetőben vizes, mezítlábas lépések szólnak.
+
 ## 0.33 – A durbincs bevezetőjének zenéje
 - [Meghallgatás](docs/media/boss_durbincs_intro.mp3): nyugodt változat a rövidfilm alá, átvezetéssel a harcba.
 - A rövidfilm terve: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md).
@@ -21,7 +26,7 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 - [Full HD és 4K összehasonlítás (0.28)](docs/media/fullhd_4k_v0.28.png)
 - [Körvonal előtte és utána (0.29)](docs/media/korvonal_v0.29.png)
 - [Teljes képernyő 4K-ban](docs/media/kepernyo_4k_v0.29.png)
-- [Timelapse a fejlődésről (9:16)](docs/media/lamby_timelapse.mp4)
+- [Timelapse a fejlődésről (9:16)](marketing/tiktok/01_lamby_timelapse.mp4)
 
 ## 0.29 – Élesebb körvonalak
 - A körvonal sötétebb, határozottabb lett.

@@ -29,10 +29,10 @@ for a,b in ((0,3),(6,8)):
     t=a
     while t<b-.15:
         put('bub',bubble(rng.uniform(130,420),rng.uniform(.06,.14)),t,90 if rng.random()<.5 else -90,rng.uniform(.5,1)); t+=rng.uniform(.04,.12)
-# papucscsattogás, ahogy kisétál (10–15 mp), egyre közelebbről
+# mezítlábas, vizes lépések, ahogy kisétál (10–15 mp), egyre közelebbről
 def slap(g):
-    t=np.arange(int(.18*SR))/SR
-    return (noise(.18,500,3500,45)*1.4+np.sin(2*np.pi*(60+50*np.exp(-t*30))*t)*np.exp(-t*18))*g
+    t=np.arange(int(.22*SR))/SR
+    return (noise(.22,120,900,26)*.9+np.sin(2*np.pi*(52+40*np.exp(-t*30))*t)*np.exp(-t*16)*1.2)*g
 for i in range(9): put('slap',slap(.35+i*.08),10+i*BEAT,-25 if i%2 else 25)
 # körülnéz: kérdő hang balról, majd jobbról
 for t,az,m in ((15.6,-90,(61,68)),(17.4,90,(63,69))):

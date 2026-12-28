@@ -3,7 +3,7 @@
 A boss még nincs a játékban; ez a zene és a terv hozzá.
 
 ## A boss (ötlet)
-Durbincs: szúrós hal, a horgászok rémálma, nagy szőrös lábakkal, papucsban.
+Durbincs: szúrós hal, a horgászok rémálma, nagy szőrös lábakkal, mezítláb.
 A modellje még nem készült el.
 
 ## A bevezető rövidfilm (terv, még nincs megcsinálva)
@@ -15,7 +15,7 @@ Lamby belép a tó szobájába (a tó kb. a szegedi Vértó méretű, 2,4 ha; a 
 | 3–6 mp | csend |
 | 6–8 mp | bugyborékol |
 | 8–10 mp | csend (a hossza még nem végleges) |
-| 10–15 mp | a durbincs a két nagy lábán kisétál, csattog a papucs, megáll a parton |
+| 10–15 mp | a durbincs a két nagy lábán kisétál, cuppognak a lépései, megáll a parton |
 | 15–19 mp | megnéz az egyik, majd a másik oldalról (a szeme oldalt van) |
 | 19–21,6 mp | négy hatalmas trappolás, indul a harc és a boss zene |
 
