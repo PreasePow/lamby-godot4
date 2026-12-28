@@ -47,7 +47,10 @@ const ARM_BONE := 8.4
 # Ennyivel áll magasabban a test, hogy a lábnak legyen helye behajlani.
 const STAND := 4.5
 # Guggoláskor ennyivel ereszkedik lejjebb a teste.
-const CROUCH_DROP := 13.0
+const CROUCH_DROP := 12.8
+# Lopakodáskor egy teljes lépéspár hossza, és ebből mennyi ideig van a láb a földön.
+const CREEP_LENGTH := 50.0
+const CREEP_STANCE := 0.58
 # Futáskor egy láb a lépés ekkora részében van a talajon; a két láb között repül.
 const STANCE := 0.24
 # A kamera ennyivel néz feljebb, hogy a feje ugrálás közben se vágódjon le.
@@ -81,6 +84,7 @@ var _time := 0.0
 var _squash := 0.0
 # 0 = áll, 1 = teljesen leguggolt.
 var _crouch := 0.0
+var _crouch_vel := 0.0
 var _squash_vel := 0.0
 var _facing := 1.0
 var _aim := Vector2.RIGHT
@@ -323,7 +327,7 @@ func _physics_process(delta: float) -> void:
 		_facing = signf(velocity.x)
 	# A lépés hossza a megtett úthoz igazodik, ezért a pata nem csúszkál a talajon.
 	if on_floor:
-		_phase = fmod(_phase + absf(velocity.x) * delta * 0.052, TAU)
+		_phase = fmod(_phase + absf(velocity.x) * delta * lerpf(0.052, TAU / CREEP_LENGTH, minf(1.0, _crouch)), TAU)
 
 	if on_floor and not _was_on_floor:
 		_squash_vel += squash_amount * 14.0 * clampf(_prev_velocity.y / 520.0, 0.3, 1.0)
@@ -335,7 +339,11 @@ func _physics_process(delta: float) -> void:
 
 	var player := _body as PlayerController
 	var low := 1.0 if player != null and player.is_crouching() else 0.0
-	_crouch = lerpf(_crouch, low, 1.0 - exp(-18.0 * delta))
+	# Rugózva ereszkedik le: kicsit túllendül és összenyomódik, aztán megáll.
+	if low > 0.5 and _crouch < 0.05 and _crouch_vel < 1.0:
+		_squash_vel += squash_amount * 7.0
+	_crouch_vel += ((low - _crouch) * 480.0 - _crouch_vel * 27.0) * delta
+	_crouch = clampf(_crouch + _crouch_vel * delta, 0.0, 1.15)
 
 	_live(velocity, on_floor, delta)
 
@@ -347,7 +355,9 @@ func _physics_process(delta: float) -> void:
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
 
-	var run := clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
+	# Guggolva nem fut, hanem kúszó léptekkel megy.
+	var run := clampf(absf(velocity.x) / 260.0, 0.0, 1.0) * maxf(0.0, 1.0 - _crouch)
+	var creep := _creep_weight()
 	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired)
 	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
 	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch
@@ -364,7 +374,10 @@ func _physics_process(delta: float) -> void:
 		_torso.rotation.y = twist + swing * _facing * (0.5 if swing < 0.0 else 0.38)
 		_torso.rotation.x = lean_angle * run + swing * (0.14 if swing < 0.0 else 0.26)
 		_torso.position.y -= 2.5 * maxf(0.0, swing) * (1.0 - _crouch)
-	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(_torso.rotation.x, 0.3), _crouch)
+	# Guggolva görnyedt a háta. Lopakodva érkezéskor süllyed, átlépéskor kicsit emelkedik.
+	_torso.rotation.x = lerpf(_torso.rotation.x, 0.5 + 0.25 * minf(0.0, swing), minf(1.0, _crouch))
+	_torso.position.y -= 1.3 * cos(2.0 * _phase - 1.0) * creep
+	_torso.rotation.y -= 0.16 * cos(_phase) * creep
 	# Belégzéskor a mellkas előre és felfelé tágul.
 	var wide := 1.0 + _squash
 	_torso.scale = Vector3(
@@ -724,11 +737,14 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, mat: Material) -> MeshInst
 
 
 func _targets() -> Dictionary:
-	var run := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
+	var run := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * maxf(0.0, 1.0 - _crouch)
+	var creep := _creep_weight()
 	var air := not _body.is_on_floor()
 	# A fej a test fölött marad, a dőlést csak kicsit követi.
 	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
-	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 4.0 * _crouch, 1.8 + 1.5 * _crouch)}
+	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 5.0 * _crouch, 1.8 + 5.0 * _crouch)}
+	# Lopakodás közben a feje szintben marad, nem bólogat a testével.
+	t["head"].y += 0.9 * cos(2.0 * _phase - 1.0) * creep
 	for side: float in [-1.0, 1.0]:
 		var s := "l" if side < 0.0 else "r"
 		var step := _phase + (0.0 if side < 0.0 else PI)
@@ -747,9 +763,12 @@ func _targets() -> Dictionary:
 			foot = Vector3(7.0 * side, -26, 3.0 * side).lerp(tucked, rising)
 			hand = Vector3(22.0 * side, 4.0 if _body.velocity.y < 0.0 else 10.0, 0.0)
 		if _crouch > 0.01 and not air:
-			# Guggolás: egyik láb elöl, a térdek kifelé, a szabad kéz a térde fölött.
-			foot = foot.lerp(Vector3(8.5 * side, -28.0, -5.0 * side * _facing), _crouch)
-			hand = hand.lerp(Vector3(15.0 * side, -5.0, 12.0), _crouch)
+			# Guggolás: egyik láb elöl, a másik hátrébb, mindkét keze lent, a teste előtt.
+			var low := minf(1.0, _crouch)
+			foot = foot.lerp(Vector3(7.0 * side, -28.0, -6.5 * side * _facing), low).lerp(
+				Vector3(5.5 * side, -28.0, 0.0) + _creep_step(step), creep)
+			var paw := Vector3(13.0 * side, -8.0, 9.0 - 4.5 * cos(step) * creep)
+			hand = hand.lerp(paw, low)
 		# Rácsapáskor az elülső lábával előrelép.
 		var strike := maxf(0.0, _slash_weight())
 		if not air and run < 0.3:
@@ -767,7 +786,7 @@ func _targets() -> Dictionary:
 			if air:
 				carried = Vector3(21.0 * side, -8, 2)
 			if not air:
-				carried = carried.lerp(Vector3(18.0 * side, -4, 10), _crouch)
+				carried = carried.lerp(Vector3(16.5 * side, -7.0, 5.0 - 2.0 * cos(step) * creep), minf(1.0, _crouch))
 			hand = carried
 			if not air:
 				hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
@@ -784,6 +803,23 @@ const SWING_PATH: Array[Vector3] = [
 	Vector3(0, 0, -17), Vector3(0, 12, -20), Vector3(0, 16, -4),
 	Vector3(0, 13, 13), Vector3(0, 6, 18), Vector3(0, 0, 14),
 ]
+
+
+func _creep_step(step: float) -> Vector3:
+	# Óvatos lépés: a talpa a földön marad, a végén a sarka megemelkedik, aztán
+	# magasra húzott térddel előrelép, és finoman leteszi. A térde sosem egyenesedik ki.
+	const REACH := CREEP_LENGTH * CREEP_STANCE * 0.5
+	var cycle := fposmod(step, TAU) / TAU
+	if cycle < CREEP_STANCE:
+		var s := cycle / CREEP_STANCE
+		return Vector3(0, 2.0 * smoothstep(0.75, 1.0, s), lerpf(REACH, -REACH, s))
+	var t := (cycle - CREEP_STANCE) / (1.0 - CREEP_STANCE)
+	return Vector3(0, 2.0 * (1.0 - t) + 6.5 * sin(PI * t), lerpf(-REACH, REACH, smoothstep(0.0, 1.0, t)))
+
+
+# Mennyire lopakodik éppen: 0 = áll vagy fut, 1 = guggolva megy.
+func _creep_weight() -> float:
+	return smoothstep(5.0, 60.0, absf(_body.velocity.x)) * minf(1.0, _crouch) * float(_body.is_on_floor())
 
 
 func _stride(step: float) -> Vector3:

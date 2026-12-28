@@ -11,6 +11,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | --- | --- |
 | Mozgató stick (bal oldalt) | balra-jobbra futás; kétszer gyorsan ugyanarra koppintva vagy lökve: Dash |
 | Mozgató stick lehúzva | a földön guggol, átjárható platformon leugrik alá |
+| Mozgató stick ferdén le | guggolva megy, platformon is |
 | JUMP | ugrás (coyote time és pufferelés) |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | ATTACK stick nyomva tartva (mágia) | egy helyben tölt, közben célozható, elengedéskor lő |
@@ -48,7 +49,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## Hangolható értékek
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
-- Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága).
+- Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága), `TODO_crouch_speed` (80).
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
 - Varázslat: `HOMING` (0.18), `CHARGE_TIME` (0.7 s), `FLY_TIME`, `BLAST_RADIUS`.

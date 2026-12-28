@@ -17,6 +17,7 @@ extends CharacterBody2D
 @export var TODO_dash_buffer := 0.15
 # Guggolva ekkora részére csökken a test magassága.
 @export var TODO_crouch_height := 0.65
+@export var TODO_crouch_speed := 80.0
 
 var _left := false
 var _right := false
@@ -59,7 +60,7 @@ func set_move_right(pressed: bool) -> void:
 	_right = pressed
 
 
-# Lehúzva a földön guggol, átjárható platformról pedig leugrik.
+# Lehúzva a földön guggol, átjárható platformról pedig leugrik. Oldalra is húzva guggolva megy.
 func set_move_down(pressed: bool) -> void:
 	_down = pressed
 
@@ -126,6 +127,9 @@ func _set_crouch(crouch: bool) -> void:
 
 
 func _register_tap(direction: float) -> void:
+	# Guggolva az irányváltás nem Dash.
+	if _down:
+		return
 	if _clock - float(_last_tap[direction]) <= TODO_double_tap_window:
 		_dash_direction = direction
 		_dash_buffer_left = TODO_dash_buffer
@@ -159,14 +163,15 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _dash_direction * TODO_run_speed
 		return
 
-	if _down and not _rooted and is_on_floor() and _dropping == null:
+	var direction := 0.0 if _rooted else float(_right) - float(_left)
+	if _down and direction == 0.0 and not _rooted and is_on_floor() and _dropping == null:
 		var platform := _platform_below()
 		if platform != null:
 			_drop_through(platform)
 	_set_crouch(_down and is_on_floor() and _dropping == null)
 
-	var direction := 0.0 if _crouching or _rooted else float(_right) - float(_left)
-	velocity.x = move_toward(velocity.x, direction * TODO_run_speed, TODO_acceleration * delta)
+	var speed := TODO_crouch_speed if _crouching else TODO_run_speed
+	velocity.x = move_toward(velocity.x, direction * speed, TODO_acceleration * delta)
 
 	if is_on_floor() and _dropping == null:
 		_coyote_left = TODO_coyote_time
