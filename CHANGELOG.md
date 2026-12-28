@@ -4,6 +4,9 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.32 – Hanggyűjtemény
+- `assets/audio/`: külön mappa a bossoknak, a szörnyhangoknak és a hangeffekteknek.
+
 ## 0.31 – Az első boss zenéje
 - [Meghallgatás](docs/media/boss_durbincs.mp3): körbeforgó rész és külön befejezés, térhatással.
 - Fájlok, felépítés és a tervezett átmenet: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md).

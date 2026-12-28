@@ -30,7 +30,8 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
 | `scenes/player_test.tscn` | próbapálya |
-| `assets/music/`, `tools/boss_music/` | a boss zenéje, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
+| `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
+| `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek

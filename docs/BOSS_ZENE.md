@@ -9,8 +9,8 @@ A modellje még nem készült el.
 ## Fájlok
 | Fájl | Mire való |
 | --- | --- |
-| `assets/music/boss_durbincs_loop.ogg` (67,2 s) | ismétlődik, amíg a boss él (importban `loop=true`) |
-| `assets/music/boss_durbincs_outro.ogg` (6,7 s) | befejezés, ha a boss legyőzve |
+| `assets/audio/bosses/durbincs/durbincs_loop.ogg` (67,2 s) | ismétlődik, amíg a boss él (importban `loop=true`) |
+| `assets/audio/bosses/durbincs/durbincs_outro.ogg` (6,7 s) | befejezés, ha a boss legyőzve |
 | [`docs/media/boss_durbincs.mp3`](media/boss_durbincs.mp3) | meghallgatásra: egy kör és a befejezés |
 | `tools/boss_music/` | a zene előállítása: `python3 make_boss.py` (numpy, scipy, soundfile, librosa) |
 
