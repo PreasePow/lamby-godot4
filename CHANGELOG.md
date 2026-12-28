@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.41 – Plüss Lamby
+- Lamby plüssfiguraként, ülve: [elölről](docs/media/v0.41_pluss.png), [oldalról](docs/media/v0.41_pluss_oldalrol.png).
+- A forrása: [models/pluss](models/pluss/README.md).
+
 ## 0.40 – Guggolva járás
 - Ferdén lehúzva guggolva megy, platformon is. Egyenesen lehúzva guggol, platformról leugrik.
 - Új guggoló tartás: görnyedt hát, óvatos, lopakodó lépések, a feje szintben marad.

@@ -38,6 +38,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
+| `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek
