@@ -2,7 +2,7 @@
 
 > Fontos: Ez NEM egy kész vagy végleges játék leírása, hanem egy élő, bővíthető koncepciós váz a 2026-12-24-es indulási állapothoz. A mechanikák, számok, elnevezések és a történeti keret bármikor változhatnak.
 
-## Legfrissebb (2026-12-28)
+## Legfrissebb (2026-12-29)
 Elkészült egy játszható próbapálya (`scenes/player_test.tscn`): mozgás, 3D-s Lamby,
 szablya, mágia, mozgó próbacélpontok és célzó joystick. A HUD elrendezése
 megváltozott, a két váltóslot helyett egy fegyverváltó gomb van. Az alábbi, korábbi
@@ -12,6 +12,9 @@ Azóta: Full HD / 4K felbontás a figurához, élesebb körvonalak, és elkész�
 első boss (durbincs) zenéje, még bekötés nélkül (`docs/BOSS_ZENE.md`), valamint az
 első 3D modellje (`models/durbincs/`). A mozgás bal oldali joystickkel megy,
 lehúzva Lamby guggol, platformon leugrik.
+
+A 0.37–0.45 óta: guggolva járás, nyomva tartott varázslat, várakozó animációk,
+platformhoz simuló haj, ellökés a faltól, és a háta mögül előhúzott szablya.
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.

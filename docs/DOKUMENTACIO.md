@@ -1,6 +1,6 @@
 # Próbapálya – dokumentáció
 
-Állapot: 2026-12-28. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
+Állapot: 2026-12-29. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Futtatás
 Godot 4.8-ban nyisd meg a `scenes/player_test.tscn` jelenetet, és nyomj **F6**-ot.
@@ -62,7 +62,7 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
 
 ## Ismert hiányok
-- Android-eszközön a 0.34-es változatig futott; a 0.35-ös joystick, guggolás, fül- és sálmozgás ott még nincs kipróbálva.
+- Android-eszközön a 0.36-os változatig futott; a 0.37 és 0.45 közötti változások ott még nincsenek kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.

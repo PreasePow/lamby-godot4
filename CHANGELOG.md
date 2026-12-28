@@ -5,6 +5,9 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.46 – Összefoglaló videó
+- [28. tesztvideó](docs/media/lamby_teszt-28.mp4): a 0.37 és 0.45 közötti változások egyben, feliratokkal.
+
 ## 0.45 – Szablya a háta mögül
 - A szablya hüvelyben lóg a hátán. Szablyára váltva onnan húzza elő, mágiára váltva visszateszi.
 - Támadni közben is azonnal lehet, az animáció nem késlelteti.
