@@ -1,6 +1,6 @@
 class_name PlayerController
 extends CharacterBody2D
-## Futás, ugrás, guggolás, leugrás a platformról és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
+## Futás, ugrás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
 ## A TODO_ értékek kipróbálható helyőrzők, nem balanszdöntések.
 
 @export var TODO_run_speed := 260.0
@@ -18,6 +18,12 @@ extends CharacterBody2D
 # Guggolva ekkora részére csökken a test magassága.
 @export var TODO_crouch_height := 0.65
 @export var TODO_crouch_speed := 80.0
+# A faltól elfordulva egy rövid ideig ennyivel gyorsabban indul.
+@export var TODO_wall_push_speed := 380.0
+@export var TODO_wall_push_time := 0.2
+
+# Ellökte magát a faltól; side = melyik oldalon volt a fal.
+signal pushed_off_wall(side: float)
 
 var _left := false
 var _right := false
@@ -25,6 +31,9 @@ var _down := false
 var _crouching := false
 # Varázslás közben egy helyben áll: nem fut, nem ugrik, nem Dashel.
 var _rooted := false
+# Melyik oldalon ért falhoz: -1 = balra, 1 = jobbra, 0 = nincs fal.
+var _wall := 0.0
+var _push_left := 0.0
 # Az a platform, amelyiken éppen átesik.
 var _dropping: PhysicsBody2D
 var _drop_from := 0.0
@@ -79,6 +88,29 @@ func is_dashing() -> bool:
 
 func is_crouching() -> bool:
 	return _crouching
+
+
+func wall_side() -> float:
+	return _wall
+
+
+# Akkor támaszkodik a falnak, ha nekiment; addig tart, amíg mellette marad.
+func _touch_wall(direction: float) -> void:
+	if direction != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -direction:
+		_wall = direction
+	elif _wall != 0.0 and not test_move(global_transform, Vector2(_wall * 3.0, 0)):
+		_wall = 0.0
+
+
+# A faltól elfordulva ellöki magát.
+func _push_off_wall(direction: float, delta: float) -> void:
+	_push_left = maxf(0.0, _push_left - delta)
+	if direction == 0.0:
+		_push_left = 0.0
+	elif direction == -_wall and not _crouching:
+		_push_left = TODO_wall_push_time
+		pushed_off_wall.emit(_wall)
+		_wall = 0.0
 
 
 # Az átjárható (egyirányú) platform, amelyiken áll, vagy null.
@@ -159,6 +191,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(_dash_direction * TODO_dash_speed, 0.0)
 		_buffer_left = maxf(0.0, _buffer_left - delta)
 		move_and_slide()
+		_touch_wall(_dash_direction)
 		if not is_dashing():
 			velocity.x = _dash_direction * TODO_run_speed
 		return
@@ -170,7 +203,10 @@ func _physics_process(delta: float) -> void:
 			_drop_through(platform)
 	_set_crouch(_down and is_on_floor() and _dropping == null)
 
+	_push_off_wall(direction, delta)
 	var speed := TODO_crouch_speed if _crouching else TODO_run_speed
+	if _push_left > 0.0:
+		speed = TODO_wall_push_speed
 	velocity.x = move_toward(velocity.x, direction * speed, TODO_acceleration * delta)
 
 	if is_on_floor() and _dropping == null:
@@ -187,3 +223,4 @@ func _physics_process(delta: float) -> void:
 		_buffer_left = maxf(0.0, _buffer_left - delta)
 
 	move_and_slide()
+	_touch_wall(direction)

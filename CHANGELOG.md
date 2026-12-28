@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.44 – Fal: megtámaszkodás és ellökés
+- Ha nekimegy a falnak, ráteszi a kezét.
+- Ha ezután elfordul tőle, a kezével ellöki magát, és egy pillanatig gyorsabb. Levegőben is működik, guggolva nem.
+- [Kép](docs/media/v0.44_fal.png), [videó](docs/media/v0.44_fal.mp4).
+
 ## 0.43 – Nem lóg bele a platformokba
 - Platform alatt behúzza a fejét, a haja pedig a platformhoz simul, elhajlik, és kiérve visszarugózik.
 - Ha platform alá ugrik, összekuporodik. Ha átugrik rajta, a feje a platform előtt bukik át.
