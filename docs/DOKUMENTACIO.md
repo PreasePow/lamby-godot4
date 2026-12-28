@@ -24,6 +24,8 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | --- | --- |
 | `scripts/player_controller.gd` | mozgás, ugrás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
+| `scripts/idle_fidgets.gd` | várakozó animációk: fül, láb, ábrándozás (`IdleFidgets`) |
+| `scripts/thought_bubble.gd` | gondolatbuborék (`ThoughtBubble`) |
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, FPS-limit (`SettingsMenu`) |

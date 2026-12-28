@@ -131,6 +131,8 @@ var _view := SubViewport.new()
 var _pixels := 480
 var _tier := 1
 var _dash_fx := DashFx.new()
+var _fidgets := IdleFidgets.new()
+var _bubble := ThoughtBubble.new()
 
 @onready var _body: CharacterBody2D = get_parent()
 
@@ -180,6 +182,7 @@ func _ready() -> void:
 	add_child(_sprite)
 
 	add_child(_trail)
+	add_child(_bubble)
 	_trail.draw.connect(_draw_trail)
 
 	var targets := _targets()
@@ -351,6 +354,9 @@ func _physics_process(delta: float) -> void:
 	var turn := turn_angle - 22.0 * smoothstep(1.0, 2.5, _idle) + 10.0 * clampf(absf(velocity.x) / 260.0, 0.0, 1.0)
 	# Vágás közben oldalra fordul, hogy az ív jól látsszon.
 	turn += 18.0 * absf(_slash_weight())
+	# Unatkozás közben jobban a néző felé fordul, hogy látsszon, mit csinál.
+	turn -= 12.0 * _fidgets.any_weight()
+	turn = lerpf(turn, -16.0, _fidgets.weight(IdleFidgets.Kind.EAR))
 	_model.rotation.y = rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
@@ -442,6 +448,9 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 		var stiff := 92.0 if i == 0 else 100.0
 		var goal := wind
 		var low := -0.1
+		var droop := -0.34
+		if side == _facing and _fidgets.weight(IdleFidgets.Kind.EAR) > 0.0:
+			droop = -1.0
 		if side == signf(facing):
 			# A túlsó fül: éppen annyira kerül előre, hogy a hegye kilátsszon a feje mögül.
 			goal.y = _peek_angle(absf(facing)) + wind.y * 0.3
@@ -450,13 +459,34 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 		speed.y -= turned * side * 2.0
 		speed += ((goal - _ear_angle[i]) * stiff - speed * 12.0) * delta
 		_ear_angle[i] += speed * delta
-		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(-0.34, low), Vector2(0.42, 0.32))
+		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(droop, low), Vector2(0.42, 0.32))
 
 		var tip := _ear_tip_speed[i]
 		tip += ((_ear_angle[i] - _ear_tip[i]) * 70.0 - (tip - speed) * 9.0) * delta
 		_ear_tip[i] += tip * delta
 		var home := _ear_angle[i]
 		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1), home + Vector2(0.24, 0.14))
+		if side == _facing and _fidgets.kind == IdleFidgets.Kind.EAR:
+			# A kezében tartja: lehúzza, elengedéskor pedig a rugó visszalendíti.
+			var held := Vector2(-0.5 - 0.26 * _fidgets.ear_pull(), 0.02)
+			var grip := 1.0 - exp(-14.0 * delta * _fidgets.weight(IdleFidgets.Kind.EAR))
+			_ear_angle[i] = _ear_angle[i].lerp(held, grip)
+			_ear_tip[i] = _ear_tip[i].lerp(held, grip)
+			_ear_speed[i] = Vector2.ZERO
+			_ear_tip_speed[i] = Vector2.ZERO
+
+
+# A fül hegye a törzshöz képest: ide nyúl, amikor a fülével játszik.
+# Ugyanúgy hajlik, mint a shaderben, ezért a keze pontosan a fülén marad.
+func _ear_hold_point() -> Vector3:
+	var i := 0 if _facing < 0.0 else 1
+	var angle := _ear_tip[i] * _facing
+	var root := Vector3(8.3 * _facing, 1.5, -3.2)
+	var tip := Vector3(16.8 * _facing, -4.6, -5.4)
+	var bent := Basis(Vector3.UP, angle.y) * (Basis(Vector3.BACK, angle.x) * (tip - root)) + root
+	# Kívülről fogja meg, hogy a keze a füle előtt látsszon.
+	var at := _head.transform * bent + Vector3(0.8 * _facing, -0.5, 5.5)
+	return _torso.transform.affine_inverse() * at
 
 
 # Mennyire kell a túlsó fülnek előre vagy hátra állnia, hogy ebből a szögből nézve
@@ -508,6 +538,9 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 		_look_timer = randf_range(0.9, 2.4)
 		_look_target = Vector2(randf_range(-0.6, 0.6), randf_range(-0.2, 0.25))
 	var goal := _look_target if _idle > 0.6 else Vector2.ZERO
+	_fidgets.update(_idle if _crouch < 0.1 else 0.0, delta)
+	_bubble.update(_fidgets.weight(IdleFidgets.Kind.DREAM), _facing, delta)
+	goal = _fidgets.look(goal, _facing)
 	_look = _look.lerp(goal, 1.0 - exp(-7.0 * delta))
 
 	_blink_timer -= delta
@@ -774,6 +807,10 @@ func _targets() -> Dictionary:
 		if not air and run < 0.3:
 			var ahead := 12.0 if side == -_facing else -11.0
 			foot = foot.lerp(Vector3(8.0 * side, -28.0, ahead), strike)
+		foot = _fidgets.foot(side, foot, _facing)
+		hand = _fidgets.hand(side, hand, _facing)
+		if side == _facing:
+			hand = hand.lerp(_ear_hold_point(), _fidgets.weight(IdleFidgets.Kind.EAR))
 		t["foot_" + s] = foot
 		if not air:
 			hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
@@ -845,7 +882,7 @@ func _pose() -> void:
 	_head.position = head
 	# Futás közben az arcát kicsit a néző felé tartja.
 	var show := 0.24 * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * _facing
-	_head.rotation = Vector3(-_look.y, _look.x - show, _look.x * 0.2)
+	_head.rotation = Vector3(-_look.y, _look.x - show, _look.x * 0.2 + _fidgets.roll(_facing))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = Vector3(wag, -6, -13) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))
@@ -892,7 +929,8 @@ func _pose() -> void:
 			angles = -angles
 		for mat: ShaderMaterial in [paint, paint.next_pass]:
 			mat.set_shader_parameter("ear_left" if i == 0 else "ear_right", angles)
-	paint.set_shader_parameter("blink", sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0)))
+	var blink := sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0))
+	paint.set_shader_parameter("blink", maxf(blink, _fidgets.eyes_closed()))
 
 
 # Két sálvég: valódi kötélként lógnak. Súlyuk van, a levegő fékezi őket, ezért futáskor
