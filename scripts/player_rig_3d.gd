@@ -50,6 +50,11 @@ const CROUCH_DROP := 13.0
 const STANCE := 0.24
 # A kamera ennyivel néz feljebb, hogy a feje ugrálás közben se vágódjon le.
 const LOOK_UP := 14.0
+# A fül töve (oldalra, hátra), hossza és alap hátrahajlása, a tools/bake_lamby.gd szerint.
+const EAR_ROOT := Vector2(8.0, 3.2)
+const EAR_LENGTH := 14.0
+const EAR_SWEEP := 0.28
+const EAR_PEEK := 17.5
 
 const SKIN := Color(0.82, 0.745, 0.665)
 const CLOTH := Color(0.15, 0.15, 0.17)
@@ -366,24 +371,37 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 	_ear_turn = facing
 	var wind := Vector2(
 		-0.12 + clampf(-_ear_wind.y * 0.0007, -0.14, 0.34),
-		clampf(_ear_wind.z * 0.0015, -0.08, 0.36)
+		clampf(_ear_wind.z * 0.001, -0.06, 0.24)
 	)
 	# Futás közben a lépések ütemére alig láthatóan rugóznak.
 	wind.x += 0.05 * sin(2.0 * _phase) * run
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		var stiff := 92.0 if i == 0 else 100.0
+		var goal := wind
+		var low := -0.1
+		if side == signf(facing):
+			# A túlsó fül: éppen annyira kerül előre, hogy a hegye kilátsszon a feje mögül.
+			goal.y = _peek_angle(absf(facing)) + wind.y * 0.3
+			low = -1.15
 		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.0045, jerk.z * 0.004)
 		speed.y -= turned * side * 2.0
-		speed += ((wind - _ear_angle[i]) * stiff - speed * 12.0) * delta
+		speed += ((goal - _ear_angle[i]) * stiff - speed * 12.0) * delta
 		_ear_angle[i] += speed * delta
-		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(-0.34, -0.12), Vector2(0.42, 0.45))
+		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(-0.34, low), Vector2(0.42, 0.32))
 
 		var tip := _ear_tip_speed[i]
 		tip += ((_ear_angle[i] - _ear_tip[i]) * 70.0 - (tip - speed) * 9.0) * delta
 		_ear_tip[i] += tip * delta
 		var home := _ear_angle[i]
-		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1), home + Vector2(0.24, 0.2))
+		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1), home + Vector2(0.24, 0.14))
+
+
+# Mennyire kell a túlsó fülnek előre vagy hátra állnia, hogy ebből a szögből nézve
+# a hegye EAR_PEEK távolságra legyen a fej közepétől (a fej sugara kb. 12).
+func _peek_angle(turn: float) -> float:
+	var reach := EAR_PEEK - cos(turn) * EAR_ROOT.x + sin(turn) * EAR_ROOT.y
+	return clampf(acos(clampf(reach / EAR_LENGTH, -1.0, 1.0)) - turn - EAR_SWEEP, -1.1, 0.1)
 
 
 # A határon megállítja a lengést, hogy a fül ne forduljon bele a fejbe.

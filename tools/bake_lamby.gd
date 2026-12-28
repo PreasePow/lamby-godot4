@@ -104,16 +104,28 @@ func _hair(p: Vector3) -> float:
 	return d
 
 
+# A fül a fej oldalán hátrébb ül, a hegye pedig hátrafelé hajlik, így oldalról nézve
+# a túlsó fülnek csak a hegye látszik ki a fej mögül.
+const EAR_ROOT := Vector3(7.8, 0, -3.2)
+const EAR_SWEEP := 0.28
+
+
+func _to_ear(p: Vector3) -> Vector3:
+	var q := (Vector3(absf(p.x), p.y, p.z) - EAR_ROOT).rotated(Vector3.UP, -EAR_SWEEP)
+	return q + Vector3(9.0, 0, -1.0)
+
+
 func _ear(p: Vector3) -> float:
 	# Puha, lelógó, lekerekített bárányfül, elöl homorú.
-	var q := Vector3(absf(p.x), p.y, (p.z + 1.0) * 1.7)
+	var q := _to_ear(p)
+	q.z = (q.z + 1.0) * 1.7
 	var d := _cone(q, Vector3(9.0, 1.4, 0), Vector3(15.2, -0.2, 0), 2.9, 4.9)
 	d = _smin(d, _cone(q, Vector3(15.2, -0.2, 0), Vector3(21.4, -4.4, 0), 4.9, 2.3), 2.0) * 0.66
 	return -_smin(-d, _ear_hollow(p), 1.0)
 
 
 func _ear_hollow(p: Vector3) -> float:
-	var q := Vector3(absf(p.x), p.y, p.z)
+	var q := _to_ear(p)
 	return _cone(q, Vector3(13.4, -0.6, 3.6), Vector3(20.6, -4.2, 1.6), 3.1, 1.5)
 
 
@@ -123,8 +135,8 @@ func _mask(p: Vector3, normal: Vector3) -> Color:
 		return Color(0, 0, 0, hollow)
 	return Color(
 		clampf(0.5 + (minf(_skin(p), 20.0) - _hair(p)) / 1.8, 0.0, 1.0),
-		smoothstep(10.0, 14.5, absf(p.x)) * clampf(0.5 + (_skin(p) - _ear(p)) / 3.0, 0.0, 1.0) * (1.0 if p.y < 8.0 else 0.0),
-		clampf(0.75 - _ear_hollow(p) / 1.3, 0.0, 1.0) if absf(p.x) > 9.5 else 0.0,
+		smoothstep(10.0, 14.5, _to_ear(p).x) * clampf(0.5 + (_skin(p) - _ear(p)) / 3.0, 0.0, 1.0) * (1.0 if p.y < 8.0 else 0.0),
+		clampf(0.75 - _ear_hollow(p) / 1.3, 0.0, 1.0) if _to_ear(p).x > 9.5 else 0.0,
 		hollow
 	)
 

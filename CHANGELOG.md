@@ -1,8 +1,14 @@
 # Changelog – próbapálya (`scenes/player_test.tscn`)
 
-Minden 2026-12-27-én és 28-án készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
+Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
-(a 0.23 és a 0.24 közös).
+(a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
+készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
+
+## 0.37 – Fülek beljebb
+- A fülek közelebb kerültek a fejéhez, és a túlsó fül hegye is kilátszik a feje mögül.
+- A szemkötő pántja körbeér a fején, és nem fut rá a fülére.
+- [Kép](docs/media/v0.37_fulek.png), [videó](docs/media/v0.37_fulek.mp4), [26. tesztvideó](docs/media/lamby_teszt-26.mp4) (a fülek és a varázslat első változata).
 
 ## 0.36 – Durbincs 3D modellje
 - Kész az első boss modellje: tüskés hal, valósághű, szőrös emberi lábakkal ([models/durbincs](models/durbincs/README.md)).

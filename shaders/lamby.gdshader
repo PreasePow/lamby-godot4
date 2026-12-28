@@ -72,10 +72,11 @@ vec4 paint_head() {
 	// Pántok a tapasztól a fej köré; a bunda takarja a végüket.
 	vec3 band = patch_color * 0.93;
 	vec3 seam = mix(patch_color, ink, 0.72);
-	float straps = min(segment(face, vec2(-0.7, 0.27), vec2(-1.9, 0.36)), segment(face, vec2(-0.7, -0.1), vec2(-1.9, -0.02)));
+	float straps = min(segment(face, vec2(-0.7, 0.27), vec2(-2.7, 0.42)), segment(face, vec2(-0.7, -0.1), vec2(-2.7, 0.03)));
 	straps = min(straps, segment(face, vec2(-0.16, -0.12), vec2(1.45, -0.86)));
+	straps = min(straps, segment(face, vec2(1.45, -0.86), vec2(2.1, -1.0)));
 	// A fülre nem fut rá a pánt.
-	straps += smoothstep(11.3, 12.2, abs(at.x)) * 0.2;
+	straps += smoothstep(0.1, 0.35, mask.g) * 0.2;
 	color = mix(color, seam, fill(straps - 0.046));
 	color = mix(color, band, fill(straps - 0.03));
 	float cord = segment(face, vec2(-0.2, 0.3), vec2(0.85, 1.05));
