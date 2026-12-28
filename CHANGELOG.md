@@ -4,6 +4,10 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.33 – A durbincs bevezetőjének zenéje
+- [Meghallgatás](docs/media/boss_durbincs_intro.mp3): nyugodt változat a rövidfilm alá, átvezetéssel a harcba.
+- A rövidfilm terve: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md).
+
 ## 0.32 – Hanggyűjtemény
 - `assets/audio/`: külön mappa a bossoknak, a szörnyhangoknak és a hangeffekteknek.
 
