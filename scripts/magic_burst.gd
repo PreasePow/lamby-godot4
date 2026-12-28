@@ -1,7 +1,7 @@
 class_name MagicBurst
 extends Node2D
-## Látványos varázslat: töltés, repülés, robbanás. Nem sebez, nem ütközik semmivel,
-## csak a falnál robban fel. Az időzítések látványértékek, nem harci balansz.
+## Látványos varázslat: töltés, repülés, robbanás. Amíg a támadás gomb nyomva van,
+## a gömb a feje fölött várakozik. Az időzítések látványértékek, nem harci balansz.
 
 const CHARGE_TIME := 0.7
 const FLY_TIME := 0.8
@@ -17,6 +17,8 @@ const CORE := Color(0.9, 0.98, 1.0)
 
 var caster: CharacterBody2D
 var aim := Vector2.RIGHT
+# Amíg igaz, feltöltve sem lő.
+var held := false
 
 enum State { CHARGE, FLY, BLAST }
 var _state := State.CHARGE
@@ -39,8 +41,11 @@ func _physics_process(delta: float) -> void:
 	match _state:
 		State.CHARGE:
 			global_position = caster.global_position
-			_orb = Vector2(14.0 * signf(aim.x), -52.0)
-			if _t >= CHARGE_TIME:
+			var side := signf(aim.x) if absf(aim.x) > 0.15 else signf(_orb.x)
+			var over := Vector2(14.0 * side, -52.0)
+			# Célzás közben finoman úszik át a másik oldalára.
+			_orb = over if _orb == Vector2.ZERO else _orb.lerp(over, 1.0 - exp(-14.0 * delta))
+			if _t >= CHARGE_TIME and not held:
 				global_position += _orb
 				_orb = Vector2.ZERO
 				_state = State.FLY
@@ -94,7 +99,7 @@ func _enemies_within(radius: float) -> Array:
 func _draw() -> void:
 	match _state:
 		State.CHARGE:
-			_draw_charge(_t / CHARGE_TIME)
+			_draw_charge(minf(1.0, _t / CHARGE_TIME))
 		State.FLY:
 			_draw_flight()
 		State.BLAST:
@@ -124,7 +129,8 @@ func _draw_charge(p: float) -> void:
 		var color := BLUE if i % 2 == 0 else VIOLET
 		draw_line(tail, at, Color(color, life * 0.9), 2.0, true)
 
-	_draw_orb(_orb, 4.0 + 17.0 * p)
+	# Feltöltve lüktet, így látszik, hogy kész.
+	_draw_orb(_orb, 4.0 + 17.0 * p + (2.0 * sin(_t * 9.0) if p >= 1.0 else 0.0))
 	for i in 4:
 		var a := _t * 5.0 + TAU * i / 4.0
 		_draw_lightning(_orb, _orb + Vector2.from_angle(a) * (20.0 + 30.0 * p), i)

@@ -4,6 +4,7 @@ extends TouchStick
 ## Koppintásra, bárhol éri a kört, a kar középen marad, és nulla irányt küld:
 ## "amerre néz". Célozni húzással kell, az érintés helyéhez képest.
 
+signal held_changed(pressed: bool)
 signal aim_changed(direction: Vector2)
 signal released(direction: Vector2)
 
@@ -14,6 +15,7 @@ var _start := Vector2.ZERO
 
 func _started(at: Vector2) -> void:
 	_start = at
+	held_changed.emit(true)
 
 
 func _move(at: Vector2) -> void:
@@ -30,6 +32,8 @@ func _finish(fire: bool) -> void:
 	aim_changed.emit(Vector2.ZERO)
 	if fire:
 		released.emit(direction)
+	# A lövés után jön, így lövés nélkül érkezve megszakítást jelent.
+	held_changed.emit(false)
 
 
 func _draw_signs(_center: Vector2) -> void:

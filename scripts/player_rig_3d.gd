@@ -22,6 +22,8 @@ const SLASH_FADE := 0.8
 # A penge hossza és görbülete a modellben.
 const BLADE_LENGTH := 44.0
 const BLADE_CURVE := 10.0
+# Ennél rövidebb nyomás még koppintásnak számít, attól nem áll meg.
+const HOLD_TIME := 0.15
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
@@ -111,6 +113,10 @@ var _tail: Node3D
 var _slot := SABRE
 var _action := -1
 var _action_t := 0.0
+# A nyomva tartott támadás gomb, és az éppen töltődő varázslat.
+var _holding := false
+var _hold_t := 0.0
+var _spell: MagicBurst
 var _sabre := Node3D.new()
 var _sabre_angle := -25.0
 var _slashed: Array[RailEnemy] = []
@@ -209,22 +215,62 @@ func preview_aim(direction: Vector2) -> void:
 	_trail.queue_redraw()
 
 
-# Nulla irány = vízszintesen arra, amerre néz.
-func attack(direction := Vector2.ZERO) -> void:
-	if _action != -1:
-		return
+# Nyomva tartva a varázslat tölteni kezd, és elengedésig várakozik. A szablyát nem érinti.
+func hold_attack(pressed: bool) -> void:
+	_holding = pressed
+	_hold_t = 0.0
+	if not pressed and _charging():
+		# Lövés nélkül engedték el (szünet, háttérbe kerülés): a varázslat elmarad.
+		_spell.queue_free()
+		_spell = null
+		_action = -1
+
+
+func _charging() -> bool:
+	return is_instance_valid(_spell) and _spell.held
+
+
+# Töltés közben követi a célzást, és egy helyben tartja a játékost.
+func _hold_spell(delta: float) -> void:
+	if _holding:
+		_hold_t += delta
+		if _slot == MAGIC and _action == -1:
+			attack(_aim_preview)
+			_spell.held = true
+	if _charging():
+		_aim_at(_aim_preview)
+		_spell.aim = _aim
+	var player := _body as PlayerController
+	if player != null:
+		player.set_rooted(_charging() and _hold_t > HOLD_TIME)
+
+
+func _aim_at(direction: Vector2) -> void:
 	_aim = direction.normalized() if direction != Vector2.ZERO else Vector2(_facing, 0)
 	if absf(_aim.x) > 0.15:
 		_facing = signf(_aim.x)
+
+
+# Nulla irány = vízszintesen arra, amerre néz.
+func attack(direction := Vector2.ZERO) -> void:
+	if _charging():
+		# Elengedték: feltöltve azonnal lő, különben a töltés végén.
+		_aim_at(direction)
+		_spell.aim = _aim
+		_spell.held = false
+		return
+	if _action != -1:
+		return
+	_aim_at(direction)
 	_action = _slot
 	_action_t = 0.0
 	_combat = COMBAT_HOLD
 	_slashed.clear()
 	if _action == MAGIC:
-		var burst := MagicBurst.new()
-		burst.caster = _body
-		burst.aim = _aim
-		add_child(burst)
+		_spell = MagicBurst.new()
+		_spell.caster = _body
+		_spell.aim = _aim
+		add_child(_spell)
 
 
 func _build() -> void:
@@ -269,6 +315,7 @@ func _physics_process(delta: float) -> void:
 	_fit_resolution()
 	_animate_dash(delta)
 	_time += delta
+	_hold_spell(delta)
 	_advance_action(delta)
 	var velocity := _body.velocity
 	var on_floor := _body.is_on_floor()
@@ -484,6 +531,9 @@ func _advance_action(delta: float) -> void:
 		_trail.queue_redraw()
 		return
 	_action_t += delta
+	if _charging():
+		# Feltöltve is fent tartja a kezét, amíg el nem engedik.
+		_action_t = minf(_action_t, MagicBurst.CHARGE_TIME - 0.01)
 	if _action_t >= (TODO_SLASH_TIME if _action == SABRE else TODO_CAST_TIME):
 		_action = -1
 	_trail.queue_redraw()

@@ -13,6 +13,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | Mozgató stick lehúzva | a földön guggol, átjárható platformon leugrik alá |
 | JUMP | ugrás (coyote time és pufferelés) |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
+| ATTACK stick nyomva tartva (mágia) | egy helyben tölt, közben célozható, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás |
 | HEAL | a próbapályán még nem csinál semmit |
 | BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit; nyitva a játék megáll |
@@ -41,7 +42,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 ## HUD-jelek
 `move_left_changed(pressed)`, `move_right_changed(pressed)`,
 `move_down_changed(pressed)`, `jump_requested`,
-`aim_changed(direction)`, `attack_requested(direction)`, `slot_selected(index)`
+`aim_changed(direction)`, `attack_held_changed(pressed)`, `attack_requested(direction)`, `slot_selected(index)`
 (0 = szablya, 1 = mágia), `heal_requested`. A nulla irány azt jelenti: amerre a figura néz.
 
 ## Hangolható értékek

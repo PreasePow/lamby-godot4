@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.39 – Nyomva tartott varázslat
+- Az ATTACK sticket nyomva tartva Lamby egy helyben tölti a varázslatot, és közben célozni lehet. Elengedéskor lő.
+- A célzást rövid pontsor mutatja. Koppintásra továbbra is arra lő, amerre néz.
+- [Kép](docs/media/v0.39_varazslat.png), [videó](docs/media/v0.39_varazslat.mp4).
+
 ## 0.38 – A farok színe
 - Lamby farka nem fehér, hanem olyan színű, mint a bundája.
 - [Kép](docs/media/v0.38_farok.png).
