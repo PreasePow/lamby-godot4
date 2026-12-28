@@ -18,3 +18,9 @@
 
 **Teendő:** amikor a bossokkal foglalkozunk, fel kell hozni, hogy elkészíthetjük
 ezt a fegyvert.
+
+## Első boss: a durbincs
+- Szúrós hal („a horgászok rémálma”), nagy szőrös lábakkal, papucsban.
+- A modell még nem készült el.
+- A zenéje kész: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md). Ha a boss nem esik el egy kör alatt,
+  a zene újrakezdődik; legyőzéskor simán átvált a befejezésbe.

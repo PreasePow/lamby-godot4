@@ -8,6 +8,9 @@ szablya, mágia, mozgó próbacélpontok és célzó joystick. A HUD elrendezés
 megváltozott, a két váltóslot helyett egy fegyverváltó gomb van. Az alábbi, korábbi
 HUD-leírás ahol eltér, elavult. Részletek: `docs/DOKUMENTACIO.md`, `CHANGELOG.md`.
 
+Azóta: Full HD / 4K felbontás a figurához, élesebb körvonalak, és elkészült az
+első boss (durbincs) zenéje, még bekötés nélkül (`docs/BOSS_ZENE.md`).
+
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.
 - Irányítás: Bal oldalon bal/jobb nyilak duplakoppos Dash-sel (`double_tap_window`, cooldown, levegőbeli buffer); jobb oldalon Ugrás, célzó Támadás-joystick és egy váltógomb (szablya/mágia) közös animációs vázon.

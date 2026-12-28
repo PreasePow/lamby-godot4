@@ -4,6 +4,11 @@ Minden 2026-12-27-én készült. A 0.18-ig a verziószámok utólagos címkék: 
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös).
 
+## 0.31 – Az első boss zenéje
+- [Meghallgatás](docs/media/boss_durbincs.mp3): körbeforgó rész és külön befejezés, térhatással.
+- Fájlok, felépítés és a tervezett átmenet: [docs/BOSS_ZENE.md](docs/BOSS_ZENE.md).
+- A játék még nem játssza le: boss még nincs.
+
 ## 0.30 – Képek és videók
 - [23. tesztvideó: vágások, 4K](docs/media/lamby_teszt-23.mp4) (4×-es közelítés; a figura ehhez teljes felbontáson készült)
 - [Full HD és 4K összehasonlítás (0.28)](docs/media/fullhd_4k_v0.28.png)

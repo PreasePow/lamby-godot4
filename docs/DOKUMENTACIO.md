@@ -30,6 +30,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
 | `scenes/player_test.tscn` | próbapálya |
+| `assets/music/`, `tools/boss_music/` | a boss zenéje, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek
@@ -49,4 +50,4 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - A 0.18-as változat simán futott Android-eszközön; a 0.19 utáni új figura ott még nincs kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
-- Még nincs hang a játékban, ezért a hangerő-csúszkának nincs hallható hatása.
+- A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.
