@@ -44,12 +44,11 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 - A dallam dúdolt felvételek alapján készült; hegedű, majd síkító szinti.
 - Mély rész (kb. 44,8 s-tól): gordonka és brácsa, bongó, kasztanyetta
   („tik-ti-tik – tí-tik-ti-tik – tik”, majd szünet).
-- A mély részben tenorszaxofon szól a vonósok fölött: a szólója a zene elejének (a hegedű) témájából indul,
-  és négy kör alatt egyre merészebb: felrántott hangok, morgás, oktávugrások, dupla tempójú futam (`labdob_szax.py`).
-  Egyik íve sem lóghat át a 42. ütemen, mert ott vált a kör a befejezésre; a szkript ezt ellenőrzi.
-- Ugyanitt halk, tompított trombita a háttér: saját, lassú dallama van, megnyúlva csúszó hangokkal. Csak akkor vált hangot,
-  amikor a szaxofon kitart vagy levegőt vesz, és igyekszik távol maradni tőle: fölötte szól, a legmagasabb hangoknál alatta.
-  Végig szól; a szaxofon legmagasabb hangjainál (`CSUCS`) nekifutva felerősödik (`trombita.py`).
+- A mély részben tenorszaxofon szól a vonósok fölött, a zene elejének (a hegedű) témájából kiindulva. Négy kör: először egyszerűen,
+  aztán válasszal, utána háromhangos hívások csenddel elválasztva, végül egy hosszú csúcshang és vissza a kezdő három hanghoz (`labdob_szax.py`).
+- Ugyanitt halk trombita a háttér, Harmon-tompítóval: saját, lassú dallama van, megnyúlva csúszó hangokkal, és akkor vált hangot,
+  amikor a szaxofon kitart vagy levegőt vesz (`trombita.py`).
+- Ez a két hangszer valódi, felvett hangokból szól (`mintas.py`), a forrásuk és a licencük: [`mintak`](../tools/boss_music/mintak/README.md).
 - Víz alatti bugyborékolás.
 
 ## Térhatás (fülhallgatóhoz)
@@ -64,4 +63,4 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 | bugyborékok | balról vagy jobbról |
 
 Az „elöl/hátul” hatás sztereóban csak közelítés, hangszórón gyengén érződik.
-Minden hangszer saját szintézis, hangminta nincs benne.
+A szaxofont és a trombitát kivéve minden hangszer saját szintézis.

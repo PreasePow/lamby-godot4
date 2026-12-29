@@ -5,10 +5,15 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.101 – Új szaxofonszóló, valódi szaxofon hangjával
+- A szaxofon és a háttértrombita már nem gépi hang, hanem valódi hangszer egyenként felvett hangjaiból szól. A készítők és a licencek: [`tools/boss_music/mintak`](tools/boss_music/mintak/README.md).
+- A szóló is új: énekelhető téma kevesebb hanggal, köztük levegővel. Négy kör, mindig egy kicsit másképp, és egyetlen nagy csúcs (1:04).
+- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+
 ## 0.100 – Merészebb szaxofonszóló
 - A szóló továbbra is a nyitó témából indul, de körről körre vadabb: felrántott és lezuhanó hangok, morgás, oktávugrások, egy mély böffenés, a végén a futam dupla tempóban.
 - Ahol a szaxofon nagyon magasra megy, ott a háttértrombita alá húzódik.
-- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+- [Meghallgatom](docs/media/zene_verziok/boss_v24.mp3).
 
 ## 0.99 – A szaxofon a zene elejének témáját fújja
 - A mély részben a szaxofon szólója a hegedű nyitó témája, ugyanazzal a ritmussal és ívvel, a mély rész akkordjaira igazítva. Négyszer jön vissza, a negyediknél a legmagasabban.

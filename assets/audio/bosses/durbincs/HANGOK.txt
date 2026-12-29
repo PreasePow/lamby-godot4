@@ -1,0 +1,10 @@
+A durbincs zenéjének dallama saját szerzemény. A mély részben két hangszer valódi felvett hangokból szól:
+
+Tenorszaxofon: "MTG Solo Saxophones", Music Technology Group (MTG), https://freesound.org/people/MTG/
+SFZ-változat: kinwie, https://github.com/sfzinstruments/MTG.SoloSax
+Licenc: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Módosítva: rövidítve, átalakítva és dallammá összefűzve.
+
+Trombita: "VSCO 2 Community Edition", Versilian Studios, Sam Gossner, Simon Dalzell
+https://github.com/sgossner/VSCO-2-CE
+Licenc: CC0 1.0

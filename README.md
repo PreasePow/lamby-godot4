@@ -60,6 +60,9 @@ A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` k
 
 © 2026 PreasePow. Minden jog fenntartva. A kód, a figurák és a többi tartalom az engedélyem nélkül nem másolható, nem módosítható és nem használható fel.
 
+A durbincs zenéjében a tenorszaxofon hangjai a Music Technology Group (MTG) felvételei, CC BY 4.0 licenccel,
+a trombitáé a Versilian Studios VSCO 2 CE gyűjteménye (CC0). Részletek: [`tools/boss_music/mintak`](tools/boss_music/mintak/README.md).
+
 A táblák betűje (`assets/fonts/`) a szabad Milonga betűn alapul, a SIL Open Font License szerint használható.
 
 Kivétel: a `marketing/tiktok/02_durbincs_boss_zene.mp4` videóban látható halrajz

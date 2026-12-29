@@ -1,36 +1,7 @@
 # Nyújtott trombita a mély rész hátterében: halk, távoli aláfestés. Nem a szaxofont követi, hanem kiegészíti:
 # csak akkor vált hangot, amikor a szaxofon épp kitart vagy levegőt vesz, olyankor lassan, megnyúlva csúszik át a következőre,
 # mindig jó messze marad a szaxofon hangjától (fölötte, vagy ha az nagyon magasra megy, alatta), és amíg az fut, elhalkul. Végig szól, és a szaxofon drámai magas hangjainál ő is kinyílik.
-rt=np.random.default_rng(21)
-def trumpet_line(notes,at0,be=.2,ki=.8,csucsok=()):           # notes: (kezdet mp, hossz mp, hang, csúszás mp, erő); be, ki: be- és kiúszás
-    n=int((notes[-1][0]+notes[-1][1]-at0+ki+.1)*SR); t=np.arange(n)/SR
-    m=np.zeros(n); loud=np.zeros(n); vib=np.zeros(n); start=np.zeros(n)
-    for k,(a,d,note,gl,g) in enumerate(notes):
-        i=int((a-at0)*SR); j=n if k==len(notes)-1 else int((notes[k+1][0]-at0)*SR); u=np.arange(j-i)/SR
-        if k==0: m[i:j]=note-.8*np.exp(-u*7)        # alulról, puhán találja meg a hangot
-        else:
-            s=np.clip(u/max(gl,.05),0,1); s=s*s*(3-2*s); m[i:j]=notes[k-1][2]+(note-notes[k-1][2])*s
-        still=np.clip((u-max(gl,.05)-.18)/.45,0,1); vib[i:j]=still
-        # Csúszás közben kicsit erősödik, megérkezve kinyílik.
-        e=g*(.84+.16*np.clip(u/max(gl,.12),0,1))
-        if k==0: e=e*np.sin(np.pi/2*np.clip(u/be,0,1))**2
-        if k==len(notes)-1: off=np.clip((u-d)/ki,0,1); e=e*(1-off)**2; m[i:j]-=.7*off**2
-        loud[i:j]=e; start[i:j]=0
-    low=lambda x,f: sosfilt(butter(1,f,fs=SR,output='sos'),x)
-    for mikor,hossz,ero in csucsok:                 # nekifutva erősödik, a magas hangon a legerősebb, aztán visszahúzódik
-        u=t-(mikor-at0); loud*=1+ero*np.where(u<0,np.clip(1+u/.7,0,1)**2,np.where(u<hossz,1,np.exp(-np.clip(u-hossz,0,9)*2.4)))
-    loud=low(loud,22); vib=low(vib,3); wob=np.sin(2*np.pi*np.cumsum(5.2+.4*np.sin(t*1.3))/SR)*vib
-    f=hz(m+.4*wob+.4*low(rt.standard_normal(n),4)); p=np.cumsum(f)/SR
-    push=np.clip(low(loud,9)*(1+.12*wob),0,1.25)    # a fényesség késve követi a hangerőt: ettől rezes
-    y=np.zeros(n)
-    for h in range(1,25):
-        fh=f*h
-        body=.75+.6*np.exp(-((np.log2(fh/900))/.8)**2)
-        y+=body*np.exp(-(h-1)*(1.15-.55*np.clip(push,0,1)))*(fh<11000)*np.sin(2*np.pi*h*p+.9*h*h*.12)
-    y=y*push*(1+.5*start)+.09*start*sosfilt(butter(2,[900,5200],'band',fs=SR,output='sos'),rt.standard_normal(n))
-    y+=.012*push*sosfilt(butter(2,[2500,8000],'band',fs=SR,output='sos'),rt.standard_normal(n))
-    # Tompítóval, távolabbról szól.
-    return sosfilt(butter(1,2600,fs=SR,output='sos'),np.tanh(y*.7))*env(n,.004,.05)
+TR=bank('tr_h')                                     # trombita Harmon-tompítóval, valódi felvett hangokból (mintas.py)
 SKALA={1,3,4,6,8,9,11}
 AKKORD=dict(zip(range(28,44),('B','B','G#m','E','C#m','C#m','F#m','A','A','F#m','F#m','C#m','C#m','E','F#m','B')))   # deep.py választotta
 HANGOK={'C#m':(1,4,8),'A':(9,1,4),'B':(11,3,6),'G#m':(8,11,3),'F#m':(6,9,1),'E':(4,8,11)}
@@ -52,13 +23,13 @@ def illik(p,tol,ig):                               # mennyire szép ez a kitarto
 vegek=[iv[-1][0]+iv[-1][1] for iv in IVEK]; kezdet=[iv[0][0] for iv in IVEK]
 indul=sorted(at for iv in IVEK for at,l,m in iv)
 # A szaxofon kitartott hangjainak közepén vált hangot, így a szüneteit az ő csúszásai töltik ki.
-valt=[at+(l-1 if m>=73 else max(1,round(l*.5))) for iv in IVEK for at,l,m in iv if l>=3 and at%16>=4]
+valt=[at+(l-1 if m>=73 else max(1,round(l*.5))) for iv in IVEK for at,l,m in iv if l>=3 and (at%16>=4 or l>=6)]
 ritka=[]                                                                 # legalább nyolc-kilenc tizenhatod kell egy hangnak, hogy lassú maradjon
 for v in valt:
     if v-(ritka[-1] if ritka else 28*16-6)>=10: ritka.append(v)
 valt=ritka
 CSUCS=[]                                                                 # a szaxofon drámai magas hangjai; ami közel van egymáshoz, egy nagy csúcs
-for at,l in [(at,l) for iv in IVEK for at,l,m in iv if m>=76]:
+for at,l in [(at,l) for iv in IVEK for at,l,m in iv if m>=76 or (m>=73 and l>=6)]:
     if CSUCS and at-sum(CSUCS[-1])<14: CSUCS[-1]=(CSUCS[-1][0],at+l-CSUCS[-1][0])
     else: CSUCS.append((at,l))
 KOR=42*16                                                                # itt vált a kör a befejezésre, ezért ott új levegőt vesz
@@ -82,10 +53,11 @@ def halkit(at0,n):                                 # a szaxofon futamai alatt h�
     g=np.ones(int((T(44,8)-T(28,0))*SR)); hol=lambda q: int(max(0,TS(q)-T(28,0))*SR)
     for at,iv in zip(kezdet,IVEK): g[hol(at):hol(iv[-1][0]+iv[-1][1]*.5)]=.55
     for at,l in CSUCS: g[hol(at-4):hol(at+min(l,8)+2)]=1.0
-    g=sosfilt(butter(1,2.2,fs=SR,output='sos'),g); i=int(round((at0-T(28,0))*SR)); return g[i:i+n]
+    g=sosfilt(butter(1,2.2,fs=SR,output='sos'),g); i=int(round((at0-T(28,0))*SR)); g=np.concatenate([g[i:i+n],np.ones(max(0,n-len(g[i:i+n])))]); return g*np.minimum(1,np.arange(n)/(.25*SR))
 for k,sor in enumerate(HATTER):
     played=[(TS(tol),TS(ig)-TS(tol),p,gl*S,.52) for tol,ig,p,gl in sor]
     assert not played[0][0]<T(42,0)-.02<played[-1][0]+played[-1][1]-.03,(sor[0],'átlóg a 42. ütemen')
-    hang=trumpet_line(played,played[0][0],*((.5,.1) if k==0 else (.08,.9)),csucsok=[(TS(at),min(l,8)*S+.16,1.3) for at,l in CSUCS])
-    hang=hang*halkit(played[0][0],len(hang))
-    put('tr',hang,played[0][0])
+    a0=played[0][0]; csucs=lambda a,d: any(a-.1<=TS(at)<a+d for at,_ in CSUCS)
+    hang,elo=fujas([(a-a0,d,p,g*(1.5 if csucs(a,d) else 1.0),'ki' if n==len(played)-1 and k else '',gl) for n,(a,d,p,gl,g) in enumerate(played)],TR,TR,vibmely=.16,vibseb=4.6)
+    hang=hang[int(elo*SR):]; hang*=halkit(a0,len(hang))
+    put('tr',hang,a0)

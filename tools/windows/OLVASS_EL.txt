@@ -25,5 +25,5 @@ A nyelv a Nyelv fülön váltható: magyar vagy angol.
 ENGLISH: Settings > Language. The game follows the language of your system.
 
 (c) 2026 PreasePow. Minden jog fenntartva.
-A játék a Godot motorral készült. A motor és a táblák betűjének licence
-a GODOT_LICENC.txt fájlban van.
+A játék a Godot motorral készült. A motor, a táblák betűje és a zene
+felvett hangszerhangjainak licence a GODOT_LICENC.txt fájlban van.
