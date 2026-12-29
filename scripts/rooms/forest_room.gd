@@ -95,12 +95,9 @@ func _steps() -> void:
 			ink.rock(Vector3(x, floor_y - 8, -34), Vector3(70, -at.y - fat * 2.0 - floor_y + 26, 66), ROCK.lightened(0.03), _rng, 9, 5)
 	# Az öreg fenyő a tisztáson, a medve karmolásával.
 	var trunk := Vector3(1700, _floor(1700, -120) - 8.0, -120)
-	ink.smooth = true
-	ink.tube(PackedVector3Array([trunk, trunk + Vector3(2, 40, 0), trunk + Vector3(6, 210, 0), trunk + Vector3(2, 700, 0)]), PackedFloat32Array([66, 46, 38, 26]), bark.darkened(0.12), bark, 13)
-	ink.smooth = false
-	for k in 5:
-		var a := -0.9 + k * 0.45
-		ink.tube(PackedVector3Array([trunk + Vector3(sin(a) * 40, 22, cos(a) * 40), trunk + Vector3(sin(a) * 78, 2, cos(a) * 66)]), PackedFloat32Array([15, 6]), bark.darkened(0.1), bark.darkened(0.15), 7)
+	var own := RandomNumberGenerator.new()
+	own.seed = 8
+	SpruceTree.stem(ink, PackedVector3Array([trunk, trunk + Vector3(2, 40, 0), trunk + Vector3(6, 210, 0), trunk + Vector3(2, 700, 0)]), PackedFloat32Array([66, 46, 38, 26]), trunk.y + 330.0, 190, own)
 	for k in 4:
 		var x := -21.0 + k * 13.0
 		var from := trunk + Vector3(x + 13, 176 - k * 4.0, 38.0 - absf(x) * 0.28)
@@ -119,7 +116,10 @@ func _steps() -> void:
 	var crown := SolidMesh.new()
 	crown.spruce(720.0, Color(0.15, 0.29, 0.29), Color(0.38, 0.54, 0.42), _rng, 0.36, 14)
 	var tree: Array[Transform3D] = [Transform3D(Basis.IDENTITY.scaled(Vector3(1.25, 1.0, 1.25)), trunk)]
-	scatter(crown, tree, PackedColorArray(), true)
+	_shadows(crown, tree)
+	var leaves := SolidMesh.new()
+	SpruceTree.grow(leaves, 720.0, Color(0.15, 0.29, 0.29), Color(0.38, 0.54, 0.42), own, 0.44, 0.2)
+	scatter(leaves, tree, PackedColorArray(), false, false, SpruceTree.look())
 
 
 func _undergrowth() -> void:

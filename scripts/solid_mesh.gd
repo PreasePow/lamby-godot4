@@ -15,6 +15,10 @@ var _normals := PackedVector3Array()
 var _colors := PackedColorArray()
 var _uvs := PackedVector2Array()
 var _outs := PackedVector3Array()
+# Hely a rajzlapon (UV2); csak a rajzolt lomb használja.
+var _cells := PackedVector2Array()
+var _cell := Vector2.ZERO
+var _flutter := Vector2.ZERO
 var _part := 0
 var _sway_base := 0.0
 var _sway_height := 0.0
@@ -42,6 +46,35 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		_outs.append(normal)
 		var up := clampf((at.y - _sway_base) / _sway_height, 0.0, 1.2) if _sway_height > 0.0 else 0.0
 		_uvs.append(Vector2(up * up * _sway, 0))
+		_cells.append(_cell)
+
+
+## A következő formák a rajzlap at pontjának a színét kapják.
+func cell(at: Vector2) -> void:
+	_cell = at
+
+
+## A következő lapok két végének a libegése.
+func flutter(from: float, to: float) -> void:
+	_flutter = Vector2(from, to)
+
+
+## Rajzolt lap négy sarokkal (a, b fölül, c, d alul). Az uv0 az a, az uv1 a c sarok helye a rajzlapon,
+## a low az alsó szélének a világossága.
+func card(a: Vector3, b: Vector3, c: Vector3, d: Vector3, from: Color, to: Color, uv0: Vector2, uv1: Vector2, low := 1.0) -> void:
+	var normal := (b - a).cross(c - a)
+	if normal.length_squared() < 0.0001:
+		return
+	normal = normal.normalized()
+	for corner: Array in [[a, from, uv0, _flutter.x], [b, to, Vector2(uv1.x, uv0.y), _flutter.y], [c, to * low, uv1, _flutter.y], [a, from, uv0, _flutter.x], [c, to * low, uv1, _flutter.y], [d, from * low, Vector2(uv0.x, uv1.y), _flutter.x]]:
+		var at: Vector3 = corner[0]
+		_points.append(at)
+		_colors.append(corner[1])
+		_normals.append(normal)
+		_outs.append(normal)
+		_cells.append(corner[2])
+		var up := clampf((at.y - _sway_base) / _sway_height, 0.0, 1.2) if _sway_height > 0.0 else 0.0
+		_uvs.append(Vector2(up * up * _sway, corner[3]))
 
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
@@ -292,6 +325,18 @@ func count() -> int:
 	return _points.size() / 3
 
 
+## Hol tart a pontlista; a puff() innen indulhat.
+func points() -> int:
+	return _points.size()
+
+
+## Lomb: a from ponttól a normálokat a függőleges tengelytől kifelé fordítja, így az egész egy tömegnek látszik.
+func puff(from: int, amount: float) -> void:
+	for i in range(from, _points.size()):
+		var out := Vector3(_points[i].x, 0, _points[i].z).normalized() * 0.8 + Vector3(0, 0.6, 0)
+		_normals[i] = _normals[i].lerp(out, amount).normalized()
+
+
 func mesh() -> ArrayMesh:
 	done()
 	var result := ArrayMesh.new()
@@ -303,6 +348,7 @@ func mesh() -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = _colors
 	arrays[Mesh.ARRAY_TEX_UV] = _uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = _cells
 	var outs := PackedFloat32Array()
 	outs.resize(_outs.size() * 3)
 	for i in _outs.size():

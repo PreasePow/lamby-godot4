@@ -209,17 +209,15 @@ func _peaks(from: float, to: float) -> void:
 
 ## Fenyők. A place(x, z) megmondja, mekkora fa állhat ott (0 = semmi).
 func _woods(count: int, from: float, to: float, far: float, place: Callable, dark := Color(0.19, 0.33, 0.33), light := Color(0.43, 0.59, 0.46)) -> void:
+	# Az egyszerű formák csak árnyékot vetnek; a lombot és a törzset a SpruceTree adja.
 	var kinds: Array[SolidMesh] = []
 	for i in 5:
 		var tree := SolidMesh.new()
 		tree.spruce(400.0 + i * 22.0, dark, light, _rng)
 		kinds.append(tree)
-	# A távoliakból kevesebb ágsor és kevesebb ág is elég.
-	var simple: Array[SolidMesh] = []
+	# A növények helye ebből a véletlensorból jön, ezért ennek a hossza nem változhat.
 	for i in 5:
-		var tree := SolidMesh.new()
-		tree.spruce(400.0 + i * 22.0, dark, light, _rng, 0.14, 7, 8)
-		simple.append(tree)
+		SolidMesh.new().spruce(400.0 + i * 22.0, dark, light, _rng, 0.14, 7, 8)
 	var near: Array = [[], [], [], [], []]
 	var distant: Array = [[], [], [], [], []]
 	for i in count:
@@ -233,14 +231,36 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 		var turn := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * _rng.randf_range(0.92, 1.12), size))
 		(near if z > -620.0 else distant)[_rng.randi() % 5].append(Transform3D(turn, Vector3(x, _floor(x, z) - 6.0, z)))
 	for i in 5:
-		for group: Array in [[near[i], true, kinds[i]], [distant[i], false, simple[i]]]:
+		for group: Array in [[near[i], true], [distant[i], false]]:
 			var places: Array[Transform3D] = []
 			places.assign(group[0])
 			var tints := PackedColorArray()
 			for p in places:
 				var t := _rng.randf_range(0.86, 1.08)
 				tints.append(Color(t, t * _rng.randf_range(0.97, 1.03), t))
-			scatter(group[2], places, tints, group[1], group[1])
+			if group[1]:
+				scatter(SpruceTree.leaves(i, dark, light, 2), places, tints, false, false, SpruceTree.look())
+				scatter(SpruceTree.trunk(i), places, tints, true, true)
+				_shadows(kinds[i], places)
+				continue
+			# Hátrébb kevesebb ággal.
+			for band: Array in [[-1500.0, -620.0, 1], [-INF, -1500.0, 0]]:
+				var some: Array[Transform3D] = []
+				var tones := PackedColorArray()
+				for n in places.size():
+					if places[n].origin.z > band[0] and places[n].origin.z <= band[1]:
+						some.append(places[n])
+						tones.append(tints[n])
+				scatter(SpruceTree.leaves(i, dark, light, band[2]), some, tones, false, false, SpruceTree.look())
+
+
+# Csak árnyékot vető, kicsit karcsúbb fák.
+func _shadows(shape: SolidMesh, places: Array[Transform3D]) -> void:
+	var slim: Array[Transform3D] = []
+	for place in places:
+		slim.append(Transform3D(place.basis * Basis.from_scale(Vector3(0.84, 1.0, 0.84)), place.origin))
+	for node in scatter(shape, slim):
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 ## Fűcsomók: az ösvény mellett, a peremen és a part elején.

@@ -59,7 +59,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
-- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,4–1 millió háromszög.
+- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,7–1,3 millió háromszög. A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
 
 ## Fájlok
 | Fájl | Szerep |
@@ -70,6 +70,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/level_stage.gd` | térbeli színpad: 3D-s kamera, nap, ég, Lamby képe a térben (`LevelStage`) |
 | `scripts/level_room.gd`, `scripts/outdoor_room.gd` | a pályák közös alapja, és a szabadtéri táj: fű, fák, dombok (`LevelRoom`, `OutdoorRoom`) |
 | `scripts/landscape.gd`, `scripts/solid_mesh.gd` | talaj a járható vonalból, és a 3D-s formák (`Landscape`, `SolidMesh`) |
+| `scripts/spruce_tree.gd`, `shaders/needles.gdshader`, `assets/world/fenyo_ag.png` | a lucfenyők: törzs, ágak, rajzolt lomb (`SpruceTree`) |
 | `scripts/town_house.gd`, `scripts/mountain_hut.gd` | a város házai és a menedékház (`TownHouse`, `MountainHut`) |
 | `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok és a forgó vitorla (`FarmYard`, `YardHen`, `TurningPart`) |
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
@@ -95,6 +96,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
+| `tools/fenyo_ag.py` | a fenyőágak rajzának előállítása |
 | `tools/viz_hangok.py` | a víz hangjainak előállítása |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |

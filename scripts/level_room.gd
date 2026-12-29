@@ -125,7 +125,8 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 
 
 ## Ugyanaz a forma sok helyen (fák, füvek). Szeletekre bontja, így csak a képernyőn látszó rész rajzolódik ki.
-func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArray(), inked := false, shadow := true) -> void:
+func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArray(), inked := false, shadow := true, look: Material = null) -> Array[MultiMeshInstance3D]:
+	var made: Array[MultiMeshInstance3D] = []
 	var mesh := ink.mesh()
 	var slices := {}
 	for i in places.size():
@@ -145,6 +146,8 @@ func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArr
 				many.set_instance_color(n, tints[slice[n]])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
-		node.material_override = _fine if inked else _plain
+		node.material_override = look if look != null else (_fine if inked else _plain)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_scene.add_child(node)
+		made.append(node)
+	return made
