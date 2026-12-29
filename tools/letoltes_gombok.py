@@ -1,4 +1,4 @@
-"""A főoldal letöltőgombjai: krémszín, fekete átmenettel.
+"""A főoldal letöltőgombjai: krémszín, mindkét szélén fekete átmenettel.
 
 Futtatás a repó gyökeréből: python3 tools/letoltes_gombok.py VERZIO  (Pillow kell hozzá)
 """
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONTS = "/usr/share/fonts/truetype/liberation/LiberationSans-"
 S = 4
-W, H = 320 * S, 76 * S
+W, H = 332 * S, 76 * S
 CREAM, WARM, BLACK = (250, 240, 219), (238, 220, 188), (20, 16, 15)
 
 
@@ -30,16 +30,17 @@ def button(system, title):
     for x in range(W):
         for y in range(H):
             # Kicsit ferdén megy át, felülről lefelé pedig egy árnyalattal melegebb.
-            dark = smooth(236 * S, 304 * S, x + (y - H / 2) * 0.25)
+            slant = (y - H / 2) * 0.25
+            dark = max(smooth(256 * S, 312 * S, x + slant), 1 - smooth(38 * S, 94 * S, x - slant))
             pixels[x, y] = mix(mix(CREAM, WARM, y / H), BLACK, dark)
     draw = ImageDraw.Draw(face)
     icon = Image.open("assets/icon.png").convert("RGBA").resize((56 * S, 56 * S), Image.LANCZOS)
     face.paste(icon, (12 * S, 10 * S), icon)
-    draw.text((80 * S, 29 * S), title, font=ImageFont.truetype(FONTS + "Bold.ttf", round(17.5 * S)), fill=(38, 28, 24), anchor="lm")
-    draw.text((80 * S, 51 * S), f"{sys.argv[1]} · {size} MB · {detail}",
+    draw.text((94 * S, 29 * S), title, font=ImageFont.truetype(FONTS + "Bold.ttf", round(17.5 * S)), fill=(38, 28, 24), anchor="lm")
+    draw.text((94 * S, 51 * S), f"{sys.argv[1]} · {size} MB · {detail}",
               font=ImageFont.truetype(FONTS + "Regular.ttf", round(12.5 * S)), fill=(98, 78, 64), anchor="lm")
     # Letöltésnyíl a fekete részen.
-    cx = 296 * S
+    cx = 309 * S
     pen = dict(fill=CREAM, width=3 * S)
     draw.line((cx, 25 * S, cx, 43 * S), **pen)
     draw.line((cx - 7 * S, 37 * S, cx, 44 * S, cx + 7 * S, 37 * S), joint="curve", **pen)

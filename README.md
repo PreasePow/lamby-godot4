@@ -4,8 +4,8 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most egy próbapálya játszható.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="320" alt="Letöltés Windowsra (0.62, 40 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip"><img src="docs/media/letoltes_linux.png" width="320" alt="Letöltés Linuxra (0.62, 32 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.62, 40 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.62, 32 MB)"></a>
 </p>
 
 ![A próbapálya: Lamby futás közben varázsol](docs/media/jatek.png)

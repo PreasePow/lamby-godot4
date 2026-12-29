@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.67 – Fekete átmenet mindkét oldalon
+- A letöltőgombok bal széle, Lamby arcánál is feketébe megy át, nem csak a jobb.
+- [Windows](docs/media/letoltes_windows.png), [Linux](docs/media/letoltes_linux.png).
+
 ## 0.66 – Krémszínű letöltőgombok
 - A főoldal piros gombjai krémszínűek lettek, a jobb szélükön fekete átmenettel és letöltésnyíllal.
 - [Windows](docs/media/letoltes_windows.png), [Linux](docs/media/letoltes_linux.png), a rajzuk: `tools/letoltes_gombok.py`.
