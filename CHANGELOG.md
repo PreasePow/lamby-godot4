@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.74 – Követő kamera és az első hosszú pálya
+- Új jelenet: `scenes/world.tscn`. A kamera (`scripts/follow_camera.gd`) oldalra kicsit előrenéz, ugráskor nem mozog fel-le, zuhanáskor gyorsan követ, és a pálya szélén megáll.
+- Tavas pálya (`scripts/rooms/lake_room.gd`): part, úszó rönkök, tómeder, lefelé vezető akna, és egy hatalmas hegy félúton menedékházzal. A hegyre sima ugrással nem lehet feljutni, ahhoz később egy eszköz kell.
+- Lamby lejtőn is rendesen áll: a teste és a patái a talajhoz igazodnak.
+- Ez a táj még síkban rajzolt, a következő változat már 3D-s.
+- [Képek](docs/media/v0.74_to_rajzolt.jpg), [lába a lejtőn](docs/media/v0.74_lejto.jpg).
+
 ## 0.73 – Telepítőcsomag Ubuntura, Debianra és Mintre
 - Új: [lamby.deb](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb). Telepítés után Lamby a menüben van, ikonnal, és a rendszer programkezelőjéből törölhető.
 - A főoldalon saját gombot és két parancsot kapott. A játék ugyanaz, mint a 0.62.

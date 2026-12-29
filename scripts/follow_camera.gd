@@ -1,0 +1,110 @@
+class_name FollowCamera
+extends Camera2D
+## A játékost követő kamera.
+## Oldalra kicsit előrenéz, hogy látsszon, mi jön. Függőlegesen a talajhoz igazodik, amin áll,
+## ezért ugráskor nem ugrál. Eséskor lefelé néz és gyorsan követ. A pálya szélén megáll.
+## Az értékek a látványt hangolják, nem a harcot.
+
+# Ennyivel néz előre, és ennyi megtett út után fordul át a másik irányba.
+@export var look_ahead := 120.0
+@export var turn_distance := 40.0
+# Hol álljon a talaj a képernyőn: 0 = a tetején, 1 = az alján.
+@export var ground_line := 0.7
+# Ilyen magasra ugorhat a talaj fölé, mielőtt a kamera utánamenne.
+@export var jump_room := 190.0
+# Eséskor ennyivel lát többet maga alá.
+@export var fall_look := 150.0
+# Kb. ennyi idő alatt éri utol a célját.
+@export var side_time := 0.12
+@export var lead_time := 0.45
+@export var height_time := 0.3
+@export var fall_time := 0.1
+
+var target: CharacterBody2D
+# A pálya területe; ezen kívülre nem lát ki.
+var bounds := Rect2()
+
+var _lead := 0.0
+var _lead_vel := 0.0
+var _side := 1.0
+var _turn_from := 0.0
+var _ground := 0.0
+var _vel := Vector2.ZERO
+
+
+func _ready() -> void:
+	# A játékos után lép, így nem marad le egy lépéssel.
+	process_physics_priority = 10
+	process_callback = CAMERA2D_PROCESS_PHYSICS
+	ignore_rotation = true
+
+
+## Azonnal a játékosra áll, úszás nélkül (pályaváltáskor és áthelyezéskor).
+func snap(side := 0.0) -> void:
+	if side != 0.0:
+		_side = side
+	_lead = look_ahead * _side
+	_lead_vel = 0.0
+	_vel = Vector2.ZERO
+	_turn_from = target.global_position.x
+	_ground = target.global_position.y
+	global_position = _inside(_goal())
+	reset_physics_interpolation()
+
+
+func _physics_process(delta: float) -> void:
+	if target == null:
+		return
+	_turn(target.global_position.x)
+	var lead := _damp(_lead, look_ahead * _side, _lead_vel, lead_time, delta)
+	_lead = lead.x
+	_lead_vel = lead.y
+
+	var here := target.global_position.y
+	var falling := here > _ground + 6.0
+	if target.is_on_floor() or falling:
+		_ground = here
+	else:
+		_ground = minf(_ground, here + jump_room)
+	var goal := _inside(_goal())
+	var fast := falling and target.velocity.y > 400.0
+	var x := _damp(global_position.x, goal.x, _vel.x, side_time, delta)
+	var y := _damp(global_position.y, goal.y, _vel.y, fall_time if fast else height_time, delta)
+	_vel = Vector2(x.y, y.y)
+	global_position = Vector2(x.x, y.x)
+
+
+func _goal() -> Vector2:
+	var view := get_viewport_rect().size / zoom
+	var down := fall_look * smoothstep(400.0, 1000.0, target.velocity.y)
+	return Vector2(target.global_position.x + _lead, _ground + view.y * (0.5 - ground_line) + down)
+
+
+# Csak akkor fordul át, ha tényleg elindult a másik irányba, egy apró visszalépésre nem.
+func _turn(x: float) -> void:
+	if (x - _turn_from) * _side > 0.0:
+		_turn_from = x
+	elif absf(x - _turn_from) > turn_distance:
+		_side = -_side
+		_turn_from = x
+
+
+func _inside(at: Vector2) -> Vector2:
+	if not bounds.has_area():
+		return at
+	var half := get_viewport_rect().size / zoom * 0.5
+	for axis in 2:
+		var low := bounds.position[axis] + half[axis]
+		var high := bounds.end[axis] - half[axis]
+		# Ha a pálya keskenyebb a képernyőnél, középen marad.
+		at[axis] = clampf(at[axis], low, high) if low < high else (low + high) * 0.5
+	return at
+
+
+# Túllendülés nélküli rugó. Visszaadja az új helyet (x) és sebességet (y).
+func _damp(from: float, to: float, speed: float, time: float, delta: float) -> Vector2:
+	var omega := 2.0 / time
+	var decay := exp(-omega * delta)
+	var gap := from - to
+	var push := (speed + omega * gap) * delta
+	return Vector2(to + (gap + push) * decay, (speed - omega * push) * decay)

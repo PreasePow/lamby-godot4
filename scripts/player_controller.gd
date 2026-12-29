@@ -54,6 +54,8 @@ func _ready() -> void:
 	# Saját alak, mert guggoláskor változik.
 	_shape.shape = _shape.shape.duplicate()
 	_stand_height = _shape.shape.size.y
+	# Lejtőn lefelé futva is a talajon marad, nem pattog.
+	floor_snap_length = 14.0
 
 
 func set_move_left(pressed: bool) -> void:

@@ -178,6 +178,11 @@ var _wall_side := 0.0
 var _wall_hold := 0.0
 var _wall_hand := Vector2.ZERO
 var _push_t := 1.0
+# Lejtőn: mennyit emelkedik a talaj jobbra képpontonként, és mennyivel van a teste közepe alatt.
+var _slope := 0.0
+var _dip := 0.0
+# Állva töltés közben ennyire emelkedik el a földtől.
+var _lift := 0.0
 var _fidgets := IdleFidgets.new()
 var _bubble := ThoughtBubble.new()
 
@@ -395,6 +400,7 @@ func _physics_process(delta: float) -> void:
 	_fit_resolution()
 	var gravity := (_body as PlayerController).TODO_gravity if _body is PlayerController else 1400.0
 	_space.sense(_body, gravity, _duck, delta)
+	_feel_slope(delta)
 	_animate_dash(delta)
 	_time += delta
 	_hold_spell()
@@ -526,6 +532,23 @@ func _physics_process(delta: float) -> void:
 	_swing_ears(velocity, run, delta)
 	_swing_scarf(run, delta)
 	_pose()
+
+
+# A teste egyenes aljú doboz, ezért lejtőn csak a sarka ér le. A figura ennyivel lejjebb kerül,
+# a patái pedig a lejtőhöz igazodnak.
+func _feel_slope(delta: float) -> void:
+	var slope := 0.0
+	var dip := 0.0
+	if _body.is_on_floor():
+		var from := _body.global_position
+		var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 56), _body.collision_mask, [_body.get_rid()])
+		var hit := _body.get_world_2d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty() and hit.normal.y < -0.6:
+			slope = hit.normal.x / hit.normal.y
+			dip = clampf(hit.position.y - from.y - 32.0, 0.0, 20.0)
+	var follow := 1.0 - exp(-30.0 * delta)
+	_slope = lerpf(_slope, slope, follow)
+	_dip = lerpf(_dip, dip, follow)
 
 
 # Ha nekiment a falnak, ráteszi a tenyerét, és ott tartja, amíg mellette áll.
@@ -827,7 +850,7 @@ func _arc(a: Vector3, middle: Vector3, b: Vector3, t: float) -> Vector3:
 # A végén kikerüli a figura testét, a földet és a falat.
 func _place_sabre() -> void:
 	var side := _facing
-	var low := -27.0 - _model.position.y if _body.is_on_floor() else -1000.0
+	var low := -27.0 - _lift if _body.is_on_floor() else -1000.0
 	var normal := _model.basis.inverse() * Vector3(-side, 0, 0)
 	var wall := Plane(normal, normal.dot(_model.basis.inverse() * Vector3(side * (_space.ahead(side) - 1.0) - _model.position.x, 0, 0)))
 	_hang_sheath(low)
@@ -1226,6 +1249,8 @@ func _targets() -> Dictionary:
 		hand = _fidgets.hand(side, hand, _facing)
 		if side == _facing:
 			hand = hand.lerp(_ear_hold_point(), _fidgets.weight(IdleFidgets.Kind.EAR))
+		if not air:
+			foot.y += _slope * (_model.basis * foot).x
 		t["foot_" + s] = foot
 		if not air:
 			hand.y += sin(_breath_phase - 0.8) * (1.0 - run)
@@ -1317,7 +1342,8 @@ func _pose() -> void:
 			var hip: Vector3 = _torso.transform * Vector3(6.0 * side, -12, 0)
 			# A lába nem húzódhat fel a testébe: a csípője alatt marad, amennyire a talaj engedi.
 			var across := minf(1.0, absf(target.z - hip.z) / 12.0)
-			target.y = minf(target.y, maxf(-28.0 if _body.is_on_floor() else -32.0, hip.y - 2.2 - lerpf(8.5, 3.0, across * across)))
+			var rise := _slope * (_model.basis * target).x if _body.is_on_floor() else 0.0
+			target.y = minf(target.y, maxf(-28.0 + rise if _body.is_on_floor() else -32.0, hip.y - 2.2 - lerpf(8.5, 3.0, across * across)))
 			# Ha a láb nem éri el a talajt, a pata elemelkedik: ettől valódi az elrugaszkodás.
 			var ankle := hip + (target + Vector3(0, 2.2, 0) - hip).limit_length(LEG_BONE * 2.15)
 			target = ankle - Vector3(0, 2.2, 0)
@@ -1326,8 +1352,8 @@ func _pose() -> void:
 			_bend(limb, hip, knee, ankle + (knee - ankle).normalized() * 2.4)
 			_bones[key] = PackedVector3Array([hip, knee, target])
 			# A talajon laposan áll, a levegőben a lábszárral együtt billen.
-			var planted := smoothstep(-24.0, -27.0, target.y) if _body.is_on_floor() else 0.0
-			var up := (knee - ankle).normalized().lerp(Vector3.UP, 0.15 + 0.8 * planted)
+			var planted := smoothstep(-24.0, -27.0, target.y - rise) if _body.is_on_floor() else 0.0
+			var up := (knee - ankle).normalized().lerp(_model.basis.inverse() * Vector3(-_slope, 1, 0).normalized(), 0.15 + 0.8 * planted)
 			end.transform = Transform3D(_limb_basis(up), target)
 		else:
 			var shoulder: Vector3 = _torso.transform * Vector3(9.0 * side, -2, 0)
@@ -1339,7 +1365,8 @@ func _pose() -> void:
 
 	# Állva töltés közben a figura megemelkedik a földről.
 	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME and _body.is_on_floor() and absf(_body.velocity.x) < 20.0
-	_model.position.y = move_toward(_model.position.y, 7.0 if lifting else 0.0, 0.6)
+	_lift = move_toward(_lift, 7.0 if lifting else 0.0, 0.6)
+	_model.position.y = _lift - _dip
 
 	_pose_scarf()
 	_push_ears()
@@ -1422,7 +1449,7 @@ func _swing_scarf(run: float, delta: float) -> void:
 						now[i - 1] += fix * 0.5
 			var inverse := frame.affine_inverse()
 			var rods := _scarf_rods(frame)
-			var ground := -place.y - 29.0 if _body.is_on_floor() else -INF
+			var ground := -place.y - 29.0 - _dip if _body.is_on_floor() else -INF
 			for i in range(1, SCARF_POINTS):
 				now[i].y = maxf(now[i].y, ground)
 				for rod: PackedVector3Array in rods:

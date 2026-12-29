@@ -103,7 +103,8 @@ func _wall(space: PhysicsDirectSpaceState2D, query: PhysicsRayQueryParameters2D,
 		query.from = body.global_position - Vector2(0, height)
 		query.to = query.from + Vector2(side * 80.0, 0)
 		var hit := space.intersect_ray(query)
-		if hit.is_empty() or _is_one_way(hit):
+		# Az emelkedő talaj sem fal.
+		if hit.is_empty() or hit.normal.y < -0.6 or _is_one_way(hit):
 			continue
 		nearest = minf(nearest, absf(hit.position.x - query.from.x))
 	return nearest
