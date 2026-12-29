@@ -20,7 +20,7 @@ def hook(ns):
 src=open('make_boss.py').read(); src=src[:src.index('\nlevel={')]
 src=src.replace('# akkordok (basszus','hook(globals())\n# akkordok (basszus',1)
 src=src.replace("exec(open('percussion.py').read())","_p=open('percussion.py').read().split('for bar in range(28,44):')\nexec(_p[0]); wrap(globals(),'click',lambda f:(85,.1)); wrap(globals(),'bongo',lambda f,g:(60,.1)); exec('for bar in range(28,44):'+_p[1])")
-src=src.replace("exec(open('labdob_szax.py').read())","_l=open('labdob_szax.py').read().split('# lábdob: a bevezető')\nexec(_l[0]); wrap(globals(),'labdob',lambda *a:(36,.1)); _a,_b=_l[1].split('def phrase(notes):'); exec('#'+_a); exec('def phrase(notes):'+_b.replace('    put(','    [SAX(a,d,m,g) for a,d,m,g in played]; put('))")
+src=src.replace("exec(open('labdob_szax.py').read())","_l=open('labdob_szax.py').read().split('# lábdob: a bevezető')\nexec(_l[0]); wrap(globals(),'labdob',lambda *a:(36,.1)); _a,_b=_l[1].split('def phrase(notes):'); exec('#'+_a); exec('def phrase(notes):'+_b.replace('    put(','    [SAX(a,d,m,g) for a,d,m,g,fx in played]; put('))")
 src=src.replace("exec(open('trombita.py').read())","exec(open('trombita.py').read().replace(\"    put('tr'\",\"    [TRP(a,d,m,g) for a,d,m,gl,g in played]; put('tr'\"))")
 ns={'hook':hook,'wrap':wrap,'TRP':lambda a,d,m,g:EV.append(('tr',m,a,d,g)),'SAX':lambda a,d,m,g:EV.append(('sax',m,a,d,g))}; real=None
 src=src.replace("def hz(m):","_put=put\ndef put(name,sig,at,pan=0,g=1.0):\n    i=INFO.get(id(sig))\n    if i and i[0] is not None: EV.append((name,i[0],at,i[1],g))\n    elif not i and name not in ('solo','sax','tr'): MISS.add(name)\n    _put(name,sig,at,pan,g)\ndef hz(m):",1)

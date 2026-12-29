@@ -8,15 +8,21 @@ def labdob(a=1.0):
     return np.tanh((sub*1.15+dum*.62+click*.55)*2.3)*a*env(n,.0006,.05)
 # Tenorszaxofon, egy levegővel végigfújt dallamívek: a hangok egymásba csúsznak, alulról érkeznek, a hosszúak később kezdenek
 # rezegni. Felhangonként rakja össze: halkan sötét és levegős, erősebben kinyílik és kicsit megreszelődik.
+# Hangonként kérhető: rip = mélyről felrántja, bend = alulról húzza be, fall = a végén lezuhan, growl = belemorog, shake = gyorsan rázza.
 def sax_line(notes,at0):
-    end=max(a+d for a,d,_,_ in notes)-at0; n=int((end+.35)*SR); t=np.arange(n)/SR
-    m=np.zeros(n); loud=np.zeros(n); vib=np.zeros(n); puff=np.zeros(n); sung=0
-    for k,(a,d,note,g) in enumerate(notes):
+    end=max(x[0]+x[1] for x in notes)-at0; n=int((end+.35)*SR); t=np.arange(n)/SR
+    m=np.zeros(n); loud=np.zeros(n); vib=np.zeros(n); puff=np.zeros(n); growl=np.zeros(n); shake=np.zeros(n); sung=0
+    for k,(a,d,note,g,fx) in enumerate(notes):
         i=int((a-at0)*SR); joined=k>0 and a-(notes[k-1][0]+notes[k-1][1])<.05
         tail=n if k==len(notes)-1 else int((notes[k+1][0]-at0)*SR); u=np.arange(tail-i)/SR
         # Kötve az előző hangról csúszik át, frissen fújva alulról érkezik.
         m[i:tail]=note+((sung-note)*np.exp(-u*(56 if abs(sung-note)<4 else 36)) if joined else -1.2*np.exp(-u*24))
-        hold=np.clip((u-.26)/.4,0,1)*(d>.4); vib[i:tail]=hold
+        if 'rip' in fx: m[i:tail]-=9*np.exp(-(u/.055)**1.6)
+        if 'bend' in fx: m[i:tail]-=1.8*np.exp(-(u/.13)**2)
+        if 'fall' in fx: m[i:tail]-=7*np.clip((u-d+.16)/.3,0,1.3)**1.7
+        if 'growl' in fx: growl[i:tail]=np.clip(u/.05,0,1)
+        if 'shake' in fx: shake[i:tail]=np.clip((u-.12)/.12,0,1)
+        hold=np.clip((u-.26)/.4,0,1)*(d>.4)*('shake' not in fx); vib[i:tail]=hold
         e=(1-np.exp(-u/(.024 if joined else .018)))*(.86+.14*np.clip(u/max(d*.45,.05),0,1))*np.exp(-np.clip(u-d*.8,0,None)*(1.2 if d>.4 else .3))
         if joined: e=np.maximum(e,(.25 if note==sung else .72)*loud[i-1]/g*np.exp(-u*(60 if note==sung else 38)))   # a kötött hangokat is érinti a nyelvével, az ismételtet élesen
         rest=k==len(notes)-1 or notes[k+1][0]-(a+d)>.05
@@ -26,6 +32,7 @@ def sax_line(notes,at0):
         sung=note
     smooth=lambda x,f: sosfilt(butter(1,f,fs=SR,output='sos'),x)
     loud=np.clip(smooth(loud,34),0,1.3); wob=np.sin(2*np.pi*np.cumsum(4.7+.5*np.sin(t*.9))/SR)*vib
+    growl=smooth(growl,18); m=m+2.0*shake*(.5+.5*np.tanh(3*np.sin(2*np.pi*7.4*t)))
     f=hz(m+.24*wob+.06*smooth(rk.standard_normal(n),5)*9); p=np.cumsum(f)/SR
     push=np.clip(loud*(1+.16*wob),0,1.3)
     y=np.zeros(n)
@@ -35,8 +42,10 @@ def sax_line(notes,at0):
         y+=body*fall*np.sin(2*np.pi*h*p+1.7*np.sin(h*2.1)+.05*h*smooth(rk.standard_normal(n),9)*3)
     air=sosfilt(butter(2,[700,4800],'band',fs=SR,output='sos'),rk.standard_normal(n))
     y=y*push+air*(.55*puff+.2*np.sqrt(np.clip(push,0,1)))*(.75+.25*np.sin(2*np.pi*p))
-    y*=1+.1*np.clip(push-.75,0,1)*np.sin(2*np.pi*27*t)
-    return np.tanh(y*.62)*env(n,.004,.05)
+    rasp=np.sin(2*np.pi*np.cumsum(36+5*smooth(rk.standard_normal(n),6)*6)/SR)       # a torokhang
+    y*=1+.1*np.clip(push-.75,0,1)*np.sin(2*np.pi*27*t)+.55*growl*rasp
+    y+=.1*growl*push*sosfilt(butter(2,[1200,6000],'band',fs=SR,output='sos'),rk.standard_normal(n))*(1+rasp)
+    return np.tanh(y*.62*(1+.7*growl))/(1+.25*growl)*env(n,.004,.05)
 
 # lábdob: a bevezető végén közeledik, aztán végig minden negyeden
 beats=[(b,s,.45+.13*(b-2)+.03*s/4) for b in (2,3) for s in (0,4,8,12)]
@@ -45,24 +54,36 @@ beats+=[(b,s,.9 if s%8==0 else .8) for b in range(28,43) for s in (0,4,8,12)]+[(
 for b,s,g in beats: put('beat',labdob(),T(b,s),0,g)
 
 def phrase(notes):                                  # (ütem, lépés, hossz lépésben, hang, erő); egy hívás = egy levegő
-    played=[(T(b,s)-.006,(T(b,s+l)-T(b,s))*(.995 if l>1 else .9),m,g[0] if g else .85) for b,s,l,m,*g in notes]
+    played=[(T(b,s)-.006,(T(b,s+l)-T(b,s))*(.995 if l>1 else .9),m,g[0] if g else .85,g[1] if len(g)>1 else '') for b,s,l,m,*g in notes]
     # A kör a 42. ütemnél ér véget, onnan a befejezés szól: egy ív sem lóghat át rajta, különben ott elhallgatna.
     assert not played[0][0]<T(42,0)-.02<played[-1][0]+played[-1][1]-.03,(notes[0],'átlóg a 42. ütemen')
     put('sax',sax_line(played,played[0][0]),played[0][0])
-# A szóló a zene legelejének (a hegedű) témája, ugyanazzal a ritmussal és ívvel, a mély rész akkordjaira igazítva. Négyszer fújja el:
-# három lelépő hang – lefelé cikcakkozó futam – rövid válasz – vissza, majd fel a magas hangra. A negyediknél jön a csúcs.
-R0=[(0,2),(2,1),(4,4)]; R1=[(k*2,2) for k in range(8)]; R2=[(0,2),(2,2),(4,2),(6,2),(8,6)]; R3=[(0,2),(2,2),(4,3),(8,2),(10,2),(12,2),(14,1)]
-KOROK=[(28,[63,61,59],(63,64),[66,68,64,66,63,64,61,63],[61,63,59,61,59],[59,57,59,73,71,71,64]),
-       (32,[63,61,59],(64,66),[68,69,66,68,64,66,63,64],[69,71,66,69,66],[61,59,61,73,71,71,64]),
-       (36,[64,63,61],(66,68),[69,71,68,69,66,68,64,66],[61,63,59,61,57],[61,59,61,73,71,71,68]),
-       (40,[75,73,71],(68,69),[71,73,69,71,68,69,66,68],[69,71,66,69,66],None)]
-IVEK=[]                                            # ezekhez az ívekhez igazodik a trombita (trombita.py)
-def fuj(sorok):
-    row=[(b,st,l,m,(1.14 if m>=73 else .95)*(1.1 if st%8==0 else 1.0 if st%4==0 or l>2 else .88)) for b,ritmus,hangok in sorok for (st,l),m in zip(ritmus,hangok)]
-    phrase(row); IVEK.append([(b*16+q,l,m) for b,q,l,m,_ in row])
-for bar,a,fel,b,c,d in KOROK:
-    fuj([(bar,R0,a)])
-    if bar<40:
-        fuj([(bar,[(14,1),(15,1)],fel),(bar+1,R1,b),(bar+2,R2,c)]); fuj([(bar+3,R3,d)])
-    else:                                          # a 42. ütemnél vált a kör a befejezésre: ott új levegő, a végén a téma záróhangja
-        fuj([(bar,[(14,1),(15,1)],fel),(bar+1,R1,b)]); fuj([(bar+2,R2,c)]); fuj([(bar+3,[(0,2),(2,2),(4,7)],[59,57,59])])
+# A szóló a zene legelejének (a hegedű) témájából nő ki: három lelépő hang – cikcakkozó futam – válasz – ugrás fel a magas hangra.
+# Négyszer kerül sorra, és körről körre merészebb: felrántott hangok, morgás, oktávugrások, mély böffenés, végül a futam dupla tempóban.
+Z=lambda st,hangok,l=1: [(st+k*l,l,m) for k,m in enumerate(hangok)]
+SOLO={28:[(0,2,63,'rip'),(2,1,61),(3,1,61),(4,3,59,'bend'),(9,1,66),(10,3,71,'growl'),(13,1,68),(14,1,66)],
+ 29:[(0,2,66),(2,2,68),(4,2,64),(6,2,66)]+Z(8,[63,64,63,61,63,64,66,67]),
+ 30:[(0,2,68,'rip'),(2,2,71),(4,2,66),(6,2,68),(8,5,63,'growl fall')],
+ 31:[(0,2,59),(2,1,57),(3,3,59,'bend'),(6,1,64),(7,1,68),(8,3,76,'rip growl'),(11,1,73),(12,2,71),(14,1,68),(15,.8,64)],
+ 32:[(0,2,63,'rip'),(2,1,61),(3,1,63),(4,2.5,61,'fall'),(8,2,75,'rip'),(10,1,73),(11,1,75),(12,2.5,73,'growl fall')],
+ 33:[(0,2,68),(2,2,69),(4,2,66),(6,2,68)]+Z(8,[64,66,67,68,71,73,76,78]),
+ 34:[(0,4,81,'growl shake'),(4,2,78),(6,2,76),(8,2,73),(10,1,72),(11,1,71),(12,2.5,69,'fall')],
+ 35:[(0,2,61),(2,1,59),(3,3,61,'bend'),(6,1,64),(7,1,69),(8,3,76,'rip'),(11,1,73),(12,1,71),(13,1,73),(14,1.6,69)],
+ 36:[(0,1,76,'growl'),(1,1,76,'growl'),(2,1,75),(3,2.4,73,'growl fall'),(7,1,64),(8,1,64),(9,1,63),(10,2.4,61,'fall'),(14,1,76),(15,1,78)],
+ 37:[(0,2,81,'growl'),(2,2,83),(4,2,80),(6,2,81),(8,2,78),(10,2,80),(12,2,76),(14,1.6,78)],
+ 38:[(0,2,61,'growl'),(2,2,63),(4,2,59),(6,2,61),(8,3.6,54,'growl bend'),(13,1,61),(14,1,66),(15,1,69)],
+ 39:[(0,2,73,'rip'),(2,1,71),(3,3,73,'growl'),(7,1,75),(8,3,80,'rip growl'),(11,1,78),(12,2,76),(14,1,75),(15,.8,73)],
+ 40:[(0,6,85,'rip growl shake'),(6,2,83),(8,2,80),(10,1,78),(11,1,76),(12,1,75),(13,1,76),(14,1.6,73)],
+ 41:Z(0,[76,78,75,76,73,75,71,73,69,71,68,69,66,68,64])+[(15,.8,66)],
+ 42:[(0,2,69,'rip'),(2,2,71),(4,2,66),(6,2,69),(8,4,78,'growl shake'),(12,1,76),(13,1,73),(14,1,71),(15,1,69)],
+ 43:[(0,2,71),(2,1,69),(3,7,83,'rip growl shake fall')]}
+IVEK=[]; row=[]                                    # az IVEK-hez igazodik a trombita (trombita.py)
+def lefuj():
+    global row
+    if row: phrase(row); IVEK.append([(b*16+int(st),max(1,int(np.ceil(l))),m) for b,st,l,m,*_ in row])
+    row=[]
+for bar,hangok in SOLO.items():
+    for st,l,m,*fx in hangok:
+        if row and ((bar-row[-1][0])*16+st-row[-1][1]-row[-1][2]>=1.4 or (bar,st)==(42,0)): lefuj()
+        row.append((bar,st,l,m,(1.12 if m>=76 else .96)*(1.1 if st%8==0 else 1.0 if st%4==0 or l>2 else .88),' '.join(fx)))
+lefuj()

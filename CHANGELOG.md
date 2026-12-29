@@ -5,10 +5,15 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.100 – Merészebb szaxofonszóló
+- A szóló továbbra is a nyitó témából indul, de körről körre vadabb: felrántott és lezuhanó hangok, morgás, oktávugrások, egy mély böffenés, a végén a futam dupla tempóban.
+- Ahol a szaxofon nagyon magasra megy, ott a háttértrombita alá húzódik.
+- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+
 ## 0.99 – A szaxofon a zene elejének témáját fújja
 - A mély részben a szaxofon szólója a hegedű nyitó témája, ugyanazzal a ritmussal és ívvel, a mély rész akkordjaira igazítva. Négyszer jön vissza, a negyediknél a legmagasabban.
 - A szüneteit a háttértrombita csúszásai töltik ki.
-- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+- [Meghallgatom](docs/media/zene_verziok/boss_v23.mp3).
 
 ## 0.98 – A trombita végig szól, és a csúcsokon kinyílik
 - A mély részben a háttértrombita már nem hallgat el: elejétől a végéig szól, halkan. A szaxofon három drámai magas hangjánál (0:53, 0:54, 1:05) nekifutva felerősödik, aztán visszahúzódik.
