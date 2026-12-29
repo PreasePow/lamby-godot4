@@ -14,7 +14,7 @@ controls, HUD, and unresolved balance decisions.
 ## HUD and touch input
 
 - Place HUD regions with Android safe margins: `TopLeft`, `TopRight`,
-  `BottomLeft`, and `BottomRight`.
+  `BottomLeft`, `BottomRight`, and `TopCenter` (settings button).
 - Decorative and overlay HUD elements must not intercept touch input; set
   `mouse_filter = 2`. Interactive buttons must continue to receive input.
 
@@ -24,3 +24,11 @@ Do not introduce final balance constants or claims without a decision. Values
 marked TODO in `PROJECT_SPEC.md`, including healing, health/resources, dash,
 attacks, and shield behavior, remain undecided. `ShieldTimerController` may
 provide timer feedback, but must not implement damage calculations.
+
+## Checking changes
+
+- Android uses the Vulkan (`mobile`) renderer, the Windows build uses OpenGL
+  (`gl_compatibility`). Check visual changes in both; a shader bug can show up
+  in only one of them.
+- When behavior changes, update `CHANGELOG.md`, `docs/DOKUMENTACIO.md`, and
+  `STATUS.md` in the same commit, so that no document describes an older state.

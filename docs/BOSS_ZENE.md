@@ -4,7 +4,7 @@ A boss még nincs a játékban; ez a zene és a terv hozzá.
 
 ## A boss (ötlet)
 Durbincs: szúrós hal, a horgászok rémálma, nagy szőrös lábakkal, mezítláb.
-A modellje még nem készült el.
+A [3D modellje](../models/durbincs/README.md) elkészült, de még nem mozog.
 
 ## A bevezető rövidfilm (terv, még nincs megcsinálva)
 Lamby belép a tó szobájába (a tó kb. a szegedi Vértó méretű, 2,4 ha; a harc a parton van).

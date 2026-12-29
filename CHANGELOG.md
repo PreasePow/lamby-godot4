@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.63 – Frissített leírások
+- A teljes repó átnézve. Újraírva a `README.md` és a `STATUS.md`, javítva a többi leírás elavult része.
+- A játék nem változott, a windowsos letöltés a 0.62.
+- [Friss kép a játékról](docs/media/jatek.png).
+
 ## 0.62 – Jobbra és balra ugyanúgy mozog a füle
 - A két fül rugója eltérő erősségű volt, ezért jobbra nézve egy kicsit másképp lengett, mint balra. Most a két irány pontos tükörképe egymásnak.
 - [Jobbra és balra egymás alatt](docs/media/v0.62_ful_jobbra_balra.png).
@@ -302,6 +307,5 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## Megjegyzések
 - A `TODO_` kezdetű számok (pl. futási sebesség, ugrás, Dash) csak ideiglenes próbaértékek. A végleges játékbeli erősséget még nem döntöttük el, szabadon átírhatók.
-- Valódi Android-eszközön még nem futott.
-- A videófájlok végén lévő szám (`lamby_teszt-01`…`17`) a verziók szerinti sorrend: a nagyobb szám újabb állapotot mutat. A 15–16-os videót utólag vettük fel újra.
-- Az új videók neve a feltöltött tesztvideók mintáját követi, sorban számozva: `lamby_teszt-18.mp4`, `lamby_teszt-19.mp4` stb.
+- A tesztvideók (`lamby_teszt-01.mp4`-től) sorban vannak számozva: a nagyobb szám újabb állapotot mutat. A 15–16-os videót utólag vettük fel újra.
+- A régebbi verzióknál leírt dolgok azóta változhattak, a mostani működés a `docs/DOKUMENTACIO.md`-ben van.

@@ -19,7 +19,7 @@ változhat, anélkül hogy a játékrendszereknek vele együtt új nevet kellene
 
 A mozdulatok már adnak valami ritmust ennek a vázlatnak: balra vagy jobbra
 koppintás, aztán egy újabb koppintás és jöhet a Dash — a pontos időzítése még
-nyitott. Két váltóslot várja a fegyvert vagy varázslatot. A HUD négy, biztonsági
+nyitott. Egyetlen gomb váltja a szablyát és a varázslatot. A HUD öt, biztonsági
 margóhoz igazított zónában rendeződik; díszítő overlay-ei `mouse_filter = 2`
 beállítással nem állnak az érintés útjába. A pajzshoz külön időalapú
 visszaszámlálás társulhat: jelzés, amely mutatja, meddig tart valami, nem
@@ -45,6 +45,9 @@ pajzsot ad.
 
 **Az isten:** egy kimerült isten a Kuprittal táplálkozhat, hogy ne haljon meg,
 Lamby pedig cserébe plusz képességet kap.
+
+**Most a játékban:** csak a helye van meg, a HUD KUPRIT-sávja és a `3x HEAL` gomb.
+Az övén lévő flaska, a töltés és a pajzs még terv.
 
 **Még nincs eldöntve:** a pajzs erőssége és időtartama, és hogy egy gyógyítás
 mennyit tölt vissza.

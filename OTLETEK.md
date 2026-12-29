@@ -31,6 +31,3 @@ ezt a fegyvert.
 - Hogy ki lesz, az még nyitott.
 - A zenéje hangulatban a Kiltro „Ofelia” című számára hasonlítson.
   Csak a hangulat a minta, a dallam saját lesz.
-
-## PC-s változat
-- Az első windowsos exe a 0.57-tel elkészült, 360-ig emelhető FPS-limittel.

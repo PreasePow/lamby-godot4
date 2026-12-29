@@ -1,18 +1,34 @@
-# lamby-godot4
+# Lamby (`lamby-godot4`)
 
-Kompakt, érintésközpontú 2D flow-akció-platformer Godot 4-hez, Androidra.
+Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra és Windowsra.
+Egyszemélyes hobbiprojekt, fejlesztés alatt: most egy próbapálya játszható.
 
-Lamby és az Életputtony induló specifikációja: [`PROJECT_SPEC.md`](PROJECT_SPEC.md).
-Fő motívum: a Kuprit, lásd [`LORE_DRAFT.md`](LORE_DRAFT.md).
-Tervezett ötletek (még nincsenek a játékban): [`OTLETEK.md`](OTLETEK.md).
-Aktuális állapot és következő lépések: [`STATUS.md`](STATUS.md).
-Próbapálya, irányítás és fájlok: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).
-Változások és videók: [`CHANGELOG.md`](CHANGELOG.md).
-Az első HUD- és játékrendszer-vázak a `scripts/` és `ui/` könyvtárban találhatók.
+![A próbapálya: Lamby futás közben varázsol](docs/media/jatek.png)
 
-**Letöltés Windowsra:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip) (0.62, 40 MB). Csomagold ki, és indítsd el a `Lamby.exe` fájlt.
+## Mi van már meg?
+- Lamby 3D-s figurája a 2D-s pályán: futás, ugrás, Dash, guggolás, falnak támaszkodás.
+- Két fegyver: magyar szablya és varázslat, szabad célzással.
+- Várakozó animációk, beállítások (Full HD / 4K, FPS-limit), érintős és billentyűs irányítás.
+- Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincs bekötve.
 
-> A projekt kezdeti váz: a játékmeneti egyensúlyhoz szükséges értékek TODO/helyőrzők.
+## Kipróbálás
+- **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip) (0.62, 40 MB). Csomagold ki, és indítsd el a `Lamby.exe` fájlt.
+- **Android vagy bármi más:** nyisd meg a projektet a Godot 4.8 szerkesztőben, majd a `scenes/player_test.tscn` jelenetnél nyomj **F6**-ot (vagy a jelenet indítása gombot).
+
+Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).
+
+## Mit hol találsz?
+| Fájl | Mi van benne |
+| --- | --- |
+| [`STATUS.md`](STATUS.md) | hol tart a projekt, mi hiányzik, mi jön |
+| [`CHANGELOG.md`](CHANGELOG.md) | minden verzió, képekkel és videókkal |
+| [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md) | irányítás, fájlok, hangolható értékek |
+| [`PROJECT_SPEC.md`](PROJECT_SPEC.md) | a játék specifikációja és a nyitott döntések |
+| [`LORE_DRAFT.md`](LORE_DRAFT.md) | a történet vázlata és a Kuprit |
+| [`OTLETEK.md`](OTLETEK.md) | tervek, amelyek még nincsenek a játékban |
+| [`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md) | az első boss zenéje és bevezető filmjének terve |
+
+A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` kezdetű számok próbaértékek.
 
 ## Jogok
 

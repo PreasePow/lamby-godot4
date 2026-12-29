@@ -2,7 +2,8 @@
 
 ## Cél és hangulat
 
-Kompakt, touch-first, flow-alapú 2D akció-platformer Godot 4-hez, Androidra.
+Kompakt, touch-first, flow-alapú 2D akció-platformer Godot 4-hez, Androidra,
+billentyűzettel és egérrel Windowsra is.
 Főhős: Lamby (Bárányka). Fő motívum: Életputtony (`LifeBag`), kezdetben 3/3
 töltettel.
 
@@ -15,17 +16,20 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 ## Irányítás és harc
 
 - Bal oldali mozgató joystick: balra/jobbra futás, lehúzva a földön guggolás,
-  átjárható platformon leugrás.
+  átjárható platformon leugrás, ferdén lehúzva guggolva járás.
+- Falnak futva megtámaszkodik, elfordulva ellöki magát.
 - Irányonkénti duplakopp Dash: `double_tap_window`, cooldown és levegőbeli
   buffer. Időzítések és távolságok: **TODO – nincs végleges balanszdöntés**.
-- Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad),
+- Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad,
+  koppintás arra támad, amerre Lamby néz; varázslatnál nyomva tartva tölt),
   valamint egy váltógomb a fegyver (szablya) és a varázslat között.
+- Támadás és varázslás közben is lehet mozogni és ugrani.
 - Fegyver- és varázslat-akciók közös animációs vázat használjanak.
 
 ## HUD és visszajelzés
 
 - Android biztonsági margóval elhelyezett HUD-régiók: `TopLeft`, `TopRight`,
-  `BottomLeft`, `BottomRight`.
+  `BottomLeft`, `BottomRight`, valamint `TopCenter` a beállítás gombbal.
 - Bal felül HP-sáv és kisebb erőforrás-/kuprit-sáv.
 - Jobb felül 3x töltetjelző és kattintható gyógyításgomb.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader

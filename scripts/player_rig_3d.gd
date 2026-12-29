@@ -244,7 +244,7 @@ func _ready() -> void:
 		_vel[key] = Vector3.ZERO
 
 
-## 0 = alacsony, 1 = közepes, 2 = magas. Csak a figura renderelését érinti.
+## 0 = Full HD, 1 = 4K. Csak a figura renderelését érinti.
 func set_quality(level: int) -> void:
 	_tier = clampi(level, 0, TIERS.size() - 1)
 	_fit_resolution()

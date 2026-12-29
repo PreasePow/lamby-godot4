@@ -4,7 +4,7 @@
 
 ## Futtatás
 Godot 4.8-ban nyisd meg a `scenes/player_test.tscn` jelenetet, és nyomj **F6**-ot.
-A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
+A projekt fő jelenete (`run/main_scene`) telefonon és tableten még a HUD, számítógépen a próbapálya.
 
 ## Irányítás
 | Elem | Mit csinál |
@@ -63,6 +63,11 @@ A kész zip a `letoltes/Lamby-windows.zip`, mindig csak a legfrissebb. Nincs dig
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
+| `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
+| `tools/windows/`, `letoltes/` | a windowsos exe készítése, és a kész zip |
+| `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
+| `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a próbapálya nem használja |
+| `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`) és pajzsidőzítő (`ShieldTimerController`), egyelőre csak a fenti vázban |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek
@@ -88,7 +93,7 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 
 ## Ismert hiányok
 - A windowsos exe valódi Windowson még nem futott.
-- Android-eszközön a 0.36-os változatig futott; a 0.37 óta készült változások ott még nincsenek kipróbálva.
+- Android-tableten futott már, de a 0.59 óta készült változások ott még nincsenek visszaigazolva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.
