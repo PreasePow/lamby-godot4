@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.88-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.89-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -16,7 +16,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
 - **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, tyúkok kotkodácsolása.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
-- **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
+- **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:
 - az első boss, a durbincs zenéje és bevezetőjének zenéje ([`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md));

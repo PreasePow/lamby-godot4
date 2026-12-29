@@ -49,6 +49,7 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader
   lehet). A példaként említett 60%-os sebzéscsökkentés **TODO / példa, nem
   végleges balanszérték**; a timer nem valósít meg sebzésszámítást.
+- Bekapcsolható FPS-mérő a `TopLeft` régióban, a sávok alatt; alapból rejtett.
 - Belső debug jelölő legyen egyértelmű, de alapértelmezetten rejtett.
 - Dekoratív/overlay elemek ne fogják el az érintést (`mouse_filter = 2`);
   interaktív gombok továbbra is fogadják azt.

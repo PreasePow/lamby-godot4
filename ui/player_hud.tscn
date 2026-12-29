@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/aim_stick.gd" id="2_stick"]
 [ext_resource type="Script" path="res://ui/settings_menu.gd" id="3_settings"]
 [ext_resource type="Script" path="res://ui/move_stick.gd" id="4_move"]
+[ext_resource type="Script" path="res://ui/fps_meter.gd" id="5_fps"]
 
 [node name="PlayerHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -12,7 +13,7 @@ script = ExtResource("1_hud")
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 264.0
-offset_bottom = 104.0
+offset_bottom = 208.0
 mouse_filter = 2
 
 [node name="HealthLabel" type="Label" parent="TopLeft"]
@@ -45,6 +46,13 @@ offset_right = 184.0
 offset_bottom = 48.0
 show_percentage = false
 mouse_filter = 2
+
+[node name="FpsMeter" type="Control" parent="TopLeft"]
+offset_top = 62.0
+offset_right = 84.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("5_fps")
 
 [node name="TopRight" type="Control" parent="."]
 anchor_left = 1.0

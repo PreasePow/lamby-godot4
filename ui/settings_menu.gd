@@ -8,6 +8,7 @@ const PATH := "user://settings.cfg"
 const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
 const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
 const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
+const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
 # Dedikált: keret nélkül kitölti a kijelzőt, de a tálca közben is megnyitható.
 const SCREEN_MODES: Array[Window.Mode] = [
@@ -20,6 +21,7 @@ var _raytracing := false
 var _desktop := OS.has_feature("pc")
 var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
 var _max_fps := 60
+var _meter := 0
 var _screen := 0
 var _language := Languages.guess()
 var _volume_label := Label.new()
@@ -126,6 +128,11 @@ func _build() -> void:
 		_apply())
 	rates.custom_minimum_size.x = 780 if _desktop else 720
 	_row(performance, _title("FPS-limit", 24), rates)
+	var meters := _choices("Meter", METER_NAMES, _meter, func(i: int) -> void:
+		_meter = i
+		_apply())
+	meters.custom_minimum_size.x = 540
+	_row(performance, _title("FPS-mérő", 24), meters)
 
 	var language := _tab(tabs, "Nyelv")
 	var tongues := _choices("Language", Languages.NAMES, _language, func(i: int) -> void:
@@ -261,6 +268,7 @@ func _apply() -> void:
 	AudioServer.set_bus_volume_db(bus, linear_to_db(_volume))
 	AudioServer.set_bus_mute(bus, _volume <= 0.0)
 	Engine.max_fps = _max_fps
+	get_tree().call_group("fps_meter", "show_level", _meter)
 	get_tree().call_group("graphics", "set_quality", _quality)
 	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
 
@@ -275,6 +283,7 @@ func _load() -> void:
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
 		_max_fps = saved
+	_meter = clampi(config.get_value("graphics", "fps_meter", _meter), 0, METER_NAMES.size() - 1)
 	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_MODES.size() - 1)
 	_language = maxi(0, Languages.CODES.find(str(config.get_value("game", "language", Languages.CODES[_language]))))
 
@@ -285,6 +294,7 @@ func _save() -> void:
 	config.set_value("graphics", "quality", _quality)
 	config.set_value("graphics", "raytracing", _raytracing)
 	config.set_value("graphics", "max_fps", _max_fps)
+	config.set_value("graphics", "fps_meter", _meter)
 	config.set_value("graphics", "screen", _screen)
 	config.set_value("game", "language", Languages.CODES[_language])
 	config.save(PATH)

@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.89 – FPS-mérő
+- Beállítás → Teljesítmény → FPS-mérő: Ki, Egyszerű vagy Részletes. Alapból ki van kapcsolva, a választást megjegyzi.
+- Az egyszerű csak az FPS-t mutatja. A részletes a képidőt, a leglassabb 1% képkocka FPS-ét, a videókártya idejét (ahol a meghajtó méri) és a képidő grafikonját is.
+- Zöld 55 FPS-től, sárga 30-tól, alatta piros. A bal felső sarokban van, a sávok alatt, és nem fogja el az érintést.
+- A letölthető csomagokban még nincs benne, azok a 0.88-at tartalmazzák.
+- [Kép](docs/media/v0.89_fps_mero.jpg) (próbaterheléssel, a számok nem egy készülék eredményei).
+
 ## 0.88 – Lankás mező az erdő lépcsőinél
 - Az erdő lépcsőinél a mező elöl lankásan megy át egyik szintből a másikba, eltűnt az éles, függőleges fűperem.
 - A letölthető csomagok (zip, tar.gz, deb) már ezt a változatot tartalmazzák.

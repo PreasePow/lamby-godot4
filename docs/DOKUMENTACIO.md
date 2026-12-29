@@ -20,7 +20,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
 | GYÓGYÍTÁS | még nem csinál semmit |
 | OLVASÁS (alul középen) | tábla közelében jelenik meg: ráközelít, majd VISSZA |
-| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), nyelv (magyar, angol); nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű vagy részletes), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -73,6 +73,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
+- **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék.
 - **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 1,3–2 millió háromszög (az erdő a legtöbb). A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
 
 ## Fájlok
@@ -101,6 +102,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
+| `ui/fps_meter.gd` | FPS-mérő a bal felső sarokban (`FpsMeter`) |
 | `scripts/languages.gd` | a nyelvek és a szótáraik (`Languages`) |
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
