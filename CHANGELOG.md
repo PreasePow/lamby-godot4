@@ -9,6 +9,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - Erős, hangolt lábdob minden negyeden, a többi hangszer az ütéseknél egy pillanatra hátralép.
 - A mély részben füstös tenorszaxofon fújja a dúdolt dallamot a vonósok fölött, díszítve, pontosan a dobra.
 - A korábbi próbák is megvannak: a [13-as](docs/media/zene_verziok/boss_v13.mp3) változatban a szaxofon még a szintis részben szól, a [14-esben](docs/media/zene_verziok/boss_v14.mp3) fényesebb hangú altszaxofon van a mély részben, a [15-ösben](docs/media/zene_verziok/boss_v15.mp3) a tenor ugyanezt fele ilyen gyorsan játssza, a [16-osban](docs/media/zene_verziok/boss_v16.mp3) másik dallamot.
+- A letölthető csomagok (zip, tar.gz, deb) ezt a változatot tartalmazzák, a zene viszont még nincs bekötve a játékba.
 - [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3). A MIDI-fájlokban is benne vannak az új hangszerek.
 
 ## 0.93 – Ereszcsatornák és vizes Lamby
