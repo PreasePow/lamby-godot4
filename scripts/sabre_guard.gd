@@ -90,30 +90,50 @@ func settle(held: Transform3D, blade: float, away: Vector3, low: float, wall: Pl
 # A fül új szöge (emelkedés, hátrahajlás): a legkisebb elmozdulás, amivel semmi nem megy át rajta.
 # rods = kezdőpont, végpont, sugár hármasok a modell terében; before = az előző eltolás iránya.
 static func clear_ear(head: Transform3D, side: float, angle: Vector2, before: Vector2, rods: Array) -> Vector2:
-	var inverse := head.affine_inverse()
-	var local := []
-	for rod: Array in rods:
-		local.append([_mirror(inverse * (rod[0] as Vector3), side), _mirror(inverse * (rod[1] as Vector3), side),
-			float(rod[2]) / HEAD_SCALE])
+	var local := _ear_rods(head, side, rods)
 	if _ear_depth(local, angle) <= 0.0:
 		return angle
 	var best := angle
 	var least := INF
 	var start := before.angle() if before.length() > 0.02 else PI * 0.5
+	# Amíg el van tolva, csak arrafelé térhet ki tovább, nem vált át a másik oldalra.
+	var ways := 5 if before.length() > 0.02 else 8
 	for ring in range(1, 14):
 		var size := ring * 0.12
-		for i in 8:
+		for i in ways:
 			# Előbb arra keres, amerre legutóbb is kitért, így nem ugrál.
 			var way := Vector2.from_angle(start + (PI / 4.0) * ((i + 1) / 2) * (1.0 if i % 2 == 0 else -1.0))
 			var tried := (angle + way * size).clamp(Vector2(-1.1, -1.2), Vector2(1.25, 1.2))
 			var deep := _ear_depth(local, tried)
 			if deep <= 0.0:
-				var closer := (angle + way * (size - 0.06)).clamp(Vector2(-1.1, -1.2), Vector2(1.25, 1.2))
-				return closer if _ear_depth(local, closer) <= 0.0 else tried
+				# Felezéssel pontosít, hogy a fül ne lépcsőzve mozogjon.
+				var near := size - 0.12
+				var far := size
+				for half in 4:
+					var middle := (near + far) * 0.5
+					if _ear_depth(local, (angle + way * middle).clamp(Vector2(-1.1, -1.2), Vector2(1.25, 1.2))) <= 0.0:
+						far = middle
+					else:
+						near = middle
+				return (angle + way * far).clamp(Vector2(-1.1, -1.2), Vector2(1.25, 1.2))
 			if deep < least:
 				least = deep
 				best = tried
 	return best
+
+
+# Így állva nem ér semmihez a fül.
+static func ear_free(head: Transform3D, side: float, angle: Vector2, rods: Array) -> bool:
+	return _ear_depth(_ear_rods(head, side, rods), angle) <= 0.0
+
+
+static func _ear_rods(head: Transform3D, side: float, rods: Array) -> Array:
+	var inverse := head.affine_inverse()
+	var local := []
+	for rod: Array in rods:
+		local.append([_mirror(inverse * (rod[0] as Vector3), side), _mirror(inverse * (rod[1] as Vector3), side),
+			float(rod[2]) / HEAD_SCALE])
+	return local
 
 
 static func _mirror(point: Vector3, side: float) -> Vector3:

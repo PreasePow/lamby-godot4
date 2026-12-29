@@ -141,7 +141,11 @@ var _guard := SabreGuard.new()
 var _sheath := Transform3D(Basis.IDENTITY, Vector3(-10.5, 8.5, -12.5))
 # A végtagok töve, hajlata és vége a modell terében.
 var _bones := {}
+# Ennyivel tolják el a füleket a saját lengésükön felül.
 var _ear_push: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+# Ennyivel tér el a szablya a kívánt helyétől, hogy kikerülje a testét.
+var _dodge := Vector3.ZERO
+var _dodge_turn := Quaternion.IDENTITY
 var _scabbard := Node3D.new()
 # 0 = a hüvelyben, a hátán, 1 = a kezében. A kihúzás és az elrakás ugyanaz a mozdulat oda-vissza.
 var _drawn := 1.0
@@ -848,15 +852,22 @@ func _place_sabre() -> void:
 		at = _swap_from.lerp(at, smoothstep(0.0, 1.0, _swap_t)) + Vector3(0, 0, 17.0 * sin(PI * _swap_t))
 		away = Vector3(0, 0, 1)
 	_gather_body([_grip])
-	if _bones.has(_grip):
-		# A saját felkarját és könyökét is kerüli.
-		_guard.add(_bones[_grip][0], _bones[_grip][1], 4.6)
+	# A saját felkarját is kerüli. A kar kívánt helyével számol, nem a szablyához igazítottal:
+	# különben a kettő lépésenként oda-vissza lökné egymást, és remegne a keze.
+	var shoulder: Vector3 = _torso.transform * Vector3(-9.0 * _facing, -2, 0)
+	_guard.add(shoulder, _joint(shoulder, _pos[_grip], ARM_BONE, Vector3(-0.5 * _facing, -0.4, -1)), 4.6)
 	_guard.add(_torso.transform * TAIL, _torso.transform * TAIL, 7.0)
 	if _drawn > 0.75:
 		var back := _torso.transform * _scabbard.transform
 		_guard.add(back * Vector3(0, 0, 4), back * Vector3(0, 2.5, 26), 3.8)
 		_guard.add(back * Vector3(0, 2.5, 26), back * Vector3(0, 10, 48), 3.8)
-	_sabre.transform = _guard.settle(Transform3D(turn, at), _blade.scale.z, away, low, wall)
+	# Az előző kitérésből indul, és abból enged vissza puhán: így nem ugrál két megoldás között.
+	_dodge *= 0.7
+	_dodge_turn = _dodge_turn.slerp(Quaternion.IDENTITY, 0.3)
+	_sabre.transform = _guard.settle(
+		Transform3D(Basis(_dodge_turn) * turn, at + _dodge), _blade.scale.z, away, low, wall)
+	_dodge = _sabre.position - at
+	_dodge_turn = (_sabre.basis.orthonormalized() * turn.orthonormalized().inverse()).get_rotation_quaternion()
 
 
 # A hüvely a hátán lóg, és elmozdul a karja, a lába, a feje és a haja útjából.
@@ -865,8 +876,10 @@ func _hang_sheath(low: float) -> void:
 	_gather_body([_grip] if _drawn > 0.0 else [])
 	var hung := _guard.settle(
 		_torso.transform * _scabbard_place(), 1.0, _torso.basis * Vector3(0, 0, -1), low, Plane(Vector3.UP, -1000.0), 1.4)
-	_sheath = _torso.transform.affine_inverse() * hung
-	_sheath.basis = _sheath.basis.orthonormalized()
+	hung = _torso.transform.affine_inverse() * hung
+	# Puhán csúszik a helyére, nem ugrik.
+	_sheath = Transform3D(_sheath.basis.orthonormalized(), _sheath.origin).interpolate_with(
+		Transform3D(hung.basis.orthonormalized(), hung.origin), 0.35)
 	for part: Array in [[Vector3(0, 0, 4), Vector3(0, 2.5, 26)], [Vector3(0, 2.5, 26), Vector3(0, 10, 48)]]:
 		_tail.position = SabreGuard.clear_point(_tail.position, _sheath * (part[0] as Vector3), _sheath * (part[1] as Vector3), 9.4)
 
@@ -915,23 +928,19 @@ func _push_ears() -> void:
 		rods.append([bones[1], bones[2], 3.6])
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var tip := _ear_tip[i] - _ear_angle[i]
 		var near := []
 		var center := _head.transform * Vector3(16.0 * side, -2.0, -5.0)
 		for rod: Array in rods:
 			if Geometry3D.get_closest_point_to_segment(center, rod[0], rod[1]).distance_to(center) < 24.0:
 				near.append(rod)
-		if near.is_empty():
-			_ear_push[i] = Vector2.ZERO
-			continue
-		var clear := SabreGuard.clear_ear(_head.transform, side, _ear_angle[i], _ear_push[i], near)
-		_ear_push[i] = clear - _ear_angle[i]
-		if _ear_push[i] != Vector2.ZERO:
-			# Onnan lendül majd vissza, ahova eltolták.
-			_ear_angle[i] = clear
-			_ear_tip[i] = clear + tip * 0.4
-			_ear_speed[i] = _ear_speed[i].slide(_ear_push[i].normalized())
-			_ear_tip_speed[i] = _ear_speed[i]
+		# Puhán tér vissza, de csak annyira, hogy ne érjen hozzá semmihez.
+		var pushed := _ear_push[i]
+		for keep: float in [0.78, 0.9, 1.0]:
+			_ear_push[i] = pushed * keep
+			if near.is_empty() or SabreGuard.ear_free(_head.transform, side, _ear_angle[i] + _ear_push[i], near):
+				break
+			if keep == 1.0:
+				_ear_push[i] = SabreGuard.clear_ear(_head.transform, side, _ear_angle[i] + pushed, pushed, near) - _ear_angle[i]
 
 
 # A falnak támaszkodva a penge a markából lefelé lóg a fal mentén. Kicsit a néző felé is dől,
@@ -1329,7 +1338,8 @@ func _pose() -> void:
 	for i in 2:
 		# Az első kettő a fül tövének, a második kettő a hegyének a szöge.
 		var bend := _ear_tip[i] - _ear_angle[i]
-		var angles := Vector4(_ear_angle[i].x, _ear_angle[i].y, bend.x, bend.y)
+		var shown := _ear_angle[i] + _ear_push[i]
+		var angles := Vector4(shown.x, shown.y, bend.x, bend.y)
 		if i == 0:
 			angles = -angles
 		var ear := "ear_left" if i == 0 else "ear_right"

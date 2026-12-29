@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.54 – Nem remeg a keze vágás után
+- A szablya és a saját karja lépésenként oda-vissza lökte egymást, ezért vágás után remegett a keze. Most simán megáll, guggolva is.
+- A füle és a hátán a hüvely is puhábban tér ki és vissza.
+- [Kép](docs/media/v0.54_kez.png), [régi és új, lassítva](docs/media/v0.54_kez.mp4).
+
 ## 0.53 – Összefoglaló videó
 - [29. tesztvideó](docs/media/lamby_teszt-29.mp4): a 0.47 és 0.51 közötti változások egyben, feliratokkal.
 
