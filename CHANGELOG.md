@@ -10,7 +10,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - Tavas pálya (`scripts/rooms/lake_room.gd`): part, úszó rönkök, tómeder, lefelé vezető akna, és egy hatalmas hegy félúton menedékházzal. A hegyre sima ugrással nem lehet feljutni, ahhoz később egy eszköz kell.
 - Lamby lejtőn is rendesen áll: a teste és a patái a talajhoz igazodnak.
 - Ez a táj még síkban rajzolt, a következő változat már 3D-s.
-- [Képek](docs/media/v0.74_to_rajzolt.jpg), [lába a lejtőn](docs/media/v0.74_lejto.jpg).
+- [Videó](docs/media/v0.74_kamera.mp4), [képek](docs/media/v0.74_to_rajzolt.jpg), [lába a lejtőn](docs/media/v0.74_lejto.jpg).
 
 ## 0.73 – Telepítőcsomag Ubuntura, Debianra és Mintre
 - Új: [lamby.deb](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb). Telepítés után Lamby a menüben van, ikonnal, és a rendszer programkezelőjéből törölhető.
