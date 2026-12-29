@@ -2,6 +2,7 @@ LAMBY - próbapálya
 
 Indítás: Lamby.x86_64 (telepíteni nem kell)
 Kell hozzá: 64 bites (x86_64) Linux, OpenGL 3.3-at tudó videokártya.
+Ubuntu 22.04, Debian 12, Mint 21 vagy ezekkel egyidős rendszer, vagy újabb.
 
 Ha dupla kattintásra nem indul, a fájl tulajdonságainál engedélyezd a
 futtatást, vagy terminálban ebben a mappában:

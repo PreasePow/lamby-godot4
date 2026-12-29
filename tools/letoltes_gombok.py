@@ -69,8 +69,9 @@ def button(title, detail, style):
 
 if __name__ == "__main__":
     for system, pack, title, detail in [
-        ("windows", "zip", "Letöltés Windowsra", "Windows 10, 11"),
-        ("linux", "tar.gz", "Letöltés Linuxra", "64 bites"),
+        ("windows", "Lamby-windows.zip", "Letöltés Windowsra", "Windows 10, 11"),
+        ("linux", "Lamby-linux.tar.gz", "Letöltés Linuxra", "tar.gz, 64 bites"),
+        ("deb", "lamby.deb", "Letöltés Ubuntura", "Debian, Mint"),
     ]:
-        size = round(os.path.getsize(f"letoltes/Lamby-{system}.{pack}") / 1e6)
+        size = round(os.path.getsize(f"letoltes/{pack}") / 1e6)
         button(title, f"{sys.argv[1]} · {size} MB · {detail}", "ejfel").save(f"docs/media/letoltes_{system}.png")

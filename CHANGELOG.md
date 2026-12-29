@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.73 – Telepítőcsomag Ubuntura, Debianra és Mintre
+- Új: [lamby.deb](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb). Telepítés után Lamby a menüben van, ikonnal, és a rendszer programkezelőjéből törölhető.
+- A főoldalon saját gombot és két parancsot kapott. A játék ugyanaz, mint a 0.62.
+
 ## 0.72 – Linuxra tar.gz
 - A linuxos csomag zip helyett `tar.gz`, mert Linuxon az a megszokott, és a kicsomagolója mindenhol ott van.
 - A parancsok és a letöltőgomb is erre mutat.

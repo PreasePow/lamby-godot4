@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lamby
+Comment=2D action platformer
+Comment[hu]=2D akció-platformer
+Exec=lamby
+Icon=lamby
+Terminal=false
+Categories=Game;ActionGame;

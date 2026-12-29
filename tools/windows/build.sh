@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Letölthető csomag készítése: tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]
+# Letölthető csomag készítése: tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]
 # Kell hozzá a Godot 4.8 parancssorból és az ugyanahhoz a verzióhoz tartozó export sablonok.
 set -euo pipefail
 godot=$1 version=$2 target=$3 system=${4:-windows}
 case $system in
 	windows) preset=Windows file=Lamby.exe ;;
-	linux) preset=Linux file=Lamby.x86_64 ;;
+	linux|deb) preset=Linux file=Lamby.x86_64 ;;
 	*) echo "Ismeretlen rendszer: $system" >&2; exit 1 ;;
 esac
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -28,6 +28,25 @@ fi
 if [ "$system" = windows ]; then
 	rm -f "$out/Lamby-$version-windows.zip"
 	(cd "$work/csomag" && python3 -m zipfile -c "$out/Lamby-$version-windows.zip" Lamby)
+elif [ "$system" = deb ]; then
+	# Telepítőcsomag Ubuntura, Debianra és Mintre (dpkg-deb kell hozzá).
+	deb="$work/deb"
+	install -Dm755 "$pack/$file" "$deb/usr/lib/lamby/Lamby.x86_64"
+	install -d "$deb/usr/bin"
+	ln -s ../lib/lamby/Lamby.x86_64 "$deb/usr/bin/lamby"
+	install -Dm644 "$root/tools/windows/deb/lamby.desktop" "$deb/usr/share/applications/lamby.desktop"
+	install -Dm644 "$root/assets/icon.png" "$deb/usr/share/icons/hicolor/256x256/apps/lamby.png"
+	install -d "$deb/usr/share/doc/lamby"
+	# Az indításról szóló rész itt nem kell, mert a menüből indul.
+	{ printf 'LAMBY - próbapálya\n\nIndítás: a menüből (Lamby), vagy terminálban: lamby\n\n'; sed -n '/^IRÁNYÍTÁS/,$p' "$pack/OLVASS_EL.txt" | sed 's/a GODOT_LICENC.txt/az itteni copyright/'; } > "$deb/usr/share/doc/lamby/OLVASS_EL.txt"
+	install -Dm644 "$pack/GODOT_LICENC.txt" "$deb/usr/share/doc/lamby/copyright"
+	sed -i '1i A Lamby (c) 2026 PreasePow, minden jog fenntartva: https://github.com/PreasePow/lamby-godot4\n' "$deb/usr/share/doc/lamby/copyright"
+	size=$(du -sk "$deb" | cut -f1)
+	install -d "$deb/DEBIAN"
+	sed "s/@VERZIO@/$version/; s/@MERET@/$size/" "$root/tools/windows/deb/control" > "$deb/DEBIAN/control"
+	chmod -R u=rwX,go=rX "$deb"
+	# Az xz-t a régebbi Debian is ismeri.
+	dpkg-deb --root-owner-group -Zxz --build "$deb" "$out/Lamby-$version.deb"
 else
 	# Linuxon ez a megszokott, és a futtatási jogot is megőrzi.
 	tar -C "$work/csomag" --owner=0 --group=0 --numeric-owner -czf "$out/Lamby-$version-linux.tar.gz" Lamby
