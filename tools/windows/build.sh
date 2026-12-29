@@ -25,7 +25,12 @@ else
 	cp "$root/tools/windows/OLVASS_EL_linux.txt" "$pack/OLVASS_EL.txt"
 	chmod +x "$pack/$file"
 fi
-rm -f "$out/Lamby-$version-$system.zip"
-(cd "$work/csomag" && python3 -m zipfile -c "$out/Lamby-$version-$system.zip" Lamby)
+if [ "$system" = windows ]; then
+	rm -f "$out/Lamby-$version-windows.zip"
+	(cd "$work/csomag" && python3 -m zipfile -c "$out/Lamby-$version-windows.zip" Lamby)
+else
+	# Linuxon ez a megszokott, és a futtatási jogot is megőrzi.
+	tar -C "$work/csomag" --owner=0 --group=0 --numeric-owner -czf "$out/Lamby-$version-linux.tar.gz" Lamby
+fi
 cp "$pack/$file" "$out/"
 ls -l "$out"

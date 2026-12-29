@@ -36,7 +36,7 @@ A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
-A kész csomag a `letoltes/Lamby-windows.zip` és a `letoltes/Lamby-linux.zip`, mindig csak a legfrissebb.
+A kész csomag a `letoltes/Lamby-windows.zip` és a `letoltes/Lamby-linux.tar.gz`, mindig csak a legfrissebb.
 A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
 Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
@@ -67,7 +67,7 @@ Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelm
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
-| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész zipek |
+| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a próbapálya nem használja |
