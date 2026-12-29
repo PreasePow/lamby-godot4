@@ -7,7 +7,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## 0.65 – Kellékek
 - Új mappa a régi elemeknek: [kellekek](kellekek/README.md). Elsőként a 0.11-es játék került bele, a régi Lambyvel, önállóan megnyitható projektként.
-- A régi `lamby-player-test` ág megszűnt, mert minden megvan belőle a `main`-ben.
+- A régi `lamby-player-test` ágra már nincs szükség, minden megvan belőle a `main`-ben.
 
 ## 0.64 – Letöltőgombok, linuxos változat
 - A főoldal tetején külön gomb van a windowsos és a linuxos letöltéshez.
