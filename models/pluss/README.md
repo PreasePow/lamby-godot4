@@ -1,9 +1,9 @@
 # Plüss Lamby
 
-Lamby plüssfigura változata, mintha a valóságban lenne. Ülő, szőrös plüss, varrott szemkötővel.
+Lamby plüssfigura változata, mintha a valóságban lenne. Ülő, szőrös plüss, cérnával varrt géz kötéssel.
 A képek kódból készültek (Python, Blender Cycles), külső modell nélkül.
 
-- [Elölről](../../docs/media/v0.41_pluss.png), [oldalról](../../docs/media/v0.41_pluss_oldalrol.png)
+- [Elölről](../../docs/media/v0.48_pluss.png), [oldalról](../../docs/media/v0.48_pluss_oldalrol.png)
 - `forras/sdf.py`: a formák, `forras/halok.py`: hálókészítés, `forras/plush.py`: szőr, anyagok, fények és render
 - A játékban a gondolatbuborék használja, lekicsinyítve: `assets/lamby/pluss.png`
 

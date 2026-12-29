@@ -76,15 +76,21 @@ vec4 paint_head() {
 	// Pántok a tapasztól a fej köré; a bunda takarja a végüket.
 	vec3 band = patch_color * 0.93;
 	vec3 seam = mix(patch_color, ink, 0.72);
-	float straps = min(segment(face, vec2(-0.7, 0.27), vec2(-2.7, 0.42)), segment(face, vec2(-0.7, -0.1), vec2(-2.7, 0.03)));
+	float straps = min(segment(face, vec2(-0.7, 0.27), vec2(-2.7, 0.42)), segment(face, vec2(-0.7, -0.11), vec2(-1.0, -0.21)));
+	// Az alsó pánt a füle alatt fut hátra.
+	straps = min(straps, segment(face, vec2(-1.0, -0.21), vec2(-1.3, -0.43)));
+	straps = min(straps, segment(face, vec2(-1.3, -0.43), vec2(-1.8, -0.64)));
+	straps = min(straps, segment(face, vec2(-1.8, -0.64), vec2(-2.8, -0.68)));
 	straps = min(straps, segment(face, vec2(-0.16, -0.12), vec2(1.45, -0.86)));
 	straps = min(straps, segment(face, vec2(1.45, -0.86), vec2(2.1, -1.0)));
+	straps = min(straps, segment(face, vec2(-0.2, 0.3), vec2(0.85, 1.05)));
 	// A fülre nem fut rá a pánt.
 	straps += smoothstep(0.1, 0.35, mask.g) * 0.2;
 	color = mix(color, seam, fill(straps - 0.046));
-	color = mix(color, band, fill(straps - 0.03));
-	float cord = segment(face, vec2(-0.2, 0.3), vec2(0.85, 1.05));
-	color = mix(color, ink * 1.7, fill(cord - 0.034));
+	// Kötöző géz: apró szövésminta, ami távolról magától elsimul.
+	vec2 threads = vec2(face.x * 0.8 + face.y * 0.6, face.y * 0.8 - face.x * 0.6) * 260.0;
+	float weave = 1.0 + 0.2 * sin(threads.x) * sin(threads.y) * (1.0 - smoothstep(0.8, 2.2, fwidth(threads.x) + fwidth(threads.y)));
+	color = mix(color, band * weave, fill(straps - 0.03));
 
 	// Vércsíkok a tapasz alól.
 	float wave = 0.018 * sin(face.y * 22.0);
@@ -103,10 +109,11 @@ vec4 paint_head() {
 	float pad = rounded(q, vec2(0.27, 0.2), 0.07);
 	color = mix(color, seam, fill(pad));
 	vec3 fabric = patch_color * mix(0.86, 1.05, smoothstep(-0.27, 0.27, q.y));
-	color = mix(color, fabric, fill(pad + 0.022));
+	color = mix(color, fabric * weave, fill(pad + 0.022));
 	float stitch = abs(rounded(q, vec2(0.215, 0.145), 0.05)) - 0.008;
 	float dash = sin((abs(q.x) > abs(q.y) * 1.3 ? q.y : q.x) * 62.0);
-	color = mix(color, seam, fill(stitch) * smoothstep(-0.15, 0.25, dash) * 0.85);
+	// Fekete cérna: ezzel varrták össze a rétegeket.
+	color = mix(color, ink * 0.7, fill(stitch) * smoothstep(-0.15, 0.25, dash));
 
 	// Nagy szem: sötét alapból lágyan világosodó lila, fölötte pillasor.
 	vec2 e = face - vec2(0.44, -0.02);

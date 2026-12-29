@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.48 – Kötés gézből
+- A fekete csík helyett negyedik pánt fut a hajáig, ugyanolyan, mint a másik három.
+- Az alsó pánt a füle alatt megy hátra, nem a fülébe.
+- A kötés szövött géz, több rétegben, fekete cérnával összevarrva, a játékban és a plüssön is.
+- A plüss új képei: [elölről](docs/media/v0.48_pluss.png), [oldalról](docs/media/v0.48_pluss_oldalrol.png).
+
 ## 0.47 – Csak lenéz a lábára
 - Várakozás közben nem emeli fel a lábát, csak kicsit előrehajol és lenéz rá.
 - [Kép](docs/media/v0.47_lab.png); a videó a 0.49-nél van.
