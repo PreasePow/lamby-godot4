@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.50 – A szablya szilárd tárgy
+- A penge és a hüvely kikerüli a fejét, a testét, a karját, a lábát, a farkát és a sálját.
+- A füleit a szablya és a keze eltolja, aztán visszalendülnek.
+- Guggolva a hüvely lejjebb és laposabban lóg, hogy ne érjen a füléhez.
+- Gyors vágásnál és fegyverváltásnál egy-egy képkockára még súrolhatja a fülét vagy a felkarját.
+- [Kép](docs/media/v0.50_szablya.png), [videó](docs/media/v0.50_szablya.mp4), [guggolva](docs/media/v0.50_szablya_guggolva.mp4).
+
 ## 0.49 – Új gondolatbuborék
 - A kis buborékok ívben kanyarodnak a felhőhöz, a plüss középre került.
 - A plüsst 3D-ben készült kéz simogatja (`models/pluss/forras/kez.py`). A felhő széle nagyításban is éles.

@@ -26,6 +26,10 @@ const BLADE_CURVE := 10.0
 const HOLD_TIME := 0.15
 # Ennyi ideig tart előhúzni vagy eltenni a szablyát. Csak látvány: ütni közben is azonnal lehet.
 const DRAW_TIME := 0.5
+# Ennyit tud a tok irányában kihúzni belőle a karjával.
+const PULL := 13.0
+# A farok helye: a hüvely fölötte fér el.
+const TAIL := Vector3(0, -10.5, -12.5)
 const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 
 @export var turn_angle := 55.0
@@ -131,6 +135,13 @@ var _sabre_angle := -25.0
 # Fal előtt hátrafelé fordítva tartja a szablyát.
 var _blade_back := false
 var _slashed: Array[RailEnemy] = []
+var _blade: MeshInstance3D
+var _guard := SabreGuard.new()
+# A hüvely tényleges helye a törzshöz képest, miután kikerülte a teste többi részét.
+var _sheath := Transform3D(Basis.IDENTITY, Vector3(-10.5, 8.5, -12.5))
+# A végtagok töve, hajlata és vége a modell terében.
+var _bones := {}
+var _ear_push: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _scabbard := Node3D.new()
 # 0 = a hüvelyben, a hátán, 1 = a kezében. A kihúzás és az elrakás ugyanaz a mozdulat oda-vissza.
 var _drawn := 1.0
@@ -316,7 +327,7 @@ func _build() -> void:
 	_model.add_child(_torso)
 	_mesh_node(_torso, TORSO_MESH, Vector3.ZERO, _paint(Paint.TORSO))
 	_mesh_node(_torso, SCARF_MESH, Vector3.ZERO, _paint(Paint.PLAIN, SCARF))
-	_tail = _mesh_node(_torso, TAIL_MESH, Vector3(0, -6, -13), _paint(Paint.PLAIN, FLEECE))
+	_tail = _mesh_node(_torso, TAIL_MESH, TAIL, _paint(Paint.PLAIN, FLEECE))
 	_neck = _capsule(3.6, _paint(Paint.PLAIN, SKIN))
 
 	_scarf.mesh = _scarf_mesh
@@ -731,22 +742,29 @@ func _carry_sabre(delta: float) -> void:
 
 # A hüvely a törzshöz képest: a markolat a kamera felőli válla mögött, a vége a másik csípőjénél.
 func _scabbard_place() -> Transform3D:
-	var angle := deg_to_rad(-90.0 + 47.0 * _sling)
+	# Guggolva laposabban és lejjebb lóg, hogy a markolata ne a fülénél legyen.
+	var low := minf(1.0, _crouch)
+	var angle := deg_to_rad(-90.0 + (54.0 + 14.0 * low) * _sling)
 	var along := Vector3(cos(angle), sin(angle), 0)
 	var roll := deg_to_rad(90.0 * (1.0 - _sling))
 	var curve := Vector3(-along.y, along.x, 0) * cos(roll) + Vector3(0, 0, -1) * sin(roll)
-	return Transform3D(Basis(curve.cross(along), curve, along), Vector3(-10.5 * _sling, 9.0, -10.0))
+	return Transform3D(Basis(curve.cross(along), curve, along), Vector3((-10.5 - 1.5 * low) * _sling, 8.5 - 8.0 * low, -12.5 - 1.5 * low))
 
 
 # A szablyás kéz útja: hátranyúl a válla fölött, kirántja, és előrehozza.
 func _sabre_hand(side: float, free: Vector3, carried: Vector3) -> Vector3:
-	var hilt := _scabbard_place().origin
-	var over := Vector3(19.0 * side, 15.0, -2.0)
+	var place := _sheath
+	var hilt := place.origin
+	# A tok irányában húzza ki, ameddig a karja engedi, csak aztán lendíti át.
+	var pulled := hilt - place.basis.z * PULL
+	var over := Vector3(20.0 * side, 13.0, 4.0)
 	if _drawn < 0.38:
 		return _arc(free, Vector3(22.0 * side, 3.0, -7.0), hilt, smoothstep(0.0, 0.38, _drawn))
-	if _drawn < 0.62:
-		return _arc(hilt, Vector3(17.0 * side, 20.0, -11.0), over, smoothstep(0.38, 0.62, _drawn))
-	return _arc(over, Vector3(22.0 * side, 6.0, 12.0), carried, smoothstep(0.62, 1.0, _drawn))
+	if _drawn < 0.55:
+		return hilt.lerp(pulled, smoothstep(0.38, 0.55, _drawn))
+	if _drawn < 0.75:
+		return _arc(pulled, Vector3(24.0 * side, 15.0, -6.0), over, smoothstep(0.55, 0.75, _drawn))
+	return _arc(over, Vector3(22.0 * side, 4.0, 10.0), carried, smoothstep(0.75, 1.0, _drawn))
 
 
 func _arc(a: Vector3, middle: Vector3, b: Vector3, t: float) -> Vector3:
@@ -754,23 +772,124 @@ func _arc(a: Vector3, middle: Vector3, b: Vector3, t: float) -> Vector3:
 
 
 # A szablya helye: a hüvelyben, kihúzás közben a kezével együtt átfordulva, vagy a kezében.
+# A végén kikerüli a figura testét, a földet és a falat.
 func _place_sabre() -> void:
-	var rest := _scabbard_place()
+	var side := _facing
+	var low := -27.0 - _model.position.y if _body.is_on_floor() else -1000.0
+	var normal := _model.basis.inverse() * Vector3(-side, 0, 0)
+	var wall := Plane(normal, normal.dot(_model.basis.inverse() * Vector3(side * (_space.ahead(side) - 1.0) - _model.position.x, 0, 0)))
+	_hang_sheath(low)
+	var rest := _sheath
 	# Forduláskor a hüvely a testétől kicsit eltávolodva lendül át, ezért rövidebbnek látszik.
 	_scabbard.transform = rest.scaled_local(Vector3(1, 1, 0.72 + 0.28 * absf(_sling)))
-	var sheathed := _torso.transform * _scabbard.transform
+	_blade.scale = Vector3.ONE
 	if _drawn < 0.38:
-		_sabre.transform = sheathed
+		_sabre.transform = _torso.transform * _scabbard.transform
 		return
-	var at := _swap_from.lerp(_pos[_grip], smoothstep(0.0, 1.0, _swap_t))
+	var sheathed := Basis((_torso.basis * rest.basis).orthonormalized())
+	var at: Vector3 = _pos[_grip]
+	if _drawn < 0.55:
+		# Kihúzás közben a penge hátralévő része a tokban van.
+		_blade.scale.z = lerpf(1.0, PULL / 48.0, smoothstep(0.38, 0.55, _drawn))
+		_sabre.transform = Transform3D(sheathed, at)
+		return
 	var turn: Basis
-	if _drawn < 0.6:
-		var first := (_torso.basis * rest.basis).orthonormalized().get_rotation_quaternion()
-		var second := _held_basis(195.0).get_rotation_quaternion()
-		turn = Basis(first.slerp(second, smoothstep(0.42, 0.6, _drawn)))
+	if _drawn < 0.7:
+		_blade.scale.z = lerpf(PULL / 48.0, 1.0, smoothstep(0.55, 0.68, _drawn))
+		turn = Basis(sheathed.get_rotation_quaternion().slerp(
+			_held_basis(170.0).get_rotation_quaternion(), smoothstep(0.55, 0.7, _drawn)))
 	else:
-		turn = _held_basis(lerpf(195.0, _sabre_angle, smoothstep(0.6, 1.0, _drawn)))
-	_sabre.transform = Transform3D(turn, at)
+		turn = _held_basis(lerpf(170.0, _sabre_angle, smoothstep(0.7, 1.0, _drawn)))
+	var away := Vector3(-_facing, 0, 0)
+	if _swap_t < 1.0:
+		# Egyik kezéből a másikba a teste előtt adja át.
+		at = _swap_from.lerp(at, smoothstep(0.0, 1.0, _swap_t)) + Vector3(0, 0, 17.0 * sin(PI * _swap_t))
+		away = Vector3(0, 0, 1)
+	_gather_body([_grip])
+	if _bones.has(_grip):
+		# A saját felkarját és könyökét is kerüli.
+		_guard.add(_bones[_grip][0], _bones[_grip][1], 4.6)
+	_guard.add(_torso.transform * TAIL, _torso.transform * TAIL, 7.0)
+	if _drawn > 0.75:
+		var back := _torso.transform * _scabbard.transform
+		_guard.add(back * Vector3(0, 0, 4), back * Vector3(0, 2.5, 26), 3.8)
+		_guard.add(back * Vector3(0, 2.5, 26), back * Vector3(0, 10, 48), 3.8)
+	_sabre.transform = _guard.settle(Transform3D(turn, at), _blade.scale.z, away, low, wall)
+
+
+# A hüvely a hátán lóg, és elmozdul a karja, a lába, a feje és a haja útjából.
+# A farka puha: azt inkább ő tolja arrébb.
+func _hang_sheath(low: float) -> void:
+	_gather_body([_grip] if _drawn > 0.0 else [])
+	var hung := _guard.settle(
+		_torso.transform * _scabbard_place(), 1.0, _torso.basis * Vector3(0, 0, -1), low, Plane(Vector3.UP, -1000.0), 1.4)
+	_sheath = _torso.transform.affine_inverse() * hung
+	_sheath.basis = _sheath.basis.orthonormalized()
+	for part: Array in [[Vector3(0, 0, 4), Vector3(0, 2.5, 26)], [Vector3(0, 2.5, 26), Vector3(0, 10, 48)]]:
+		_tail.position = SabreGuard.clear_point(_tail.position, _sheath * (part[0] as Vector3), _sheath * (part[1] as Vector3), 9.4)
+
+
+# A teste és a végtagjai rudakként, a penge vastagságával megnövelve.
+func _gather_body(skip: Array) -> void:
+	_guard.clear()
+	var head := _head.transform
+	_guard.add(head * Vector3(0, -1.5, 1.5), head * Vector3(0, 7.0, -1.0), 18.3)
+	_guard.add(_torso.transform * Vector3(0, 3.0, 0.5), _torso.transform * Vector3(0, -12.0, 0), 11.4)
+	# Tarkó, arc és vállak: ezek állnak ki leginkább.
+	_guard.add(head * Vector3(-5.6, 4.5, -8.4), head * Vector3(5.6, 4.5, -8.4), 7.2)
+	_guard.add(head * Vector3(-5.0, -0.5, -8.8), head * Vector3(5.0, -0.5, -8.8), 6.9)
+	_guard.add(head * Vector3(-4.8, -4.8, 2.8), head * Vector3(4.8, -4.8, 2.8), 12.2)
+	_guard.add(_torso.transform * Vector3(-8.4, -1.8, 0), _torso.transform * Vector3(8.4, -1.8, 0), 6.2)
+	for ear: float in [-1.0, 1.0]:
+		# A fülek töve nem tud kitérni, azt is kerüli.
+		_guard.add(head * Vector3(9.0 * ear, 0.5, -3.4), head * Vector3(12.0 * ear, 0.3, -4.4), 6.6)
+	for key: String in ["foot_l", "foot_r", "hand_l", "hand_r"]:
+		if key in skip or not _bones.has(key):
+			continue
+		var bones: PackedVector3Array = _bones[key]
+		var radius := 6.2 if key.begins_with("foot") else 5.2
+		_guard.add(bones[0], bones[1], radius)
+		_guard.add(bones[1], bones[2], radius)
+
+
+# A fülei puhák: a szablya, a markolata és a kezei eltolják őket az útból.
+func _push_ears() -> void:
+	var rods := []
+	var sheath := _torso.transform * _scabbard.transform
+	rods.append([sheath * Vector3(0, 0, 4), sheath * Vector3(0, 2, 24), 3.4])
+	var held := _sabre.transform
+	rods.append([held * Vector3(0, 0, -8), held * Vector3(0, 0, 5), 2.8])
+	rods.append([held * Vector3(0, 5, 4.2), held * Vector3(0, -5, 4.2), 1.8])
+	if _drawn > 0.38:
+		var long := _blade.scale.z
+		rods.append([held * Vector3(0, 0, 4), held * Vector3(0, 2.5, 26) if long > 0.99 else held * Vector3(0, 0, 4.0 + 44.0 * long), 1.9])
+		if long > 0.99:
+			rods.append([held * Vector3(0, 2.5, 26), held * Vector3(0, 10, 48), 1.7])
+	for key: String in ["hand_l", "hand_r"]:
+		# Amikor a fülével játszik, éppen ő fogja meg.
+		if key != _grip and _fidgets.weight(IdleFidgets.Kind.EAR) > 0.0:
+			continue
+		var bones: PackedVector3Array = _bones[key]
+		rods.append([bones[1], bones[2], 3.6])
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var tip := _ear_tip[i] - _ear_angle[i]
+		var near := []
+		var center := _head.transform * Vector3(16.0 * side, -2.0, -5.0)
+		for rod: Array in rods:
+			if Geometry3D.get_closest_point_to_segment(center, rod[0], rod[1]).distance_to(center) < 24.0:
+				near.append(rod)
+		if near.is_empty():
+			_ear_push[i] = Vector2.ZERO
+			continue
+		var clear := SabreGuard.clear_ear(_head.transform, side, _ear_angle[i], _ear_push[i], near)
+		_ear_push[i] = clear - _ear_angle[i]
+		if _ear_push[i] != Vector2.ZERO:
+			# Onnan lendül majd vissza, ahova eltolták.
+			_ear_angle[i] = clear
+			_ear_tip[i] = clear + tip * 0.4
+			_ear_speed[i] = _ear_speed[i].slide(_ear_push[i].normalized())
+			_ear_tip_speed[i] = _ear_speed[i]
 
 
 func _held_basis(angle: float) -> Basis:
@@ -928,7 +1047,7 @@ func _build_sabre() -> void:
 	_box(_sabre, Vector3(0, -1.0, -6.5), Vector3(3.2, 4.2, 2.4), brass)
 	_box(_sabre, Vector3(0, 0, 4.2), Vector3(2.4, 11, 1.8), brass)
 	_box(_sabre, Vector3(0, 0, 6.5), Vector3(2.8, 1.4, 5), brass)
-	_mesh_node(_sabre, _blade_mesh(), Vector3.ZERO, steel)
+	_blade = _mesh_node(_sabre, _blade_mesh(), Vector3.ZERO, steel)
 	# A hüvely a hátán: bőr, réz torkolat, gyűrű és vasalt vég, a penge ívét követve.
 	_torso.add_child(_scabbard)
 	_mesh_node(_scabbard, _scabbard_mesh(0.05, 1.03, 1.0), Vector3.ZERO, leather)
@@ -1052,7 +1171,7 @@ func _targets() -> Dictionary:
 			if air:
 				carried = Vector3(21.0 * side, -8, 2)
 			if not air:
-				carried = carried.lerp(Vector3(16.5 * side, -7.0, 5.0 - 2.0 * cos(step) * creep), minf(1.0, _crouch))
+				carried = carried.lerp(Vector3(19.5 * side, -7.0, 3.0 - 2.0 * cos(step) * creep), minf(1.0, _crouch))
 			if not air:
 				carried.y += sin(_breath_phase - 0.8) * (1.0 - run)
 			hand = _sabre_hand(side, hand, carried)
@@ -1115,11 +1234,16 @@ func _pose() -> void:
 	var show := 0.24 * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * _facing
 	_head.rotation = Vector3(-_look.y, _look.x - show, _look.x * 0.2 + _fidgets.roll(_facing))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
-	_tail.position = Vector3(wag, -6, -13) + _jiggle * 1.5
+	_tail.position = TAIL + Vector3(wag, 0, 0) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))
-	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
+	# A szablyás keze a végére marad: a szablya előbb kikerüli a teste többi részét.
+	for key: String in ["foot_l", "foot_r", "hand_r" if _grip == "hand_l" else "hand_l", _grip]:
 		var side := -1.0 if key.ends_with("l") else 1.0
 		var target: Vector3 = _pos[key]
+		if key == _grip:
+			_place_sabre()
+			if _drawn >= 0.55 and _swap_t >= 1.0:
+				target = _sabre.position
 		var limb: MeshInstance3D = _limbs[key]
 		var end: MeshInstance3D = _ends[key]
 		if key.begins_with("foot"):
@@ -1130,6 +1254,7 @@ func _pose() -> void:
 			var knee := _joint(hip, ankle, LEG_BONE, Vector3(0.12 * side, 0, 1))
 			# A szár a passzé fölött ér véget, hogy ne takarja el.
 			_bend(limb, hip, knee, ankle + (knee - ankle).normalized() * 2.4)
+			_bones[key] = PackedVector3Array([hip, knee, target])
 			# A talajon laposan áll, a levegőben a lábszárral együtt billen.
 			var planted := smoothstep(-24.0, -27.0, target.y) if _body.is_on_floor() else 0.0
 			var up := (knee - ankle).normalized().lerp(Vector3.UP, 0.15 + 0.8 * planted)
@@ -1139,6 +1264,7 @@ func _pose() -> void:
 			var elbow := _joint(shoulder, target, ARM_BONE, Vector3(0.5 * side, -0.4, -1))
 			var up := (elbow - target).normalized()
 			_bend(limb, shoulder, elbow, target + up * 6.2)
+			_bones[key] = PackedVector3Array([shoulder, elbow, target])
 			end.transform = Transform3D(_limb_basis(up), target)
 
 	# Töltés közben a figura megemelkedik a földről.
@@ -1146,8 +1272,7 @@ func _pose() -> void:
 	_model.position.y = move_toward(_model.position.y, 7.0 if lifting else 0.0, 0.6)
 
 	_pose_scarf()
-
-	_place_sabre()
+	_push_ears()
 
 	var paint: ShaderMaterial = _head.material_override
 	for i in 2:
@@ -1225,9 +1350,12 @@ func _swing_scarf(run: float, delta: float) -> void:
 						now[i] -= fix * 0.5
 						now[i - 1] += fix * 0.5
 			var inverse := frame.affine_inverse()
+			var rods := _scarf_rods(frame)
 			var ground := -place.y - 29.0 if _body.is_on_floor() else -INF
 			for i in range(1, SCARF_POINTS):
 				now[i].y = maxf(now[i].y, ground)
+				for rod: PackedVector3Array in rods:
+					now[i] = SabreGuard.clear_point(now[i], rod[0], rod[1], 4.6)
 				# Nem megy át a testén és a fején, és forduláskor a háta mögé simul.
 				var out := now[i] - head
 				if out.length() < 17.0:
@@ -1242,6 +1370,19 @@ func _swing_scarf(run: float, delta: float) -> void:
 			now[0] = start.lerp(root, (part + 1.0) / PARTS)
 		_scarf_now[tail] = now
 		_scarf_was[tail] = was
+
+
+# A szablya és a hüvelye a pályán: a sál ezeken sem mehet át.
+func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
+	var rods: Array[PackedVector3Array] = []
+	var sheath := frame * _torso.transform * _scabbard.transform
+	rods.append(PackedVector3Array([sheath * Vector3(0, 0, -7), sheath * Vector3(0, 2.5, 26)]))
+	rods.append(PackedVector3Array([sheath * Vector3(0, 2.5, 26), sheath * Vector3(0, 10, 49)]))
+	if _drawn > 0.6:
+		var held := frame * _sabre.transform
+		rods.append(PackedVector3Array([held * Vector3(0, 0, -7), held * Vector3(0, 2.5, 26)]))
+		rods.append(PackedVector3Array([held * Vector3(0, 2.5, 26), held * Vector3(0, 10, 48)]))
+	return rods
 
 
 # Végenként egyetlen, elvékonyodó szalag, hogy ne látszódjanak illesztések.
