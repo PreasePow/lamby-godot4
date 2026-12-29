@@ -18,7 +18,7 @@ STYLES = {
     "szelek": dict(stops=[(38, 1), (94, 0), (256, 0), (312, 1)], tile=(CREAM, WARM), title=INK, detail=SOFT, arrow=CREAM),
     "fekete": dict(stops=[(0, 0), (40, 0), (96, 1), (332, 1)], tile=(BLACK, (52, 42, 38)), title=CREAM, detail=PALE, arrow=CREAM),
     "krem": dict(stops=[(0, 0), (332, 0)], tile=(BLACK, (52, 42, 38)), title=INK, detail=SOFT, arrow=INK),
-    "ejfel": dict(stops=[(0, 1), (332, 1)], tile=(CREAM, WARM), title=CREAM, detail=PALE, arrow=CREAM),
+    "ejfel": dict(glow=True, stops=[(0, 1), (332, 1)], tile=(CREAM, WARM), title=CREAM, detail=PALE, arrow=CREAM),
 }
 
 
@@ -42,6 +42,12 @@ def button(title, detail, style):
     t = t * t * (3 - 2 * t)
     face = blend(CREAM, WARM, y / 76)
     face += (blend((34, 27, 25), BLACK, y / 76) - face) * t[..., None]
+    if look.get("glow"):
+        # A sima krém feketén szürkének látszana, ezért ez egy melegebb árnyalat.
+        # Halvány krém fény a feketén: Lamby felől szétterül, a jobb alsó sarokban csak dereng.
+        near = np.exp(-(((x - 40) / 88) ** 2 + ((y - 34) / 62) ** 2))
+        far = np.exp(-(((x - 318) / 95) ** 2 + ((y - 84) / 46) ** 2))
+        face += (np.array((236, 196, 138)) - face) * np.clip(0.46 * near + 0.24 * far, 0, 1)[..., None]
     face = Image.fromarray(face.round().astype("uint8"))
     side = 56 * S
     tile = Image.fromarray(blend(*look["tile"], np.mgrid[0:side, 0:side][0] / side).round().astype("uint8"))
@@ -64,4 +70,4 @@ def button(title, detail, style):
 if __name__ == "__main__":
     for system, title, detail in [("windows", "Letöltés Windowsra", "Windows 10, 11"), ("linux", "Letöltés Linuxra", "64 bites")]:
         size = round(os.path.getsize(f"letoltes/Lamby-{system}.zip") / 1e6)
-        button(title, f"{sys.argv[1]} · {size} MB · {detail}", "szelek").save(f"docs/media/letoltes_{system}.png")
+        button(title, f"{sys.argv[1]} · {size} MB · {detail}", "ejfel").save(f"docs/media/letoltes_{system}.png")

@@ -5,9 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.69 – Fekete letöltőgombok halvány krém fénnyel
+- A gombok feketék lettek, Lamby felől halvány, meleg krém fény terül szét rajtuk (`ejfel` színezés).
+- [Kép](docs/media/v0.69_gombok.png).
+
 ## 0.68 – Letöltőgombok csak krémben és feketében
 - Lamby arca mögül eltűnt a kék, krémszínű lett.
-- A `tools/letoltes_gombok.py` négy színezést tud: `szelek` (ez van fent), `fekete`, `krem`, `ejfel`.
+- A `tools/letoltes_gombok.py` négy színezést tud: `szelek` (ekkor ez került fel), `fekete`, `krem`, `ejfel`.
 - [Windows](docs/media/letoltes_windows.png), [Linux](docs/media/letoltes_linux.png), [mind a négy](docs/media/v0.68_gombok.png).
 
 ## 0.67 – Fekete átmenet mindkét oldalon
