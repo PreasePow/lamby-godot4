@@ -44,8 +44,8 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 - A dallam dúdolt felvételek alapján készült; hegedű, majd síkító szinti.
 - Mély rész (kb. 44,8 s-tól): gordonka és brácsa, bongó, kasztanyetta
   („tik-ti-tik – tí-tik-ti-tik – tik”, majd szünet).
-- A mély részben tenorszaxofon szól a vonósok fölött: a dúdolt dallamot fújja díszítve,
-  kétszeres tempóban, pontosan a dobra (`labdob_szax.py`).
+- A mély részben tenorszaxofon szól a vonósok fölött: a zene elejének (a hegedű) témáját fújja,
+  a mély rész akkordjaira igazítva, négyszer, a végén a csúccsal (`labdob_szax.py`).
   Egyik íve sem lóghat át a 42. ütemen, mert ott vált a kör a befejezésre; a szkript ezt ellenőrzi.
 - Ugyanitt halk, tompított trombita a háttér: saját, lassú dallama van, megnyúlva csúszó hangokkal. Csak akkor vált hangot,
   amikor a szaxofon kitart vagy levegőt vesz, és mindig legalább öt félhanggal fölötte marad.

@@ -46,15 +46,20 @@ def illik(p,tol,ig):                               # mennyire szép ez a kitarto
         v+=1.0 if p%12 in ch else -1.2 if (p-1)%12 in ch else -.2
         if q in szax:
             d=p-szax[q]
-            v-=9.0 if d<5 else 0                   # ne érjen hozzá
+            v-=99. if d<5 else 0                   # ne érjen hozzá
             v+={0:-.7,1:-1.0,11:-.8,2:-.3,10:-.2,6:-.4}.get(d%12,.35)
     return v/max(1,ig-tol)
 vegek=[iv[-1][0]+iv[-1][1] for iv in IVEK]; kezdet=[iv[0][0] for iv in IVEK]
-valt=[v-max(1,round(iv[-1][1]*.5)) for v,iv in zip(vegek,IVEK)]          # az ívek utolsó hangjának közepe: itt vált hangot
-CSUCS=[(at,l) for iv in IVEK for at,l,m in iv if m>=73]                  # a szaxofon drámai magas hangjai
+indul=sorted(at for iv in IVEK for at,l,m in iv)
+# A szaxofon kitartott hangjainak közepén vált hangot, így a szüneteit az ő csúszásai töltik ki.
+valt=[at+(l if m>=73 else max(1,round(l*.5))) for iv in IVEK for at,l,m in iv if l>=3 and at%16>=4]
+CSUCS=[]                                                                 # a szaxofon drámai magas hangjai; ami közel van egymáshoz, egy nagy csúcs
+for at,l in [(at,l) for iv in IVEK for at,l,m in iv if m>=73]:
+    if CSUCS and at-sum(CSUCS[-1])<14: CSUCS[-1]=(CSUCS[-1][0],at+l-CSUCS[-1][0])
+    else: CSUCS.append((at,l))
 KOR=42*16                                                                # itt vált a kör a befejezésre, ezért ott új levegőt vesz
-hatar=[28*16]+[v for v in valt if v<KOR-6]+[KOR]
-sor=[(a,b,0 if n==0 else min(7,max(4,kezdet[n]-a+1))) for n,(a,b) in enumerate(zip(hatar,hatar[1:]))]
+hatar=[28*16+1]+[v for v in valt if v<KOR-6]+[KOR]
+sor=[(a,b,0 if n==0 else min(6,max(4,min(q for q in indul if q>a)-a+1))) for n,(a,b) in enumerate(zip(hatar,hatar[1:]))]
 ut={None:(0,[])}
 for tol,ig,gl in sor:
     uj={}; drama=any(tol+gl<=at<ig for at,_ in CSUCS)
@@ -62,13 +67,13 @@ for tol,ig,gl in sor:
         if p%12 not in SKALA: continue
         for q,(v,lista) in ut.items():
             w=v+2.0*illik(p,tol+gl//2,ig)-.03*abs(p-77)+(.16*(p-76) if drama else 0)
-            if q is not None: d=abs(p-q); w-=.8 if d==0 else .3 if d<2 else .12*max(0,d-7)
+            if q is not None: d=abs(p-q); w-=1.7 if d==0 else .3 if d<2 else .12*max(0,d-7)
             if p not in uj or uj[p][0]<w: uj[p]=(w,lista+[p])
     ut=uj
 hangok=max(ut.values(),key=lambda x:x[0])[1]
 HATTER=[[(tol,ig,p,gl) for (tol,ig,gl),p in zip(sor,hangok)]]
 # A befejezésben ugyanarról a hangról folytatja, és ő cseng le utoljára.
-HATTER.append([(KOR,KOR+6,hangok[-1],0),(KOR+6,KOR+20,78 if hangok[-1]!=78 else 81,6),(KOR+20,KOR+29,75,6)])
+HATTER.append([(KOR,KOR+11,hangok[-1],0),(KOR+11,KOR+23,78 if hangok[-1]!=78 else 81,6),(KOR+23,KOR+30,75,5)])
 def halkit(at0,n):                                 # a szaxofon futamai alatt hátrébb lép, a szüneteiben és a csúcsokon előjön
     g=np.ones(int((T(44,8)-T(28,0))*SR)); hol=lambda q: int(max(0,TS(q)-T(28,0))*SR)
     for at,iv in zip(kezdet,IVEK): g[hol(at):hol(iv[-1][0]+iv[-1][1]*.5)]=.55

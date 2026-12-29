@@ -18,7 +18,7 @@ def sax_line(notes,at0):
         m[i:tail]=note+((sung-note)*np.exp(-u*(56 if abs(sung-note)<4 else 36)) if joined else -1.2*np.exp(-u*24))
         hold=np.clip((u-.26)/.4,0,1)*(d>.4); vib[i:tail]=hold
         e=(1-np.exp(-u/(.024 if joined else .018)))*(.86+.14*np.clip(u/max(d*.45,.05),0,1))*np.exp(-np.clip(u-d*.8,0,None)*(1.2 if d>.4 else .3))
-        if joined: e=np.maximum(e,.72*loud[i-1]/g*np.exp(-u*38))   # a kötött hangokat is érinti a nyelvével, ettől lesz ritmusa
+        if joined: e=np.maximum(e,(.25 if note==sung else .72)*loud[i-1]/g*np.exp(-u*(60 if note==sung else 38)))   # a kötött hangokat is érinti a nyelvével, az ismételtet élesen
         rest=k==len(notes)-1 or notes[k+1][0]-(a+d)>.05
         if rest:                                        # ív vége: lejjebb hajlik és elfogy a levegő
             off=np.clip((u-d+.1)/.24,0,1); e=e*(1-off)**1.6; m[i:tail]-=.9*off*(d>.3)
@@ -49,17 +49,20 @@ def phrase(notes):                                  # (ütem, lépés, hossz lé
     # A kör a 42. ütemnél ér véget, onnan a befejezés szól: egy ív sem lóghat át rajta, különben ott elhallgatna.
     assert not played[0][0]<T(42,0)-.02<played[-1][0]+played[-1][1]-.03,(notes[0],'átlóg a 42. ütemen')
     put('sax',sax_line(played,played[0][0]),played[0][0])
-# A dúdolt dallam díszítve, kétszeres tempóban, pontosan a dob rácsán: végigfújja, aztán a legszebb ívei még egyszer visszajönnek.
-IV={'A':[(54,1),(56,1),(59,6),(57,1),(61,1),(66,2),(68,4)],'A2':[(66,1),(64,1),(63,2),(59,4)],
- 'B':[(56,1),(59,1),(63,1),(64,5),(66,1),(64,2),(63,2),(62,1),(61,5)],'C':[(56,1),(61,1),(68,3),(67,1),(66,4)],
- 'D':[(64,1),(66,1),(68,3),(69,4),(71,1),(73,3),(71,1),(69,4)],'E':[(64,1),(66,1),(68,2),(69,2),(73,3),(71,1),(69,4),(66,4)],
- 'F':[(68,2),(66,3),(65,1),(64,5)],'G':[(56,1),(59,1),(63,1),(61,3),(63,1),(64,1),(63,2),(61,4)],
- 'H':[(59,2),(66,1),(68,3),(64,4)],'I':[(69,3),(68,2),(67,1),(66,2),(64,2),(63,4)],
- 'VEGE':[(69,4),(68,3),(67,1),(66,4),(64,4),(63,8)]}
-IVEK=[]                                            # ezekhez igazodik a trombita (trombita.py)
-for name,bar,st in [('A',28,6),('A2',29,10),('B',30,5),('C',31,10),('D',32,6),('E',33,10),('F',34,14),('G',35,13),('H',36,14),('I',37,12),
-                    ('A',38,14),('D',40,2),('A2',41,6),('VEGE',42,0)]:
-    row=[]
-    for m,l in IV[name]:
-        row.append((bar,st,l,m,(1.05 if m>=73 else .8 if m<58 else .93)*(1.08 if st%4==0 else .96))); st+=l
+# A szóló a zene legelejének (a hegedű) témája, ugyanazzal a ritmussal és ívvel, a mély rész akkordjaira igazítva. Négyszer fújja el:
+# három lelépő hang – lefelé cikcakkozó futam – rövid válasz – vissza, majd fel a magas hangra. A negyediknél jön a csúcs.
+R0=[(0,2),(2,1),(4,4)]; R1=[(k*2,2) for k in range(8)]; R2=[(0,2),(2,2),(4,2),(6,2),(8,6)]; R3=[(0,2),(2,2),(4,3),(8,2),(10,2),(12,2),(14,1)]
+KOROK=[(28,[63,61,59],(63,64),[66,68,64,66,63,64,61,63],[61,63,59,61,59],[59,57,59,73,71,71,64]),
+       (32,[63,61,59],(64,66),[68,69,66,68,64,66,63,64],[69,71,66,69,66],[61,59,61,73,71,71,64]),
+       (36,[64,63,61],(66,68),[69,71,68,69,66,68,64,66],[61,63,59,61,57],[61,59,61,73,71,71,68]),
+       (40,[75,73,71],(68,69),[71,73,69,71,68,69,66,68],[69,71,66,69,66],None)]
+IVEK=[]                                            # ezekhez az ívekhez igazodik a trombita (trombita.py)
+def fuj(sorok):
+    row=[(b,st,l,m,(1.14 if m>=73 else .95)*(1.1 if st%8==0 else 1.0 if st%4==0 or l>2 else .88)) for b,ritmus,hangok in sorok for (st,l),m in zip(ritmus,hangok)]
     phrase(row); IVEK.append([(b*16+q,l,m) for b,q,l,m,_ in row])
+for bar,a,fel,b,c,d in KOROK:
+    fuj([(bar,R0,a)])
+    if bar<40:
+        fuj([(bar,[(14,1),(15,1)],fel),(bar+1,R1,b),(bar+2,R2,c)]); fuj([(bar+3,R3,d)])
+    else:                                          # a 42. ütemnél vált a kör a befejezésre: ott új levegő, a végén a téma záróhangja
+        fuj([(bar,[(14,1),(15,1)],fel),(bar+1,R1,b)]); fuj([(bar+2,R2,c)]); fuj([(bar+3,[(0,2),(2,2),(4,7)],[59,57,59])])
