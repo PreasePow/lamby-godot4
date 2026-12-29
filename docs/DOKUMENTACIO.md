@@ -37,7 +37,7 @@ A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
 A kész csomag a `letoltes/Lamby-windows.zip` és a `letoltes/Lamby-linux.zip`, mindig csak a legfrissebb.
-Verzióváltáskor a `README.md` gombjain (`docs/media/letoltes_*.png`) is át kell írni a számot.
+Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
 Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
 
 ## Fájlok
