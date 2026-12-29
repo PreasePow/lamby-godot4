@@ -25,6 +25,8 @@ Elkészült, de még nincs a játékban:
 ## Hol futott már
 - **Android-tableten** igen, a Godot szerkesztőből. A 0.59-ben javított fülhiba is ott derült ki.
   A 0.59 óta készült változások ott még nincsenek visszaigazolva.
+- **Dimensity (Mali videókártyás) telefonon** még nem futott. Más Vulkanos játékoknál a Mali-G615-ön előfordult
+  fekete képernyő, ezt igazi készüléken kell ellenőrizni.
 - **Linuxon** a letölthető csomag (tar.gz és deb) elindul (szoftveres megjelenítővel próbálva, igazi videokártyán még nem).
 - **Windowson** az exe még nem futott.
 

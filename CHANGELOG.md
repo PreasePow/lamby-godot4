@@ -7,7 +7,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## 0.88 – Lankás mező az erdő lépcsőinél
 - Az erdő lépcsőinél a mező elöl lankásan megy át egyik szintből a másikba, eltűnt az éles, függőleges fűperem.
-- A letölthető csomagokban ez még nincs benne, azok a 0.87-et tartalmazzák.
+- A letölthető csomagok (zip, tar.gz, deb) már ezt a változatot tartalmazzák.
 - Videó a világról, hanggal: [város és erdő](docs/media/lamby_teszt-32_1_varos_erdo.mp4), [tó, hegy, este](docs/media/lamby_teszt-32_2_to_hegy_este.mp4).
 
 ## 0.87 – Magyar és angol nyelv
@@ -23,13 +23,13 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - A tó túlpartján fű, nád, kövek és tavirózsák vannak, a talajnak, a sziklának és a gyepnek saját felülete van (`tools/feluletek.py`).
 - A fenyők szabálytalanabbak: ötféle alak, finomabb tűlevelek, nem egyforma ágak.
 - Lamby vastagabb körvonalat és a nap felőli oldalán világos szélfényt kapott, este pedig kevésbé sötétedik be, hogy mindig elsőre meglegyen a képen.
-- [Képek](docs/media/v0.86_topart.jpg).
+- [Képek](docs/media/v0.86_topart.jpg), [Lamby előtte és utána](docs/media/v0.86_lamby_elotte_utana.jpg).
 
 ## 0.85 – Raytracing a beállításokban
 - Új kapcsoló: Beállítás → Grafika → Raytracing (alapból ki van kapcsolva).
 - Bekapcsolva a tó vize sugárkövetéssel tükröz: a túlpart, a fák, a nád, a hegy és a rönkök képe a hullámokkal együtt remeg benne, nappal és éjjel is.
 - Shaderben számolódik, ezért nem kell hozzá RTX-es videókártya. Csak az tükröződik, ami a képernyőn látszik.
-- [Képek: nélküle és vele](docs/media/v0.85_raytracing.jpg).
+- [Képek: nélküle és vele](docs/media/v0.85_raytracing.jpg), [nappal, este, erdő, alkonyat](docs/media/v0.85_hangulatok.jpg).
 
 ## 0.84 – Olvasható mesetábla az erdőben
 - Az erdei táblák vastag, domború deszkából vannak, valódi 3D-s erezettel, csomókkal és kiemelkedő mesebetűkkel: „Earon völgyéből kifele”.
@@ -77,7 +77,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - Két új pálya: Lamby városa (óratorony, bolt, gyakorlótér) és a fenyves, ahol egy öreg fán még látszik a medve karmolása.
 - Átjáró a pályák között: a széléhez érve Lamby magától kifut a képből, a kép fekete körré szűkül, a következő pályán pedig a széléről fut be, miközben a kör kitágul.
 - A játék mostantól ezzel a világgal indul telefonon, tableten és számítógépen is. A régi próbapálya (`scenes/player_test.tscn`) megmaradt.
-- [Képek](docs/media/v0.77_varos_erdo.jpg), [a szűkülő kör](docs/media/v0.77_atjaro.jpg).
+- [Videó](docs/media/v0.77_vilag.mp4), [képek](docs/media/v0.77_varos_erdo.jpg), [a szűkülő kör](docs/media/v0.77_atjaro.jpg).
 
 ## 0.76 – Úszás
 - Mély vízben Lamby úszni tud, ha akar: ugrás gombbal karcsapás, oldalra húzva tempózik, lehúzva merül. A felszínen lebeg, onnan ki is tud ugrani.
