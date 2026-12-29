@@ -18,10 +18,15 @@ Szóköz                            ugrás, vízben karcsapás
 Shift                             Dash
 Bal egérgomb                      támadás az egér felé, mágiánál nyomva tartva tölt
 Q                                 fegyverváltás
+E                                 tábla olvasása, ha előtte állsz
 Esc                               beállítások, kilépés
 
 A kijelző módja a Beállítások Grafika fülén választható: teljes kijelző,
 dedikált (közben a tálca is megnyitható) vagy ablak.
+A nyelv a Nyelv fülön váltható: magyar vagy angol.
+
+ENGLISH: Settings > Language. The game follows the language of your system.
 
 (c) 2026 PreasePow. Minden jog fenntartva.
-A játék a Godot motorral készült, a licence a GODOT_LICENC.txt fájlban van.
+A játék a Godot motorral készült. A motor és a táblák betűjének licence
+a GODOT_LICENC.txt fájlban van.

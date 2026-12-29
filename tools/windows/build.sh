@@ -19,11 +19,18 @@ sed -i "s/^config\/name=.*/&\nconfig\/version=\"$version\"/" "$work/project.godo
 pack="$work/csomag/Lamby"; mkdir -p "$pack"
 "$godot" --headless --path "$work" --export-release "$preset" "$pack/$file" >> "$out/build.log" 2>&1
 "$godot" --headless --path "$work" -s res://tools/windows/licenc.gd -- "$pack/GODOT_LICENC.txt" >> "$out/build.log" 2>&1
+# A táblák betűje a szabad Milonga módosítása, a licencének a játékkal együtt kell járnia.
+{ printf '\n\n----- EaronMese (assets/fonts) -----\n\n'; cat "$root/assets/fonts/OFL.txt"; } >> "$pack/GODOT_LICENC.txt"
 if [ "$system" = windows ]; then
 	sed 's/$/\r/' "$root/tools/windows/OLVASS_EL.txt" > "$pack/OLVASS_EL.txt"
 else
 	cp "$root/tools/windows/OLVASS_EL_linux.txt" "$pack/OLVASS_EL.txt"
 	chmod +x "$pack/$file"
+	# Próbaindítás kép nélkül: kiderül, ha a csomagból kimaradt valami.
+	"$pack/$file" --headless --quit-after 120 > "$out/proba.log" 2>&1 || true
+	if grep -qE "SCRIPT ERROR|Failed to load" "$out/proba.log"; then
+		echo "A csomag hibásan indul, részletek: $out/proba.log" >&2; exit 1
+	fi
 fi
 if [ "$system" = windows ]; then
 	rm -f "$out/Lamby-$version-windows.zip"

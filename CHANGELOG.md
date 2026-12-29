@@ -11,6 +11,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - Első induláskor a készülék nyelvét követi: magyar rendszeren magyar, máshol angol.
 - Magyarul a HEAL, a JUMP, az ATTACK és a SHIELD felirat is magyar lett: GYÓGYÍTÁS, UGRÁS, TÁMADÁS, PAJZS.
 - A számítógépes billentyűsor már nem lóg rá a nyitott beállításokra.
+- A letölthető Windows- és Linux-csomagok (zip, tar.gz, deb) is a 0.87-et tartalmazzák, hangokkal együtt. A Linux-csomagot a készítője (`tools/windows/build.sh`) próbaindítással ellenőrzi.
 - [Képek](docs/media/v0.87_nyelv.jpg).
 
 ## 0.86 – Kidolgozott tópart, természetesebb fák, jobban látszó Lamby
