@@ -61,29 +61,20 @@ func ear_pull() -> float:
 	return tug + 0.12 * sin(_t * 9.0)
 
 
-# A megemelt lábát forgatja, mintha nézegetné a patáját.
-func foot(side: float, rest: Vector3, facing: float) -> Vector3:
-	var w := weight(Kind.FOOT)
-	if w <= 0.0:
-		return rest
-	if side != facing:
-		return rest.lerp(Vector3(3.0 * side, -28.0, -1.0), w)
-	var turn := _t * 3.4
-	return rest.lerp(Vector3((7.0 + 2.2 * sin(turn)) * side, -17.5 + 1.8 * cos(turn), 14.0), w)
-
-
 func hand(side: float, rest: Vector3, facing: float) -> Vector3:
-	# Egyensúlyoz, amíg fél lábon áll.
-	var balance := Vector3(20.0 * side, -3.0 + 1.6 * sin(_t * 3.4 + side), 1.0)
-	rest = rest.lerp(balance, weight(Kind.FOOT))
 	# Ábrándozás közben a mellkasához emeli a kezét.
 	return rest.lerp(Vector3(5.5 * side, -4.5 + 0.8 * sin(_t * 2.2), 11.5), weight(Kind.DREAM))
+
+
+# Kicsit előrehajol, hogy lássa a lábát, radiánban.
+func bow() -> float:
+	return 0.13 * weight(Kind.FOOT)
 
 
 # Merre néz: x = oldalra, y = felfelé.
 func look(free: Vector2, facing: float) -> Vector2:
 	free = free.lerp(Vector2(0.16 * facing, -0.12), weight(Kind.EAR))
-	free = free.lerp(Vector2(0.10 * facing + 0.10 * sin(_t * 1.7), -0.42), weight(Kind.FOOT))
+	free = free.lerp(Vector2(0.06 * facing + 0.26 * sin(_t * 1.9), -0.5), weight(Kind.FOOT))
 	return free.lerp(Vector2(0.22 * facing, 0.24), weight(Kind.DREAM))
 
 

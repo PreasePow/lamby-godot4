@@ -415,7 +415,7 @@ func _physics_process(delta: float) -> void:
 		_torso.position.y += (bounce - 0.4) * bob_height * run
 		twist = -0.22 * cos(_phase) * run
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
-	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0) + 0.016 * _duck, 1.0 - exp(-10.0 * delta))
+	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0) + 0.016 * _duck + _fidgets.bow(), 1.0 - exp(-10.0 * delta))
 	# A falnak nekidől, elrugaszkodáskor pedig hátrahajol tőle.
 	var push := sin(PI * clampf(_push_t / 0.24, 0.0, 1.0))
 	_torso.rotation.x += (0.03 * _wall_hold * (1.0 - push) - 0.075 * push)
@@ -1037,7 +1037,6 @@ func _targets() -> Dictionary:
 		if not air and run < 0.3:
 			var ahead := 12.0 if side == -_facing else -11.0
 			foot = foot.lerp(Vector3(8.0 * side, -28.0, ahead), strike)
-		foot = _fidgets.foot(side, foot, _facing)
 		hand = _fidgets.hand(side, hand, _facing)
 		if side == _facing:
 			hand = hand.lerp(_ear_hold_point(), _fidgets.weight(IdleFidgets.Kind.EAR))
