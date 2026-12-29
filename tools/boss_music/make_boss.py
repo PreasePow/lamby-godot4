@@ -2,7 +2,7 @@ import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,iirpeak,lfilter,fftconvolve
 SR=44100; S=60/150/4; BAR=16*S; rng=np.random.default_rng(3)
 END=46; LEN=int((END*BAR+4)*SR)
-bus={k:np.zeros((LEN,2)) for k in ['vln','vla','vlc','syn','bub','kick','tom','bass','uke','org','steel','hat','rim','solo','cast','bongo']}
+bus={k:np.zeros((LEN,2)) for k in ['vln','vla','vlc','syn','bub','kick','tom','bass','uke','org','steel','hat','rim','solo','cast','bongo','beat','sax']}
 end_={}
 # térbeli elhelyezés fülhallgatóra: 0 = elöl, +90 = jobbra, 180 = hátul
 _hi=butter(2,3800,'high',fs=SR,output='sos'); _lo=butter(1,1800,fs=SR,output='sos'); _pr=butter(2,[2200,4500],'band',fs=SR,output='sos')
@@ -23,7 +23,7 @@ def spots(name,at):
     if name=='bongo':return [(-135 if odd else 135,0,1.3)]     # mindig a másik oldalon
     wide={'uke':[(-90,0,.75),(90,.011,.75)],'org':[(-90,0,.7),(90,.014,.7)],'hat':[(-75,0,.8),(75,.009,.6)],
           'vla':[(-80,0,.75),(80,.012,.75)],'vln':[(0,0,.9),(-70,.014,.4),(70,.019,.4)],'vlc':[(-45,0,.8),(45,.01,.8)],
-          'steel':[(70,0,.9),(-70,.02,.45)],'bub':[(90 if rng.random()<.5 else -90,0,1.0)],'tom':[(-40,0,.8),(40,.006,.6)],'rim':[(20,0,1.0)]}
+          'steel':[(70,0,.9),(-70,.02,.45)],'sax':[(12,0,.95),(-55,.019,.3)],'bub':[(90 if rng.random()<.5 else -90,0,1.0)],'tom':[(-40,0,.8),(40,.006,.6)],'rim':[(20,0,1.0)]}
     return wide.get(name,[(0,0,1.0)])                          # basszus, nagy dob: elöl
 def put(name,sig,at,pan=0,g=1.0):
     if name not in end_: end_[name]=np.zeros((LEN,2))
@@ -132,7 +132,8 @@ for bar in range(END-2):
         for m,n,v,pan in [(chord[0]-12,'vlc',VLC,.3),(chord[1],'vla',VLA,.5),(chord[2],'vla',VLA,-.5)]:
             put(n,bowed(m,BAR*.97,*v),T(bar,0),pan,.8)
     # one drop: nagy dob és peremütés a harmadik negyeden
-    put('kick',kick(),T(bar,8)); put('rim',rim(),T(bar,8),.1)
+    if bar<2: put('kick',kick(),T(bar,8))         # onnantól a lábdob viszi (labdob_szax.py)
+    put('rim',rim(),T(bar,8),.1)
     for s in range(0,16,2): put('hat',noise(.06,7000,14000,70),T(bar,s),.3,1.0 if s%4==2 else .55)
     if bar%4==3:                                # ütemzáró dobroll és steelgitár-díszítés
         for s,m in [(10,52),(11,52),(12,49),(13,47),(14,44),(15,40)]: put('tom',tom(m),T(bar,s),(s-12)*.2)
@@ -149,19 +150,27 @@ def glug(at,count,g=1.0):
 glug(0,24)
 exec(open('deep.py').read())
 exec(open('percussion.py').read())
+exec(open('labdob_szax.py').read())
 
 for bar in range(3,28,4): glug(T(bar,int(rng.integers(0,6))),8,.7)
 e=T(END-2,0); put('kick',kick(1.3),e); put('bass',bassn(37,2.2),e)
 for j,m in enumerate(CH[0][1]): put('uke',pluck(m,2.0,.65),e+j*.04,.3)
 put('vln',bowed(73,2.2,*VLN),e,-.35); put('syn',scream(85,1.6),e,.15,.7); glug(e+1.0,22)
-level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.3,'cast':.17,'bongo':.18}
-wet={'vln':.25,'vla':.3,'vlc':.15,'syn':.3,'bub':.35,'kick':.03,'tom':.12,'bass':0,'uke':.18,'org':.15,'steel':.45,'hat':.05,'rim':.25,'solo':.3,'cast':.15,'bongo':.1}
+level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.23,'cast':.17,'bongo':.18,'beat':.44,'sax':.27}
+wet={'vln':.25,'vla':.3,'vlc':.15,'syn':.3,'bub':.35,'kick':.03,'tom':.12,'bass':0,'uke':.18,'org':.15,'steel':.45,'hat':.05,'rim':.25,'solo':.3,'cast':.15,'bongo':.1,'beat':.02,'sax':.42}
 ir=rng.standard_normal((int(1.8*SR),2))*np.exp(-np.arange(int(1.8*SR))/SR*3.6)[:,None]
 ir=sosfilt(butter(2,5000,fs=SR,output='sos'),ir,axis=0); ir/=np.sqrt((ir**2).sum(0))
 for k,db in {'bass': -3.5, 'kick': -3, 'syn': 2.5, 'vln': 1, 'vla': 2, 'vlc': 1, 'org': 2, 'hat': 1.5, 'cast': 1.5, 'bongo': 5, 'solo': 0, 'uke': 0}.items(): level[k]*=10**(db/20)
 duck=np.ones(LEN); duck[int(T(28,0)*SR):int(T(44,0)*SR)]=10**(-2.5/20)
 for k in ('bass','solo','kick'): bus[k]*=duck[:,None]
 for k in end_: end_[k]*=duck[:,None] if k in ('bass','solo','kick') else 1
+# a lábdob ütéseinél a többi hangszer egy pillanatra hátralép, ettől szól erősnek
+dip=np.zeros(LEN); _t=np.arange(int(.3*SR))/SR; _c=np.minimum(1,_t/.006)*np.exp(-_t*13)
+for b_,s_,g_ in beats:
+    i=int((T(b_,s_)-.004)*SR); dip[i:i+len(_c)]=np.maximum(dip[i:i+len(_c)],_c*min(g_,1))
+for k,amount in {'bass':.6,'uke':.42,'org':.5,'vlc':.45,'vla':.45,'steel':.35,'hat':.25,'solo':.3,'vln':.2,'syn':.18,'sax':.16}.items():
+    bus[k]*=(1-amount*dip)[:,None]
+    if k in end_: end_[k]*=(1-amount*dip)[:,None]
 endmix=np.zeros((LEN,2)); endsend=np.zeros((LEN,2))
 mix=np.zeros((LEN,2)); send=np.zeros((LEN,2))
 for k,v in bus.items():

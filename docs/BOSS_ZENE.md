@@ -38,10 +38,15 @@ A loop 150 BPM, egy ütem 1,6 s. Legyőzéskor meg kell várni a következő üt
 a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 
 ## Felépítés
-- Lágy hawaii reggae alap, 150 BPM: ukulele, basszus, one drop dob, orgona, steelgitár.
+- Lágy hawaii reggae alap, 150 BPM: ukulele, basszus, orgona, steelgitár.
+- Erős, hangolt lábdob minden negyeden („dum-dum-dum-dum”): 300 Hz fölül csúszik 130-ra, alatta 50 Hz-es ütés.
+  Az ütéseknél a többi hangszer egy pillanatra halkabb. A bevezető végén közeledik, onnan végig szól.
 - A dallam dúdolt felvételek alapján készült; hegedű, majd síkító szinti.
 - Mély rész (kb. 44,8 s-tól): gordonka és brácsa, bongó, kasztanyetta
   („tik-ti-tik – tí-tik-ti-tik – tik”, majd szünet).
+- A mély részben tenorszaxofon szól a vonósok fölött: a dúdolt dallamot fújja díszítve,
+  kétszeres tempóban, pontosan a dobra (`labdob_szax.py`).
+  Egyik íve sem lóghat át a 42. ütemen, mert ott vált a kör a befejezésre; a szkript ezt ellenőrzi.
 - Víz alatti bugyborékolás.
 
 ## Térhatás (fülhallgatóhoz)
@@ -49,6 +54,8 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 | --- | --- |
 | a zene nagy része | elöl és kétoldalt |
 | szinti, mély vonós szólam | elöl és hátul |
+| lábdob | elöl, középen |
+| szaxofon | elöl, kicsit jobbra |
 | kasztanyetta, bongó | balhátul és jobbhátul, ütemenként cserélve |
 | bugyborékok | balról vagy jobbról |
 

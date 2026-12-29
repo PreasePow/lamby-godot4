@@ -41,7 +41,6 @@ for k in range(DEEP):
     root,ch=chords[name]
     put('bass',bassn(root,S*10),T(bar,0)); put('bass',bassn(root+7 if root<36 else root-5,S*5),T(bar,10))
     put('vlc',bowed(ch[0]-24,BAR*.97,*VLC),T(bar,0),.35,.7); put('vla',bowed(ch[1]-12,BAR*.97,*VLA),T(bar,0),-.4,.6)
-    put('kick',kick(1.1),T(bar,8))
     for j,note in enumerate(ch): put('uke',pluck(note,.9,.3),T(bar,12)+j*.05,.4,.5)
     for j in range(2): glug(T(bar,int(rng.integers(0,14))),int(rng.integers(4,9)),.8)
     if k%4==3: put('tom',tom(40),T(bar,12)); put('tom',tom(35),T(bar,14))
