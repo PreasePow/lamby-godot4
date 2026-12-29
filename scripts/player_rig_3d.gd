@@ -1244,12 +1244,11 @@ func _targets() -> Dictionary:
 
 
 # Egy láb útja futás közben: rövid elrugaszkodás a talajon, aztán a sarka
-# felcsapódik, behajlított térddel előrelendül, és előrenyúlva érkezik. A lábfeje végig a
-# csípője alatt marad: ha odáig felhúzná, a lába a testébe érne, és a térde átfordulna.
+# felcsapódik, magas térddel előrelendül, és előrenyúlva érkezik.
 const SWING_TIMES: Array[float] = [0.0, 0.24, 0.5, 0.74, 0.92, 1.0]
 const SWING_PATH: Array[Vector3] = [
-	Vector3(0, 0, -17), Vector3(0, 7.5, -16), Vector3(0, 7.5, -3),
-	Vector3(0, 6.5, 9), Vector3(0, 3, 15), Vector3(0, 0, 14),
+	Vector3(0, 0, -17), Vector3(0, 12, -20), Vector3(0, 16, -4),
+	Vector3(0, 13, 13), Vector3(0, 6, 18), Vector3(0, 0, 14),
 ]
 
 

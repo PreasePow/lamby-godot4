@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.56 – Újra nagyot lép
+- Visszakerült a korábbi, jól kinyújtott futólépés. Csak az az egy pillanat más, amikor a lábát a teste alatt előrehúzza.
+- [Kép](docs/media/v0.56_lepes.png), [0.55 és 0.56, lassítva](docs/media/v0.56_lepes.mp4).
+- [30. tesztvideó](docs/media/lamby_teszt-30.mp4): balra a 0.53, jobbra a 0.56, futás, vágás és guggolás.
+
 ## 0.55 – Nem pördül át a lába futás közben
 - Futás közben a lábfeje a csípője fölé csúszott, ezért eltűnt a testében, és átfordult a térde. Most végig a csípője alatt marad.
 - Ebben a változatban kisebbet is lép, a 0.56 ezt visszaállítja.
