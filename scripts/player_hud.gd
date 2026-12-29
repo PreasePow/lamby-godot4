@@ -10,6 +10,7 @@ signal attack_requested(direction: Vector2)
 signal aim_changed(direction: Vector2)
 signal slot_selected(slot_index: int)
 signal heal_requested
+signal read_requested
 
 # Touch ergonomics, not gameplay balance. One dp is 1/160 inch.
 # The smallest button is 72 canvas units, so the lower bound keeps it at 48 dp.
@@ -21,7 +22,7 @@ const MAX_DP_PER_UNIT: float = 0.8
 # Keeps the zones from colliding on very small or misreported screens.
 const MAX_ZONE_SCALE: float = 1.25
 
-@onready var _zones: Array[Control] = [$TopLeft, $TopRight, $BottomLeft, $BottomRight, $TopCenter]
+@onready var _zones: Array[Control] = [$TopLeft, $TopRight, $BottomLeft, $BottomRight, $TopCenter, $BottomCenter]
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _resource_bar: ProgressBar = %ResourceBar
 @onready var _heal_button: Button = %HealButton
@@ -60,6 +61,8 @@ func _ready() -> void:
 	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
 	%WeaponButton.pressed.connect(next_weapon)
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
+	%ReadButton.pressed.connect(func() -> void: read_requested.emit())
+	%ReadButton.hide()
 	_shield_indicator.hide()
 	_shield_label.hide()
 	%SettingsButton.pressed.connect(%SettingsMenu.open)
@@ -70,6 +73,8 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _heal_bag != null:
+		_on_charges_changed(_heal_bag.charges, HealBag.MAX_CHARGES)
 	# The cutout may only be known, or may change, once the app has focus.
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready():
 		_update_safe_layout()
@@ -141,6 +146,12 @@ func _apply_safe_layout(window_rect: Rect2, safe_rect: Rect2, dpi: int) -> void:
 		zone.scale = Vector2.ONE * zone_scale
 
 
+## Olvasható tábla közelében megjelenik a gomb; olvasás közben ugyanaz a gomb visz vissza.
+func offer_read(near: bool, reading: bool) -> void:
+	%ReadButton.visible = near
+	%ReadButton.text = tr("VISSZA" if reading else "OLVASÁS") + (" (E)" if OS.has_feature("pc") else "")
+
+
 func bind_heal_bag(heal_bag: HealBag) -> void:
 	if _heal_bag != null:
 		if _heal_bag.charges_changed.is_connected(_on_charges_changed):
@@ -196,8 +207,8 @@ func next_weapon() -> void:
 
 
 func _on_charges_changed(current_charges: int, maximum_charges: int) -> void:
-	_heal_button.text = "%dx  HEAL" % current_charges
-	_heal_button.tooltip_text = "Életputtony: %d/%d töltet" % [
+	_heal_button.text = tr("%dx  GYÓGYÍTÁS") % current_charges
+	_heal_button.tooltip_text = tr("Életputtony: %d/%d töltet") % [
 		current_charges, maximum_charges
 	]
 	_heal_button.disabled = current_charges <= 0
@@ -216,7 +227,7 @@ func _on_shield_started(duration_seconds: float) -> void:
 	_shield_indicator.value = duration_seconds
 	_shield_indicator.show()
 	_shield_label.show()
-	_shield_label.text = "SHIELD"
+	_shield_label.text = "PAJZS"
 
 
 func _on_shield_tick(remaining_seconds: float) -> void:

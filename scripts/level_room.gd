@@ -10,6 +10,7 @@ const SLICE := 700.0
 const GLASS := preload("res://shaders/glass.gdshader")
 const HALO := preload("res://shaders/halo.gdshader")
 const SURFACES := preload("res://assets/world/feluletek.png")
+const EARTH := preload("res://assets/world/talaj.png")
 const SMOKE := preload("res://shaders/smoke.gdshader")
 
 # Ezen kívülre a kamera nem lát ki.
@@ -25,6 +26,9 @@ var mood := {}
 
 static var _glass: ShaderMaterial
 
+# Olvasható táblák: {x: hol kell megállni, board: a tábla közepe (képpont), words: a felirata}.
+var signs: Array[Dictionary] = []
+
 var _scene := Node3D.new()
 var _plain: ShaderMaterial
 var _inked: ShaderMaterial
@@ -36,10 +40,12 @@ func _ready() -> void:
 	_plain = ShaderMaterial.new()
 	_plain.shader = LAND
 	_plain.set_shader_parameter("surfaces", SURFACES)
+	_plain.set_shader_parameter("earth", EARTH)
 	_inked = _with_line(1.3)
 	_fine = _with_line(0.7)
 	# A térbeli formák is képpontban vannak megadva.
 	_scene.scale = Vector3.ONE * LevelStage.UNIT
+	add_to_group("raytracing")
 	_scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_scene)
 	_build()
@@ -49,6 +55,7 @@ func _with_line(width: float) -> ShaderMaterial:
 	var look := ShaderMaterial.new()
 	look.shader = LAND
 	look.set_shader_parameter("surfaces", SURFACES)
+	look.set_shader_parameter("earth", EARTH)
 	var line := ShaderMaterial.new()
 	line.shader = OUTLINE
 	line.set_shader_parameter("width", width)
@@ -57,6 +64,11 @@ func _with_line(width: float) -> ShaderMaterial:
 
 
 func _build() -> void:
+	pass
+
+
+## A beállítások hívják; csak annak a pályának van vele dolga, ahol víz is van.
+func set_raytracing(_on: bool) -> void:
 	pass
 
 
@@ -119,6 +131,28 @@ func _smoke(at: Vector3) -> void:
 	node.position = at
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(node)
+
+
+## Útjelző tábla (WoodSign); közelről a játékos elolvashatja. A foot az oszlop alja.
+func sign_post(ink: SolidMesh, foot: Vector3, words: String) -> void:
+	var letters := SolidMesh.new()
+	var number := signs.size()
+	var board := WoodSign.build(ink, letters, foot, tr(words).split("\n"), number)
+	signs.append({"x": foot.x, "y": -foot.y, "board": board, "words": words, "foot": foot, "node": put(letters), "shown": tr(words)})
+
+
+# Nyelvváltáskor (vagy ha közben máshol volt a játékos) újrafaragja a táblák betűit.
+func _notification(what: int) -> void:
+	if (what != NOTIFICATION_TRANSLATION_CHANGED and what != NOTIFICATION_ENTER_TREE) or signs.is_empty():
+		return
+	for number in signs.size():
+		var post := signs[number]
+		if post.shown == tr(post.words):
+			continue
+		post.shown = tr(post.words)
+		var letters := SolidMesh.new()
+		WoodSign.build(SolidMesh.new(), letters, post.foot, post.shown.split("\n"), number)
+		(post.node as MeshInstance3D).mesh = letters.mesh()
 
 
 ## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.

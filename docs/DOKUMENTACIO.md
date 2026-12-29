@@ -13,13 +13,14 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | Mozgató stick lehúzva | a földön guggol, átjárható platformon leugrik alá |
 | Mozgató stick ferdén le | guggolva megy, platformon is |
 | Falnak futva, majd elfordulva | ráteszi a kezét, aztán ellöki magát |
-| JUMP | ugrás (coyote time és pufferelés); vízben karcsapás, a felszínen kiugrás |
+| UGRÁS | ugrás (coyote time és pufferelés); vízben karcsapás, a felszínen kiugrás |
 | Mozgató stick a vízben | oldalra úszik, lehúzva merül; a fenéknél magától lábra áll |
-| ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
-| ATTACK stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
+| TÁMADÁS stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
+| TÁMADÁS stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
-| HEAL | még nem csinál semmit |
-| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit (30–144 vagy nincs); nyitva a játék megáll |
+| GYÓGYÍTÁS | még nem csinál semmit |
+| OLVASÁS (alul középen) | tábla közelében jelenik meg: ráközelít, majd VISSZA |
+| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -30,9 +31,16 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | Shift | Dash |
 | Bal egérgomb | támadás az egér felé, mágiánál nyomva tartva tölt |
 | Q | fegyverváltás |
+| E | tábla olvasása, ha előtte állsz |
 | Esc | beállítások, kilépés |
 
 A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a tálca is megnyitható) vagy ablak.
+
+## Nyelvek
+A kódban és a jelenetekben a magyar szöveg áll, és ez a fordítás kulcsa is. A szótár a `scripts/languages.gd` fájlban van.
+- **Új felirat:** elég a magyar szöveget beírni a gombra, címkére vagy táblára, és felvenni a fordítását az `ENGLISH` szótárba. Ha a szövegbe szám kerül, a `tr("%dx  GYÓGYÍTÁS") % szám` forma kell.
+- **Új nyelv:** egy új szótár, és egy-egy sor a `CODES`, a `NAMES` és a `BOOKS` listába. A gomb magától megjelenik a beállításokban.
+- A választás a `user://settings.cfg` fájlba kerül. Az erdei táblák betűit váltáskor a `LevelRoom` faragja újra.
 
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
@@ -49,7 +57,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | Pálya | Mi van rajta |
 | --- | --- |
 | `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, mögötte a falu tyúkóllal, pajtával, szélmalommal, körben kőfal; jobbra a kapun túl az erdő |
-| `forest_room.gd` | fenyves: kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
+| `forest_room.gd` | fenyves: olvasható útjelző táblák, kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
 | `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
@@ -59,10 +67,13 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Napszak:** a világ `DayClock` csomópontja. A `hour` a kezdőóra (17 = délután öt), az Inspectorban átírható, például 20-ra az esti kipróbáláshoz. A pályák `mood` értéke a nappali hangulat, ebből számol alkonyatot és éjszakát.
 - **Ablakok és lámpák:** az `ink.lights = Vector2(18.6, 22.2)` a következő ablakokra szól: mikor gyulladnak ki és alszanak el (éjfél után 24 fölött folytatódik).
 - **Felületek:** az `ink.stuff` a következő formák anyaga: `PLASTER`, `WOOD`, `STONE` vagy `SMOOTH`.
+- **Ház:** `HouseKinds.design()` választ még nem használt összeállítást, `HouseKinds.build()` megépíti. Kézzel is megadható a `body`, `timber`, `panes`, `attic`, `extra`, `trim`, `base` kulcsokkal.
+- **Olvasható tábla:** `sign_post(ink, hely, "első sor\nmásodik sor")`. A gombot és a ráközelítést a `RoomWorld` intézi (`READ_REACH`, `READ_CLOSE`).
+- **Raytracing:** a `water_top_traced.gdshader` minden vízképpontból egy sugarat követ a képernyőn látszó térben. Hardveres (RTX) sugárkövetést a Godot 4.8 csak alacsony szinten ad, és a játék két megjelenítőjével nem használható.
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
-- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,9–1,6 millió háromszög. A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
+- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 1,3–2 millió háromszög (az erdő a legtöbb). A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
 
 ## Fájlok
 | Fájl | Szerep |
@@ -76,7 +87,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/spruce_tree.gd`, `shaders/needles.gdshader`, `assets/world/fenyo_ag.png` | a lucfenyők: törzs, ágak, rajzolt lomb (`SpruceTree`) |
 | `scripts/day_clock.gd`, `scripts/clock_hands.gd` | a játékvilág órája és az óratorony mutatói (`DayClock`, `ClockHands`) |
 | `shaders/glass.gdshader`, `shaders/halo.gdshader`, `shaders/lights_on.gdshaderinc` | tükröződő ablaküveg, esti fényudvarok, a napszak közös számításai |
-| `scripts/town_house.gd`, `scripts/mountain_hut.gd` | a város házai és a menedékház (`TownHouse`, `MountainHut`) |
+| `scripts/town_house.gd`, `scripts/house_kinds.gd`, `scripts/mountain_hut.gd` | a házak részei, az egyedi összeállítások és a menedékház (`TownHouse`, `HouseKinds`, `MountainHut`) |
+| `scripts/wood_sign.gd` | domború fatábla kiemelkedő betűkkel (`WoodSign`) |
+| `shaders/water_top.gdshaderinc` | a tó felszíne, egyszerű és sugárkövetett változatban |
 | `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok és a forgó vitorla (`FarmYard`, `YardHen`, `TurningPart`) |
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
 | `scripts/player_controller.gd` | mozgás, ugrás, úszás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
@@ -87,7 +100,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/sabre_guard.gd` | a szablya kikerüli a testet, és eltolja a füleket (`SabreGuard`) |
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
-| `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, FPS-limit (`SettingsMenu`) |
+| `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
+| `scripts/languages.gd` | a nyelvek és a szótáraik (`Languages`) |
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
 | `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
@@ -102,7 +116,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/fenyo_ag.py`, `tools/feluletek.py` | a fenyőágak és a házak felületeinek rajza (`assets/world/`) |
-| `tools/viz_hangok.py` | a víz hangjainak előállítása |
+| `tools/viz_hangok.py`, `tools/tyuk_hangok.py` | a víz és a tyúkok hangjainak előállítása |
+| `tools/mesebetu.py`, `assets/fonts/` | a táblák mesebetűje és a licence |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
@@ -115,7 +130,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 `move_left_changed(pressed)`, `move_right_changed(pressed)`,
 `move_down_changed(pressed)`, `jump_requested`,
 `aim_changed(direction)`, `attack_held_changed(pressed)`, `attack_requested(direction)`, `slot_selected(index)`
-(0 = szablya, 1 = mágia), `heal_requested`. A nulla irány azt jelenti: amerre a figura néz.
+(0 = szablya, 1 = mágia), `heal_requested`, `read_requested` (tábla olvasása). A nulla irány azt jelenti: amerre a figura néz.
 
 ## Hangolható értékek
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
@@ -140,4 +155,4 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 - Android-tableten futott már, de a 0.59 óta készült változások ott még nincsenek visszaigazolva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
-- Egyelőre csak a víz hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.
+- Egyelőre csak a víz és a tyúkok hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.

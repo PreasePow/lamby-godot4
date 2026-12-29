@@ -51,3 +51,4 @@ script = ExtResource("8_iris")
 [connection signal="attack_requested" from="PlayerHUD" to="Player/Rig" method="attack"]
 [connection signal="slot_selected" from="PlayerHUD" to="Player/Rig" method="select_slot"]
 [connection signal="aim_changed" from="PlayerHUD" to="Player/Rig" method="preview_aim"]
+[connection signal="read_requested" from="PlayerHUD" to="." method="toggle_reading"]

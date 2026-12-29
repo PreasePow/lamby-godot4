@@ -7,6 +7,8 @@ extends RefCounted
 const NEEDLES := preload("res://shaders/needles.gdshader")
 const SHEET := preload("res://assets/world/fenyo_ag.png")
 const BARK := Color(0.41, 0.3, 0.25)
+# Az öt alkat: félszélesség a magassághoz képest, mennyire lógnak az alsó ágak, mennyire szabálytalan, mennyire hiányos.
+const SHAPES := [[0.225, 0.22, 0.5, 0.06], [0.185, 0.05, 0.7, 0.12], [0.25, 0.3, 0.6, 0.08], [0.205, 0.14, 1.0, 0.2], [0.17, 0.0, 0.8, 0.1]]
 const CONE := Color(0.6, 0.41, 0.28)
 # A lap teli foltja: ezt kapják a rajz nélküli részek.
 const PLAIN := Vector2(0.06, 0.94)
@@ -31,7 +33,8 @@ static func leaves(which: int, dark: Color, light: Color, fine: int) -> SolidMes
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 90 + which
 		var ink := SolidMesh.new()
-		grow(ink, tall(which), dark, light, rng, 0.15, [0.215, 0.185, 0.225, 0.2, 0.175][which % 5], fine)
+		var shape: Array = SHAPES[which % 5]
+		grow(ink, tall(which), dark, light, rng, 0.15 if fine == 2 else 0.1, shape[0] * (1.0 if fine == 2 else 1.16), fine, shape[1], shape[2], shape[3])
 		if fine < 2:
 			_plain_trunk(ink, tall(which))
 		_made[key] = ink
@@ -105,12 +108,13 @@ static func _plate(ink: SolidMesh, at: Vector3, turn: float, fat: float, wide: f
 
 static func _plain_trunk(ink: SolidMesh, height: float) -> void:
 	ink.cell(PLAIN)
-	ink.tube(PackedVector3Array([Vector3(0, -12, 0), Vector3(0, height * 0.3, 0)]), PackedFloat32Array([height * 0.034, height * 0.022]), BARK.darkened(0.2), BARK.darkened(0.3), 6)
+	ink.tube(PackedVector3Array([Vector3(0, -12, 0), Vector3(0, height * 0.3, 0)]), PackedFloat32Array([height * 0.034, height * 0.022]), Color(0.3, 0.25, 0.22), Color(0.24, 0.2, 0.19), 6)
 	ink.done()
 
 
-## A lomb egy adott magasságú fára. A bare a lombtalan alsó rész, a wide a félszélessége a magassághoz képest.
-static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: RandomNumberGenerator, bare: float, wide: float, fine := 2) -> void:
+## A lomb egy adott magasságú fára. A bare a lombtalan alsó rész, a wide a félszélessége a magassághoz képest,
+## a sag az alsó ágak lógása, a wild a szabálytalansága, a holes a hiányzó ágak aránya.
+static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: RandomNumberGenerator, bare: float, wide: float, fine := 2, sag := 0.15, wild := 0.6, holes := 0.08) -> void:
 	ink.sway(0.0, height, height * 0.014)
 	# Sötét mag az ágak között, hogy ne lehessen átlátni a lombon.
 	ink.cell(PLAIN)
@@ -120,24 +124,31 @@ static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: 
 		line.append(Vector3(0, height * lerpf(bare, 0.97, step.x), 0))
 		radii.append(height * wide * step.y)
 	ink.tube(line, radii, dark.darkened(0.45), dark.darkened(0.3), 7 if fine == 2 else 5)
-	var tiers := int(height / [44.0, 34.0, 27.0][fine])
+	var tiers := int(height / [31.0, 27.0, 25.0][fine])
 	var spin := rng.randf() * TAU
+	# Az egyik oldala kicsit dúsabb, mint az igazi fáké, amelyik a fény felé nő.
+	var sunny := rng.randf() * TAU
 	for i in tiers:
 		var t := float(i) / (tiers - 1)
 		var y := height * lerpf(bare, 0.955, pow(t, 0.86))
-		var reach := height * (wide * pow(1.0 - t, 0.82) * 1.12 + 0.026)
-		var many := roundi(lerpf([5.0, 7.0, 9.0][fine], [3.0, 4.0, 5.0][fine], t))
+		# Alul rövidebb, elöregedett ágak, a legszélesebb része kicsit följebb van.
+		var reach := height * (wide * pow(1.0 - t, 0.82) * 1.12 * (0.8 + 0.2 * smoothstep(0.0, 0.12, t)) + 0.026)
+		var many := roundi(lerpf([6.0, 7.0, 8.0][fine], [4.0, 4.0, 5.0][fine], t))
+		var step := height * 0.86 / tiers
 		spin += 1.1
 		for k in many:
-			var long := reach * rng.randf_range(0.84, 1.14)
-			var turn := spin + TAU * (k + rng.randf_range(-0.22, 0.22)) / many
-			var tone := dark.lerp(light, clampf(0.72 + 0.3 * t + rng.randf_range(-0.12, 0.12), 0.0, 1.1))
-			_branch(ink, Vector3(0, y + rng.randf_range(-6, 6), 0), turn, long, t, tone, dark, fine, true, rng)
+			if rng.randf() < holes * (1.0 - 0.6 * t):
+				continue
+			var turn := spin + TAU * (k + rng.randf_range(-0.34, 0.34)) / many
+			var long := reach * rng.randf_range(1.0 - 0.3 * wild, 1.0 + 0.2 * wild) * (1.0 + 0.1 * cos(turn - sunny))
+			var tone := dark.lerp(light, clampf(0.7 + 0.3 * t + rng.randf_range(-0.16, 0.14), 0.0, 1.1))
+			var tilt := -sag * (1.0 - smoothstep(0.0, 0.55, t)) + rng.randf_range(-0.13, 0.13) * wild
+			_branch(ink, Vector3(0, y + rng.randf_range(-0.42, 0.42) * step * wild, 0), turn, long, t, tilt, tone, dark, fine, true, rng)
 		# Az örvök közötti kisebb, árnyékosabb ágak.
 		if i < tiers - 1:
-			var few := maxi(4, many - 2)
+			var few := maxi(4, many - (1 if fine == 2 else 3))
 			for k in few:
-				_branch(ink, Vector3(0, y + height * 0.4 / tiers, 0), spin + 0.6 + TAU * k / few, reach * rng.randf_range(0.56, 0.72), t, dark.lerp(light, 0.3), dark.darkened(0.12), mini(fine, 1), false, rng)
+				_branch(ink, Vector3(0, y + step * rng.randf_range(0.3, 0.7), 0), spin + 0.6 + TAU * (k + rng.randf_range(-0.2, 0.2)) / few, reach * rng.randf_range(0.5, 0.82), t, -sag * 0.6 * (1.0 - t), dark.lerp(light, rng.randf_range(0.2, 0.42)), dark.darkened(0.14), mini(fine, 1), false, rng)
 	# A csúcs hajtása.
 	ink.cell(PLAIN)
 	var top := Vector3(0, height * 0.95, 0)
@@ -149,13 +160,13 @@ static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: 
 
 
 # Egy ág: ívelt főág, és kétoldalt előreálló oldalágak, hogy szemből nézve is teljes legyen.
-static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: float, tone: Color, dark: Color, fine: int, outer: bool, rng: RandomNumberGenerator) -> void:
+static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: float, tilt: float, tone: Color, dark: Color, fine: int, outer: bool, rng: RandomNumberGenerator) -> void:
 	# Alul közel vízszintes ágak, a végük felfelé hajlik; fölfelé egyre meredekebbek.
-	var rise := lerpf(-0.05, 0.75, smoothstep(0.25, 1.0, t))
+	var rise := lerpf(0.0, 0.8, smoothstep(0.25, 1.0, t)) + tilt
 	var sag := lerpf(0.42, 0.1, t)
 	var lift := lerpf(0.34, 0.2, t)
 	var spine := _spray(ink, root, turn, long, Vector3(rise, sag, lift), 3 if fine == 2 else 2, lerpf(0.42, 0.34, t), lerpf(0.42, 0.28, t), dark, dark, tone, rng)
-	if t < 0.86 and outer:
+	if t < 0.88 and outer:
 		for way: float in [-1.0, 1.0]:
 			var u := rng.randf_range(0.26, 0.42)
 			var from := root + Vector3(cos(turn), 0, sin(turn)) * long * u + Vector3(0, long * (rise * u - sag * u * u + lift * u * u * u), 0)

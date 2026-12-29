@@ -5,6 +5,38 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.87 – Magyar és angol nyelv
+- Új fül: Beállítás → Nyelv, Magyar vagy English. Azonnal átvált, nem kell újraindítani.
+- A gombok, a beállítások, a billentyűsúgó és a világ feliratai (bolt, menedékház, erdei tábla) is váltanak. Az erdei tábla domború betűit ilyenkor újrafaragja a játék.
+- Első induláskor a készülék nyelvét követi: magyar rendszeren magyar, máshol angol.
+- Magyarul a HEAL, a JUMP, az ATTACK és a SHIELD felirat is magyar lett: GYÓGYÍTÁS, UGRÁS, TÁMADÁS, PAJZS.
+- A számítógépes billentyűsor már nem lóg rá a nyitott beállításokra.
+- [Képek](docs/media/v0.87_nyelv.jpg).
+
+## 0.86 – Kidolgozott tópart, természetesebb fák, jobban látszó Lamby
+- A tó túlpartján fű, nád, kövek és tavirózsák vannak, a talajnak, a sziklának és a gyepnek saját felülete van (`tools/feluletek.py`).
+- A fenyők szabálytalanabbak: ötféle alak, finomabb tűlevelek, nem egyforma ágak.
+- Lamby vastagabb körvonalat és a nap felőli oldalán világos szélfényt kapott, este pedig kevésbé sötétedik be, hogy mindig elsőre meglegyen a képen.
+- [Képek](docs/media/v0.86_topart.jpg).
+
+## 0.85 – Raytracing a beállításokban
+- Új kapcsoló: Beállítás → Grafika → Raytracing (alapból ki van kapcsolva).
+- Bekapcsolva a tó vize sugárkövetéssel tükröz: a túlpart, a fák, a nád, a hegy és a rönkök képe a hullámokkal együtt remeg benne, nappal és éjjel is.
+- Shaderben számolódik, ezért nem kell hozzá RTX-es videókártya. Csak az tükröződik, ami a képernyőn látszik.
+- [Képek: nélküle és vele](docs/media/v0.85_raytracing.jpg).
+
+## 0.84 – Olvasható mesetábla az erdőben
+- Az erdei táblák vastag, domború deszkából vannak, valódi 3D-s erezettel, csomókkal és kiemelkedő mesebetűkkel: „Earon völgyéből kifele”.
+- A tábla közelében megjelenik az OLVASÁS gomb (számítógépen E is). A kamera ráközelít, Lamby közben elhalványul. Ugyanaz a gomb visz vissza, és elindulva is visszaáll.
+- Saját mesebetű (`assets/fonts/EaronMese.ttf`), a szabad Milonga betűből vastagítva (`tools/mesebetu.py`).
+- [Kép](docs/media/v0.84_tabla.jpg).
+
+## 0.83 – Nincs két egyforma ház, és él a tyúkudvar
+- A házak részekből állnak össze: magasított kőalap lépcsővel, kiugró emelet, tornác, kerek torony, oldalszárny, erkély, előtető, félszer, kőkémény, borostyán, hatféle favázminta és öt padlás. Két egyforma összeállítás nem lehet.
+- A tyúkudvar körbe van kerítve, eltűnt belőle a bokor.
+- A tyúkok többet mozognak, néha kotyognak vagy kotkodácsolnak, megijednek, ha Lamby odafut, este pedig bemennek az ólba. A hangjuk is saját készítésű (`tools/tyuk_hangok.py`).
+- [Képek](docs/media/v0.83_hazak.jpg).
+
 ## 0.82 – Napszakok, üvegablakok, esti fények
 - Múlik az idő: nappal, alkonyat, csillagos, holdas éjszaka és hajnal. Az óratorony mutatói a játékidőt mutatják.
 - Az ablakok üvege tükröződik: az ég, a felhők és a fenyők képe Lamby mozgásával együtt vándorol rajta, a nap megcsillan, és Lamby halvány tükörképe is látszik.

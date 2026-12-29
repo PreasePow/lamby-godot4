@@ -59,7 +59,7 @@ func _is_free(x: float, z: float) -> bool:
 func _houses() -> void:
 	# Az első házsor, az óratorony, a pajta, a tyúkudvar, a veteményesek, a kút és a malom helye.
 	_plots.append_array([Rect2(200, -300, 260, 240), Rect2(556, -300, 268, 240), Rect2(846, -260, 180, 220), Rect2(1100, -300, 280, 250), Rect2(1510, -500, 200, 420),
-		Rect2(1800, -310, 440, 260), Rect2(2440, -310, 220, 260), Rect2(2180, -780, 300, 480), Rect2(2700, -350, 330, 270), Rect2(3030, -350, 200, 130), Rect2(420, -310, 180, 150), Rect2(2460, -1500, 200, 220), Rect2(1360, -140, 150, 60)])
+		Rect2(1800, -310, 440, 260), Rect2(2440, -310, 220, 260), Rect2(2180, -780, 300, 480), Rect2(2680, -370, 380, 310), Rect2(3030, -350, 200, 130), Rect2(420, -310, 180, 150), Rect2(2460, -1500, 200, 220), Rect2(1360, -140, 150, 60)])
 	var ink := SolidMesh.new()
 	var cream := Color(0.91, 0.85, 0.74)
 	var rose := Color(0.88, 0.75, 0.67)
@@ -68,14 +68,10 @@ func _houses() -> void:
 	var slate := Color(0.45, 0.48, 0.58)
 	var brown := Color(0.55, 0.41, 0.34)
 	var z := -78.0
-	# 1. Kis ház háromszögű padlásablakkal.
+	# 1. Ház magasított kőalapon, lépcsővel.
 	ink.lights = Vector2(18.6, 22.2)
 	var a := Vector3(330, _floor(330, z), z)
-	TownHouse.shell(ink, _rng, a, {"w": 210, "h": 118, "roof": 132, "wall": cream, "tile": red, "frame": false, "chimney": true, "chimney_x": -52})
-	TownHouse.window(ink, a + Vector3(-56, 48, 0), 44, 40)
-	TownHouse.flower_box(ink, _rng, a + Vector3(-56, 48, 0), 52)
-	TownHouse.door(ink, a + Vector3(48, 2, 0))
-	TownHouse.window(ink, a + Vector3(0, 148, 0), 58, 62, "gable")
+	HouseKinds.build(ink, _rng, a, {"body": "gable", "timber": "none", "panes": "wide", "attic": "arch", "extra": "none", "trim": "boxes", "side": 1.0, "frame": "arch", "lean": 0.0, "w": 204.0, "h": 116.0, "roof": 128.0, "shift": 0.0, "deep": 190.0, "base": 50.0, "wall": cream, "tile": red, "chimney": true, "chimney_x": -52.0})
 	# 2. Félretolt gerincű ház, az emeleten kis erkéllyel.
 	ink.lights = Vector2(18.9, 23.4)
 	var b := Vector3(690, _floor(690, z), z - 6)
@@ -116,15 +112,13 @@ func _houses() -> void:
 	ink.lights = Vector2(18.9, 22.6)
 	TownHouse.window(ink, e + Vector3(-86, 158, 0), 40, 46, "arch")
 	_shop_front(ink, e)
-	# 6. Az utolsó ház az erdő szélén.
+	# 6. Az utolsó ház az erdő szélén: tornácos parasztház.
 	ink.lights = Vector2(18.8, 22.8)
 	var f := Vector3(2560, _floor(2560, z), z - 10)
-	TownHouse.shell(ink, _rng, f, {"w": 190, "h": 128, "roof": 184, "shift": 22, "wall": cream, "tile": brown, "frame": false})
-	TownHouse.door(ink, f + Vector3(42, 2, 0), 42, 84, Color(0.6, 0.35, 0.3))
-	TownHouse.window(ink, f + Vector3(-42, 48, 0), 40, 40)
-	TownHouse.window(ink, f + Vector3(18, 158, 0), 36, 46, "arch")
+	HouseKinds.build(ink, _rng, f, {"body": "long", "side": 1.0, "frame": "square", "w": 221.0, "h": 112.0, "roof": 116.0, "base": 0.0, "dormers": 2, "wall": cream.lightened(0.3), "tile": Color(0.66, 0.4, 0.31), "chimney": true, "chimney_x": -58.0, "door": Color(0.36, 0.48, 0.42)})
+	_smoke(f + Vector3(-58, 276, -75))
 	put(ink, true)
-	_smoke(a + Vector3(-52, 262, -86))
+	_smoke(a + Vector3(-52, 310, -86))
 	_smoke(e + Vector3(-150, 292, -86))
 
 	var tower := SolidMesh.new()
@@ -139,35 +133,53 @@ func _houses() -> void:
 	var row := SolidMesh.new()
 	var walls := [cream, rose, sage]
 	var tiles := [red, slate, brown]
+	var doors := [TownHouse.WOOD, Color(0.42, 0.5, 0.44), Color(0.6, 0.35, 0.3), Color(0.4, 0.46, 0.58)]
+	var accents := [Color(0.42, 0.5, 0.44), Color(0.62, 0.34, 0.3), Color(0.4, 0.47, 0.6), Color(0.72, 0.6, 0.36)]
+	var used := {}
 	var number := 0
-	var last := -INF
-	for street: Array in [[-600.0, 23, 124.0, 40.0], [-960.0, 22, 134.0, -60.0], [-1330.0, 20, 146.0, 30.0]]:
-		last = -INF
-		for i in int(street[1]):
+	# A házsorok: mélység, hol kezdődik, hol végződik.
+	for street: Array in [[-590.0, 30.0, 2960.0], [-960.0, -40.0, 2960.0], [-1340.0, 40.0, 2720.0]]:
+		var beside: Array = []
+		var x: float = street[1]
+		while x < street[2]:
+			var look := HouseKinds.design(_rng, used, beside)
+			var sides := HouseKinds.reach(look)
+			var back: float = street[0] + _rng.randf_range(-60, 60)
+			var here := x + sides.x
+			# Az utcák, az óratorony, a pajta és a szélmalom helye szabad: addig csúszik jobbra, amíg elfér.
+			var tries := 0
+			while tries < 60 and _is_taken(here - sides.x, here + sides.y, back):
+				here += 14.0
+				tries += 1
+			if tries == 60 or here > street[2]:
+				break
+			x = here + sides.y + _rng.randf_range(10, 58)
 			number += 1
-			var x: float = street[3] + i * float(street[2]) + _rng.randf_range(-24, 24)
-			var back: float = street[0] + _rng.randf_range(-70, 70)
-			# Az óratorony, a pajta és a szélmalom helye szabad.
-			if (absf(x - 1610.0) < 170.0 and back > -800.0) or (absf(x - 2330.0) < 210.0 and back > -800.0) or (absf(x - 2560.0) < 190.0 and back < -1150.0):
-				continue
-			var w := _rng.randf_range(136, 206)
-			# Az utcákra nem épül ház, és egymásba sem lógnak.
-			if _trail_gap(x, back - 65.0) < w * 0.5 + 8.0 or x - last < w * 0.5 + 118.0:
-				continue
-			last = x
-			_plots.append(Rect2(x - w * 0.5 - 24.0, back - 150.0, w + 48.0, 176.0))
-			var at := Vector3(x, _floor(x, back) - 10.0, back)
-			var h := _rng.randf_range(104, 196)
-			TownHouse.shell(row, _rng, at, {"w": w, "h": h, "roof": _rng.randf_range(96, 172), "shift": _rng.randf_range(-34, 34), "wall": walls[number % 3], "tile": tiles[(number * 2 + 1) % 3], "deep": 130.0, "chimney": number % 3 == 0, "frame": false, "fine": back > -760.0})
+			_plots.append(Rect2(here - sides.x, back - 150.0, sides.x + sides.y, 190.0))
+			look.merge({"wall": walls[_rng.randi() % 3], "tile": tiles[_rng.randi() % 3], "door": doors[_rng.randi() % 4], "accent": accents[_rng.randi() % 4], "fine": back > -760.0, "frame_beam": false})
+			look.frame_beam = look.timber == "none"
 			# Házanként máskor gyújtanak lámpát és fekszenek le.
 			row.lights = Vector2(18.3 + fposmod(number * 0.37, 1.3), 21.4 + fposmod(number * 0.83, 4.2))
-			for k in 2:
-				TownHouse.window(row, at + Vector3((k - 0.5) * w * 0.48, h * 0.46, 0), 34, 38, "square" if number % 2 == 0 else "arch")
-			TownHouse.window(row, at + Vector3(0, h + 18, 0), 28, 32, "arch")
-			if number % 5 == 2:
-				_smoke(at + Vector3(w * 0.22, h + 110, -60))
+			var at := Vector3(here, _floor(here, back) - 8.0, back)
+			HouseKinds.build(row, _rng, at, look)
+			if look.chimney and number % 2 == 0:
+				_smoke(at + Vector3(look.chimney_x, HouseKinds.height(look) - 2.0, -60))
+			beside.append(look)
+			if beside.size() > 3:
+				beside.pop_front()
 	put(row)
 	_yards()
+
+
+# Útba esne-e egy from és to közé, back mélységbe épített ház.
+func _is_taken(from: float, to: float, back: float) -> bool:
+	for block: Rect2 in [Rect2(1500, -800, 220, 700), Rect2(2170, -800, 320, 700), Rect2(2440, -1560, 250, 420)]:
+		if from < block.end.x and to > block.position.x and back > block.position.y and back < block.end.y:
+			return true
+	for i in 5:
+		if _trail_gap(lerpf(from, to, i / 4.0), back - 60.0) < 14.0 or _trail_gap(lerpf(from, to, i / 4.0), back) < 14.0:
+			return true
+	return false
 
 
 # A házak közötti és mögötti udvarok.
@@ -188,7 +200,12 @@ func _yards() -> void:
 	FarmYard.hives(ink, Vector3(222, _floor(222, -330), -330) + Vector3(-60, 0, 0))
 	FarmYard.garden(ink, _rng, Vector3(3130, _floor(3130, -250), -250), 170)
 	FarmYard.washing(ink, _rng, Vector3(1430, _floor(1430, -330), -330), Vector3(1530, _floor(1530, -340), -340))
-	TownHouse.fence(ink, Vector3(2712, _floor(2712, -330), -340), Vector3(3010, _floor(3010, -330), -340))
+	# Az udvar körbe van kerítve, hogy a tyúkok ne szökjenek el.
+	var pen := [Vector2(2712, -84), Vector2(2712, -340), Vector2(3036, -340), Vector2(3036, -84), Vector2(2712, -84)]
+	for i in 4:
+		var one: Vector2 = pen[i]
+		var two: Vector2 = pen[i + 1]
+		TownHouse.fence(ink, Vector3(one.x, _floor(one.x, one.y), one.y), Vector3(two.x, _floor(two.x, two.y), two.y))
 	TownHouse.fence(ink, Vector3(430, _floor(430, -300), -300), Vector3(600, _floor(600, -300), -300))
 	put(ink, true)
 
@@ -220,9 +237,11 @@ func _yards() -> void:
 		# Kettő a kút környékén kószál, a többi a tyúkudvarban.
 		var loose := i >= 5
 		hen.from = 1500.0 if loose else 2710.0
-		hen.to = 1760.0 if loose else 3010.0
+		hen.to = 1760.0 if loose else 3012.0
+		hen.home = NAN if loose else 2800.0
 		hen.position = Vector3(_rng.randf_range(hen.from, hen.to), 0, _rng.randf_range(-250, -210) if loose else -122.0 - i * 17.0)
 		hen.build(_fine, i)
+		add_child(hen.voice)
 		_scene.add_child(hen)
 
 
@@ -263,11 +282,10 @@ func _street() -> void:
 	for x: float in [1392.0, 1466.0]:
 		TownHouse.dummy(ink, _rng, Vector3(x, _floor(x, -112), -112))
 	TownHouse.fence(ink, Vector3(1690, _floor(1690, -120), -120), Vector3(1744, _floor(1744, -120), -120))
-	TownHouse.fence(ink, Vector3(2712, _floor(2712, -84), -84), Vector3(3060, _floor(3060, -84), -84))
 	TownHouse.fence(ink, Vector3(160, _floor(160, -88), -88), Vector3(216, _floor(216, -88), -88))
 	TownHouse.barrel(ink, Vector3(776, _floor(776, -62) - 2, -62))
 	TownHouse.barrel(ink, Vector3(806, _floor(806, -52) - 2, -52), 0.8)
-	_bushes(ink, [[450, -96, 30], [812, -120, 34], [1062, -110, 26], [1376, -190, 34], [1880, -170, 40], [2290, -104, 30], [2452, -116, 34], [2700, -170, 44], [2960, -190, 50]])
+	_bushes(ink, [[450, -96, 30], [812, -120, 34], [1062, -110, 26], [1376, -190, 34], [1880, -170, 40], [2290, -104, 30], [2452, -116, 34]])
 	put(ink, true)
 
 	# Macskaköves utca.

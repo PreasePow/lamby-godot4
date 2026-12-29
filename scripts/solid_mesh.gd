@@ -21,8 +21,11 @@ var _cell := Vector2.ZERO
 var _flutter := Vector2.ZERO
 
 # A következő formák felülete; a rajzát a land.gdshader teszi rá (assets/world/feluletek.png).
-enum Stuff { SMOOTH, PLASTER, WOOD, STONE }
+# A GROUND és a CRAG a helyéből számolja a rajzát, ezeknek nem kell hely a lapon.
+enum Stuff { SMOOTH, PLASTER, WOOD, STONE, GROUND, CRAG }
 var stuff := Stuff.SMOOTH
+# A következő formák ezzel elmozdítva és elfordítva kerülnek a helyükre.
+var place := Transform3D.IDENTITY
 # Merre fut a fa erezete.
 var _grain := Vector3.UP
 
@@ -50,15 +53,16 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 	if normal.length_squared() < 0.0001:
 		return
 	normal = normal.normalized()
+	var turned := place.basis * normal
 	for pair: Array in [[a, ca], [c, cc], [b, cb]]:
 		var at: Vector3 = pair[0]
-		_points.append(at)
+		_points.append(place * at)
 		_colors.append(pair[1])
-		_normals.append(normal)
-		_outs.append(normal)
+		_normals.append(turned)
+		_outs.append(turned)
 		var up := clampf((at.y - _sway_base) / _sway_height, 0.0, 1.2) if _sway_height > 0.0 else 0.0
 		_uvs.append(Vector2(up * up * _sway, stuff))
-		_cells.append(_cell if stuff == Stuff.SMOOTH else _on_surface(at, normal))
+		_cells.append(_cell if stuff == Stuff.SMOOTH or stuff >= Stuff.GROUND else _on_surface(at, normal))
 
 
 # Hol van a pont a felület rajzán, képpontban: fánál az erezet mentén, egyébként a lap síkjában.
@@ -246,14 +250,6 @@ func ledge(top: Vector3, size: Vector3, lean: Vector3, color: Color, cap: Color,
 		var n := (k + 1) % sides
 		tri(top, grid[0][n], grid[0][k], cap, cap, cap)
 	done()
-
-
-## Gömbölyded bokor. Az at az alja közepe.
-func bush(at: Vector3, size: float, dark: Color, light: Color, rng: RandomNumberGenerator) -> void:
-	for i in 5:
-		var away := Vector3(rng.randf_range(-0.55, 0.55), rng.randf_range(0.0, 0.3), rng.randf_range(-0.4, 0.4)) * size
-		var r := size * rng.randf_range(0.34, 0.52)
-		rock(at + away, Vector3(r * 2.0, r * 1.7, r * 2.0), dark.lerp(light, rng.randf_range(0.3, 0.9)), rng, 9, 4)
 
 
 ## Leveles bokor a (0, 0, 0) pontból. A bears: "" = csak zöld, "flower" = néhány virág, "berry" = pár apró bogyócsomó.

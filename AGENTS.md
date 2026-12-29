@@ -14,9 +14,15 @@ controls, HUD, and unresolved balance decisions.
 ## HUD and touch input
 
 - Place HUD regions with Android safe margins: `TopLeft`, `TopRight`,
-  `BottomLeft`, `BottomRight`, and `TopCenter` (settings button).
+  `BottomLeft`, `BottomRight`, `TopCenter` (settings button), and `BottomCenter`
+  (read button).
 - Decorative and overlay HUD elements must not intercept touch input; set
   `mouse_filter = 2`. Interactive buttons must continue to receive input.
+
+## Languages
+
+- Player-facing text is written in Hungarian in code and scenes; that text is also the translation key.
+  Add the English version of every new text to `scripts/languages.gd` in the same change.
 
 ## Unresolved balance
 

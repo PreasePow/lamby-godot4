@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Beállításpanel: hangerő, grafikai minőség, FPS-limit. Nincs benne játéklogika.
+## Beállításpanel: hangerő, grafikai minőség, FPS-limit, nyelv. Nincs benne játéklogika.
 ## Számítógépen több FPS-limit, kijelzőmód, billentyűsúgó és kilépés is van.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
@@ -16,10 +16,12 @@ const SCREEN_MODES: Array[Window.Mode] = [
 
 var _volume := 1.0
 var _quality := 1
+var _raytracing := false
 var _desktop := OS.has_feature("pc")
 var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
 var _max_fps := 60
 var _screen := 0
+var _language := Languages.guess()
 var _volume_label := Label.new()
 
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_load()
+	Languages.choose(_language)
 	_build()
 	hide()
 	# A figura később kerülhet a fába, mint a HUD.
@@ -104,6 +107,9 @@ func _build() -> void:
 	_row(graphics, _title("Felbontás", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
 		_quality = i
 		_apply()))
+	_row(graphics, _title("Raytracing (tükröződő víz)", 24), _choices("Raytracing", ["Ki", "Be"] as Array[String], int(_raytracing), func(i: int) -> void:
+		_raytracing = i == 1
+		_apply()))
 	if _desktop:
 		var screens := _choices("Screen", SCREEN_NAMES, _screen, func(i: int) -> void:
 			_screen = i
@@ -120,6 +126,16 @@ func _build() -> void:
 		_apply())
 	rates.custom_minimum_size.x = 780 if _desktop else 720
 	_row(performance, _title("FPS-limit", 24), rates)
+
+	var language := _tab(tabs, "Nyelv")
+	var tongues := _choices("Language", Languages.NAMES, _language, func(i: int) -> void:
+		_language = i
+		Languages.choose(i)
+		_apply())
+	# A nyelvek neve mindig a saját nyelvükön olvasható.
+	for button: Button in tongues.get_children():
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_row(language, _title("A játék nyelve", 24), tongues)
 
 	var done := Button.new()
 	done.name = "Close"
@@ -240,12 +256,13 @@ func _choices(prefix: String, names: Array[String], selected: int, chosen: Calla
 
 func _apply() -> void:
 	_volume_label.add_theme_font_size_override("font_size", 24)
-	_volume_label.text = "Hangerő: %d%%" % roundi(_volume * 100.0)
+	_volume_label.text = tr("Hangerő: %d%%") % roundi(_volume * 100.0)
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(_volume))
 	AudioServer.set_bus_mute(bus, _volume <= 0.0)
 	Engine.max_fps = _max_fps
 	get_tree().call_group("graphics", "set_quality", _quality)
+	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
 
 
 func _load() -> void:
@@ -254,16 +271,20 @@ func _load() -> void:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
 	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 1)
+	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
 		_max_fps = saved
 	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_MODES.size() - 1)
+	_language = maxi(0, Languages.CODES.find(str(config.get_value("game", "language", Languages.CODES[_language]))))
 
 
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
 	config.set_value("graphics", "quality", _quality)
+	config.set_value("graphics", "raytracing", _raytracing)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "screen", _screen)
+	config.set_value("game", "language", Languages.CODES[_language])
 	config.save(PATH)

@@ -105,12 +105,7 @@ func _steps() -> void:
 		ink.tube(PackedVector3Array([from, from.lerp(to, 0.35) + Vector3(-2, 0, 2.6), from.lerp(to, 0.7) + Vector3(-1, 0, 2.6), to]), PackedFloat32Array([0.6, 3.8, 3.2, 0.5]), Color(0.9, 0.75, 0.55), Color(0.86, 0.68, 0.48), 5)
 	# Kis útjelzők, ahol az ösvények befordulnak a fák közé.
 	for x: float in [346.0, 1812.0, 2872.0]:
-		var foot := Vector3(x, _floor(x, -74) - 4.0, -74)
-		ink.box(foot, Vector3(7, 74, 7), bark.lightened(0.12), bark.darkened(0.2))
-		var board := PackedVector2Array([Vector2(-24, 0), Vector2(20, 0), Vector2(32, 8), Vector2(20, 16), Vector2(-24, 16)])
-		for i in board.size():
-			board[i] += Vector2(foot.x, foot.y + 48)
-		ink.prism(board, foot.z + 7, foot.z + 3, Color(0.74, 0.58, 0.42), Color(0.6, 0.45, 0.33))
+		sign_post(ink, Vector3(x, _floor(x, -74) - 4.0, -74), "Earon völgyéből\nkifele")
 	put(ink, true)
 	# Sűrű lombja fölül.
 	var crown := SolidMesh.new()

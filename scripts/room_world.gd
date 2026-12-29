@@ -15,6 +15,10 @@ const GONE := 62.0
 const CLOSE_TIME := 0.5
 const OPEN_TIME := 0.6
 
+# Ilyen közel kell állni egy táblához, és ennyire nagyít rá.
+const READ_REACH := 74.0
+const READ_CLOSE := 6.2
+
 enum Stage { PLAY, LEAVING, CLOSING, ENTERING }
 
 @export var first_room := "town"
@@ -22,6 +26,9 @@ enum Stage { PLAY, LEAVING, CLOSING, ENTERING }
 var room: LevelRoom
 var _stage := Stage.PLAY
 var _exit := {}
+# A közelben lévő tábla, és hogy épp olvassa-e.
+var _sign := {}
+var _reading := false
 # A már megépített pályák: visszatéréskor azonnal megvannak.
 var _built := {}
 
@@ -29,6 +36,7 @@ var _built := {}
 @onready var camera: FollowCamera = $FollowCamera
 @onready var stage: LevelStage = $LevelStage
 @onready var iris: ScreenIris = $ScreenIris
+@onready var hud: PlayerHUD = $PlayerHUD
 
 
 func _ready() -> void:
@@ -73,6 +81,7 @@ func _place(feet: Vector2, side: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_mind_signs()
 	match _stage:
 		Stage.PLAY:
 			# Ha valahogy kiesne a pályáról, visszakerül az elejére.
@@ -95,6 +104,31 @@ func _physics_process(_delta: float) -> void:
 				player.lead(0.0)
 				if iris.is_open():
 					_stage = Stage.PLAY
+
+
+# Tábla közelében felkínálja az olvasást. Ha közben elindul, magától visszanagyít.
+func _mind_signs() -> void:
+	var near := {}
+	if _stage == Stage.PLAY and player.is_on_floor():
+		for post in room.signs:
+			if absf(player.global_position.x - post.x) < READ_REACH and absf(player.global_position.y - post.y) < 110.0:
+				near = post
+	_sign = near
+	if _reading and (_sign.is_empty() or absf(player.velocity.x) > 40.0):
+		_reading = false
+		camera.let_go()
+	hud.offer_read(not _sign.is_empty(), _reading)
+
+
+## A HUD gombja: ráközelít a táblára, vagy vissza.
+func toggle_reading() -> void:
+	if _sign.is_empty():
+		return
+	_reading = not _reading
+	if _reading:
+		camera.look_at_point(stage.aim_at(_sign.board), READ_CLOSE)
+	else:
+		camera.let_go()
 
 
 # Az az átjáró, amelyik felé éppen megy, ha már a közelében van.
@@ -131,6 +165,7 @@ func _cross() -> void:
 
 
 func _process(_delta: float) -> void:
+	stage.fade = camera.closeness()
 	if _stage == Stage.PLAY and iris.is_open():
 		return
 	# A kör Lambyt követi, de nem megy ki a képből.

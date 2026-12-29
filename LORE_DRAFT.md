@@ -43,7 +43,9 @@ csoportban tanul, akik imádják ezért. A városban mágiát gyakorol, és alap
 A térkép balról jobbra: a város az óratoronnyal, a fenyőerdő, a tó, mögötte a hatalmas hegy.
 A tó alján egy akna vezet lefelé.
 
-**Még nincs eldöntve:** pontosan mi zavarja a lakókat, kik vannak a csoportban, és hová vezet az akna.
+Az erdő szélén egy régi fatábla mutatja az utat: „Earon völgyéből kifele”.
+
+**Még nincs eldöntve:** pontosan mi zavarja a lakókat, kik vannak a csoportban, hová vezet az akna, és honnan kapta a völgy az Earon nevet.
 
 ## Kuprit — fő motívum
 

@@ -36,6 +36,11 @@ func _finish(fire: bool) -> void:
 	held_changed.emit(false)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
+
+
 func _draw_signs(_center: Vector2) -> void:
-	draw_string(ThemeDB.fallback_font, Vector2(0, size.y - 16), "ATTACK",
+	draw_string(ThemeDB.fallback_font, Vector2(0, size.y - 16), tr("TÁMADÁS"),
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 16)

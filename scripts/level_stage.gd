@@ -35,6 +35,8 @@ var _figure := MeshInstance3D.new()
 var _shadow := MeshInstance3D.new()
 # Milyen közel van a nézőhöz: úszás közben a rönkök előtt halad el.
 var _depth := 0.14
+# Mennyire halványul el Lamby (0..1), hogy tábla olvasásakor ne takarja el a feliratot.
+var fade := 0.0
 
 
 func _ready() -> void:
@@ -126,7 +128,14 @@ func _light_up() -> void:
 	RenderingServer.global_shader_parameter_set("day_tint", Vector4(tint.r, tint.g, tint.b, mood.night))
 	RenderingServer.global_shader_parameter_set("day_hour", clock.running_hour())
 	get_tree().set_group("night_only", "visible", mood.night > 0.0)
-	get_tree().call_group("signs", "set_modulate", TownHouse.SIGN * tint)
+	for text: Label3D in get_tree().get_nodes_in_group("signs"):
+		text.modulate = (text.get_meta("tone", TownHouse.SIGN) as Color) * tint
+
+
+## A pálya egy térbeli pontja (képpont) hová néző kamerával kerül pontosan a kép közepére.
+func aim_at(point: Vector3) -> Vector2:
+	var closer := distance / (distance - point.z * UNIT)
+	return Vector2(point.x, -point.y - (raise / closer - raise) / UNIT)
 
 
 ## 0 = Full HD, 1 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
@@ -171,3 +180,11 @@ func _process(delta: float) -> void:
 	var closer := _depth / distance
 	_figure.position = at.lerp(_camera.position, closer)
 	_figure.scale = _shadow.scale * (1.0 - closer)
+	var look := _figure.material_override as ShaderMaterial
+	look.set_shader_parameter("fade", fade)
+	look.set_shader_parameter("unit", 1.0 / PlayerRig3D.VIEW)
+	# A fény iránya a képernyőn: a nap felől kap peremfényt.
+	var light := _sun.global_basis.z
+	look.set_shader_parameter("sun_side", Vector2(light.x, light.y).normalized())
+	look.set_shader_parameter("rim", Color(1.0, 0.94, 0.8, 0.75).lerp(Color(0.72, 0.84, 1.0, 0.9), clock.night()))
+	_shadow.visible = fade < 0.5

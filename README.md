@@ -28,9 +28,10 @@ sudo apt install ./lamby.deb
 
 ## Mi van már meg?
 - Három 3D-s pálya oldalnézetből: a város, a fenyves és a tó a hatalmas heggyel, átjárókkal összekötve.
+- Napszakok: este kigyulladnak az ablakok és a lámpák, éjjel csillagos az ég.
 - Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
-- Várakozó animációk, beállítások (Full HD / 4K, FPS-limit), érintős és billentyűs irányítás.
+- Várakozó animációk, beállítások (Full HD / 4K, raytracing, FPS-limit), magyar és angol nyelv, érintős és billentyűs irányítás.
 - Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincs bekötve.
 
 ## Kipróbálás
@@ -58,6 +59,8 @@ A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` k
 ## Jogok
 
 © 2026 PreasePow. Minden jog fenntartva. A kód, a figurák és a többi tartalom az engedélyem nélkül nem másolható, nem módosítható és nem használható fel.
+
+A táblák betűje (`assets/fonts/`) a szabad Milonga betűn alapul, a SIL Open Font License szerint használható.
 
 Kivétel: a `marketing/tiktok/02_durbincs_boss_zene.mp4` videóban látható halrajz
 nem saját munka, a jogai a rajzolóé.

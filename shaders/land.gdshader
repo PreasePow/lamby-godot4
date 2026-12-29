@@ -17,11 +17,15 @@ uniform vec3 trail_tone = vec3(0.69, 0.58, 0.44);
 
 // A házak anyagának rajza: r = vakolat, g = fa, b = kő és cserép. UV.y mondja meg, melyik kell (0 = egyik sem).
 uniform sampler2D surfaces : filter_linear_mipmap_anisotropic, repeat_enable;
+// A talaj rajza: r = gyep, g = kavicsos föld, b = szikla.
+uniform sampler2D earth : filter_linear_mipmap_anisotropic, repeat_enable;
 
 varying float mist;
 varying float stuff;
 varying vec3 corner_paint;
 varying vec2 place;
+varying vec3 spot;
+varying vec3 facing;
 varying vec3 paint;
 
 float speck(vec2 p) {
@@ -39,7 +43,9 @@ void vertex() {
 	VERTEX.x += gust(UV.x, NODE_POSITION_WORLD.x);
 	corner_paint = COLOR.rgb;
 	stuff = UV.y;
-	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz * 100.0;
+	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * 100.0;
+	place = spot.xz;
+	facing = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
@@ -47,7 +53,20 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	mist = mist_at(-VERTEX.z);
 	paint = corner_paint;
-	if (stuff > 0.5) {
+	if (stuff > 3.5) {
+		// A legjobban szembenéző síkra vetítve; a lapok határán összemosva.
+		vec3 share = pow(abs(facing), vec3(5.0));
+		share /= share.x + share.y + share.z;
+		float size = stuff > 4.5 ? 430.0 : 250.0;
+		vec3 mark = texture(earth, spot.xz / size).rgb * share.y + texture(earth, vec2(spot.x, -spot.y) / size).rgb * share.z + texture(earth, vec2(spot.z, -spot.y) / size).rgb * share.x;
+		// Ahol zöld, ott gyep, ahol barna, ott föld.
+		float green = smoothstep(0.01, 0.07, paint.g - max(paint.r, paint.b));
+		float drawn = stuff > 4.5 ? mix(mark.b, mark.r, green * 0.85) : mix(mark.g, mark.r, green);
+		// Nagyobb foltok, hogy ne legyen egyszínű a rét.
+		float patches = grain(spot.xz * 0.0045 + spot.y * 0.002) * 0.6 + grain(spot.xz * 0.013) * 0.4;
+		paint *= mix(vec3(0.93, 0.97, 1.02), vec3(1.08, 1.04, 0.9), patches);
+		paint = clamp(paint * (0.36 + 1.3 * drawn), 0.0, 1.0);
+	} else if (stuff > 0.5) {
 		float mark;
 		if (stuff < 1.5) {
 			mark = mix(0.5, texture(surfaces, UV2 / 230.0).r, 1.0);

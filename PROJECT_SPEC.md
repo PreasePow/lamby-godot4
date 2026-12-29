@@ -35,12 +35,15 @@ motívum később átnevezhető legyen a kód átírása nélkül.
   Az elérhető lépcsők legfeljebb 80–85 magasak; ami ennél magasabb, az szándékosan akadály.
 - A játék síkja kontrasztos és körvonalas, a háttér távolodva egyre fakóbb és párásabb, hogy Lamby
   mindig jól látsszon.
+- Napszakok: nappal, alkonyat, éjszaka, hajnal. Az ablakok csak este világítanak, a bolté késő este már nem.
+- A táblák közelében gomb jelenik meg, amellyel a kamera rájuk közelít és elolvashatók.
+- Nyelv: magyar és angol, a beállításokban váltható. A világ feliratai is váltanak.
 - Pályaváltás: Lamby magától kifut a képből, fekete kör szűkül be, majd a következő pálya széléről befut.
 
 ## HUD és visszajelzés
 
 - Android biztonsági margóval elhelyezett HUD-régiók: `TopLeft`, `TopRight`,
-  `BottomLeft`, `BottomRight`, valamint `TopCenter` a beállítás gombbal.
+  `BottomLeft`, `BottomRight`, `TopCenter` a beállítás gombbal és `BottomCenter` a tábla gombjával.
 - Bal felül HP-sáv és kisebb erőforrás-/kuprit-sáv.
 - Jobb felül 3x töltetjelző és kattintható gyógyításgomb.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader

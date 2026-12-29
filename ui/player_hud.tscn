@@ -60,7 +60,7 @@ unique_name_in_owner = true
 offset_left = 0.0
 offset_right = 152.0
 offset_bottom = 152.0
-text = "3x  HEAL"
+text = "3x  GYÓGYÍTÁS"
 tooltip_text = "Életputtony: 3/3 töltet"
 
 [node name="ShieldLabel" type="Label" parent="TopRight"]
@@ -68,7 +68,7 @@ unique_name_in_owner = true
 offset_top = 160.0
 offset_right = 72.0
 offset_bottom = 178.0
-text = "SHIELD"
+text = "PAJZS"
 mouse_filter = 2
 
 [node name="ShieldIndicator" type="ProgressBar" parent="TopRight"]
@@ -114,7 +114,7 @@ offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 104.0
 action_mode = 0
-text = "JUMP"
+text = "UGRÁS"
 
 [node name="AttackStick" type="Control" parent="BottomRight"]
 unique_name_in_owner = true
@@ -151,6 +151,25 @@ offset_right = 180.0
 offset_bottom = 72.0
 focus_mode = 0
 text = "BEÁLLÍTÁS"
+
+[node name="BottomCenter" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -140.0
+offset_right = 110.0
+offset_bottom = -60.0
+mouse_filter = 2
+
+[node name="ReadButton" type="Button" parent="BottomCenter"]
+unique_name_in_owner = true
+offset_right = 220.0
+offset_bottom = 80.0
+focus_mode = 0
+text = "OLVASÁS"
+tooltip_text = "Ráközelít a táblára"
 
 [node name="SettingsMenu" type="Control" parent="."]
 unique_name_in_owner = true

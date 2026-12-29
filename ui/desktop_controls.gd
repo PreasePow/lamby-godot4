@@ -10,6 +10,7 @@ const HELP := {
 	"Shift": "Dash",
 	"Bal egérgomb": "támadás az egér felé, mágiánál nyomva tartva tölt",
 	"Q": "fegyverváltás",
+	"E": "tábla olvasása, ha előtte állsz",
 	"Esc": "beállítások",
 }
 const LEFT: Array[Key] = [KEY_A, KEY_LEFT]
@@ -46,6 +47,8 @@ func _ready() -> void:
 	_hint.add_theme_constant_override("outline_size", 6)
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	_hud.add_child.call_deferred(_hint)
+	# A beállításpanel alá kerül, hogy nyitva ne lógjon a gombjaira.
+	_hud.move_child.call_deferred(_hint, _menu.get_index())
 	_hint.set_anchors_and_offsets_preset.call_deferred(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 24)
 	get_tree().create_timer(HINT_SECONDS).timeout.connect(_hint.hide)
 	_show_touch(false)
@@ -111,6 +114,8 @@ func _key(event: InputEventKey) -> void:
 			_dash()
 		elif key == KEY_Q:
 			_hud.next_weapon()
+		elif key == KEY_E:
+			_hud.read_requested.emit()
 	else:
 		_held.erase(key)
 	_update_move(key if event.pressed else KEY_NONE)

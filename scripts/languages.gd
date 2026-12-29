@@ -1,0 +1,95 @@
+class_name Languages
+extends RefCounted
+## A játék nyelvei. A kódban és a jelenetekben a magyar szöveg áll, ez egyben a kulcs is;
+## a többi nyelv szótár. A feliratok a váltáskor maguktól átíródnak (a Godot fordítórendszerével).
+## Új nyelv: egy új szótár, egy sor a NAMES és a BOOKS listába.
+
+const CODES: Array[String] = ["hu", "en"]
+const NAMES: Array[String] = ["Magyar", "English"]
+
+const ENGLISH := {
+	# HUD
+	"UGRÁS": "JUMP",
+	"TÁMADÁS": "ATTACK",
+	"SZABLYA": "SABRE",
+	"MÁGIA": "MAGIC",
+	"BEÁLLÍTÁS": "SETTINGS",
+	"OLVASÁS": "READ",
+	"VISSZA": "BACK",
+	"PAJZS": "SHIELD",
+	"3x  GYÓGYÍTÁS": "3x  HEAL",
+	"%dx  GYÓGYÍTÁS": "%dx  HEAL",
+	"Életputtony: %d/%d töltet": "Life bag: %d/%d charges",
+	"Életputtony: 3/3 töltet": "Life bag: 3/3 charges",
+	"Fegyverváltás": "Switch weapon",
+	"Ráközelít a táblára": "Zoom in on the sign",
+	# Beállítások
+	"Hang": "Sound",
+	"Hangerő: %d%%": "Volume: %d%%",
+	"Grafika": "Graphics",
+	"Felbontás": "Resolution",
+	"Raytracing (tükröződő víz)": "Ray tracing (water reflections)",
+	"Ki": "Off",
+	"Be": "On",
+	"Kijelző": "Display",
+	"Teljes kijelző": "Fullscreen",
+	"Dedikált": "Borderless",
+	"Ablak": "Window",
+	"Teljesítmény": "Performance",
+	"FPS-limit": "FPS limit",
+	"Nincs": "None",
+	"Nyelv": "Language",
+	"A játék nyelve": "Game language",
+	"Irányítás": "Controls",
+	"KÉSZ": "DONE",
+	"KILÉPÉS": "QUIT",
+	# Billentyűk
+	"A / D vagy ← →": "A / D or ← →",
+	"futás, kétszer gyorsan: Dash": "run, double tap: Dash",
+	"S vagy ↓": "S or ↓",
+	"guggolás, platformon leugrás": "crouch, drop through platforms",
+	"Szóköz": "Space",
+	"ugrás": "jump",
+	"Bal egérgomb": "Left mouse button",
+	"támadás az egér felé, mágiánál nyomva tartva tölt": "attack towards the mouse, hold to charge magic",
+	"fegyverváltás": "switch weapon",
+	"tábla olvasása, ha előtte állsz": "read a sign when standing in front of it",
+	"beállítások": "settings",
+	"A/D futás    S guggolás    Szóköz ugrás    Shift Dash    Egér támadás    Q fegyver    Esc beállítások":
+		"A/D run    S crouch    Space jump    Shift Dash    Mouse attack    Q weapon    Esc settings",
+	# Feliratok a világban
+	"BOLT": "SHOP",
+	"MENEDÉKHÁZ": "MOUNTAIN HUT",
+	"Earon völgyéből\nkifele": "Earon's Valley\nway out",
+}
+const BOOKS := {"en": ENGLISH}
+
+static var _ready := false
+
+
+## Betölti a szótárakat. Többször is hívható.
+static func prepare() -> void:
+	if _ready:
+		return
+	_ready = true
+	for code: String in BOOKS:
+		var book := Translation.new()
+		book.locale = code
+		for words: String in BOOKS[code]:
+			book.add_message(words, BOOKS[code][words])
+		TranslationServer.add_translation(book)
+
+
+## A készülék nyelve szerint: magyar rendszeren magyar, máshol angol.
+static func guess() -> int:
+	return maxi(0, CODES.find("hu" if OS.get_locale_language() == "hu" else "en"))
+
+
+static func choose(index: int) -> void:
+	var code := CODES[clampi(index, 0, CODES.size() - 1)]
+	if not _ready:
+		prepare()
+		# A Godot csak valódi váltáskor szól a feliratoknak. Ha a gép eleve ezen a nyelven indul,
+		# a szótár betöltése előtt kiírt szövegek enélkül magyarul maradnának.
+		TranslationServer.set_locale(CODES[(CODES.find(code) + 1) % CODES.size()])
+	TranslationServer.set_locale(code)

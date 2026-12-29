@@ -34,7 +34,7 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	for x: float in [-half + 5, half - 5]:
 		ink.box(at + Vector3(x, 16, 1), Vector3(10, h - 14, 5), beam, beam.darkened(0.1))
 	ink.box(at + Vector3(0, h - 8, 1.5), Vector3(w, 10, 5), beam, beam.darkened(0.1))
-	if spec.get("frame", true):
+	if spec.get("frame_beam", spec.get("frame", true) is bool and spec.get("frame", true)):
 		ink.box(at + Vector3(shift * 0.5, h, 1), Vector3(7, roof * 0.55, 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, atan2(-shift * 0.5, roof)))
 	# Tető két síkból: sötét aljzat, rajta egyenként a cserepek, elöl deszkaszegély, a gerincen kúpcserepek.
 	var top := Vector2(at.x + shift, at.y + h + roof)
@@ -166,6 +166,13 @@ static func window(ink: SolidMesh, at: Vector3, w: float, h: float, kind := "squ
 		"arch":
 			outer = MountainHut._arch(at - Vector3(0, 4, 0), w + 9, h + 9)
 			inner = MountainHut._arch(at, w, h)
+		"round":
+			outer = PackedVector2Array()
+			inner = PackedVector2Array()
+			for k in 14:
+				var way := Vector2.from_angle(TAU * k / 14.0)
+				outer.append(Vector2(at.x, at.y + h * 0.5) + way * (w * 0.5 + 5.0))
+				inner.append(Vector2(at.x, at.y + h * 0.5) + way * w * 0.5)
 		"gable":
 			outer = PackedVector2Array([Vector2(at.x - w * 0.5 - 7, at.y - 4), Vector2(at.x + w * 0.5 + 7, at.y - 4), Vector2(at.x, at.y + h + 10)])
 			inner = PackedVector2Array([Vector2(at.x - w * 0.5, at.y), Vector2(at.x + w * 0.5, at.y), Vector2(at.x, at.y + h)])
@@ -177,7 +184,7 @@ static func window(ink: SolidMesh, at: Vector3, w: float, h: float, kind := "squ
 	ink.box(at + Vector3(0, 0, 8), Vector3(2.6, h - (3.0 if kind != "gable" else 6.0), 2), frame.darkened(0.2), frame.darkened(0.2))
 	var cross := h * (0.45 if kind != "gable" else 0.36)
 	ink.box(at + Vector3(0, cross, 8), Vector3(w * (1.0 if kind != "gable" else 0.62), 2.6, 2), frame.darkened(0.2), frame.darkened(0.2))
-	if kind != "gable":
+	if kind != "gable" and kind != "round":
 		ink.box(at + Vector3(0, -9, 8), Vector3(w + 14, 5, 12), frame, frame.darkened(0.2))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 

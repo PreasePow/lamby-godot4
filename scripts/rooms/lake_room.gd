@@ -5,6 +5,7 @@ extends OutdoorRoom
 ## Egy későbbi eszköz kell majd hozzá, amivel Lamby magasabbra ugrik.
 
 const WATER_TOP := preload("res://shaders/water_top.gdshader")
+const WATER_TRACED := preload("res://shaders/water_top_traced.gdshader")
 const WATER_CUT := preload("res://shaders/water_cut.gdshader")
 const LEVEL := 22.0
 const EAST := 6500.0
@@ -22,6 +23,9 @@ const SLOPE: Array[Vector2] = [
 # Kipróbálható helyőrző: ekkora magasságkülönbségekkel jönnek a pici platformok (sima ugrással 96 érhető el).
 const TODO_STEP := 162.0
 const SHAFT := Rect2(2300, 232, 460, 768)
+
+var _surfaces: Array[ShaderMaterial] = []
+
 
 func _build() -> void:
 	exits = {"nyugat": {"side": -1.0, "to": "forest", "door": "kelet"}}
@@ -101,7 +105,7 @@ func _paint(at: Vector3, normal: Vector3) -> Color:
 	else:
 		color = _earth_color(at, normal, spot)
 		if at.z < BACK:
-			color = color.lerp(SAND, smoothstep(30.0, -14.0, at.y) * float(at.x > 1300.0))
+			color = color.lerp(SAND, smoothstep(2.0 + spot * 24.0, -18.0, at.y) * float(at.x > 1300.0))
 	return _grain(color, at)
 
 
@@ -127,17 +131,25 @@ func _rock_color(at: Vector3, normal: Vector3, spot: float) -> Color:
 
 func _terrain(well: int) -> void:
 	var ground_mesh := SolidMesh.new()
+	ground_mesh.stuff = SolidMesh.Stuff.GROUND
 	ground_mesh.smooth = true
 	_land.strip(ground_mesh, 0, well, -330.0)
 	_land.strip(ground_mesh, well, well + 3, -200.0)
 	_land.strip(ground_mesh, well + 3, well + 8, -330.0)
 	put(ground_mesh)
 	var cliff := SolidMesh.new()
+	cliff.stuff = SolidMesh.Stuff.CRAG
 	_land.strip(cliff, well + 8, _land.line.size() - 1, -330.0)
-	_land.front(cliff, 0, _land.line.size() - 1, 1500.0, _bulge)
+	_land.front(cliff, well + 8, _land.line.size() - 1, 1500.0, _bulge)
 	put(cliff)
+	# A part földes metszete.
+	var bank := SolidMesh.new()
+	bank.stuff = SolidMesh.Stuff.GROUND
+	_land.front(bank, 0, well + 8, 1500.0, _bulge)
+	put(bank)
 	# Az akna hátfala, és mögötte a tófenék.
 	var wall := SolidMesh.new()
+	wall.stuff = SolidMesh.Stuff.GROUND
 	var grid: Array[PackedVector3Array] = []
 	for r in 13:
 		var row := PackedVector3Array()
@@ -180,6 +192,7 @@ func _bulge(at: Vector2) -> float:
 # A hegy térben: a járható fal mögött a néző felé forduló, hatalmas sziklaoldal.
 func _mountain() -> void:
 	var ink := SolidMesh.new()
+	ink.stuff = SolidMesh.Stuff.CRAG
 	var spine := PackedVector2Array(SLOPE)
 	spine.append_array([Vector2(5960, TOP - 120), Vector2(6160, TOP - 230), Vector2(6420, TOP - 330), Vector2(6700, TOP - 210), Vector2(7100, TOP - 90), Vector2(8200, TOP - 20)])
 	var points := PackedVector2Array([Vector2(3660, 260)])
@@ -231,13 +244,16 @@ func _ground_height(x: float, z: float) -> float:
 
 func _far_lands() -> void:
 	var near := SolidMesh.new()
+	near.stuff = SolidMesh.Stuff.GROUND
 	near.smooth = true
-	_land.field(near, -3200.0, 6200.0, -320.0, -4600.0, 74, 26, _ground_height)
+	_land.field(near, -3200.0, 6200.0, -320.0, -4600.0, 110, 40, _ground_height)
 	put(near)
 	_peaks(-9000.0, 15000.0)
 
 
 func _forest() -> void:
+	# A túlparti fák jól látszanak, ezért hátrébb is részletesebbek.
+	_middle = -2300.0
 	_woods(620, -2600.0, 5200.0, -3720.0, func(x: float, z: float) -> float:
 		if z > -1500.0:
 			# A közeli erdő a pálya bal szélén áll, a tó felé ritkul.
@@ -260,6 +276,68 @@ func _ledge_flowers() -> void:
 			var z := _rng.randf_range(-56, -46) if i % 3 == 0 else _rng.randf_range(48, 84)
 			places.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * _rng.randf_range(0.7, 1.1)), Vector3(_rng.randf_range(4410, 5110), -HUT, z)))
 		scatter(ink, places, PackedColorArray(), false, false)
+
+
+# A túlpart: sűrű fű egészen a vízig, kövek és nád a víz szélén, tavirózsák.
+func _far_shore() -> void:
+	var own := RandomNumberGenerator.new()
+	own.seed = 91
+	# Hol ér véget a víz: minden x-hez a túlpart mélysége.
+	var edge := func(x: float) -> float:
+		var z := -1240.0
+		while z > -1760.0 and _ground_height(x, z) < -LEVEL + 1.0:
+			z -= 6.0
+		return z
+	var tuft := SolidMesh.new()
+	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), own, 1.5, false)
+	var places: Array[Transform3D] = []
+	var tints := PackedColorArray()
+	var stones := SolidMesh.new()
+	var x := 1420.0
+	while x < 3720.0:
+		var shore: float = edge.call(x)
+		# Kövek félig a vízben, csoportokban.
+		if own.randf() < 0.62:
+			for k in own.randi_range(1, 4):
+				var s := own.randf_range(14, 46)
+				var at := Vector2(x + own.randf_range(-40, 40), shore + own.randf_range(-16, 26))
+				stones.rock(Vector3(at.x, _ground_height(at.x, at.y) - s * 0.28, at.y), Vector3(s * 1.4, s * 0.85, s), ROCK.lerp(SOIL, own.randf_range(0.0, 0.25)).lightened(own.randf_range(-0.04, 0.12)), own, 9, 4)
+		for k in 30:
+			var z := shore - 4.0 - 620.0 * pow(own.randf(), 1.7)
+			var here := x + own.randf_range(-14, 14)
+			var size := own.randf_range(0.9, 1.7) * lerpf(1.0, 1.35, clampf((shore - z) / 500.0, 0.0, 1.0))
+			places.append(Transform3D(Basis(Vector3.UP, own.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * size), Vector3(here, _ground_height(here, z) - 1.5, z)))
+			var t := own.randf_range(0.82, 1.1)
+			tints.append(Color(t * own.randf_range(0.95, 1.08), t, t * 0.94))
+		x += 22.0
+	scatter(tuft, places, tints, false, false)
+	put(stones, true)
+	# Tavirózsák a csendesebb öblökben.
+	var lily := SolidMesh.new()
+	for leaf: Array in [[Vector2(0, 0), 15.0], [Vector2(24, 7), 11.0], [Vector2(-19, 11), 12.0], [Vector2(6, -17), 9.0]]:
+		var middle := Vector3(leaf[0].x, 1.6, leaf[0].y)
+		var cut := own.randf() * TAU
+		for k in 11:
+			var a := cut + 0.35 + (TAU - 0.7) * k / 11.0
+			var b := cut + 0.35 + (TAU - 0.7) * (k + 1) / 11.0
+			var r: float = leaf[1]
+			lily.tri(middle, middle + Vector3(cos(b) * r, 0.5, sin(b) * r), middle + Vector3(cos(a) * r, 0.5, sin(a) * r), Color(0.36, 0.55, 0.34), Color(0.5, 0.68, 0.42), Color(0.5, 0.68, 0.42))
+	for ring: Array in [[7, 9.0, 3.0, Color(0.97, 0.86, 0.9)], [6, 6.0, 6.5, Color(0.99, 0.94, 0.95)]]:
+		for k in int(ring[0]):
+			var a: float = TAU * k / float(ring[0]) + float(ring[2])
+			var out := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-out.z, 0, out.x) * 2.6
+			var root := Vector3(2, 2.4, 1)
+			var tip := root + out * float(ring[1]) + Vector3(0, ring[2], 0)
+			var bend := root.lerp(tip, 0.55) - Vector3(0, 0.8, 0)
+			lily.quad(root, bend + side, tip, bend - side, ring[3], ring[3], (ring[3] as Color).lightened(0.3), ring[3])
+			lily.quad(root, bend - side, tip, bend + side, ring[3], ring[3], (ring[3] as Color).lightened(0.3), ring[3])
+	lily.rock(Vector3(2, 3, 1), Vector3(5, 4, 5), Color(0.97, 0.8, 0.36), own, 7, 3)
+	var pads: Array[Transform3D] = []
+	for group: Vector2 in [Vector2(1840, -330), Vector2(2330, -700), Vector2(3130, -420), Vector2(2760, -980), Vector2(3300, -760)]:
+		for k in own.randi_range(4, 7):
+			pads.append(Transform3D(Basis(Vector3.UP, own.randf() * TAU).scaled(Vector3.ONE * own.randf_range(0.8, 1.35)), Vector3(group.x + own.randfn(0.0, 62.0), -LEVEL + 1.5, group.y + own.randfn(0.0, 42.0))))
+	scatter(lily, pads, PackedColorArray(), false, false)
 
 
 # A part, a meder és az akna pereme: törött sziklaszegély, benne ülő kövekkel.
@@ -298,6 +376,7 @@ func _growth() -> void:
 	_shrubs(-100.0, 1440.0, 60, dry)
 	# A túlparton és a menedékház körül is.
 	_flowers(1500.0, 3600.0, 18, func(x: float, z: float) -> bool: return z < -900.0 and _floor(x, z) > 14.0)
+	_far_shore()
 	_ledge_flowers()
 	var brush := SolidMesh.new()
 	_bushes(brush, [[90, -150, 46], [470, -128, 34], [620, -210, 50], [930, -230, 40], [1210, -150, 36], [1330, -260, 52], [1420, -110, 24]])
@@ -330,6 +409,12 @@ func _growth() -> void:
 		var z := _rng.randf_range(-900, -60)
 		x += _spot.get_noise_2d(z * 0.8, 40.0) * 170.0 * smoothstep(330.0, 700.0, -z) if i % 4 > 0 else 0.0
 		spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.05)), Vector3(x, maxf(-60.0, _land.height_at(clampf(x, 1500, 3560))), z)))
+	for i in 46:
+		var x := 1600.0 + 420.0 * (i % 5) + _rng.randfn(0.0, 46.0)
+		var z := -1240.0
+		while z > -1760.0 and _ground_height(x, z) < -LEVEL - 16.0:
+			z -= 6.0
+		spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.2)), Vector3(x, -LEVEL - 16.0, z + _rng.randf_range(-6, 30))))
 	scatter(reeds, spots, PackedColorArray(), true, true)
 
 	# Hínár a fenéken.
@@ -453,12 +538,20 @@ func _water() -> void:
 	_water_part(cut, WATER_CUT, 2)
 
 
+## Raytracing be- és kikapcsolása: a tó felszíne kap sugárkövetett tükörképet.
+func set_raytracing(on: bool) -> void:
+	for look in _surfaces:
+		look.shader = WATER_TRACED if on else WATER_TOP
+
+
 func _water_part(arrays: Array, shader: Shader, order: int) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var look := ShaderMaterial.new()
 	look.shader = shader
 	look.render_priority = order
+	if shader == WATER_TOP:
+		_surfaces.append(look)
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = look

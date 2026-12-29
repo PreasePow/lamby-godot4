@@ -34,7 +34,7 @@ class Sheet:
         self.pen.line(pts, fill=fill, width=max(1, round(wide * S)))
         self.cut.line(pts, fill=255, width=max(1, round(wide * S)))
 
-    def shoot(self, path, long, light, dense=2.5):
+    def shoot(self, path, long, light, dense=2.1):
         """Egy hajtás a path pontjai mentén: sötét alap, aztán a tűlevelek a tövétől a hegyéig."""
         r = self.rng
         steps = []
@@ -57,12 +57,12 @@ class Sheet:
         for k in range(5):
             needles.append((x, y, a + (k - 2) * 0.24, long * 0.95, 1.0))
         for x, y, a, size, u in needles:
-            self.line((x - math.cos(a), y - math.sin(a)), (x + math.cos(a) * (size + 1.2), y + math.sin(a) * (size + 1.2)), 2.9, 0.17)
+            self.line((x - math.cos(a), y - math.sin(a)), (x + math.cos(a) * (size + 0.9), y + math.sin(a) * (size + 0.9)), 2.2, 0.2)
         for p, q in zip(path, path[1:]):
             self.line(p, q, 1.8, TWIG)
         for x, y, a, size, u in needles:
             tone = light * (0.66 + 0.42 * u) * r.uniform(0.84, 1.14)
-            self.line((x, y), (x + math.cos(a) * size, y + math.sin(a) * size), 1.45, tone)
+            self.line((x, y), (x + math.cos(a) * size, y + math.sin(a) * size), 1.15, tone)
 
     def finish(self):
         color = np.asarray(self.color.resize((W, H), Image.BOX), float)
@@ -99,12 +99,12 @@ def spray(seed):
         return tuple(stem[i][k] + (stem[i + 1][k] - stem[i][k]) * (f - i) for k in (0, 1))
 
     twigs = []
-    count = 13
+    count = 19
     for i in range(count):
         for side in (-1, 1):
             u = 0.05 + 0.87 * (i + (0.5 if side > 0 else 0.0)) / count
             shape = (0.42 + 0.58 * min(1.0, u / 0.34)) * (1.0 - 0.84 * max(0.0, (u - 0.34) / 0.66) ** 1.15)
-            long = 236 * shape * r.uniform(0.84, 1.08)
+            long = 232 * shape * r.uniform(0.66, 1.12)
             x, y = at(u)
             twigs.append((abs(u - 1.0), curve(x, y, side * (1.06 - 0.34 * u), long, -side * 0.3), long, side))
     # A tövénél lévők vannak alul.
@@ -116,9 +116,9 @@ def spray(seed):
             x, y = path[k * 7 // 6]
             a = math.atan2(path[k + 1][1] - y, path[k + 1][0] - x)
             for way in (-1, 1):
-                s.shoot(curve(x, y, a + way * 0.72, long * (0.33 - 0.042 * k) * r.uniform(0.8, 1.15), -way * 0.3, 4), 11, 0.52)
-        s.shoot(path, 13, 0.62)
-    s.shoot([at(0.02 + 0.098 * i) for i in range(11)], 13, 0.64)
+                s.shoot(curve(x, y, a + way * r.uniform(0.55, 0.85), long * (0.33 - 0.042 * k) * r.uniform(0.6, 1.2), -way * 0.3, 4), 7.6, 0.5)
+        s.shoot(path, 8.6, 0.6)
+    s.shoot([at(0.02 + 0.098 * i) for i in range(11)], 9, 0.62)
     return s.finish()
 
 
@@ -126,16 +126,16 @@ def side_view(seed):
     """Ág oldalról: a gerincéből rövid hajtások állnak előre, lefelé és fölfelé."""
     s = Sheet(seed)
     r = s.rng
-    for layer, light, many in ((0, 0.36, 15), (1, 0.52, 14)):
+    for layer, light, many in ((0, 0.34, 26), (1, 0.5, 23)):
         for i in range(many):
             u = (i + r.uniform(0.1, 0.9)) / many
             shape = (0.6 + 0.4 * min(1.0, u / 0.3)) * (1.0 - 0.62 * max(0.0, (u - 0.4) / 0.6))
             x = 8 + u * 470
             # Lefelé hosszabb, fölfelé rövidebb hajtások, mind a hegye felé dől.
-            s.shoot(curve(x, 92, r.uniform(0.5, 0.85), 100 * shape * r.uniform(0.8, 1.15), -0.35, 5), 12, light)
+            s.shoot(curve(x, 92, r.uniform(0.5, 0.85), 112 * shape * r.uniform(0.6, 1.2), -0.35, 5), 8.2, light)
             if layer or i % 2:
-                s.shoot(curve(x, 90, -r.uniform(0.35, 0.65), 66 * shape * r.uniform(0.8, 1.1), -0.1, 4), 11.5, light * 1.06)
-    s.shoot([(4 + i * 49, 91 + math.sin(i * 1.3) * 3 - 0.09 * i * i) for i in range(11)], 13, 0.6)
+                s.shoot(curve(x, 90, -r.uniform(0.35, 0.65), 74 * shape * r.uniform(0.6, 1.15), -0.1, 4), 8, light * 1.06)
+    s.shoot([(4 + i * 49, 91 + math.sin(i * 1.3) * 3 - 0.09 * i * i) for i in range(11)], 9, 0.58)
     return s.finish()
 
 

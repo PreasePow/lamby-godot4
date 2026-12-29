@@ -1,7 +1,7 @@
 // Fenyőlomb: rajzolt ágak lapokon. Ugyanaz a fény és pára, mint a pálya többi részén (land.gdshader),
 // de a lap mindkét oldala egyformán, a fa egészéhez igazodva kap fényt.
 shader_type spatial;
-render_mode specular_disabled, ambient_light_disabled, cull_disabled, alpha_to_coverage;
+render_mode specular_disabled, ambient_light_disabled, cull_disabled;
 #include "land_wind.gdshaderinc"
 #include "land_mist.gdshaderinc"
 
@@ -34,9 +34,9 @@ void fragment() {
 	paint = clamp(tone * ink.rgb * 2.3, 0.0, 1.0);
 	EMISSION = to_screen(mix(paint * shade_tone.rgb, mist_tone.rgb, mist), OUTPUT_IS_SRGB);
 	ALPHA = clamp((cover - 0.45) / max(fwidth(cover), 0.0001) + 0.5, 0.0, 1.0);
+	// Szándékosan nincs alpha_to_coverage: azzal a Vulkan az átlátszó tárgyak közé sorolná a lombot,
+	// és a tó sugárkövetése nem találná el.
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALPHA_ANTIALIASING_EDGE = 0.3;
-	ALPHA_TEXTURE_COORDINATE = texels;
 }
 
 void light() {

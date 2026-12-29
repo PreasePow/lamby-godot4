@@ -53,6 +53,10 @@ sun_tone={
 "value": Vector4(0.46, 0.38, 0.26, 0)
 }
 
+[internationalization]
+
+locale/fallback="hu"
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2

@@ -29,6 +29,8 @@ var _ground_look: ShaderMaterial
 var _trail_tone := PATH
 # Ilyen közel az ösvényhez nem nő fa.
 var _clearing := 88.0
+# Eddig a mélységig közepesen részletesek a fák.
+var _middle := -1500.0
 
 
 func _prepare(line: PackedVector2Array, start_from: int) -> void:
@@ -135,6 +137,7 @@ func _ground_material(from: float, to: float, tone := PATH) -> ShaderMaterial:
 		return _ground_look
 	_ground_look = ShaderMaterial.new()
 	_ground_look.shader = LAND
+	_ground_look.set_shader_parameter("earth", EARTH)
 	if _trails.is_empty():
 		return _ground_look
 	const WIDE := 1024
@@ -181,12 +184,14 @@ func _trail_stones(ink: SolidMesh, every := 150.0) -> void:
 ## A járható talaj, az eleje és a mögötte lévő dombok.
 func _meadow(deep: float, from: float, to: float, columns: int) -> void:
 	var near := SolidMesh.new()
+	near.stuff = SolidMesh.Stuff.GROUND
 	near.smooth = true
 	_land.strip(near, 0, _land.line.size() - 1, BACK)
 	_land.front(near, 0, _land.line.size() - 1, deep, _bulge)
 	var look := _ground_material(from, to, _trail_tone)
 	put(near, false, true, look)
 	var hills := SolidMesh.new()
+	hills.stuff = SolidMesh.Stuff.GROUND
 	hills.smooth = true
 	_land.field(hills, from, to, BACK + 10.0, -4600.0, columns, 26, _ground_height)
 	put(hills, false, true, look)
@@ -244,7 +249,7 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 				_shadows(kinds[i], places)
 				continue
 			# Hátrébb kevesebb ággal.
-			for band: Array in [[-1500.0, -620.0, 1], [-INF, -1500.0, 0]]:
+			for band: Array in [[_middle, -620.0, 1], [-INF, _middle, 0]]:
 				var some: Array[Transform3D] = []
 				var tones := PackedColorArray()
 				for n in places.size():
@@ -402,7 +407,9 @@ func _bushes(ink: SolidMesh, places: Array) -> void:
 	for place: Array in places:
 		if _trail_gap(place[0], place[1]) < float(place[2]):
 			continue
-		ink.bush(Vector3(place[0], _floor(place[0], place[1]) - 5.0, place[1]), place[2], Color(0.29, 0.43, 0.32), Color(0.5, 0.63, 0.4), _rng)
+		ink.place = Transform3D(Basis.IDENTITY, Vector3(place[0], _floor(place[0], place[1]) - 2.0, place[1]))
+		ink.shrub(place[2], Color(0.28, 0.43, 0.3), Color(0.5, 0.63, 0.38), "", _rng)
+	ink.place = Transform3D.IDENTITY
 
 
 func _mushrooms(ink: SolidMesh, from: float, to: float, count: int) -> void:

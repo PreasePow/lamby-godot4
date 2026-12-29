@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.82-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.87-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -14,8 +14,9 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal.
 - **Ellenfelek:** három sínen mozgó próbacélpont a régi próbapályán (`scenes/player_test.tscn`), a világban még nincs egy sem.
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
-- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből.
-- **Beállítások:** hangerő, Full HD vagy 4K, FPS-limit, számítógépen kijelzőmód is. Nyitva a játék megáll.
+- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, tyúkok kotkodácsolása.
+- **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
+- **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:
 - az első boss, a durbincs zenéje és bevezetőjének zenéje ([`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md));
@@ -28,9 +29,9 @@ Elkészült, de még nincs a játékban:
 - **Windowson** az exe még nem futott.
 
 ## Ismert hiányok
-- Lambynak nincs életereje, ezért a HEAL gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
+- Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
-- Egyelőre csak a víznek van hangja, a futás, az ütés és a varázslat még néma.
+- Egyelőre csak a víznek és a tyúkoknak van hangja, a futás, az ütés és a varázslat még néma.
 - A városban még nincsenek lakók, a bolt és a menedékház nem nyitható, küldetések és tárgyak sincsenek.
 - A hegyre még nem lehet feljutni: ahhoz egy később megszerezhető eszköz kell. A tó aknájának az alja zsákutca.
 - A víz alatt nincs levegő-korlát, ez még nincs eldöntve.

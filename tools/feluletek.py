@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""A házak felületeinek rajza: vakolat, faerezet, kő. Futtatás: python3 tools/feluletek.py
+"""A házak és a talaj felületeinek rajza. Futtatás: python3 tools/feluletek.py
 
-Kimenet: assets/world/feluletek.png (512 x 512, minden irányban illeszkedik)
-  piros csatorna = vakolat, zöld = fa (az erezet vízszintes), kék = kő és cserép
+Kimenet (512 x 512, minden irányban illeszkednek):
+  assets/world/feluletek.png  piros = vakolat, zöld = fa (az erezet vízszintes), kék = kő és cserép
+  assets/world/talaj.png      piros = gyep, zöld = kavicsos föld, kék = repedezett szikla
 A 0.5 a változatlan szín, ennél sötétebb sötétít, világosabb világosít.
 """
 from pathlib import Path
@@ -89,11 +90,81 @@ def stone():
     return page + 0.1 * np.clip((0.1 - pits) * 10, 0, 1)
 
 
+def stroke(page, x, y, long, angle, bend, wide, power):
+    """Egy fűszál: a tövétől a hegyéig elvékonyodó, ívelt vonás."""
+    steps = int(long * 1.4)
+    for i in range(steps):
+        u = i / steps
+        a = angle + bend * u
+        x += np.cos(a) * long / steps
+        y -= np.sin(a) * long / steps
+        w = wide * (1 - u) ** 0.7
+        r = int(w) + 1
+        for dx in range(-r, r + 1):
+            cover = np.clip(w - abs(dx) + 0.5, 0, 1)
+            if cover > 0:
+                j, i2 = int(y) % N, int(x + dx) % N
+                page[j, i2] = page[j, i2] * (1 - cover) + (0.5 + power * (0.35 + 0.65 * u)) * cover
+
+
+def turf():
+    page = 0.36 + 0.12 * spread(noise(12, 12) * 0.6 + noise(30, 30) * 0.4)
+    # Csomókban, a sötétebbek alul, a világosabbak fölül.
+    for layer in range(3):
+        for _ in range(330):
+            cx, cy = rng.integers(0, N, 2)
+            tone = [-0.16, 0.03, 0.2][layer] + rng.uniform(-0.05, 0.07)
+            for _ in range(rng.integers(4, 8)):
+                stroke(page, cx + rng.normal(0, 5), cy + rng.normal(0, 3), rng.uniform(13, 27), rng.normal(np.pi / 2, 0.42), rng.normal(0, 0.7), rng.uniform(1.0, 1.9), tone)
+    return page
+
+
+def earth():
+    page = 0.48 + 0.2 * (spread(noise(7, 7) * 0.5 + noise(19, 19) * 0.3 + noise(47, 47) * 0.2) - 0.5) + 0.1 * (noise(140, 140) - 0.5)
+    ys, xs = np.mgrid[-14:15, -14:15].astype(float)
+    for _ in range(420):
+        x, y = rng.integers(0, N, 2)
+        a, long, wide = rng.uniform(0, np.pi), rng.uniform(1.6, 7.5) ** 1.1, rng.uniform(0.6, 0.9)
+        u = (xs * np.cos(a) + ys * np.sin(a)) / long
+        v = (-xs * np.sin(a) + ys * np.cos(a)) / (long * wide)
+        d = np.sqrt(u * u + v * v)
+        inside = np.clip((1.05 - d) * long * 0.8, 0, 1)
+        # Fölülről kap fényt, alul árnyékos.
+        light = 0.5 + rng.uniform(-0.1, 0.13) + 0.17 * np.clip(-ys / long, -1, 1)
+        j, i = (ys.astype(int) + y) % N, (xs.astype(int) + x) % N
+        shade = np.clip((1.45 - np.sqrt(u * u + (v - 0.2) ** 2)) * 1.6, 0, 1) * 0.16
+        page[j, i] = (page[j, i] - shade * (1 - inside)) * (1 - inside) + light * inside
+    return page
+
+
+def crag():
+    """Hegyi szikla: ferde kőrétegek, szabálytalan törések, helyenként hasadékok."""
+    ys, xs = np.mgrid[0:N, 0:N].astype(float)
+    bend = 46 * (noise(4, 4) - 0.5) + 16 * (noise(13, 13) - 0.5)
+    at = ((ys + bend) % N).astype(int)
+    col = xs.astype(int)
+    layers = noise(3, 21) * 0.55 + noise(5, 52) * 0.3 + noise(9, 110) * 0.15
+    bands = spread(layers[at, col])
+    # Lépcsős rétegek: lapos sávok, köztük éles perem.
+    steps = np.floor(bands * 6) / 6
+    edge = bands * 6 - np.floor(bands * 6)
+    page = 0.42 + 0.17 * steps + 0.05 * edge
+    page -= 0.16 * np.clip(1 - edge * 7, 0, 1) * (0.35 + 0.65 * noise(11, 11))
+    page += 0.1 * (spread(noise(24, 24) * 0.6 + noise(61, 61) * 0.4) - 0.5) + 0.08 * (noise(160, 160) - 0.5)
+    for _ in range(26):
+        x, y = rng.integers(0, N, 2)
+        way = rng.choice([-1, 1]) * rng.uniform(0.9, 1.5)
+        crack(page, x, y, way, int(rng.uniform(25, 80)), rng.uniform(0.14, 0.26))
+    return page
+
+
 def main():
     page = np.dstack([plaster(), wood(), stone()])
-    path = Path(__file__).resolve().parent.parent / "assets/world/feluletek.png"
-    Image.fromarray((np.clip(page, 0, 1) * 255).astype("uint8")).save(path)
-    print(path, path.stat().st_size // 1024, "kB")
+    ground = np.dstack([turf(), earth(), crag()])
+    for name, picture in (("feluletek", page), ("talaj", ground)):
+        path = Path(__file__).resolve().parent.parent / f"assets/world/{name}.png"
+        Image.fromarray((np.clip(picture, 0, 1) * 255).astype("uint8")).save(path)
+        print(path, path.stat().st_size // 1024, "kB")
 
 
 if __name__ == "__main__":

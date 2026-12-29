@@ -30,6 +30,12 @@ var _side := 1.0
 var _turn_from := 0.0
 var _ground := 0.0
 var _vel := Vector2.ZERO
+# Ráközelítés egy táblára: hová, mekkora nagyítással, és épp mennyire (0..1).
+var _focus := Vector2.ZERO
+var _close := 1.0
+var _reading := false
+var _near := 0.0
+var _here := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -48,8 +54,28 @@ func snap(side := 0.0) -> void:
 	_vel = Vector2.ZERO
 	_turn_from = target.global_position.x
 	_ground = target.global_position.y
-	global_position = _inside(_goal())
+	_here = _inside(_goal())
+	_near = 0.0
+	_reading = false
+	zoom = Vector2.ONE
+	global_position = _here
 	reset_physics_interpolation()
+
+
+## Ráközelít egy pontra; a let_go() után visszatér a játékoshoz.
+func look_at_point(at: Vector2, close: float) -> void:
+	_focus = at
+	_close = close
+	_reading = true
+
+
+func let_go() -> void:
+	_reading = false
+
+
+## 0 = a játékost követi, 1 = teljesen ráközelített.
+func closeness() -> float:
+	return smoothstep(0.0, 1.0, _near)
 
 
 func _physics_process(delta: float) -> void:
@@ -69,14 +95,20 @@ func _physics_process(delta: float) -> void:
 		_ground = minf(_ground, here + jump_room)
 	var goal := _inside(_goal())
 	var fast := falling and target.velocity.y > 400.0
-	var x := _damp(global_position.x, goal.x, _vel.x, side_time, delta)
-	var y := _damp(global_position.y, goal.y, _vel.y, fall_time if fast else height_time, delta)
+	var x := _damp(_here.x, goal.x, _vel.x, side_time, delta)
+	var y := _damp(_here.y, goal.y, _vel.y, fall_time if fast else height_time, delta)
 	_vel = Vector2(x.y, y.y)
-	global_position = Vector2(x.x, y.x)
+	_here = Vector2(x.x, y.x)
+	_near = move_toward(_near, 1.0 if _reading else 0.0, delta / 0.75)
+	var close := closeness()
+	zoom = Vector2.ONE * pow(_close, close)
+	# Nagyítás közben úgy mozdul, hogy a kép egyenletesen siklik a táblára.
+	var slide := (1.0 - 1.0 / zoom.x) / (1.0 - 1.0 / _close) if _close > 1.001 else close
+	global_position = _here.lerp(_focus, slide if _near > 0.0 else 0.0)
 
 
 func _goal() -> Vector2:
-	var view := get_viewport_rect().size / zoom
+	var view := get_viewport_rect().size
 	var down := fall_look * smoothstep(400.0, 1000.0, target.velocity.y)
 	return Vector2(target.global_position.x + _lead, _ground + view.y * (0.5 - ground_line) + down)
 
@@ -93,7 +125,7 @@ func _turn(x: float) -> void:
 func _inside(at: Vector2) -> Vector2:
 	if not bounds.has_area():
 		return at
-	var half := get_viewport_rect().size / zoom * 0.5
+	var half := get_viewport_rect().size * 0.5
 	for axis in 2:
 		var low := bounds.position[axis] + half[axis]
 		var high := bounds.end[axis] - half[axis]
