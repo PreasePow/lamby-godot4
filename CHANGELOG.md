@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.61 – Mozgás varázslás közben
+- Töltés közben futhat, ugorhat, guggolhat és Dashelhet is.
+- Célzás nélkül arra lő, amerre megy. Célozva a célja felé néz, és ha ellenkező irányba megy, hátrálva fut.
+- [Kép](docs/media/v0.61_varazslas.png), [videó](docs/media/v0.61_varazslas.mp4).
+
 ## 0.60 – Könnyebb modell
 - Lamby 87 ezer helyett 28 ezer háromszögből áll, a kinézete nem változott. A sima részek ritkultak, a tincsek és az élek maradtak.
 - A `tools/bake_lamby.gd` elején részenként állítható, mennyi legyen.

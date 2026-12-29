@@ -29,8 +29,6 @@ var _left := false
 var _right := false
 var _down := false
 var _crouching := false
-# Varázslás közben egy helyben áll: nem fut, nem ugrik, nem Dashel.
-var _rooted := false
 # Melyik oldalon ért falhoz: -1 = balra, 1 = jobbra, 0 = nincs fal.
 var _wall := 0.0
 var _push_left := 0.0
@@ -73,10 +71,6 @@ func set_move_right(pressed: bool) -> void:
 # Lehúzva a földön guggol, átjárható platformról pedig leugrik. Oldalra is húzva guggolva megy.
 func set_move_down(pressed: bool) -> void:
 	_down = pressed
-
-
-func set_rooted(rooted: bool) -> void:
-	_rooted = rooted
 
 
 func request_jump() -> void:
@@ -175,9 +169,6 @@ func _register_tap(direction: float) -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	_finish_drop()
-	if _rooted:
-		_buffer_left = 0.0
-		_dash_buffer_left = 0.0
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	# A cooldown vége előtt kért Dash rövid ideig megmarad a pufferben.
 	if _dash_buffer_left > 0.0 and _cooldown_left <= 0.0:
@@ -197,8 +188,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _dash_direction * TODO_run_speed
 		return
 
-	var direction := 0.0 if _rooted else float(_right) - float(_left)
-	if _down and direction == 0.0 and not _rooted and is_on_floor() and _dropping == null:
+	var direction := float(_right) - float(_left)
+	if _down and direction == 0.0 and is_on_floor() and _dropping == null:
 		var platform := _platform_below()
 		if platform != null:
 			_drop_through(platform)

@@ -15,7 +15,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | Falnak futva, majd elfordulva | ráteszi a kezét, aztán ellöki magát |
 | JUMP | ugrás (coyote time és pufferelés) |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
-| ATTACK stick nyomva tartva (mágia) | egy helyben tölt, közben célozható, elengedéskor lő |
+| ATTACK stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
 | HEAL | a próbapályán még nem csinál semmit |
 | BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit (30–144 vagy nincs); nyitva a játék megáll |

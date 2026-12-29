@@ -22,8 +22,6 @@ const SLASH_FADE := 0.8
 # A penge hossza és görbülete a modellben.
 const BLADE_LENGTH := 44.0
 const BLADE_CURVE := 10.0
-# Ennél rövidebb nyomás még koppintásnak számít, attól nem áll meg.
-const HOLD_TIME := 0.15
 # Ennyi ideig tart előhúzni vagy eltenni a szablyát. Csak látvány: ütni közben is azonnal lehet.
 const DRAW_TIME := 0.5
 # Ennyit tud a tok irányában kihúzni belőle a karjával.
@@ -128,7 +126,8 @@ var _action := -1
 var _action_t := 0.0
 # A nyomva tartott támadás gomb, és az éppen töltődő varázslat.
 var _holding := false
-var _hold_t := 0.0
+# Célzás nélkül varázsol: arra lő, amerre éppen megy.
+var _free_aim := true
 var _spell: MagicBurst
 var _sabre := Node3D.new()
 var _sabre_angle := -25.0
@@ -279,7 +278,6 @@ func preview_aim(direction: Vector2) -> void:
 # Nyomva tartva a varázslat tölteni kezd, és elengedésig várakozik. A szablyát nem érinti.
 func hold_attack(pressed: bool) -> void:
 	_holding = pressed
-	_hold_t = 0.0
 	if not pressed and _charging():
 		# Lövés nélkül engedték el (szünet, háttérbe kerülés): a varázslat elmarad.
 		_spell.queue_free()
@@ -291,19 +289,21 @@ func _charging() -> bool:
 	return is_instance_valid(_spell) and _spell.held
 
 
-# Töltés közben követi a célzást, és egy helyben tartja a játékost.
-func _hold_spell(delta: float) -> void:
-	if _holding:
-		_hold_t += delta
-		if _slot == MAGIC and _action == -1:
-			attack(_aim_preview)
-			_spell.held = true
+# Töltés közben követi a célzást. Közben futhat és ugorhat is: célzás nélkül arra néz és lő,
+# amerre megy, célozva pedig a célja felé néz, és ha kell, hátrálva fut.
+func _hold_spell() -> void:
+	if _holding and _slot == MAGIC and _action == -1:
+		attack(_aim_preview)
+		_spell.held = true
+	if _action != MAGIC:
+		return
 	if _charging():
-		_aim_at(_aim_preview)
+		_free_aim = _aim_preview == Vector2.ZERO
+	if _free_aim and absf(_body.velocity.x) > 5.0:
+		_facing = signf(_body.velocity.x)
+	if is_instance_valid(_spell) and _action_t < MagicBurst.CHARGE_TIME and (_charging() or _free_aim):
+		_aim_at(_aim_preview if _charging() else Vector2.ZERO)
 		_spell.aim = _aim
-	var player := _body as PlayerController
-	if player != null:
-		player.set_rooted(_charging() and _hold_t > HOLD_TIME)
 
 
 func _aim_at(direction: Vector2) -> void:
@@ -316,12 +316,14 @@ func _aim_at(direction: Vector2) -> void:
 func attack(direction := Vector2.ZERO) -> void:
 	if _charging():
 		# Elengedték: feltöltve azonnal lő, különben a töltés végén.
+		_free_aim = direction == Vector2.ZERO
 		_aim_at(direction)
 		_spell.aim = _aim
 		_spell.held = false
 		return
 	if _action != -1:
 		return
+	_free_aim = direction == Vector2.ZERO
 	_aim_at(direction)
 	_action = _slot
 	_action_t = 0.0
@@ -395,7 +397,7 @@ func _physics_process(delta: float) -> void:
 	_space.sense(_body, gravity, _duck, delta)
 	_animate_dash(delta)
 	_time += delta
-	_hold_spell(delta)
+	_hold_spell()
 	_advance_action(delta)
 	_carry_sabre(delta)
 	var velocity := _body.velocity
@@ -406,7 +408,8 @@ func _physics_process(delta: float) -> void:
 		_facing = signf(velocity.x)
 	# A lépés hossza a megtett úthoz igazodik, ezért a pata nem csúszkál a talajon.
 	if on_floor:
-		_phase = fmod(_phase + absf(velocity.x) * delta * lerpf(0.052, TAU / CREEP_LENGTH, minf(1.0, _crouch)), TAU)
+		# Hátrálva visszafelé lép.
+		_phase = fposmod(_phase + velocity.x * _facing * delta * lerpf(0.052, TAU / CREEP_LENGTH, minf(1.0, _crouch)), TAU)
 
 	if on_floor and not _was_on_floor:
 		_squash_vel += squash_amount * 14.0 * clampf(_prev_velocity.y / 520.0, 0.3, 1.0)
@@ -455,7 +458,10 @@ func _physics_process(delta: float) -> void:
 	# Falnál a vállával is arra fordul, hogy mindkét keze elérje.
 	twist += 0.62 * _wall_side * _wall_hold
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
-	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0) + 0.016 * _duck + _fidgets.bow(), 1.0 - exp(-10.0 * delta))
+	# Előre futva előredől, hátrálva kicsit hátra.
+	var backwards := velocity.x * _facing < -5.0
+	var lean := lean_angle * run * (-0.35 if backwards else 1.0)
+	_torso.rotation.x = lerpf(_torso.rotation.x, (lean if backwards else maxf(lean, 0.14 if _combat > 0.0 else 0.0)) + 0.016 * _duck + _fidgets.bow(), 1.0 - exp(-10.0 * delta))
 	# A falnak nekidől, elrugaszkodáskor pedig hátrahajol tőle.
 	var push := sin(PI * clampf(_push_t / 0.24, 0.0, 1.0))
 	_torso.rotation.x += (0.03 * _wall_hold * (1.0 - push) - 0.075 * push)
@@ -463,7 +469,7 @@ func _physics_process(delta: float) -> void:
 	var swing := _slash_weight()
 	if _action == SABRE:
 		_torso.rotation.y = twist + swing * _facing * (0.5 if swing < 0.0 else 0.38)
-		_torso.rotation.x = lean_angle * run + swing * (0.14 if swing < 0.0 else 0.26)
+		_torso.rotation.x = lean + swing * (0.14 if swing < 0.0 else 0.26)
 		_torso.position.y -= 2.5 * maxf(0.0, swing) * (1.0 - _crouch)
 	# Guggolva görnyedt a háta. Lopakodva érkezéskor süllyed, átlépéskor kicsit emelkedik.
 	_torso.rotation.x = lerpf(_torso.rotation.x, 0.5 + 0.25 * minf(0.0, swing), minf(1.0, _crouch))
@@ -1330,8 +1336,8 @@ func _pose() -> void:
 			_bones[key] = PackedVector3Array([shoulder, elbow, target])
 			end.transform = Transform3D(_limb_basis(up), target)
 
-	# Töltés közben a figura megemelkedik a földről.
-	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME
+	# Állva töltés közben a figura megemelkedik a földről.
+	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME and _body.is_on_floor() and absf(_body.velocity.x) < 20.0
 	_model.position.y = move_toward(_model.position.y, 7.0 if lifting else 0.0, 0.6)
 
 	_pose_scarf()

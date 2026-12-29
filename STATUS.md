@@ -18,6 +18,7 @@ platformhoz simuló haj, ellökés a faltól, és a háta mögül előhúzott sz
 Lambyn, a falnál két kézzel támaszkodik, és 60 fps fölött is sima a mozgás.
 A 0.54–0.56 óta vágás után nem remeg a keze, és futás közben nem csúszik a testébe a lába.
 A 0.57-tel elkészült az első windowsos exe, billentyűzettel és egérrel.
+A 0.59–0.61 óta tableten is a helyén van a füle, a modellje 28 ezer háromszög, és varázslás közben is mozoghat.
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.

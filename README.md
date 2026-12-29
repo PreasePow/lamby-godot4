@@ -10,7 +10,7 @@ Próbapálya, irányítás és fájlok: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTAC
 Változások és videók: [`CHANGELOG.md`](CHANGELOG.md).
 Az első HUD- és játékrendszer-vázak a `scripts/` és `ui/` könyvtárban találhatók.
 
-**Letöltés Windowsra:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip) (0.58, 40 MB). Csomagold ki, és indítsd el a `Lamby.exe` fájlt.
+**Letöltés Windowsra:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip) (0.61, 40 MB). Csomagold ki, és indítsd el a `Lamby.exe` fájlt.
 
 > A projekt kezdeti váz: a játékmeneti egyensúlyhoz szükséges értékek TODO/helyőrzők.
 
