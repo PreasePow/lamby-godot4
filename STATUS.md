@@ -1,11 +1,12 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.79-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.82-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
 A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Pályák:** a város, a fenyves és a tó a hatalmas heggyel, 3D-s tájjal, oldalnézetből. Átjárókkal kapcsolódnak.
+- **Napszakok:** múlik az idő, este kigyulladnak az ablakok és a lámpák, a bolt 21 óráig világít.
 - **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
 - **Mozgás:** futás, ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.

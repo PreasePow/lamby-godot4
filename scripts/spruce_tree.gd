@@ -1,7 +1,7 @@
 class_name SpruceTree
 extends RefCounted
-## Lucfenyő, az igazi fa felépítését követve: örvökben álló, közel vízszintes ágak felkunkorodó véggel,
-## róluk függönyként lógnak a hajtások; a felső ágak a csúcs felé törnek, köztük hosszú, lelógó tobozok.
+## Lucfenyő, az igazi fa felépítését követve: örvökben álló, közel vízszintes ágak felkunkorodó véggel
+## és rövid, előreálló hajtásokkal, az örvök között kisebb ágak; a felső ágak a csúcs felé törnek.
 ## A lomb rajzolt ágakból áll (assets/world/fenyo_ag.png), a törzs valódi forma pikkelyes kéreggel.
 
 const NEEDLES := preload("res://shaders/needles.gdshader")
@@ -120,20 +120,24 @@ static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: 
 		line.append(Vector3(0, height * lerpf(bare, 0.97, step.x), 0))
 		radii.append(height * wide * step.y)
 	ink.tube(line, radii, dark.darkened(0.45), dark.darkened(0.3), 7 if fine == 2 else 5)
-	var tiers := int(height / [36.0, 30.0, 31.0][fine])
+	var tiers := int(height / [44.0, 34.0, 27.0][fine])
 	var spin := rng.randf() * TAU
 	for i in tiers:
 		var t := float(i) / (tiers - 1)
 		var y := height * lerpf(bare, 0.955, pow(t, 0.86))
-		var reach := height * (wide * pow(1.0 - t, 0.82) * 1.12 + 0.024)
-		var many := roundi(lerpf([5.0, 6.0, 7.0][fine], [3.0, 4.0, 4.0][fine], t))
+		var reach := height * (wide * pow(1.0 - t, 0.82) * 1.12 + 0.026)
+		var many := roundi(lerpf([5.0, 7.0, 9.0][fine], [3.0, 4.0, 5.0][fine], t))
 		spin += 1.1
-		_inner(ink, y, reach, minf(height * 0.13, height * (1.0 - bare) / tiers * 2.1), dark, t, spin, fine)
 		for k in many:
 			var long := reach * rng.randf_range(0.84, 1.14)
 			var turn := spin + TAU * (k + rng.randf_range(-0.22, 0.22)) / many
 			var tone := dark.lerp(light, clampf(0.72 + 0.3 * t + rng.randf_range(-0.12, 0.12), 0.0, 1.1))
-			_branch(ink, Vector3(0, y + rng.randf_range(-6, 6), 0), turn, long, t, tone, dark, fine, rng)
+			_branch(ink, Vector3(0, y + rng.randf_range(-6, 6), 0), turn, long, t, tone, dark, fine, true, rng)
+		# Az örvök közötti kisebb, árnyékosabb ágak.
+		if i < tiers - 1:
+			var few := maxi(4, many - 2)
+			for k in few:
+				_branch(ink, Vector3(0, y + height * 0.4 / tiers, 0), spin + 0.6 + TAU * k / few, reach * rng.randf_range(0.56, 0.72), t, dark.lerp(light, 0.3), dark.darkened(0.12), mini(fine, 1), false, rng)
 	# A csúcs hajtása.
 	ink.cell(PLAIN)
 	var top := Vector3(0, height * 0.95, 0)
@@ -144,71 +148,48 @@ static func grow(ink: SolidMesh, height: float, dark: Color, light: Color, rng: 
 	ink.cell(Vector2.ZERO)
 
 
-# Az ágak töve közötti sűrű, sötét hajtások: ezek takarják a törzset.
-static func _inner(ink: SolidMesh, y: float, reach: float, tall: float, dark: Color, t: float, spin: float, fine: int) -> void:
-	var sides := 6 if fine == 2 else 4
-	var near := reach * lerpf(0.42, 0.34, t)
-	var tone := dark.darkened(0.12)
-	for k in sides:
-		var a := spin + TAU * k / sides
-		var b := spin + TAU * (k + 1) / sides
-		var from := Vector3(cos(b) * near * 0.7, y + tall * 0.24, sin(b) * near * 0.7)
-		var to := Vector3(cos(a) * near * 0.7, y + tall * 0.24, sin(a) * near * 0.7)
-		var u := 0.5 * (k % 2) + 0.13
-		ink.card(from, to, Vector3(cos(a) * near * 1.25, y - tall * 0.76, sin(a) * near * 1.25), Vector3(cos(b) * near * 1.25, y - tall * 0.76, sin(b) * near * 1.25), tone, tone, Vector2(u, 0.424), Vector2(u + 0.25, 0.74), 0.8)
-
-
-# Egy ág: fölül a lapja, alatta kétoldalt a lelógó hajtások.
-static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: float, tone: Color, dark: Color, fine: int, rng: RandomNumberGenerator) -> void:
-	var out := Vector3(cos(turn), 0, sin(turn))
-	var side := Vector3(-out.z, 0, out.x)
-	# Alul vízszintes, kissé megereszkedő ágak; fölfelé egyre meredekebbek.
-	var rise := lerpf(-0.12, 0.75, smoothstep(0.25, 1.0, t))
+# Egy ág: ívelt főág, és kétoldalt előreálló oldalágak, hogy szemből nézve is teljes legyen.
+static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: float, tone: Color, dark: Color, fine: int, outer: bool, rng: RandomNumberGenerator) -> void:
+	# Alul közel vízszintes ágak, a végük felfelé hajlik; fölfelé egyre meredekebbek.
+	var rise := lerpf(-0.05, 0.75, smoothstep(0.25, 1.0, t))
 	var sag := lerpf(0.42, 0.1, t)
-	var parts := 3 if fine == 2 else 2
-	var half := long * lerpf(0.4, 0.34, t)
-	var roof := lerpf(0.5, 0.3, t)
+	var lift := lerpf(0.34, 0.2, t)
+	var spine := _spray(ink, root, turn, long, Vector3(rise, sag, lift), 3 if fine == 2 else 2, lerpf(0.42, 0.34, t), lerpf(0.42, 0.28, t), dark, dark, tone, rng)
+	if t < 0.86 and outer:
+		for way: float in [-1.0, 1.0]:
+			var u := rng.randf_range(0.26, 0.42)
+			var from := root + Vector3(cos(turn), 0, sin(turn)) * long * u + Vector3(0, long * (rise * u - sag * u * u + lift * u * u * u), 0)
+			_spray(ink, from, turn + way * rng.randf_range(0.6, 0.85), long * rng.randf_range(0.5, 0.62), Vector3(rise - 0.16, sag * 0.4, lift * 0.6), 2 if fine == 2 and outer else 1, 0.4, 0.4, dark, dark.lerp(tone, 0.4), tone, rng)
+	# Tobozok a felső ágak végén.
+	if outer and fine == 2 and t > 0.42 and t < 0.86 and rng.randf() < 0.16:
+		ink.cell(PLAIN)
+		var tip := spine[2] - Vector3(0, long * 0.08, 0)
+		ink.tube(PackedVector3Array([tip, tip - Vector3(0, 4, 0), tip - Vector3(0, 14, 0), tip - Vector3(0, 19, 0)]), PackedFloat32Array([1.0, 3.1, 2.7, 0.8]), CONE.lightened(0.1), CONE.darkened(0.12), 6)
+
+
+# Egy ágdarab két rajzolt nézetből: fölülről lapos háztetőként, oldalról a gerincén álló lapként.
+# A bend: emelkedés, megereszkedés, a végének a felhajlása.
+static func _spray(ink: SolidMesh, root: Vector3, turn: float, long: float, bend: Vector3, parts: int, wide: float, roof: float, dark: Color, near: Color, tone: Color, rng: RandomNumberGenerator) -> PackedVector3Array:
+	var out := Vector3(cos(turn), 0, sin(turn))
+	var half := long * wide
+	var side := Vector3(-out.z, 0, out.x) * half
 	var pick := 0.5 * (rng.randi() % 2)
+	var row := 0.4063 if rng.randf() < 0.5 else 0.6406
+	var up := Vector3(0, long * 0.178, 0)
+	var down := Vector3(0, long * 0.26, 0)
 	var spine := PackedVector3Array()
 	for s in parts + 1:
 		var u := float(s) / parts
-		spine.append(root + out * long * u + Vector3(0, long * (rise * u - sag * u * u + 0.3 * u * u * u), 0))
+		spine.append(root + out * long * u + Vector3(0, long * (bend.x * u - bend.y * u * u + bend.z * u * u * u), 0))
 	for s in parts:
 		var u0 := float(s) / parts
 		var u1 := float(s + 1) / parts
-		var a := spine[s]
-		var b := spine[s + 1]
-		var ca := dark.lerp(tone, 0.35 + 0.65 * u0)
-		var cb := dark.lerp(tone, 0.35 + 0.65 * u1)
-		ink.flutter(u0 * 1.4, u1 * 1.4)
+		var ca := near.lerp(tone, 0.3 + 0.7 * u0)
+		var cb := near.lerp(tone, 0.3 + 0.7 * u1)
+		ink.flutter(u0 * 1.2, u1 * 1.2)
 		for way: float in [-1.0, 1.0]:
-			var low := side * half * way - Vector3(0, half * roof, 0)
-			ink.card(a, b, b + low, a + low, ca, cb, Vector2(pick + u0 * 0.5, 0.1953), Vector2(pick + u1 * 0.5, 0.1953 + way * 0.1953))
+			var low := side * way - Vector3(0, half * roof, 0)
+			ink.card(spine[s], spine[s + 1], spine[s + 1] + low, spine[s] + low, ca, cb, Vector2(pick + u0 * 0.5, 0.1953), Vector2(pick + u1 * 0.5, 0.1953 + way * 0.1953))
+		ink.card(spine[s] + up, spine[s + 1] + up, spine[s + 1] - down, spine[s] - down, dark.lerp(ca, 0.75), dark.lerp(cb, 0.85), Vector2(pick + u0 * 0.5, row), Vector2(pick + u1 * 0.5, row + 0.2187), 0.8)
 	ink.flutter(0.0, 0.0)
-	# A lelógó hajtások függönye; a csúcs felé eltűnik.
-	var hang := long * lerpf(0.4, 0.3, t)
-	if t > 0.9:
-		return
-	var other := 0.5 - pick
-	var shade := dark.lerp(tone, 0.6)
-	for way: float in ([-1.0, 1.0] if fine == 2 and t < 0.5 else [0.0]):
-		var shift := side * way * half * 0.34 - Vector3(0, half * roof * 0.3 * absf(way), 0)
-		var lean := side * way * hang * 0.22
-		for s in parts:
-			var u0 := float(s) / parts
-			var u1 := float(s + 1) / parts
-			ink.card(spine[s] + shift, spine[s + 1] + shift, spine[s + 1] + shift + lean - Vector3(0, hang, 0), spine[s] + shift + lean - Vector3(0, hang, 0), shade, shade, Vector2(other + u0 * 0.5, 0.424), Vector2(other + u1 * 0.5, 0.8), 0.62)
-	if fine < 2:
-		return
-	# Keresztben is, hogy a néző felé álló ágról is lógjanak hajtások.
-	for u: float in ([0.55, 0.9] if t < 0.45 else [0.72]):
-		var at := root + out * long * u + Vector3(0, long * (rise * u - sag * u * u + 0.3 * u * u * u), 0)
-		var broad := side * half * (0.9 if u < 0.8 else 0.55)
-		var from := rng.randf_range(0.0, 0.12)
-		var drop := hang * (0.7 if u < 0.8 else 0.42)
-		ink.card(at - broad, at + broad, at + broad * 1.1 - Vector3(0, half * roof + drop, 0), at - broad * 1.1 - Vector3(0, half * roof + drop, 0), shade, shade, Vector2(other + from, 0.43), Vector2(other + from + 0.3, 0.8), 0.62)
-	# Lelógó, hosszúkás tobozok a felső ágak végén.
-	if t > 0.42 and t < 0.86 and rng.randf() < 0.24:
-		ink.cell(PLAIN)
-		var tip := spine[2] - Vector3(0, half * 0.2, 0)
-		ink.tube(PackedVector3Array([tip, tip - Vector3(0, 4, 0), tip - Vector3(0, 14, 0), tip - Vector3(0, 19, 0)]), PackedFloat32Array([1.0, 3.1, 2.7, 0.8]), CONE.lightened(0.1), CONE.darkened(0.12), 6)
+	return spine

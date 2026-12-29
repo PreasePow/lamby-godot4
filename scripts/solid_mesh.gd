@@ -19,6 +19,18 @@ var _outs := PackedVector3Array()
 var _cells := PackedVector2Array()
 var _cell := Vector2.ZERO
 var _flutter := Vector2.ZERO
+
+# A következő formák felülete; a rajzát a land.gdshader teszi rá (assets/world/feluletek.png).
+enum Stuff { SMOOTH, PLASTER, WOOD, STONE }
+var stuff := Stuff.SMOOTH
+# Merre fut a fa erezete.
+var _grain := Vector3.UP
+
+# Az ablakok üvege és a fényudvarok külön hálóba kerülnek, mert más anyaguk van; put() teszi ki őket.
+var glass: SolidMesh
+var halo: SolidMesh
+# A következő ablakok mikor gyulladnak ki és alszanak el (óra, déltől számolva: 12..36).
+var lights := Vector2(18.8, 23.0)
 var _part := 0
 var _sway_base := 0.0
 var _sway_height := 0.0
@@ -45,8 +57,21 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		_normals.append(normal)
 		_outs.append(normal)
 		var up := clampf((at.y - _sway_base) / _sway_height, 0.0, 1.2) if _sway_height > 0.0 else 0.0
-		_uvs.append(Vector2(up * up * _sway, 0))
-		_cells.append(_cell)
+		_uvs.append(Vector2(up * up * _sway, stuff))
+		_cells.append(_cell if stuff == Stuff.SMOOTH else _on_surface(at, normal))
+
+
+# Hol van a pont a felület rajzán, képpontban: fánál az erezet mentén, egyébként a lap síkjában.
+func _on_surface(at: Vector3, normal: Vector3) -> Vector2:
+	if stuff == Stuff.WOOD:
+		var along := _grain
+		if absf(normal.dot(along)) > 0.9:
+			# Bütü: a végén nincs hosszanti erezet.
+			along = normal.cross(Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT).normalized()
+		return Vector2(at.dot(along), at.dot(along.cross(normal).normalized()))
+	if absf(normal.x) > absf(normal.z) and absf(normal.x) > absf(normal.y):
+		return Vector2(at.z, at.y)
+	return Vector2(at.x, at.y) if absf(normal.z) >= absf(normal.y) else Vector2(at.x, at.z)
 
 
 ## A következő formák a rajzlap at pontjának a színét kapják.
@@ -100,6 +125,7 @@ func done() -> void:
 ## Doboz: az at az alja közepe, a size (szélesség, magasság, mélység). A top és a bottom a felső és alsó színe.
 func box(at: Vector3, size: Vector3, top: Color, bottom: Color, turn := Basis.IDENTITY) -> void:
 	var p: Array[Vector3] = []
+	_grain = (turn.x if size.x >= maxf(size.y, size.z) else (turn.y if size.y >= size.z else turn.z)).normalized()
 	for y: float in [0.0, size.y]:
 		for corner: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			p.append(at + turn * Vector3(corner.x * size.x * 0.5, y, corner.y * size.z * 0.5))
@@ -114,6 +140,7 @@ func box(at: Vector3, size: Vector3, top: Color, bottom: Color, turn := Basis.ID
 ## Szembenéző sokszög, hátrafelé kihúzva (például egy oromfal). A pontok az óramutatóval ellentétesen jönnek.
 func prism(face: PackedVector2Array, front: float, back: float, color: Color, side: Color) -> void:
 	var order := Geometry2D.triangulate_polygon(face)
+	_grain = Vector3.UP
 	for i in range(0, order.size(), 3):
 		var a := face[order[i]]
 		var b := face[order[i + 1]]
@@ -145,6 +172,7 @@ func tube(line: PackedVector3Array, radii: PackedFloat32Array, from: Color, to: 
 			ring.append(line[i] + (side * cos(a) + up * sin(a)) * radii[i])
 		rings.append(ring)
 	var last := line.size() - 1
+	_grain = (line[last] - line[0]).normalized()
 	for i in last:
 		var ca := from.lerp(to, float(i) / last)
 		var cb := from.lerp(to, float(i + 1) / last)
@@ -226,6 +254,67 @@ func bush(at: Vector3, size: float, dark: Color, light: Color, rng: RandomNumber
 		var away := Vector3(rng.randf_range(-0.55, 0.55), rng.randf_range(0.0, 0.3), rng.randf_range(-0.4, 0.4)) * size
 		var r := size * rng.randf_range(0.34, 0.52)
 		rock(at + away, Vector3(r * 2.0, r * 1.7, r * 2.0), dark.lerp(light, rng.randf_range(0.3, 0.9)), rng, 9, 4)
+
+
+## Leveles bokor a (0, 0, 0) pontból. A bears: "" = csak zöld, "flower" = néhány virág, "berry" = pár apró bogyócsomó.
+func shrub(size: float, dark: Color, light: Color, bears: String, rng: RandomNumberGenerator) -> void:
+	sway(0.0, size * 1.6, 1.0)
+	var lumps: Array = []
+	for i in 6:
+		var a := TAU * i / 6.0 + rng.randf_range(-0.3, 0.3)
+		var away := Vector3(cos(a) * 0.52, rng.randf_range(0.16, 0.4), sin(a) * 0.4) if i > 0 else Vector3(0, 0.55, 0)
+		lumps.append([away * size, size * rng.randf_range(0.4, 0.52)])
+	for lump: Array in lumps:
+		var r: float = lump[1] * 0.86
+		rock((lump[0] as Vector3) - Vector3(0, r * 0.8, 0), Vector3(r * 2.0, r * 1.8, r * 2.0), dark, rng, 7, 3)
+	# Kis hegyes levelek a gömbökön, a tetején világosabbak.
+	var skin: Array = []
+	for i in 120:
+		var lump: Array = lumps[i % lumps.size()]
+		var a := rng.randf_range(-0.5, PI + 0.5)
+		var lift := rng.randf_range(-0.35, 1.35)
+		var out := Vector3(cos(a) * cos(lift), sin(lift), sin(a) * cos(lift))
+		var at: Vector3 = lump[0] + out * float(lump[1]) * 0.9
+		if at.y < 1.0:
+			continue
+		var hidden := false
+		for other: Array in lumps:
+			hidden = hidden or (other != lump and at.distance_to(other[0]) < float(other[1]) * 0.84)
+		if hidden:
+			continue
+		skin.append([at, out])
+		var along := (out * 0.55 + Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.5, 0.5), rng.randf_range(-0.2, 0.5))).normalized()
+		var side := along.cross(out).normalized() * size * 0.1
+		var long := along * size * rng.randf_range(0.26, 0.36)
+		var tone := dark.lerp(light, clampf(0.35 + 0.6 * at.y / size + rng.randf_range(-0.15, 0.15), 0.0, 1.1))
+		var middle := at + long * 0.45 + out * size * 0.05
+		for flip: float in [1.0, -1.0]:
+			tri(at, middle + side * flip, at + long, tone.darkened(0.18), tone, tone.lightened(0.1))
+			tri(at, at + long, middle - side * flip, tone.darkened(0.18), tone.lightened(0.1), tone)
+	if bears == "flower":
+		for i in 7:
+			var seat: Array = skin[(i * 13 + 5) % skin.size()]
+			var out: Vector3 = seat[1]
+			if out.z < 0.1:
+				continue
+			var x := out.cross(Vector3.UP).normalized()
+			var y := x.cross(out)
+			var at: Vector3 = seat[0] + out * size * 0.14
+			for k in 5:
+				var a := TAU * k / 5.0
+				var way := x * cos(a) + y * sin(a)
+				var wide := (x * -sin(a) + y * cos(a)) * size * 0.05
+				quad(at, at + way * size * 0.08 + wide, at + way * size * 0.15, at + way * size * 0.08 - wide, Color(0.93, 0.78, 0.8), Color(0.97, 0.9, 0.9), Color(0.98, 0.94, 0.93), Color(0.97, 0.9, 0.9))
+				quad(at, at + way * size * 0.08 - wide, at + way * size * 0.15, at + way * size * 0.08 + wide, Color(0.93, 0.78, 0.8), Color(0.97, 0.9, 0.9), Color(0.98, 0.94, 0.93), Color(0.97, 0.9, 0.9))
+			rock(at + out * size * 0.02 - Vector3(0, size * 0.03, 0), Vector3.ONE * size * 0.065, Color(0.96, 0.8, 0.42), rng, 6, 3)
+	elif bears == "berry":
+		for i in 4:
+			var seat: Array = skin[(i * 17 + 3) % skin.size()]
+			for k in 3:
+				var at: Vector3 = seat[0] + (seat[1] as Vector3) * size * 0.12 + Vector3(cos(k * 2.1) * 0.07, sin(k * 2.1) * 0.06 - 0.06, 0.03) * size
+				rock(at, Vector3.ONE * size * 0.085, Color(0.74, 0.24, 0.24), rng, 7, 4)
+	done()
+	sway(0, 0, 0)
 
 
 ## Virág a (0, 0, 0) pontból. A kind a formája: 0 = margaréta, 1 = harangvirág-füzér, 2 = pipacs.
@@ -319,6 +408,48 @@ func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumber
 		tri(bend + half, bend - half, tip, tone, tone, light)
 	done()
 	sway(0, 0, 0)
+
+
+## Üvegtábla egy domború sokszögből, a z síkban. A glow a fényudvar ereje, 0 = nincs.
+func pane(face: PackedVector2Array, z: float, own: float, glow := 0.3) -> void:
+	if glass == null:
+		glass = SolidMesh.new()
+		halo = SolidMesh.new()
+	var low := face[0]
+	var high := face[0]
+	for p in face:
+		low = low.min(p)
+		high = high.max(p)
+	var size := high - low
+	var tone := Color(lights.x / 48.0, lights.y / 48.0, own)
+	for i in range(1, face.size() - 1):
+		for p: Vector2 in [face[0], face[i + 1], face[i]]:
+			var at := (p - low) / size
+			glass._corner(Vector3(p.x, p.y, z), tone, at, Vector3(size.x, size.y, 0))
+	if glow > 0.0:
+		var middle := (low + high) * 0.5
+		var reach := size * 0.5 + Vector2.ONE * 34.0
+		shine(Vector3(middle.x, middle.y, z + 5.0), Vector3(reach.x, 0, 0), Vector3(0, reach.y, 0), glow)
+
+
+## Fényfolt az at körül, a két féltengelye a side és az up.
+func shine(at: Vector3, side: Vector3, up: Vector3, glow: float) -> void:
+	if halo == null:
+		glass = SolidMesh.new()
+		halo = SolidMesh.new()
+	var tone := Color(lights.x / 48.0, lights.y / 48.0, glow)
+	for p: Vector2 in [Vector2(-1, -1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		halo._corner(at + side * p.x + up * p.y, tone, p * 0.5 + Vector2(0.5, 0.5), Vector3.ZERO)
+
+
+func _corner(at: Vector3, tone: Color, where: Vector2, extra: Vector3) -> void:
+	_points.append(at)
+	_colors.append(tone)
+	_normals.append(Vector3.BACK)
+	_outs.append(extra)
+	_uvs.append(Vector2.ZERO)
+	_cells.append(where)
+	_part = _points.size()
 
 
 func count() -> int:

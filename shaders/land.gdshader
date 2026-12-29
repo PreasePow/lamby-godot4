@@ -15,7 +15,11 @@ uniform sampler2D trail_map : filter_linear, repeat_disable;
 uniform vec4 trail_area = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec3 trail_tone = vec3(0.69, 0.58, 0.44);
 
+// A házak anyagának rajza: r = vakolat, g = fa, b = kő és cserép. UV.y mondja meg, melyik kell (0 = egyik sem).
+uniform sampler2D surfaces : filter_linear_mipmap_anisotropic, repeat_enable;
+
 varying float mist;
+varying float stuff;
 varying vec3 corner_paint;
 varying vec2 place;
 varying vec3 paint;
@@ -34,6 +38,7 @@ float grain(vec2 p) {
 void vertex() {
 	VERTEX.x += gust(UV.x, NODE_POSITION_WORLD.x);
 	corner_paint = COLOR.rgb;
+	stuff = UV.y;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz * 100.0;
 }
 
@@ -42,6 +47,17 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	mist = mist_at(-VERTEX.z);
 	paint = corner_paint;
+	if (stuff > 0.5) {
+		float mark;
+		if (stuff < 1.5) {
+			mark = mix(0.5, texture(surfaces, UV2 / 230.0).r, 1.0);
+		} else if (stuff < 2.5) {
+			mark = mix(0.5, texture(surfaces, UV2 / vec2(210.0, 105.0)).g, 0.8);
+		} else {
+			mark = mix(0.5, texture(surfaces, UV2 / 120.0).b, 0.9);
+		}
+		paint = clamp(paint * (0.45 + 1.1 * mark), 0.0, 1.0);
+	}
 	if (trails) {
 		// Egyenetlen szélű, foltos földút.
 		float path = texture(trail_map, (place - trail_area.xy) / trail_area.zw).r;

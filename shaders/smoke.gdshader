@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, shadows_disabled, depth_draw_never;
 #include "land_mist.gdshaderinc"
+#include "lights_on.gdshaderinc"
 
 varying float age;
 varying float top;
@@ -17,6 +18,6 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = to_screen(mix(vec3(0.72, 0.73, 0.8), vec3(0.95, 0.94, 0.93), top * 0.5 + 0.5), OUTPUT_IS_SRGB);
+	ALBEDO = to_screen(mix(vec3(0.72, 0.73, 0.8), vec3(0.95, 0.94, 0.93), top * 0.5 + 0.5) * day_tint.rgb * (1.0 - 0.35 * night_now()), OUTPUT_IS_SRGB);
 	ALPHA = 0.5 * smoothstep(0.0, 0.12, age) * pow(1.0 - age, 1.4);
 }

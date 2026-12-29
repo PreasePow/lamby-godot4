@@ -15,7 +15,9 @@ static func coop(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> voi
 			ink.box(at + Vector3(x, -8, z), Vector3(8, 40, 8), WOOD, WOOD.darkened(0.25))
 	ink.box(at + Vector3(0, 28, -40), Vector3(130, 7, 88), WOOD.lightened(0.1), WOOD.darkened(0.1))
 	var wall := PackedVector2Array([Vector2(at.x - 58, at.y + 34), Vector2(at.x + 58, at.y + 34), Vector2(at.x + 58, at.y + 92), Vector2(at.x, at.y + 132), Vector2(at.x - 58, at.y + 92)])
+	ink.stuff = SolidMesh.Stuff.WOOD
 	ink.prism(wall, at.z - 2, at.z - 78, plank, plank.darkened(0.12))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	for i in range(1, 8):
 		var x := -58.0 + i * 14.5
 		ink.box(at + Vector3(x, 35, -1.4), Vector3(1.8, 56 + (58.0 - absf(x)) * 0.66, 1.6), plank.darkened(0.32), plank.darkened(0.32))
@@ -47,7 +49,9 @@ static func barn(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> voi
 	var red := Color(0.66, 0.33, 0.29)
 	var trim := Color(0.93, 0.89, 0.8)
 	var face := PackedVector2Array([Vector2(at.x - 130, at.y - 4), Vector2(at.x + 130, at.y - 4), Vector2(at.x + 130, at.y + 128), Vector2(at.x + 86, at.y + 206), Vector2(at.x, at.y + 246), Vector2(at.x - 86, at.y + 206), Vector2(at.x - 130, at.y + 128)])
+	ink.stuff = SolidMesh.Stuff.WOOD
 	ink.prism(face, at.z, at.z - 230, red, red.darkened(0.12))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	for i in range(1, 15):
 		var x := -130.0 + i * 17.4
 		var tall := 128.0 + (78.0 * (130.0 - absf(x)) / 44.0 if absf(x) > 86.0 else 78.0 + 40.0 * (86.0 - absf(x)) / 86.0)
@@ -60,7 +64,10 @@ static func barn(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> voi
 			var b := Vector2(at.x + part[1].x * side, at.y + part[1].y)
 			var up := (b - a).normalized().orthogonal()
 			up = up if up.y > 0.0 else -up
-			ink.prism(MountainHut._ccw(PackedVector2Array([a, b, b + up * 10.0, a + up * 10.0])), at.z + 16, at.z - 240, tile.lightened(0.06), tile)
+			ink.stuff = SolidMesh.Stuff.WOOD
+			ink.prism(MountainHut._ccw(PackedVector2Array([a, b, b + up * 8.0, a + up * 8.0])), at.z + 14, at.z - 240, tile.darkened(0.2), tile.darkened(0.35))
+			TownHouse.tiles(ink, a, b, up, at.z + 17, at.z - 241, tile.lightened(0.04), false)
+	TownHouse._ridge(ink, Vector3(at.x, at.y + 257, at.z + 18), at.z - 242, tile, false)
 	# Kapu: sötét belső, széna, fehér keret.
 	ink.box(at + Vector3(0, -2, 0), Vector3(116, 116, 3), Color(0.24, 0.17, 0.17), Color(0.2, 0.14, 0.15))
 	for i in 9:
@@ -156,7 +163,9 @@ static func hives(ink: SolidMesh, at: Vector3) -> void:
 
 ## Szélmalom törzse; a vitorláját külön, forgó csomópont adja (mill_sails).
 static func mill(ink: SolidMesh, at: Vector3) -> void:
+	ink.stuff = SolidMesh.Stuff.PLASTER
 	ink.tube(PackedVector3Array([at - Vector3(0, 14, 0), at + Vector3(0, 60, 0), at + Vector3(0, 250, 0)]), PackedFloat32Array([82, 74, 50]), Color(0.86, 0.8, 0.7), Color(0.92, 0.87, 0.78), 14)
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	ink.tube(PackedVector3Array([at + Vector3(0, 58, 0), at + Vector3(0, 66, 0)]), PackedFloat32Array([80, 79]), WOOD, WOOD, 14)
 	ink.tube(PackedVector3Array([at + Vector3(0, 248, 0), at + Vector3(0, 258, 0), at + Vector3(0, 296, 0), at + Vector3(0, 322, 0)]), PackedFloat32Array([60, 60, 34, 3]), Color(0.6, 0.36, 0.32), Color(0.7, 0.44, 0.37), 14)
 	ink.tube(PackedVector3Array([at + Vector3(0, 238, 30), at + Vector3(0, 238, 74)]), PackedFloat32Array([8, 7]), WOOD, WOOD, 9)

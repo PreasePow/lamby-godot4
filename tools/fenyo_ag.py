@@ -3,7 +3,7 @@
 
 Kimenet: assets/world/fenyo_ag.png (1024 x 1024)
   felső sor:  két ág fölülről (a tövétől jobbra a hegyéig), kétoldalt hajtásokkal
-  középső sor: két ágról lelógó hajtásfüggöny
+  második és harmadik sor: négy ág oldalról
   bal alsó sarok: teli szürke folt a törzsnek
 A szürke érték (0.5 = változatlan) a fa színét szorozza, ezért egy rajz minden fához jó.
 """
@@ -122,25 +122,20 @@ def spray(seed):
     return s.finish()
 
 
-def curtain(seed):
-    """Az ágról lelógó hajtások: elöl világosabbak, mögöttük egy sötétebb réteg."""
+def side_view(seed):
+    """Ág oldalról: a gerincéből rövid hajtások állnak előre, lefelé és fölfelé."""
     s = Sheet(seed)
     r = s.rng
-    for layer, light, many in ((0, 0.37, 19), (1, 0.55, 18)):
+    for layer, light, many in ((0, 0.36, 15), (1, 0.52, 14)):
         for i in range(many):
-            u = (i + r.uniform(0.2, 0.8)) / many
-            shape = (0.55 + 0.45 * min(1.0, u / 0.3)) * (1.0 - 0.66 * max(0.0, (u - 0.45) / 0.55) ** 1.3)
-            long = (372 if layer == 0 else 330) * shape * r.uniform(0.55, 1.0)
-            path = curve(8 + u * 494, 6, math.pi / 2 - r.uniform(-0.05, 0.3), long, r.uniform(0.0, 0.22))
-            for k in range(1, 6):
-                if k * 40 > long * 0.84:
-                    break
-                x, y = path[k]
-                a = math.atan2(path[k + 1][1] - y, path[k + 1][0] - x)
-                way = 1 if (k + i) % 2 else -1
-                s.shoot(curve(x, y, a + way * 0.55, long * r.uniform(0.16, 0.26), -way * 0.4, 4), 10.5, light * 0.94)
-            s.shoot(path, 12.5, light)
-    s.shoot([(4 + i * 50, 7 + math.sin(i * 1.3) * 2) for i in range(11)], 10, 0.42)
+            u = (i + r.uniform(0.1, 0.9)) / many
+            shape = (0.6 + 0.4 * min(1.0, u / 0.3)) * (1.0 - 0.62 * max(0.0, (u - 0.4) / 0.6))
+            x = 8 + u * 470
+            # Lefelé hosszabb, fölfelé rövidebb hajtások, mind a hegye felé dől.
+            s.shoot(curve(x, 92, r.uniform(0.5, 0.85), 100 * shape * r.uniform(0.8, 1.15), -0.35, 5), 12, light)
+            if layer or i % 2:
+                s.shoot(curve(x, 90, -r.uniform(0.35, 0.65), 66 * shape * r.uniform(0.8, 1.1), -0.1, 4), 11.5, light * 1.06)
+    s.shoot([(4 + i * 49, 91 + math.sin(i * 1.3) * 3 - 0.09 * i * i) for i in range(11)], 13, 0.6)
     return s.finish()
 
 
@@ -149,7 +144,8 @@ def main():
     page[..., :3] = 88
     for i in range(2):
         page[0:H, i * W:(i + 1) * W] = spray(3 + i)
-        page[H + 32:2 * H + 32, i * W:(i + 1) * W] = curtain(11 + i)
+        page[416:640, i * W:(i + 1) * W] = side_view(11 + i)[:224]
+        page[656:880, i * W:(i + 1) * W] = side_view(21 + i)[:224]
     page[896:1024, 0:128] = (128, 128, 128, 255)
     path = Path(__file__).resolve().parent.parent / "assets/world/fenyo_ag.png"
     path.parent.mkdir(parents=True, exist_ok=True)

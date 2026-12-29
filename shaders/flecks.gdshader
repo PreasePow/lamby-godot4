@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, shadows_disabled, depth_draw_never, cull_disabled;
 #include "land_mist.gdshaderinc"
+#include "lights_on.gdshaderinc"
 
 // A kamera közepe a játék síkjában (méter), és mennyire havazik (0 = pollen, 1 = hó).
 uniform vec3 middle;

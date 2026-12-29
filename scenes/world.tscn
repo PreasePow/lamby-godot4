@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/room_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/level_stage.gd" id="6_stage"]
 [ext_resource type="Script" path="res://scripts/water_fx.gd" id="7_water"]
 [ext_resource type="Script" path="res://scripts/screen_iris.gd" id="8_iris"]
+[ext_resource type="Script" path="res://scripts/day_clock.gd" id="9_clock"]
 [ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="5_hud"]
 
 [sub_resource type="RectangleShape2D" id="player"]
@@ -26,6 +27,9 @@ script = ExtResource("3_rig")
 
 [node name="FollowCamera" type="Camera2D" parent="."]
 script = ExtResource("4_camera")
+
+[node name="DayClock" type="Node" parent="."]
+script = ExtResource("9_clock")
 
 [node name="LevelStage" type="Node3D" parent="."]
 script = ExtResource("6_stage")

@@ -3,6 +3,8 @@ extends OutdoorRoom
 ## Jobbra, a falukapun túl az erdőbe vezet az út.
 
 const EAST := 3300.0
+# Mikor ég a lámpa a boltban (óra). Ideiglenes próbaérték.
+const TODO_SHOP_LIGHTS := Vector2(17.9, 21.0)
 
 # A házak alapterülete (x, z), hogy ne nőjön beléjük semmi.
 var _plots: Array[Rect2] = []
@@ -67,6 +69,7 @@ func _houses() -> void:
 	var brown := Color(0.55, 0.41, 0.34)
 	var z := -78.0
 	# 1. Kis ház háromszögű padlásablakkal.
+	ink.lights = Vector2(18.6, 22.2)
 	var a := Vector3(330, _floor(330, z), z)
 	TownHouse.shell(ink, _rng, a, {"w": 210, "h": 118, "roof": 132, "wall": cream, "tile": red, "frame": false, "chimney": true, "chimney_x": -52})
 	TownHouse.window(ink, a + Vector3(-56, 48, 0), 44, 40)
@@ -74,6 +77,7 @@ func _houses() -> void:
 	TownHouse.door(ink, a + Vector3(48, 2, 0))
 	TownHouse.window(ink, a + Vector3(0, 148, 0), 58, 62, "gable")
 	# 2. Félretolt gerincű ház, az emeleten kis erkéllyel.
+	ink.lights = Vector2(18.9, 23.4)
 	var b := Vector3(690, _floor(690, z), z - 6)
 	TownHouse.shell(ink, _rng, b, {"w": 226, "h": 216, "roof": 176, "shift": 78, "wall": sage, "tile": brown, "frame": false})
 	ink.box(b + Vector3(0, 112, 2), Vector3(226, 9, 6), TownHouse.WOOD, TownHouse.WOOD.darkened(0.1))
@@ -83,12 +87,14 @@ func _houses() -> void:
 	TownHouse.balcony(ink, b + Vector3(44, 122, 0), 92)
 	TownHouse.window(ink, b + Vector3(-56, 142, 0), 34, 38)
 	# 3. Pici ház nagyon meredek tetővel.
+	ink.lights = Vector2(18.4, 21.6)
 	var c := Vector3(940, _floor(940, z), z + 6)
 	TownHouse.shell(ink, _rng, c, {"w": 146, "h": 92, "roof": 134, "wall": rose, "tile": slate, "eave": 20.0, "deep": 150.0, "frame": false})
 	TownHouse.door(ink, c + Vector3(36, 2, 0), 38, 72, Color(0.6, 0.35, 0.3))
 	TownHouse.window(ink, c + Vector3(-30, 36, 0), 34, 34, "arch")
 	TownHouse.window(ink, c + Vector3(0, 122, 0), 24, 30, "arch")
 	# 4. Magas ház körbefutó erkéllyel.
+	ink.lights = Vector2(18.7, 24.5)
 	var d := Vector3(1240, _floor(1240, z), z - 4)
 	TownHouse.shell(ink, _rng, d, {"w": 214, "h": 246, "roof": 150, "wall": cream, "tile": red, "frame": false, "chimney": true, "chimney_x": 58})
 	TownHouse.balcony(ink, d + Vector3(0, 124, 0), 262)
@@ -101,12 +107,17 @@ func _houses() -> void:
 	# 5. Széles, elnyúló tetejű ház: a bolt.
 	var e := Vector3(2030, _floor(2030, z), z)
 	TownHouse.shell(ink, _rng, e, {"w": 400, "h": 132, "roof": 152, "shift": -86, "wall": rose, "tile": slate, "frame": false, "chimney": true, "chimney_x": -150})
+	# A bolt sötétedéskor még nyitva van, de késő este már nem ég benne a lámpa.
+	ink.lights = Vector2(TODO_SHOP_LIGHTS.x, TODO_SHOP_LIGHTS.y)
 	TownHouse.door(ink, e + Vector3(-34, 2, 0), 52, 92, Color(0.42, 0.5, 0.44))
 	TownHouse.window(ink, e + Vector3(-134, 36, 0), 62, 62, "arch")
 	TownHouse.window(ink, e + Vector3(94, 40, 0), 92, 52)
+	# Fölötte a boltos lakik, ő később fekszik.
+	ink.lights = Vector2(18.9, 22.6)
 	TownHouse.window(ink, e + Vector3(-86, 158, 0), 40, 46, "arch")
 	_shop_front(ink, e)
 	# 6. Az utolsó ház az erdő szélén.
+	ink.lights = Vector2(18.8, 22.8)
 	var f := Vector3(2560, _floor(2560, z), z - 10)
 	TownHouse.shell(ink, _rng, f, {"w": 190, "h": 128, "roof": 184, "shift": 22, "wall": cream, "tile": brown, "frame": false})
 	TownHouse.door(ink, f + Vector3(42, 2, 0), 42, 84, Color(0.6, 0.35, 0.3))
@@ -117,8 +128,13 @@ func _houses() -> void:
 	_smoke(e + Vector3(-150, 292, -86))
 
 	var tower := SolidMesh.new()
-	TownHouse.clock_tower(tower, Vector3(1610, _floor(1610, -400) - 4.0, -400), 560)
+	var foot := Vector3(1610, _floor(1610, -400) - 4.0, -400)
+	TownHouse.clock_tower(tower, foot, 560)
 	put(tower, true)
+	var hands := ClockHands.new()
+	hands.position = TownHouse.clock_face(foot, 560) + Vector3(0, 0, 11)
+	hands.build(_plain)
+	_scene.add_child(hands)
 	# Hátsó házsorok a domboldalon, egyszerűbben.
 	var row := SolidMesh.new()
 	var walls := [cream, rose, sage]
@@ -142,7 +158,9 @@ func _houses() -> void:
 			_plots.append(Rect2(x - w * 0.5 - 24.0, back - 150.0, w + 48.0, 176.0))
 			var at := Vector3(x, _floor(x, back) - 10.0, back)
 			var h := _rng.randf_range(104, 196)
-			TownHouse.shell(row, _rng, at, {"w": w, "h": h, "roof": _rng.randf_range(96, 172), "shift": _rng.randf_range(-34, 34), "wall": walls[number % 3], "tile": tiles[(number * 2 + 1) % 3], "deep": 130.0, "chimney": number % 3 == 0, "frame": false})
+			TownHouse.shell(row, _rng, at, {"w": w, "h": h, "roof": _rng.randf_range(96, 172), "shift": _rng.randf_range(-34, 34), "wall": walls[number % 3], "tile": tiles[(number * 2 + 1) % 3], "deep": 130.0, "chimney": number % 3 == 0, "frame": false, "fine": back > -760.0})
+			# Házanként máskor gyújtanak lámpát és fekszenek le.
+			row.lights = Vector2(18.3 + fposmod(number * 0.37, 1.3), 21.4 + fposmod(number * 0.83, 4.2))
 			for k in 2:
 				TownHouse.window(row, at + Vector3((k - 0.5) * w * 0.48, h * 0.46, 0), 34, 38, "square" if number % 2 == 0 else "arch")
 			TownHouse.window(row, at + Vector3(0, h + 18, 0), 28, 32, "arch")
@@ -157,6 +175,8 @@ func _yards() -> void:
 	var ink := SolidMesh.new()
 	# Tyúkudvar az utolsó ház után, a kerítés mögött.
 	var home := Vector3(2850, _floor(2850, -236) - 2.0, -236)
+	# A tyúkok korán fekszenek, a pajtában pedig csak etetéskor ég a lámpa.
+	ink.lights = Vector2(18.2, 19.6)
 	FarmYard.coop(ink, _rng, home)
 	# Pajta és szénaboglyák a bolt és az utolsó ház közötti résben.
 	FarmYard.barn(ink, _rng, Vector3(2330, _floor(2330, -520) - 4.0, -520))
@@ -278,4 +298,4 @@ func _street() -> void:
 	_sow()
 	_far_grass(-200.0, 3700.0, 5200)
 	_flowers(120.0, 3280.0, 46, _is_free)
-	_shrubs(120.0, 3280.0, 190, _is_free)
+	_shrubs(120.0, 3280.0, 130, _is_free)

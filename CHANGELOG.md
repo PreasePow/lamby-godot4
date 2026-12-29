@@ -5,6 +5,22 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.82 – Napszakok, üvegablakok, esti fények
+- Múlik az idő: nappal, alkonyat, csillagos, holdas éjszaka és hajnal. Az óratorony mutatói a játékidőt mutatják.
+- Az ablakok üvege tükröződik: az ég, a felhők és a fenyők képe Lamby mozgásával együtt vándorol rajta, a nap megcsillan, és Lamby halvány tükörképe is látszik.
+- Sötétedéskor kigyulladnak az ablakok és az utcai lámpák, házanként máskor alszanak el. A boltban 21 óra után már nem ég a lámpa.
+- [Képek](docs/media/v0.82_este.jpg).
+
+## 0.81 – Vakolat, faerezet és igazi cserepek
+- A falak vakoltak, a gerendák, ajtók, kerítések és hordók erezetesek, az alapok és a kémények kőből vannak (`tools/feluletek.py`).
+- A tetőkön egyenként kirakott, egymásra lapolt hódfarkú cserepek, deszkaszegély és kúpcserepek.
+- [Képek](docs/media/v0.81_hazak.jpg).
+
+## 0.80 – Fenyők lelógó hajtások nélkül, leveles bokrok
+- A fenyőkről lekerültek a lelógó hajtások: rétegzett, vízszintes ágaik vannak, elágazó oldalágakkal.
+- Új, leveles bokrok, egymástól távolabb. Bogyós csak elvétve akad, apró bogyókkal.
+- [Képek](docs/media/v0.80_fenyok_bokrok.jpg).
+
 ## 0.79 – Valósághű lucfenyők
 - A fenyők az igazi lucfenyő felépítését követik: vízszintes ágak felkunkorodó véggel, róluk függönyként lógó hajtások, a felső ágak közt lelógó tobozok.
 - A tűlevelek egyenként rajzoltak (`tools/fenyo_ag.py`), a törzsön vékony, pikkelyes kéreg és gyökérfők vannak.

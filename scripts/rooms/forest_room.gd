@@ -127,7 +127,9 @@ func _undergrowth() -> void:
 	_sow()
 	_far_grass(-300.0, 4000.0, 3600)
 	_flowers(100.0, 3650.0, 34)
-	_shrubs(60.0, 3650.0, 210)
+	_shrubs(60.0, 3650.0, 150)
+	# Innen ugyanaz a véletlensor, mint korábban, hogy a páfrányok és gombák a helyükön maradjanak.
+	_rng.state = 393655969831186712
 	# Páfrányok.
 	var fern := SolidMesh.new()
 	fern.sway(0.0, 40.0, 2.0)

@@ -2,6 +2,7 @@
 // UV.y a felszíntől lefelé mért távolság képpontban, UV.x a hely a pályán.
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
+#include "lights_on.gdshaderinc"
 
 uniform vec4 shallow : source_color = vec4(0.36, 0.62, 0.68, 0.36);
 uniform vec4 deep : source_color = vec4(0.07, 0.18, 0.3, 0.58);
@@ -23,6 +24,6 @@ void fragment() {
 	water.rgb += 0.16 * smoothstep(0.25, 0.95, ray) * exp(-under * 0.0065);
 	float line = 1.0 - smoothstep(1.5, 1.5 + pixel * 1.5, abs(under - 1.0));
 	water = mix(water, foam, line);
-	ALBEDO = water.rgb;
+	ALBEDO = dimmed(water.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now());
 	ALPHA = water.a * inside;
 }

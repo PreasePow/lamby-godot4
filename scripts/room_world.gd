@@ -36,6 +36,7 @@ func _ready() -> void:
 	process_physics_priority = 5
 	process_priority = 90
 	camera.target = player
+	stage.clock = $DayClock
 	stage.show_rig($Player/Rig)
 	($WaterFx as WaterFx).player = player
 	enter(first_room)

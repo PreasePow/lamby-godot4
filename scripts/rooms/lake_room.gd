@@ -295,7 +295,7 @@ func _growth() -> void:
 	_far_grass(-300.0, 3700.0, 4600, func(x: float, z: float) -> bool: return x < 1250.0 or _floor(x, z) > 12.0)
 	var dry := func(x: float, z: float) -> bool: return x < 1300.0 or _floor(x, z) > 14.0
 	_flowers(-60.0, 1440.0, 26, dry)
-	_shrubs(-100.0, 1440.0, 90, dry)
+	_shrubs(-100.0, 1440.0, 60, dry)
 	# A túlparton és a menedékház körül is.
 	_flowers(1500.0, 3600.0, 18, func(x: float, z: float) -> bool: return z < -900.0 and _floor(x, z) > 14.0)
 	_ledge_flowers()

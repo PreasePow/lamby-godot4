@@ -18,6 +18,7 @@ const FAR := 160.0
 @export var raise := 1.7
 
 var rig: PlayerRig3D
+var clock: DayClock
 
 var _camera := Camera3D.new()
 var _sun := DirectionalLight3D.new()
@@ -26,6 +27,8 @@ var _sky := MeshInstance3D.new()
 var _sky_look := ShaderMaterial.new()
 var _flecks := MultiMeshInstance3D.new()
 var _flecks_look := ShaderMaterial.new()
+# A pálya nappali hangulata; a clock ebből számolja a mostanit.
+var _mood := {}
 # E fölött a magasság fölött (méter) havazik; ha nincs ilyen, sosem.
 var _snow_line := INF
 var _figure := MeshInstance3D.new()
@@ -95,18 +98,35 @@ func show_rig(which: PlayerRig3D) -> void:
 	rig.leave_canvas()
 	for node: MeshInstance3D in [_figure, _shadow]:
 		(node.material_override as ShaderMaterial).set_shader_parameter("picture", rig.picture())
+	LevelRoom.glass_look().set_shader_parameter("picture", rig.picture())
 
 
-## A pálya hangulata: fény, árnyék, pára, ég.
+## A pálya nappali hangulata: fény, árnyék, pára, ég.
 func set_mood(mood: Dictionary) -> void:
+	_mood = mood
+	_snow_line = mood.get("snow_line", INF)
+	_light_up()
+
+
+# A napszaknak megfelelő fények.
+func _light_up() -> void:
+	var mood := clock.mood_now(_mood)
 	_sun.rotation_degrees = mood.sun_angle
 	RenderingServer.global_shader_parameter_set("shade_tone", mood.shade)
 	RenderingServer.global_shader_parameter_set("sun_tone", mood.sun)
 	RenderingServer.global_shader_parameter_set("mist_tone", mood.mist)
 	RenderingServer.global_shader_parameter_set("mist_range", mood.mist_range)
-	_snow_line = mood.get("snow_line", INF)
 	for key: String in ["high", "middle", "low", "glow", "cloud", "light"]:
 		_sky_look.set_shader_parameter(key, mood[key])
+	_sky_look.set_shader_parameter("night", mood.night)
+	for key: String in ["high", "middle", "low", "glow", "cloud"]:
+		var tone: Color = mood[key]
+		LevelRoom.glass_look().set_shader_parameter(key, Vector4(tone.r, tone.g, tone.b, tone.a))
+	var tint: Color = mood.day_tint
+	RenderingServer.global_shader_parameter_set("day_tint", Vector4(tint.r, tint.g, tint.b, mood.night))
+	RenderingServer.global_shader_parameter_set("day_hour", clock.running_hour())
+	get_tree().set_group("night_only", "visible", mood.night > 0.0)
+	get_tree().call_group("signs", "set_modulate", TownHouse.SIGN * tint)
 
 
 ## 0 = Full HD, 1 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
@@ -116,6 +136,8 @@ func set_quality(level: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _mood.is_empty():
+		_light_up()
 	var view := get_viewport().get_visible_rect().size
 	var canvas := get_viewport().get_canvas_transform().affine_inverse()
 	var middle := canvas * (view * 0.5)
@@ -141,6 +163,7 @@ func _process(delta: float) -> void:
 	var place := rig.shown_at()
 	var size := PlayerRig3D.VIEW * UNIT
 	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)
+	LevelRoom.glass_look().set_shader_parameter("figure", Vector4(at.x, at.y, size, 1.0))
 	_shadow.position = at
 	_shadow.scale = Vector3(size, size, 1.0)
 	# Kicsit közelebb hozva, hogy a talaj ne vágjon bele a patájába; a képernyőn ugyanott marad.

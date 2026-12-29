@@ -56,10 +56,13 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Átjáró:** `"kelet": {"side": 1.0, "to": "lake", "door": "nyugat"}` = a jobb szélén a tóhoz vezet, ott a `nyugat` nevű átjárónál jön ki.
 - **Ösvény a háttérbe:** `_trail([(x, z) pontok], fél szélesség)`, még a `_meadow()` előtt. Fű, fa és virág nem nő rajta.
 - **Növények:** `_grass`, `_far_grass`, `_flowers`, `_shrubs`, `_woods`; mindnek megadható egy `place(x, z)` függvény, hogy hová nem nőhet.
+- **Napszak:** a világ `DayClock` csomópontja. A `hour` a kezdőóra (17 = délután öt), az Inspectorban átírható, például 20-ra az esti kipróbáláshoz. A pályák `mood` értéke a nappali hangulat, ebből számol alkonyatot és éjszakát.
+- **Ablakok és lámpák:** az `ink.lights = Vector2(18.6, 22.2)` a következő ablakokra szól: mikor gyulladnak ki és alszanak el (éjfél után 24 fölött folytatódik).
+- **Felületek:** az `ink.stuff` a következő formák anyaga: `PLASTER`, `WOOD`, `STONE` vagy `SMOOTH`.
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
-- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,7–1,3 millió háromszög. A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
+- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,9–1,6 millió háromszög. A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
 
 ## Fájlok
 | Fájl | Szerep |
@@ -71,6 +74,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/level_room.gd`, `scripts/outdoor_room.gd` | a pályák közös alapja, és a szabadtéri táj: fű, fák, dombok (`LevelRoom`, `OutdoorRoom`) |
 | `scripts/landscape.gd`, `scripts/solid_mesh.gd` | talaj a járható vonalból, és a 3D-s formák (`Landscape`, `SolidMesh`) |
 | `scripts/spruce_tree.gd`, `shaders/needles.gdshader`, `assets/world/fenyo_ag.png` | a lucfenyők: törzs, ágak, rajzolt lomb (`SpruceTree`) |
+| `scripts/day_clock.gd`, `scripts/clock_hands.gd` | a játékvilág órája és az óratorony mutatói (`DayClock`, `ClockHands`) |
+| `shaders/glass.gdshader`, `shaders/halo.gdshader`, `shaders/lights_on.gdshaderinc` | tükröződő ablaküveg, esti fényudvarok, a napszak közös számításai |
 | `scripts/town_house.gd`, `scripts/mountain_hut.gd` | a város házai és a menedékház (`TownHouse`, `MountainHut`) |
 | `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok és a forgó vitorla (`FarmYard`, `YardHen`, `TurningPart`) |
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
@@ -96,7 +101,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
-| `tools/fenyo_ag.py` | a fenyőágak rajzának előállítása |
+| `tools/fenyo_ag.py`, `tools/feluletek.py` | a fenyőágak és a házak felületeinek rajza (`assets/world/`) |
 | `tools/viz_hangok.py` | a víz hangjainak előállítása |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
@@ -117,6 +122,7 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
 - Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága), `TODO_crouch_speed` (80).
 - Úszás: `TODO_swim_speed` (175), `TODO_swim_kick` (-265), `TODO_dive_speed` (210), `TODO_sink_speed` (130), `TODO_wade` (0.72 = ennyivel lassabb a fenéken), `TODO_stand_gap` (26 = ilyen közel a fenékhez áll lábra).
+- Idő: `TODO_hour_seconds` (45 = ennyi másodperc egy játékbeli óra), a bolt lámpája: `TODO_SHOP_LIGHTS` (17.9–21.0).
 - Hegy: `TODO_STEP` (162 = a pici platformok távolsága; sima ugrással 96 érhető el).
 - Fal: `TODO_wall_push_speed` (380), `TODO_wall_push_time` (0.2 s).
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.

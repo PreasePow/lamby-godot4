@@ -7,6 +7,9 @@ const LAND := preload("res://shaders/land.gdshader")
 const OUTLINE := preload("res://shaders/land_outline.gdshader")
 # Ilyen széles szeletekben kerülnek ki a fák és a füvek.
 const SLICE := 700.0
+const GLASS := preload("res://shaders/glass.gdshader")
+const HALO := preload("res://shaders/halo.gdshader")
+const SURFACES := preload("res://assets/world/feluletek.png")
 const SMOKE := preload("res://shaders/smoke.gdshader")
 
 # Ezen kívülre a kamera nem lát ki.
@@ -20,6 +23,8 @@ var water: WaterZone
 # Fény, pára, ég: a LevelStage.set_mood() olvassa.
 var mood := {}
 
+static var _glass: ShaderMaterial
+
 var _scene := Node3D.new()
 var _plain: ShaderMaterial
 var _inked: ShaderMaterial
@@ -30,6 +35,7 @@ var _fine: ShaderMaterial
 func _ready() -> void:
 	_plain = ShaderMaterial.new()
 	_plain.shader = LAND
+	_plain.set_shader_parameter("surfaces", SURFACES)
 	_inked = _with_line(1.3)
 	_fine = _with_line(0.7)
 	# A térbeli formák is képpontban vannak megadva.
@@ -42,6 +48,7 @@ func _ready() -> void:
 func _with_line(width: float) -> ShaderMaterial:
 	var look := ShaderMaterial.new()
 	look.shader = LAND
+	look.set_shader_parameter("surfaces", SURFACES)
 	var line := ShaderMaterial.new()
 	line.shader = OUTLINE
 	line.set_shader_parameter("width", width)
@@ -121,7 +128,22 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 	node.material_override = look if look != null else (_inked if inked else _plain)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(node)
+	if ink.glass != null and ink.glass.points() > 0:
+		put(ink.glass, false, false, glass_look())
+	if ink.halo != null and ink.halo.points() > 0:
+		var glow := ShaderMaterial.new()
+		glow.shader = HALO
+		# Csak sötétben kell kirajzolni; a LevelStage kapcsolja.
+		put(ink.halo, false, false, glow).add_to_group("night_only")
 	return node
+
+
+## Az ablakok közös anyaga; a tükröződő ég színeit a LevelStage adja meg.
+static func glass_look() -> ShaderMaterial:
+	if _glass == null:
+		_glass = ShaderMaterial.new()
+		_glass.shader = GLASS
+	return _glass
 
 
 ## Ugyanaz a forma sok helyen (fák, füvek). Szeletekre bontja, így csak a képernyőn látszó rész rajzolódik ki.

@@ -353,41 +353,44 @@ func _flowers(from: float, to: float, groups: int, place := func(_x: float, _z: 
 		scatter(flower, beds, PackedColorArray(), false, false)
 
 
-## Bokrok szétszórva: zöldek, virágzók és bogyósok.
+## Bokrok szétszórva, egymástól távolabb: a legtöbb zöld, néhány virágzik, bogyós csak elvétve akad.
 func _shrubs(from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	# Saját véletlensor, így a bokrok átalakítása nem mozdít el mást a pályán.
+	var own := RandomNumberGenerator.new()
+	own.seed = _rng.seed + 5
 	var kinds: Array[SolidMesh] = []
 	for i in 5:
 		var ink := SolidMesh.new()
-		var dark := Color(0.27, 0.42, 0.31).lerp(Color(0.36, 0.45, 0.28), i * 0.2)
-		var light := Color(0.5, 0.64, 0.4).lerp(Color(0.6, 0.66, 0.38), i * 0.2)
-		ink.bush(Vector3(0, -4, 0), 34.0, dark, light, _rng)
-		if i > 1:
-			# Virágok vagy bogyók a felszínén.
-			var tone: Color = [Color(0.95, 0.72, 0.78), Color(0.96, 0.94, 0.88), Color(0.82, 0.26, 0.24)][i - 2]
-			for k in 22:
-				var a := _rng.randf_range(-0.2, PI + 0.2)
-				var lift := _rng.randf_range(0.2, 1.3)
-				var out := Vector3(cos(a) * cos(lift), sin(lift), sin(a) * cos(lift))
-				var s := 6.4 if i < 4 else 4.6
-				ink.rock(Vector3(0, 6, 0) + out * Vector3(31, 27, 27) - Vector3(0, s * 0.5, 0), Vector3(s, s, s), tone.lightened(_rng.randf_range(0.0, 0.12)), _rng, 6, 2)
+		ink.shrub(34.0, Color(0.27, 0.43, 0.3).lerp(Color(0.35, 0.46, 0.27), i * 0.2), Color(0.47, 0.62, 0.38).lerp(Color(0.56, 0.64, 0.36), i * 0.2), ["", "", "", "flower", "berry"][i], own)
 		kinds.append(ink)
 	var near: Array = [[], [], [], [], []]
 	var far: Array = [[], [], [], [], []]
+	var taken: Array[Vector3] = []
+	var special := {3: PackedVector3Array(), 4: PackedVector3Array()}
 	for i in count:
 		var spot: Vector3
-		var size := _rng.randf_range(0.55, 1.25)
-		if i % 6 == 0:
+		var size := own.randf_range(0.6, 1.25)
+		if i % 9 == 0:
 			# A part elején, Lamby lába alatt; kicsik, hogy ne takarják el.
-			size *= 0.75
-			spot = _bank(_rng.randf_range(from, to), _rng.randf_range(70.0, 200.0))
+			size *= 0.7
+			spot = _bank(own.randf_range(from, to), own.randf_range(80.0, 200.0))
 		else:
-			var z := -92.0 - 1800.0 * pow(_rng.randf(), 1.6)
-			var x := _rng.randf_range(from + z * 0.5, to - z * 0.5)
-			if _trail_gap(x, z) < 30.0 * size + 6.0 or not place.call(x, z):
+			var z := -96.0 - 1800.0 * pow(own.randf(), 1.5)
+			var x := own.randf_range(from + z * 0.5, to - z * 0.5)
+			if _trail_gap(x, z) < 34.0 * size + 8.0 or not place.call(x, z):
 				continue
 			size *= lerpf(1.0, 1.5, smoothstep(-500.0, -1800.0, z))
 			spot = Vector3(x, _floor(x, z), z)
-		(near if spot.z > -620.0 else far)[_rng.randi() % 5].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.8, 0.8)).scaled(Vector3(size * _rng.randf_range(0.9, 1.25), size, size)), spot))
+		if taken.any(func(other: Vector3) -> bool: return other.distance_to(spot) < 105.0 * size):
+			continue
+		taken.append(spot)
+		var kind := own.randi() % 3
+		var luck := own.randf()
+		var wish := 4 if luck < 0.12 else (3 if luck < 0.32 else kind)
+		if wish > 2 and not Array(special[wish]).any(func(other: Vector3) -> bool: return other.distance_to(spot) < (900.0 if wish == 4 else 420.0)):
+			kind = wish
+			special[wish].append(spot)
+		(near if spot.z > -620.0 else far)[kind].append(Transform3D(Basis(Vector3.UP, own.randf_range(-0.6, 0.6)).scaled(Vector3(size * own.randf_range(0.95, 1.25), size, size)), spot))
 	for i in 5:
 		for group: Array in [[near[i], true], [far[i], false]]:
 			var places: Array[Transform3D] = []

@@ -1,6 +1,7 @@
 // A tó felszíne fölülről nézve: apró hullámok, csillogás, a túlpart felé az ég színe.
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
+#include "lights_on.gdshaderinc"
 
 uniform vec4 near_color : source_color = vec4(0.27, 0.5, 0.56, 0.78);
 uniform vec4 far_color : source_color = vec4(0.78, 0.8, 0.79, 0.95);
@@ -26,6 +27,6 @@ void fragment() {
 	color.rgb += (ripple * 0.05) * (1.0 - away * 0.5);
 	float glint = smoothstep(0.86, 0.97, sin(place.x * 0.05 + stretch * 3.0 + TIME * 0.9) * sin(place.x * 0.021 - stretch * 1.7 + TIME * 0.6));
 	color.rgb = mix(color.rgb, spark.rgb, glint * 0.55);
-	ALBEDO = color.rgb;
+	ALBEDO = dimmed(color.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now());
 	ALPHA = color.a;
 }

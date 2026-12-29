@@ -6,7 +6,6 @@ extends RefCounted
 const WOOD := Color(0.67, 0.51, 0.39)
 const STONE := Color(0.72, 0.7, 0.7)
 const ROOF := Color(0.5, 0.51, 0.59)
-const LIT := Color(1.0, 0.85, 0.52)
 const RED := Color(0.78, 0.3, 0.27)
 const DEEP := 210.0
 
@@ -15,6 +14,7 @@ const DEEP := 210.0
 static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock: Vector3) -> void:
 	var back := at.z - DEEP
 	# Rakott kőfal.
+	ink.stuff = SolidMesh.Stuff.STONE
 	ink.box(at + Vector3(0, -4, -DEEP * 0.5), Vector3(284, 100, DEEP), STONE.darkened(0.2), STONE.darkened(0.35))
 	for row in 5:
 		var x := -141.0 - (0.0 if row % 2 == 0 else 14.0)
@@ -27,6 +27,7 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock:
 				ink.box(at + Vector3((left + right) * 0.5, row * 19.0, 1.0), Vector3(right - left, 17.0, rng.randf_range(5, 9)), tone, tone.darkened(0.1))
 			x += w
 	# Deszkás emelet az oromfallal.
+	ink.stuff = SolidMesh.Stuff.WOOD
 	var wall := PackedVector2Array([Vector2(at.x - 150, at.y + 96), Vector2(at.x + 150, at.y + 96), Vector2(at.x + 150, at.y + 166), Vector2(at.x, at.y + 320), Vector2(at.x - 150, at.y + 166)])
 	ink.prism(wall, at.z + 4, back, WOOD, WOOD.darkened(0.15))
 	for i in range(1, 20):
@@ -35,6 +36,7 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock:
 		ink.box(at + Vector3(x, 98, 4.6), Vector3(1.8, tall, 1.6), WOOD.darkened(0.35), WOOD.darkened(0.4))
 	ink.box(at + Vector3(0, 92, -DEEP * 0.5 + 6), Vector3(312, 11, DEEP + 14), WOOD.darkened(0.2), WOOD.darkened(0.3))
 	# Meredek tető, a gerincén hóval.
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	for side: float in [-1.0, 1.0]:
 		var plate := PackedVector2Array([Vector2(at.x, at.y + 322), Vector2(at.x + 178 * side, at.y + 142), Vector2(at.x + 190 * side, at.y + 153), Vector2(at.x, at.y + 346)])
 		if side < 0.0:
@@ -44,24 +46,34 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock:
 		var snow := PackedVector2Array([Vector2(at.x, at.y + 344), Vector2(at.x + 104 * side, at.y + 239), Vector2(at.x + 112 * side, at.y + 242), Vector2(at.x + 62 * side, at.y + 304), Vector2(at.x, at.y + 358)])
 		ink.prism(_ccw(snow), at.z + 37, back - 18, Color(0.95, 0.97, 1.0), Color(0.88, 0.92, 0.98))
 	# Kémény.
+	ink.stuff = SolidMesh.Stuff.STONE
 	ink.box(at + Vector3(80, 236, -110), Vector3(34, 106, 34), STONE.lightened(0.06), STONE.darkened(0.15))
 	ink.box(at + Vector3(80, 340, -110), Vector3(44, 9, 44), STONE.darkened(0.1), STONE.darkened(0.2))
 	# Ajtó kőkerettel; Lambyhez méretezve.
 	ink.prism(_arch(at + Vector3(-6, 0, 0), 62, 92), at.z + 13, at.z, STONE.lightened(0.12), STONE)
+	ink.stuff = SolidMesh.Stuff.WOOD
 	ink.prism(_arch(at + Vector3(-6, 0, 0), 46, 82), at.z + 15, at.z, WOOD.darkened(0.2), WOOD.darkened(0.4))
 	for i in 3:
 		ink.box(at + Vector3(-17.5 + i * 11.5, 2, 15.4), Vector3(1.6, 68, 1.4), WOOD.darkened(0.5), WOOD.darkened(0.5))
 	ink.box(at + Vector3(10, 33, 16.5), Vector3(5, 5, 5), Color(0.87, 0.72, 0.4), Color(0.7, 0.55, 0.3))
 	ink.box(at + Vector3(-6, 0, 24), Vector3(80, 7, 24), STONE.lightened(0.14), STONE)
-	# Ablakok.
+	# Ablakok; a menedékházban korán fekszenek.
+	ink.lights = Vector2(18.5, 22.0)
 	for x: float in [-98.0, 86.0]:
 		_window(ink, at + Vector3(x, 46, 6), 34, 32)
 	for x: float in [-94.0, 0.0, 94.0]:
 		_window(ink, at + Vector3(x, 130, 5), 32, 34)
 	_window(ink, at + Vector3(0, 218, 5), 26, 30)
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	# Lámpa.
 	ink.box(at + Vector3(44, 76, 14), Vector3(3, 3, 16), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25))
-	ink.box(at + Vector3(44, 60, 20), Vector3(11, 15, 11), LIT.lightened(0.35), LIT)
+	var lamp := at + Vector3(44, 60, 20)
+	ink.box(lamp, Vector3(9, 15, 9), Color(0.3, 0.3, 0.36), Color(0.25, 0.25, 0.3))
+	# Egész éjjel ég, hogy az eltévedt mászók is odataláljanak.
+	ink.lights = Vector2(18.0, 30.4)
+	ink.pane(PackedVector2Array([Vector2(lamp.x - 5.5, lamp.y), Vector2(lamp.x + 5.5, lamp.y), Vector2(lamp.x + 5.5, lamp.y + 15), Vector2(lamp.x - 5.5, lamp.y + 15)]), lamp.z + 5.5, 0.4, 0.0)
+	ink.shine(lamp + Vector3(0, 8, 7), Vector3(70, 0, 0), Vector3(0, 70, 0), 0.55)
+	ink.shine(lamp + Vector3(0, -58, 10), Vector3(100, 0, 0), Vector3(0, 0, -34), 0.4)
 	# Cégér; a felirata a sign_text().
 	ink.box(at + Vector3(0, 98, 16), Vector3(124, 21, 6), Color(0.46, 0.33, 0.26), Color(0.4, 0.28, 0.22))
 	_cable(ink, at + Vector3(120, 226, -60), rock, 14.0)
@@ -89,7 +101,7 @@ static func _arch(at: Vector3, wide: float, tall: float) -> PackedVector2Array:
 static func _window(ink: SolidMesh, at: Vector3, w: float, h: float) -> void:
 	var frame := WOOD.darkened(0.35)
 	ink.box(at + Vector3(0, 0, 0), Vector3(w + 7, h + 7, 6), frame, frame)
-	ink.box(at + Vector3(0, 3.5, 2.6), Vector3(w, h, 3), LIT.lightened(0.25), LIT)
+	ink.pane(PackedVector2Array([Vector2(at.x - w * 0.5, at.y + 3.5), Vector2(at.x + w * 0.5, at.y + 3.5), Vector2(at.x + w * 0.5, at.y + h + 3.5), Vector2(at.x - w * 0.5, at.y + h + 3.5)]), at.z + 4.0, fposmod(at.x * 0.0731 + at.y * 0.0417, 1.0))
 	ink.box(at + Vector3(0, 3.5, 4.6), Vector3(2.4, h, 1.6), frame, frame)
 	ink.box(at + Vector3(0, 3.5 + h * 0.52, 4.6), Vector3(w, 2.4, 1.6), frame, frame)
 	for side: float in [-1.0, 1.0]:
@@ -121,10 +133,12 @@ static func _yard(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> vo
 			ink.tube(PackedVector3Array([log + Vector3(0, 0, 14), log + Vector3(0, 0, -44)]), PackedFloat32Array([7.0, 7.0]), WOOD.darkened(0.2), WOOD.darkened(0.2), 9)
 			ink.tube(PackedVector3Array([log + Vector3(0, 0, 14.2), log + Vector3(0, 0, 15.6)]), PackedFloat32Array([6.0, 5.8]), tone, tone, 9)
 	ink.box(at + Vector3(192, 60, -14), Vector3(98, 6, 74), ROOF.lightened(0.05), ROOF.darkened(0.1), Basis(Vector3.BACK, -0.06))
+	ink.stuff = SolidMesh.Stuff.WOOD
 	# Pad.
 	ink.box(at + Vector3(-92, 17, 26), Vector3(80, 5, 20), WOOD.lightened(0.16), WOOD)
 	for x: float in [-122.0, -62.0]:
 		ink.box(at + Vector3(x, 0, 26), Vector3(6, 17, 16), WOOD.darkened(0.1), WOOD.darkened(0.3))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
 	# Jégcsákány és kötéltekercs a falon.
 	ink.tube(PackedVector3Array([at + Vector3(128, 4, 16), at + Vector3(133, 54, 12)]), PackedFloat32Array([1.8, 1.8]), Color(0.78, 0.55, 0.35), Color(0.78, 0.55, 0.35), 6)
 	ink.tube(PackedVector3Array([at + Vector3(120, 50, 13), at + Vector3(133, 56, 12), at + Vector3(146, 49, 13)]), PackedFloat32Array([0.6, 2.4, 0.8]), Color(0.5, 0.53, 0.6), Color(0.6, 0.63, 0.7), 6)
@@ -158,6 +172,7 @@ static func sign_text(at: Vector3) -> Label3D:
 	text.font_size = 64
 	text.pixel_size = 0.21
 	text.outline_size = 0
-	text.modulate = Color(0.97, 0.88, 0.66)
+	text.modulate = TownHouse.SIGN
+	text.add_to_group("signs")
 	text.position = at + Vector3(0, 108.5, 20)
 	return text
