@@ -24,7 +24,8 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	var back := at.z - deep
 	# Kő lábazat.
 	ink.stuff = SolidMesh.Stuff.STONE
-	ink.box(at + Vector3(0, -6, -deep * 0.5), Vector3(w + 10, 24, deep + 10), STONE.darkened(0.1), STONE.darkened(0.25))
+	if spec.get("footing", true):
+		ink.box(at + Vector3(0, -6, -deep * 0.5), Vector3(w + 10, 24, deep + 10), STONE.darkened(0.1), STONE.darkened(0.25))
 	var front := PackedVector2Array([Vector2(at.x - half, at.y), Vector2(at.x + half, at.y), Vector2(at.x + half, at.y + h), Vector2(at.x + shift, at.y + h + roof), Vector2(at.x - half, at.y + h)])
 	ink.stuff = SolidMesh.Stuff.PLASTER
 	ink.prism(front, at.z, back, wall, wall.darkened(0.08))
@@ -36,6 +37,8 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	ink.box(at + Vector3(0, h - 8, 1.5), Vector3(w, 10, 5), beam, beam.darkened(0.1))
 	if spec.get("frame_beam", spec.get("frame", true) is bool and spec.get("frame", true)):
 		ink.box(at + Vector3(shift * 0.5, h, 1), Vector3(7, roof * 0.55, 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, atan2(-shift * 0.5, roof)))
+	# Melyik oldalán van ereszcsatorna: alapból mindkettőn.
+	var gutters: Array = spec.get("gutters", [-1.0, 1.0]) if ink.water != null else []
 	# Tető két síkból: sötét aljzat, rajta egyenként a cserepek, elöl deszkaszegély, a gerincen kúpcserepek.
 	var top := Vector2(at.x + shift, at.y + h + roof)
 	for side: float in [-1.0, 1.0]:
@@ -49,6 +52,14 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		ink.prism(MountainHut._ccw(PackedVector2Array([top + Vector2(0, 2), end, end + up * 8.0, top + Vector2(0, 10)])), at.z + 20, back - 14, tile.darkened(0.35), tile.darkened(0.45))
 		_verge(ink, top, end, up, at.z + 20)
 		tiles(ink, top, end, up, at.z + 23, back - 15, tile, spec.get("fine", true))
+		if ink.water != null:
+			_wash(ink, top, end, up, at.z + 23, back - 15)
+		if gutters.has(side):
+			# A cső a ház sarkán fut le; a drop pontjai a falhoz képest vannak megadva, a jobb oldalra.
+			var drop: Array = []
+			for point: Vector3 in spec.get("drop", []):
+				drop.append(at + point * Vector3(side, 1, 1))
+			RainGutter.gable(ink, end + way * 5.0 + up * 8.5, side, at.z + 26, back - 16, at + Vector3(side * (half - 5.0), 0, 9.6), drop, spec.get("fine", true))
 		# A régi tetősorok véletlenszámai: így a falu többi része a helyén marad.
 		for i in int(top.distance_to(end) / 26.0):
 			rng.randf_range(0.0, 0.1)
@@ -56,24 +67,52 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	_ridge(ink, Vector3(top.x, top.y + 10.0, at.z + 25), back - 16, tile, spec.get("fine", true))
 	ink.stuff = SolidMesh.Stuff.STONE
 	if spec.get("chimney", false):
-		var x: float = spec.get("chimney_x", half * 0.45)
-		var y := h + roof * (1.0 - absf(x - shift) / (half + absf(shift))) - 26.0
-		ink.box(at + Vector3(x, y, -deep * 0.45), Vector3(28, 84, 28), Color(0.66, 0.42, 0.36), Color(0.56, 0.36, 0.32))
-		ink.box(at + Vector3(x, y + 82, -deep * 0.45), Vector3(36, 8, 36), STONE.darkened(0.15), STONE.darkened(0.25))
+		var span := chimney_span(spec)
+		chimney(ink, at + Vector3(float(spec.get("chimney_x", half * 0.45)), span.x, -deep * 0.45), span.y - span.x)
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+
+
+## Hol lép ki a kémény a tetőből (x) és meddig ér (y), a ház aljától mérve. A tető azon oldalával számol, ahol áll.
+static func chimney_span(spec: Dictionary) -> Vector2:
+	var half := float(spec.w) * 0.5
+	var shift: float = spec.get("shift", 0.0)
+	var x: float = spec.get("chimney_x", half * 0.45)
+	var side := 1.0 if x >= shift else -1.0
+	var edge := half * side
+	# A tető síkja a kémény lejtő felőli sarkánál: onnan indul, hogy sehol ne lebegjen.
+	var low := clampf((edge - (x + 16.0 * side)) / (edge - shift), 0.0, 1.0)
+	var middle := clampf((edge - x) / (edge - shift), 0.0, 1.0)
+	return Vector2(float(spec.h) + float(spec.roof) * low - 6.0, float(spec.h) + maxf(float(spec.roof) * middle + 58.0, float(spec.roof) + 16.0))
+
+
+## Téglakémény: bádogszoknya nélkül is a tetőn ül, a tetején párkány, fedkő és két cserépcső.
+static func chimney(ink: SolidMesh, at: Vector3, tall: float) -> void:
+	var brick := Color(0.66, 0.42, 0.36)
+	ink.stuff = SolidMesh.Stuff.STONE
+	ink.box(at, Vector3(28, tall, 28), brick, brick.darkened(0.16))
+	# Néhány téglasor az elején.
+	for row in int((tall - 14.0) / 9.0):
+		for k in 2:
+			var tone := brick.lightened(0.05 + 0.07 * fposmod(row * 0.37 + k * 0.6, 1.0))
+			ink.box(at + Vector3((k - 0.5) * 13.4 + (3.2 if row % 2 == 0 else -3.2), 3 + row * 9.0, 14.2), Vector3(12.2, 7.4, 1.6), tone, tone.darkened(0.1))
+	ink.box(at + Vector3(0, tall - 9, 0), Vector3(32, 5, 32), brick.lightened(0.08), brick.darkened(0.05))
+	ink.box(at + Vector3(0, tall - 4, 0), Vector3(37, 6, 37), STONE.darkened(0.08), STONE.darkened(0.22))
+	for x: float in [-7.0, 7.0]:
+		ink.tube(PackedVector3Array([at + Vector3(x, tall + 1, 0), at + Vector3(x, tall + 12, 0), at + Vector3(x, tall + 14, 0)]), PackedFloat32Array([5.4, 4.6, 5.6]), Color(0.74, 0.46, 0.36), Color(0.78, 0.52, 0.42), 9)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
 # Deszkaszegély a tető elülső élén.
-static func _verge(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, z: float) -> void:
+static func _verge(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, z: float, wide := 15.0) -> void:
 	var way := (end - top).normalized()
 	var turn := Basis(Vector3(way.x, way.y, 0), Vector3(up.x, up.y, 0), Vector3(way.x, way.y, 0).cross(Vector3(up.x, up.y, 0)))
-	var middle := top.lerp(end, 0.5) - up * 5.0
-	ink.box(Vector3(middle.x, middle.y, z + 1.5), Vector3(top.distance_to(end) + 6.0, 15, 5), WOOD.lightened(0.05), WOOD.darkened(0.12), turn)
+	var middle := top.lerp(end, 0.5) - up * wide * 0.34
+	ink.box(Vector3(middle.x, middle.y, z + 1.5), Vector3(top.distance_to(end) + 6.0, wide, 5), WOOD.lightened(0.05), WOOD.darkened(0.12), turn)
 
 
 ## Hódfarkú cserepek egy tetősíkon, félig eltolt sorokban, egymásra lapolva. A top a gerinc, az end az eresz (x, y),
 ## a front és a back a tető két vége (z). A fine nélküli cserepek nagyobbak és egyszerűbbek (távoli házakra).
-static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front: float, back: float, tile: Color, fine := true) -> void:
+static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front: float, back: float, tile: Color, fine := true, seat := 8.5) -> void:
 	var own := RandomNumberGenerator.new()
 	own.seed = int(absf(top.x * 7.0 + top.y * 3.0 + end.x))
 	ink.stuff = SolidMesh.Stuff.STONE
@@ -108,10 +147,10 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 			for j in arc + 1:
 				var a := PI * j / arc
 				var s := to - (half * 0.62) * (1.0 - sin(a)) if fine else to
-				rim.append(place.call(s, middle + cos(a) * half, 13.5 + wobble))
-				foot.append(place.call(s, middle + cos(a) * half, 9.0))
-			var high: Vector3 = place.call(from, z0, 8.5)
-			var low: Vector3 = place.call(from, z1, 8.5)
+				rim.append(place.call(s, middle + cos(a) * half, seat + 5.0 + wobble))
+				foot.append(place.call(s, middle + cos(a) * half, seat + 0.5))
+			var high: Vector3 = place.call(from, z0, seat)
+			var low: Vector3 = place.call(from, z1, seat)
 			var edge := tone.lightened(0.1)
 			var dark := tone.darkened(0.12)
 			var shade := tone.darkened(0.42)
@@ -132,15 +171,48 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
-# Kúpcserepek a gerincen.
-static func _ridge(ink: SolidMesh, at: Vector3, back: float, tile: Color, fine: bool) -> void:
+# A tetősíkon lefutó esővíz.
+static func _wash(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front: float, back: float) -> void:
+	var a := top + up * 15.5
+	var d := end + (end - top).normalized() * 5.0 + up * 15.5
+	ink.water.roof(ink.place * Vector3(a.x, a.y, front), ink.place * Vector3(a.x, a.y, back), ink.place * Vector3(d.x, d.y, back), ink.place * Vector3(d.x, d.y, front))
+
+
+# Kúpcserepek a gerincen: félcső alakú, egymásra csúsztatott cserepek, elöl habarccsal kikenve.
+static func _ridge(ink: SolidMesh, at: Vector3, back: float, tile: Color, fine: bool, size := 1.0) -> void:
 	ink.stuff = SolidMesh.Stuff.STONE
-	var parts := maxi(1, roundi((at.z - back) / (28.0 if fine else 90.0)))
+	var parts := maxi(1, roundi((at.z - back) / (25.0 if fine else 62.0)))
 	var step := (at.z - back) / parts
+	var arc := 8 if fine else 5
+	var center := at - Vector3(0, 6.5 * size, 0)
+	# A keresztmetszete: fent kerek, a két alsó széle ráfekszik a tetősíkokra.
+	var around := func(k: int, r: float, z: float) -> Vector3:
+		var a := lerpf(-1.92, 1.92, float(k) / arc)
+		return Vector3(center.x + sin(a) * r, center.y + cos(a) * r, z)
 	for i in parts:
 		var z := at.z - i * step
-		var tone := tile.lightened(0.05 + 0.05 * (i % 3))
-		ink.tube(PackedVector3Array([Vector3(at.x, at.y - 1.0, z), Vector3(at.x, at.y - 2.0, z - step - 2.0)]), PackedFloat32Array([10.5, 8.6]), tone, tone.darkened(0.06), 8 if fine else 5)
+		var tone := tile.lightened(0.03 + 0.06 * (i % 3))
+		var low := tone.darkened(0.14)
+		var front := 13.6 * size
+		var end := 11.0 * size
+		var lip := 3.6 if fine else 6.0
+		for k in arc:
+			var out: Vector3 = (around.call(k, 1.0, 0.0) + around.call(k + 1, 1.0, 0.0)) * 0.5 - Vector3(center.x, center.y, 0)
+			# Vastagabb perem elöl, aztán a hátrafelé szűkülő félcső, ami a következő alá csúszik.
+			ink.face(around.call(k, front + 1.5, z), around.call(k + 1, front + 1.5, z), around.call(k + 1, front + 1.5, z - lip), around.call(k, front + 1.5, z - lip), out, tone.lightened(0.08), tone)
+			ink.face(around.call(k, front + 1.5, z - lip), around.call(k + 1, front + 1.5, z - lip), around.call(k + 1, front, z - lip - 0.8), around.call(k, front, z - lip - 0.8), Vector3.FORWARD, low, low)
+			ink.face(around.call(k, front, z - lip), around.call(k + 1, front, z - lip), around.call(k + 1, end, z - step - 5.0), around.call(k, end, z - step - 5.0), out, tone, low)
+			# A homlokéle: látszik, hogy vékony cserép, nem tömör rönk.
+			ink.face(around.call(k, front + 1.5, z), around.call(k + 1, front + 1.5, z), around.call(k + 1, front - 2.0, z), around.call(k, front - 2.0, z), Vector3.BACK, tone.lightened(0.14), tone.lightened(0.05))
+			if i == 0:
+				ink.face(around.call(k, front - 2.0, z), around.call(k + 1, front - 2.0, z), around.call(k + 1, front - 2.0, z - 5.0), around.call(k, front - 2.0, z - 5.0), -out, low.darkened(0.25), low.darkened(0.45))
+	# Habarcs a legelső cserép alatt, kicsit beljebb.
+	var fill := PackedVector2Array()
+	for k in arc + 1:
+		var p: Vector3 = around.call(k, 11.8 * size, 0.0)
+		fill.append(Vector2(p.x, p.y))
+	ink.stuff = SolidMesh.Stuff.PLASTER
+	ink.prism(MountainHut._ccw(fill), at.z - 3.6, at.z - 12.0, Color(0.7, 0.66, 0.61), Color(0.6, 0.56, 0.52))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
@@ -181,7 +253,7 @@ static func window(ink: SolidMesh, at: Vector3, w: float, h: float, kind := "squ
 			inner = PackedVector2Array([Vector2(at.x - w * 0.5, at.y), Vector2(at.x + w * 0.5, at.y), Vector2(at.x + w * 0.5, at.y + h), Vector2(at.x - w * 0.5, at.y + h)])
 	ink.prism(outer, at.z + 6, at.z - 1, frame.darkened(0.15), frame.darkened(0.3))
 	ink.pane(inner, at.z + 7.4, fposmod(at.x * 0.0731 + at.y * 0.0417, 1.0))
-	ink.box(at + Vector3(0, 0, 8), Vector3(2.6, h - (3.0 if kind != "gable" else 6.0), 2), frame.darkened(0.2), frame.darkened(0.2))
+	ink.box(at + Vector3(0, 0, 8), Vector3(2.6, h - (0.0 if kind == "square" else (0.6 if kind != "gable" else 6.0)), 2), frame.darkened(0.2), frame.darkened(0.2))
 	var cross := h * (0.45 if kind != "gable" else 0.36)
 	ink.box(at + Vector3(0, cross, 8), Vector3(w * (1.0 if kind != "gable" else 0.62), 2.6, 2), frame.darkened(0.2), frame.darkened(0.2))
 	if kind != "gable" and kind != "round":
@@ -189,24 +261,61 @@ static func window(ink: SolidMesh, at: Vector3, w: float, h: float, kind := "squ
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
-## Virágláda az ablak alá.
+## Virágláda az ablak alá, két falhoz csavarozott konzolon, muskátlikkal.
 static func flower_box(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, w: float) -> void:
-	ink.box(at + Vector3(0, -20, 15), Vector3(w, 12, 13), WOOD.lightened(0.05), WOOD.darkened(0.2))
-	for i in int(w / 6.0):
-		var p := at + Vector3(-w * 0.45 + i * 6.0, -10 + rng.randf_range(0, 4), 15 + rng.randf_range(-4, 5))
-		var tone: Color = [Color(0.86, 0.38, 0.36), Color(0.95, 0.9, 0.82), Color(0.42, 0.56, 0.34), Color(0.42, 0.56, 0.34)][rng.randi() % 4]
-		ink.rock(p, Vector3(8, 7, 8), tone, rng, 6, 2)
+	ink.stuff = SolidMesh.Stuff.WOOD
+	for x: float in [-0.34, 0.34]:
+		var seat := at + Vector3(w * x, 0, 0)
+		ink.box(seat + Vector3(0, -40, 2), Vector3(4.6, 21, 3.4), WOOD.darkened(0.08), WOOD.darkened(0.22))
+		ink.box(seat + Vector3(0, -24, 10.5), Vector3(4.2, 3.6, 20), WOOD.darkened(0.02), WOOD.darkened(0.2))
+		ink.beam(seat + Vector3(0, -38, 3), seat + Vector3(0, -23, 18), 3.4, WOOD.darkened(0.04), WOOD.darkened(0.2))
+	# A láda két deszkából, peremmel, benne föld.
+	ink.box(at + Vector3(0, -20.6, 13), Vector3(w, 6.0, 16), WOOD.lightened(0.02), WOOD.darkened(0.18))
+	ink.box(at + Vector3(0, -14.2, 13), Vector3(w, 6.0, 16), WOOD.lightened(0.1), WOOD.darkened(0.06))
+	for x: float in [-1.0, 1.0]:
+		ink.box(at + Vector3(x * (w * 0.5 - 1.4), -21, 13), Vector3(3.4, 13.6, 17.6), WOOD.lightened(0.14), WOOD.darkened(0.08))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	ink.box(at + Vector3(0, -8.6, 13), Vector3(w - 4, 1.4, 13), Color(0.36, 0.27, 0.22), Color(0.3, 0.22, 0.18))
+	var tones := [Color(0.86, 0.32, 0.32), Color(0.94, 0.55, 0.6), Color(0.96, 0.92, 0.86)]
+	var many := maxi(3, int(w / 9.0))
+	var first := rng.randi() % 3
+	for i in many:
+		TownThings.geranium(ink, rng, at + Vector3((i - (many - 1) * 0.5) * (w - 9.0) / many, -8, 13 + rng.randf_range(-3, 3)), tones[(first + i / 2) % 3], rng.randf_range(0.85, 1.1))
 
 
-## Erkély korláttal, a ház teljes szélességében.
+## Erkély: falba kötött gerendák és könyökfák tartják, a korlátja három oldalon körbefut. Az at a padló szintje a falnál.
 static func balcony(ink: SolidMesh, at: Vector3, w: float) -> void:
 	ink.stuff = SolidMesh.Stuff.WOOD
-	ink.box(at + Vector3(0, -8, 20), Vector3(w, 9, 44), WOOD.lightened(0.08), WOOD.darkened(0.15))
-	for i in int(w / 13.0) + 1:
-		ink.box(at + Vector3(-w * 0.5 + 4 + i * (w - 8) / int(w / 13.0), 0, 39), Vector3(4.6, 32, 4), WOOD.lightened(0.04), WOOD.darkened(0.12))
-	ink.box(at + Vector3(0, 31, 39), Vector3(w + 4, 6, 8), WOOD.lightened(0.14), WOOD)
-	for x: float in [-0.44, 0.44]:
-		ink.box(at + Vector3(w * x, -42, 12), Vector3(7, 40, 7), WOOD, WOOD.darkened(0.2), Basis(Vector3.RIGHT, 0.6))
+	var deep := 40.0
+	var half := w * 0.5
+	var rail := WOOD.lightened(0.14)
+	# Tartók: a fal mellett oszlopfa, a padló alatt gerenda, köztük ferde könyökfa.
+	var braces := maxi(2, roundi(w / 100.0) + 1)
+	for i in braces:
+		var x := lerpf(-half + 7.0, half - 7.0, float(i) / (braces - 1))
+		ink.box(at + Vector3(x, -54, 3), Vector3(8, 46, 6), WOOD.lightened(0.02), WOOD.darkened(0.2))
+		ink.box(at + Vector3(x, -14, deep * 0.5 - 1), Vector3(8, 7, deep + 2), WOOD.lightened(0.02), WOOD.darkened(0.2))
+		ink.beam(at + Vector3(x, -46, 4), at + Vector3(x, -10, deep - 7), 6.4, WOOD.lightened(0.05), WOOD.darkened(0.16))
+	ink.box(at + Vector3(0, -15, deep - 2), Vector3(w, 7, 6), WOOD, WOOD.darkened(0.2))
+	# Padló deszkánként.
+	var planks := maxi(3, roundi(w / 14.0))
+	for i in planks:
+		ink.box(at + Vector3(lerpf(-half, half, (i + 0.5) / planks), -7, deep * 0.5 + 1), Vector3(w / planks - 0.8, 4.6, deep + 5), WOOD.lightened(0.08 + 0.05 * (i % 2)), WOOD.darkened(0.12))
+	# Korlát: sarokoszlopok, elöl és a két oldalán is végigfutó kapaszkodó és pálcák.
+	var front := deep
+	for x: float in [-half + 3.0, half - 3.0]:
+		for z: float in [3.0, front]:
+			ink.box(at + Vector3(x, -3, z), Vector3(6, 41, 6), WOOD.lightened(0.06), WOOD.darkened(0.1))
+			ink.box(at + Vector3(x, 38, z), Vector3(7.6, 2.6, 7.6), rail, WOOD)
+		for y: float in [2.0, 32.0]:
+			ink.box(at + Vector3(x, y, (front + 3.0) * 0.5), Vector3(4.6, 4.2, front - 3.0), rail, WOOD.darkened(0.04))
+		for k in 3:
+			ink.box(at + Vector3(x, 4, lerpf(3.0, front, (k + 1) / 4.0)), Vector3(3.4, 30, 3.4), WOOD.lightened(0.04), WOOD.darkened(0.12))
+	for y: float in [2.0, 32.0]:
+		ink.box(at + Vector3(0, y, front), Vector3(w - 6, 4.2 if y < 10.0 else 5.2, 5.4), rail, WOOD.darkened(0.04))
+	var bars := maxi(3, roundi(w / 13.0))
+	for i in range(1, bars):
+		ink.box(at + Vector3(lerpf(-half + 3.0, half - 3.0, float(i) / bars), 4, front), Vector3(4.2, 30, 3.6), WOOD.lightened(0.04), WOOD.darkened(0.12))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
@@ -246,20 +355,6 @@ static func clock_tower(ink: SolidMesh, at: Vector3, tall: float) -> void:
 	ink.tube(line, radii, tile.darkened(0.12), tile.lightened(0.16), 14)
 
 
-## Utcai lámpa.
-static func lamp(ink: SolidMesh, at: Vector3) -> void:
-	var iron := Color(0.27, 0.27, 0.33)
-	ink.tube(PackedVector3Array([at, at + Vector3(0, 10, 0), at + Vector3(0, 14, 0), at + Vector3(0, 138, 0)]), PackedFloat32Array([8, 7, 3.6, 3]), iron, iron.lightened(0.08), 8)
-	ink.box(at + Vector3(0, 138, 0), Vector3(19, 4, 19), iron, iron)
-	# Egyszerű üveg minden oldalán; sötétedéstől hajnalig ég.
-	ink.lights = Vector2(18.3, 29.6)
-	ink.box(at + Vector3(0, 142, 0), Vector3(13, 20, 13), iron.lightened(0.12), iron.lightened(0.05))
-	ink.pane(PackedVector2Array([Vector2(at.x - 7.5, at.y + 142), Vector2(at.x + 7.5, at.y + 142), Vector2(at.x + 7.5, at.y + 162), Vector2(at.x - 7.5, at.y + 162)]), at.z + 7.5, fposmod(at.x * 0.13, 1.0), 0.0)
-	ink.shine(at + Vector3(0, 152, 9), Vector3(78, 0, 0), Vector3(0, 78, 0), 0.62)
-	ink.shine(at + Vector3(0, 3.5, 24), Vector3(120, 0, 0), Vector3(0, 2, -66), 0.42)
-	ink.tube(PackedVector3Array([at + Vector3(0, 162, 0), at + Vector3(0, 168, 0), at + Vector3(0, 178, 0)]), PackedFloat32Array([14, 9, 1.5]), iron, iron.lightened(0.1), 6)
-
-
 static func fence(ink: SolidMesh, from: Vector3, to: Vector3) -> void:
 	ink.stuff = SolidMesh.Stuff.WOOD
 	var parts := maxi(1, int(from.distance_to(to) / 34.0))
@@ -268,27 +363,6 @@ static func fence(ink: SolidMesh, from: Vector3, to: Vector3) -> void:
 	for y: float in [14.0, 31.0]:
 		ink.tube(PackedVector3Array([from + Vector3(0, y, 4), to + Vector3(0, y, 4)]), PackedFloat32Array([2.8, 2.8]), WOOD.lightened(0.18), WOOD.lightened(0.12), 5)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
-
-
-## Kút tetővel.
-static func well(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> void:
-	for row in 3:
-		for k in 11:
-			var a := TAU * (k + 0.5 * (row % 2)) / 11.0
-			ink.box(at + Vector3(cos(a) * 33, row * 12.0, sin(a) * 33), Vector3(18, 11, 10), STONE.lightened(rng.randf_range(0.0, 0.1)), STONE.darkened(0.08), Basis(Vector3.UP, PI * 0.5 - a))
-	ink.stuff = SolidMesh.Stuff.WOOD
-	for x: float in [-35.0, 35.0]:
-		ink.box(at + Vector3(x, 0, 0), Vector3(7, 104, 7), WOOD, WOOD.darkened(0.2))
-	ink.tube(PackedVector3Array([at + Vector3(-37, 78, 0), at + Vector3(37, 78, 0)]), PackedFloat32Array([4.5, 4.5]), WOOD.lightened(0.1), WOOD.lightened(0.1), 8)
-	ink.tube(PackedVector3Array([at + Vector3(2, 76, 0), at + Vector3(2, 52, 0)]), PackedFloat32Array([1, 1]), Color(0.8, 0.7, 0.5), Color(0.8, 0.7, 0.5), 4)
-	ink.tube(PackedVector3Array([at + Vector3(2, 38, 0), at + Vector3(2, 53, 0)]), PackedFloat32Array([7, 8.5]), WOOD.lightened(0.05), WOOD.lightened(0.12), 9)
-	ink.prism(PackedVector2Array([Vector2(at.x - 50, at.y + 98), Vector2(at.x + 50, at.y + 98), Vector2(at.x, at.y + 134)]), at.z + 30, at.z - 30, WOOD.lightened(0.08), WOOD.darkened(0.1))
-	for side: float in [-1.0, 1.0]:
-		var top := Vector2(at.x, at.y + 130)
-		var end := Vector2(at.x + side * 58.0, at.y + 89)
-		var up := (end - top).normalized().orthogonal() * -side
-		tiles(ink, top, end, up if up.y > 0.0 else -up, at.z + 36, at.z - 36, Color(0.66, 0.4, 0.34))
-	_ridge(ink, Vector3(at.x, at.y + 141, at.z + 37), at.z - 37, Color(0.66, 0.4, 0.34), true)
 
 
 ## Alacsony kőfal a (x, z) pontok mentén, a talajt követve. A floor_at adja a talaj magasságát.
@@ -343,11 +417,39 @@ static func gate(ink: SolidMesh, at: Vector3, tall := 178.0) -> void:
 	# A gerendák a mélység felé futnak, Lamby alattuk megy át.
 	ink.box(at + Vector3(0, tall - 34, 3), Vector3(20, 22, 156), WOOD.lightened(0.04), WOOD.darkened(0.2))
 	ink.box(at + Vector3(0, tall - 6, 3), Vector3(30, 10, 176), WOOD.lightened(0.14), WOOD)
-	# A hátsó szárny a falhoz támasztva.
-	ink.box(at + Vector3(-52, 2, -88), Vector3(62, 116, 7), WOOD.lightened(0.05), WOOD.darkened(0.15))
-	for y: float in [22.0, 92.0]:
-		ink.box(at + Vector3(-52, y, -83), Vector3(64, 9, 4), Color(0.32, 0.32, 0.38), Color(0.28, 0.28, 0.34))
+	# A szárnya kifelé, az erdő felé nyílik.
+	ink.place = Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), at + Vector3(56, 2, -84))
+	gate_leaf(ink, Vector3.ZERO, 66.0, 122.0)
+	ink.place = Transform3D.IDENTITY
 	ink.stuff = SolidMesh.Stuff.SMOOTH
+
+
+## Kapuszárny: íves tetejű deszkák kereten, átlós merevítővel, kovácsolt pántokkal és karikával.
+static func gate_leaf(ink: SolidMesh, at: Vector3, wide: float, tall: float) -> void:
+	var iron := TownThings.IRON
+	ink.stuff = SolidMesh.Stuff.WOOD
+	const PLANKS := 6
+	for i in PLANKS:
+		var u := (i + 0.5) / PLANKS
+		var tone := WOOD.lightened(0.03 + 0.08 * fposmod(i * 0.62, 1.0))
+		ink.box(at + Vector3((u - 0.5) * wide, 0, 0), Vector3(wide / PLANKS - 1.0, tall - 16.0 + 16.0 * sin(u * PI * 0.5), 5), tone, tone.darkened(0.16))
+	for y: float in [9.0, tall * 0.44, tall - 30.0]:
+		ink.box(at + Vector3(0, y, 4), Vector3(wide - 2, 9, 4), WOOD.lightened(0.14), WOOD.darkened(0.04))
+	ink.beam(at + Vector3(-wide * 0.43, 16, 4), at + Vector3(wide * 0.43, tall * 0.44, 4), 6.0, WOOD.lightened(0.12), WOOD.darkened(0.04))
+	ink.beam(at + Vector3(-wide * 0.43, tall * 0.44 + 8, 4), at + Vector3(wide * 0.43, tall - 30, 4), 6.0, WOOD.lightened(0.12), WOOD.darkened(0.04))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	# Hosszú, hegyes pántok szegekkel, a zsanér az oszlop felől.
+	for y: float in [11.0, tall - 28.0]:
+		ink.tube(PackedVector3Array([at + Vector3(wide * 0.5 + 3, y - 1, 4), at + Vector3(wide * 0.5 + 3, y + 8, 4)]), PackedFloat32Array([3.0, 3.0]), iron, iron.lightened(0.1), 8)
+		ink.box(at + Vector3(wide * 0.16, y + 1.4, 6.6), Vector3(wide * 0.68, 4.4, 1.6), iron.lightened(0.1), iron)
+		ink.box(at + Vector3(-wide * 0.22, y + 0.6, 6.6), Vector3(7, 6, 1.6), iron.lightened(0.1), iron)
+		for k in 4:
+			ink.ball(at + Vector3(-wide * 0.2 + k * wide * 0.2, y + 3.6, 7.8), Vector3(2.4, 2.4, 1.6), iron.lightened(0.28), 6, 4)
+	var ring := PackedVector3Array()
+	for k in 13:
+		ring.append(at + Vector3(-wide * 0.36 + cos(TAU * k / 12.0) * 5.2, tall * 0.44 + 18.0 + sin(TAU * k / 12.0) * 5.2, 5.0))
+	ink.tube(ring, TownThings._same(13, 1.1), iron.lightened(0.15), iron.lightened(0.15), 5)
+	ink.ball(at + Vector3(-wide * 0.36, tall * 0.44 + 23.4, 4.6), Vector3(4, 4, 3.4), iron.lightened(0.1), 7, 4)
 
 
 ## Szalmabábu a kardforgatás gyakorlásához.
@@ -361,14 +463,6 @@ static func dummy(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> vo
 	ink.rock(at + Vector3(0, 66, 0), Vector3(23, 25, 23), straw.lightened(0.08), rng, 9, 5)
 	for y: float in [38.0, 50.0]:
 		ink.tube(PackedVector3Array([at + Vector3(0, y, 0), at + Vector3(0, y + 3.5, 0)]), PackedFloat32Array([14.8, 14.8]), Color(0.66, 0.24, 0.21), Color(0.66, 0.24, 0.21), 9)
-	ink.stuff = SolidMesh.Stuff.SMOOTH
-
-
-static func barrel(ink: SolidMesh, at: Vector3, size := 1.0) -> void:
-	ink.stuff = SolidMesh.Stuff.WOOD
-	ink.tube(PackedVector3Array([at, at + Vector3(0, 20, 0) * size, at + Vector3(0, 40, 0) * size]), PackedFloat32Array([13 * size, 16 * size, 13 * size]), WOOD, WOOD.lightened(0.12), 10)
-	for y: float in [8.0, 30.0]:
-		ink.tube(PackedVector3Array([at + Vector3(0, y, 0) * size, at + Vector3(0, y + 3, 0) * size]), PackedFloat32Array([16.2 * size, 16.6 * size]), Color(0.35, 0.36, 0.42), Color(0.35, 0.36, 0.42), 10)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 

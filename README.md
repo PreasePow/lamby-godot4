@@ -28,7 +28,7 @@ sudo apt install ./lamby.deb
 
 ## Mi van már meg?
 - Három 3D-s pálya oldalnézetből: a város, a fenyves és a tó a hatalmas heggyel, átjárókkal összekötve.
-- Napszakok: este kigyulladnak az ablakok és a lámpák, éjjel csillagos az ég.
+- Napszakok és időjárás: este kigyulladnak az ablakok és a lámpák, éjjel csillagos az ég, néha pedig esik az eső.
 - Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
 - Várakozó animációk, beállítások (Full HD / 4K, raytracing, FPS-limit, FPS-mérő), magyar és angol nyelv, érintős és billentyűs irányítás.

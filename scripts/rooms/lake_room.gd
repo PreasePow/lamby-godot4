@@ -524,6 +524,7 @@ func _water() -> void:
 	var outline := PackedVector2Array([Vector2(1540, LEVEL - 12), Vector2(3510, LEVEL - 12), Vector2(3494, LEVEL), Vector2(3440, 40), Vector2(3260, 104), Vector2(3060, 176), Vector2(2880, 224), Vector2(2760, 232), Vector2(2760, 1000),
 		Vector2(2300, 1000), Vector2(2300, 232), Vector2(2200, 226), Vector2(2060, 196), Vector2(1840, 122), Vector2(1640, 46), Vector2(1567, LEVEL)])
 	# Az átlátszó perem fölötti sáv nem számít víznek.
+	pond = {"from": 1560.0, "to": 3500.0, "level": -LEVEL}
 	water = WaterZone.new(PackedVector2Array([Vector2(1540, LEVEL)]) + outline.slice(2, -1), LEVEL)
 	var cut := []
 	cut.resize(Mesh.ARRAY_MAX)

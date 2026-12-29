@@ -35,6 +35,10 @@ day_hour={
 "type": "float",
 "value": 17.0
 }
+weather={
+"type": "vec4",
+"value": Vector4(0, 0, 0.29, 0)
+}
 mist_tone={
 "type": "vec4",
 "value": Vector4(0.8, 0.82, 0.85, 0)

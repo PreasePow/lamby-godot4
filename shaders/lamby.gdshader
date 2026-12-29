@@ -5,6 +5,7 @@ render_mode diffuse_toon, specular_disabled;
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
 #include "lamby_space.gdshaderinc"
+#include "lamby_wet.gdshaderinc"
 
 // 0 = fej, 1 = felsőtest, 2 = láb, 3 = kéz, 4 = egyszínű, 5 = nadrágszár, 6 = ruhaujj
 uniform int part = 4;
@@ -35,6 +36,9 @@ void vertex() {
 		mask = vec4(0.0, 0.0, 0.0, 1.0);
 	}
 	float hair = part == 0 ? hair_weight(at, mask.r) : 0.0;
+	if (part == 0) {
+		flatten_wool(VERTEX, NORMAL, at, mask.r, hair);
+	}
 	vec3 view = fit_space((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, hair, 1.2);
 	POSITION = PROJECTION_MATRIX * vec4(view, 1.0);
 }
@@ -203,7 +207,26 @@ void fragment() {
 	vec3 deep = part == 0 ? mix(vec3(0.8, 0.69, 0.66), vec3(0.84, 0.77, 0.7), mask.r) : vec3(0.72);
 	vec3 shade = mix(deep, vec3(1.0), smoothstep(0.0, 0.85, mask.a));
 	color.rgb *= mix(shade, vec3(1.0), color.a);
+	float gleam = 0.0;
+	if (soaked > 0.0) {
+		float wool = part == 0 ? smoothstep(0.3, 0.75, mask.r) : 0.0;
+		float locks = part == 0 ? wet_locks(at) : 1.0;
+		vec3 dark = color.rgb * mix(vec3(0.76, 0.77, 0.8), vec3(0.74, 0.68, 0.62) * mix(0.74, 1.06, locks), wool);
+		color.rgb = mix(color.rgb, dark, soaked * (1.0 - color.a));
+		// A fény iránya ugyanaz, mint a figurát megvilágító napé (PlayerRig3D).
+		float toward = max(dot(NORMAL, normalize(vec3(-0.244, 0.356, 0.903))), 0.0);
+		gleam = 0.5 * pow(toward, 34.0) + 0.1 * pow(toward, 7.0);
+		gleam *= mix(1.0, 0.25 + 0.9 * locks * locks, wool);
+		if (part != 4 && wool < 0.5) {
+			vec2 skin_at = part >= 5 ? vec2(atan(at.x, at.z) * 4.0, -at.y * 18.0) : vec2(atan(at.x, at.z) * (part == 0 ? 11.0 : 8.0), at.y);
+			vec2 bead = wet_beads(skin_at);
+			color.rgb = mix(color.rgb, color.rgb * 0.8 + 0.1, bead.x * (1.0 - color.a));
+			// A sötét ruhán visszafogottabban csillan, különben csillagos égnek látszana.
+			gleam = max(gleam, (part == 0 || part == 3 ? 0.6 : 0.22) * bead.y);
+		}
+		gleam *= soaked * (1.0 - color.a);
+	}
 	ALBEDO = color.rgb * (1.0 - color.a);
-	EMISSION = color.rgb * color.a;
+	EMISSION = color.rgb * color.a + vec3(0.92, 0.97, 1.0) * gleam;
 	ROUGHNESS = 1.0;
 }

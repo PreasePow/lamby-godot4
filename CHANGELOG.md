@@ -5,11 +5,42 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.94 – Durbincs zenéje: lábdob és tenorszaxofon
+- Erős, hangolt lábdob minden negyeden, a többi hangszer az ütéseknél egy pillanatra hátralép.
+- A mély részben füstös tenorszaxofon fújja a dúdolt dallamot a vonósok fölött, díszítve, pontosan a dobra.
+- A korábbi próbák is megvannak: a [13-as](docs/media/zene_verziok/boss_v13.mp3) változatban a szaxofon még a szintis részben szól, a [14-esben](docs/media/zene_verziok/boss_v14.mp3) fényesebb hangú altszaxofon van a mély részben, a [15-ösben](docs/media/zene_verziok/boss_v15.mp3) a tenor ugyanezt fele ilyen gyorsan játssza, a [16-osban](docs/media/zene_verziok/boss_v16.mp3) másik dallamot.
+- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3). A MIDI-fájlokban is benne vannak az új hangszerek.
+
+## 0.93 – Ereszcsatornák és vizes Lamby
+- A házakon ereszcsatorna és ejtőcső van. Esőben a tetőn lefut a víz, a cső végén kifolyik egy vájt kőlapra, fröccsen, és elfolyik a földön. Közelről hallani is, és eső után még csordogál egy darabig.
+- Lamby megázik: az esőben lassan, a vízben azonnal. A bundája tincsekbe tapad, a ruhája sötétebb és csillog, csöpög róla a víz. A partra érve megrázza magát, aztán lassan megszárad.
+- A pöttyös célzóvonal a szablyánál eltűnt, csak a varázslatnál látszik.
+- Lamby csak 30 másodperc várakozás után kezd játszani a fülével vagy ábrándozni, és két ilyen között is ugyanennyi telik el.
+- [Eresz](docs/media/v0.93_eresz.jpg), [vizes Lamby](docs/media/v0.93_vizes_lamby.jpg).
+
+## 0.92 – Tyúkok sorban
+- Este egyenként, sorban mennek be az ólba, reggel ugyanígy jönnek ki. Éjjel néha az egyik kidugja a fejét.
+- Tíz különböző tyúkhang van, közelebb az igazihoz (`tools/tyuk_hangok.py`). Az ól rámpája egyenesen áll.
+- [Képek](docs/media/v0.92_tyukok.jpg).
+
+## 0.91 – Eső, szél és fizikás ruhaszárító
+- Igazi eső: dőlt csíkokban hulló cseppek, becsapódások a földön és a tavon, borult ég, nedves talaj, saját hanggal. Magától jön és megy.
+- A szél esőben a legerősebb, este gyengébb, nappal a leggyengébb. A füst, a fű, a vitorla és a ruhák is ehhez igazodnak.
+- A kiteregetett ruha valódi anyagként leng, és a kötél is vele mozog.
+- A városból eltűntek a lebegő fehér szemek, amik pattogó esőnek látszottak.
+- [Eső](docs/media/v0.91_eso.jpg), [ruhaszárító](docs/media/v0.91_ruhak.jpg).
+
+## 0.90 – A falu rendbe téve
+- Fű, bokor és kő nem lóg már házba, falba vagy a levegőbe. A házak vízszintesre egyengetett telken állnak, egyiket sem takarja be a föld.
+- Tetők: félköríves kúpcserepek a gerincen, helyükön ülő tetőablakok és kémények. Az erkélyeket könyökfák tartják és körbefut a korlátjuk, a virágládák konzolon állnak.
+- Új kút tekerővel, kötéllel és igazi vödörrel, új ládák, lámpák betontalpon, méhes öt kaptárral és mézesasztallal, új kapuszárnyak.
+- A hordók, a lámpák és a kövek nincsenek útban. Az utolsó ház ajtaja magasabb lett, a szélmalomnak talapzata és bejárata van.
+- [Házak](docs/media/v0.90_hazak.jpg), [kút, méhes, ládák](docs/media/v0.90_reszletek.jpg).
+
 ## 0.89 – FPS-mérő
 - Beállítás → Teljesítmény → FPS-mérő: Ki, Egyszerű vagy Részletes. Alapból ki van kapcsolva, a választást megjegyzi.
 - Az egyszerű csak az FPS-t mutatja. A részletes a képidőt, a leglassabb 1% képkocka FPS-ét, a videókártya idejét (ahol a meghajtó méri) és a képidő grafikonját is.
 - Zöld 55 FPS-től, sárga 30-tól, alatta piros. A bal felső sarokban van, a sávok alatt, és nem fogja el az érintést.
-- A letölthető csomagokban még nincs benne, azok a 0.88-at tartalmazzák.
 - [Kép](docs/media/v0.89_fps_mero.jpg) (próbaterheléssel, a számok nem egy készülék eredményei).
 
 ## 0.88 – Lankás mező az erdő lépcsőinél

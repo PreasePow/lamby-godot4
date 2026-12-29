@@ -45,6 +45,7 @@ func _ready() -> void:
 	process_priority = 90
 	camera.target = player
 	stage.clock = $DayClock
+	stage.weather = $Weather
 	stage.show_rig($Player/Rig)
 	($WaterFx as WaterFx).player = player
 	enter(first_room)
@@ -66,6 +67,9 @@ func enter(which: String, door := "") -> void:
 	add_child(room)
 	move_child(room, 0)
 	stage.set_mood(room.mood)
+	stage.rain.floor_at = room.floor_height
+	stage.rain.pond = room.pond
+	stage.rain.spouts = room.spouts
 	player.water = room.water
 	camera.bounds = room.bounds
 	if door == "":

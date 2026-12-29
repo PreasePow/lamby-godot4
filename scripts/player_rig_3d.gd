@@ -34,6 +34,9 @@ const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 @export var lean_angle := 0.2
 @export var bob_height := 8.0
 @export var squash_amount := 0.25
+# Ennyi idő alatt ázik át az esőben, és ennyi alatt szárad meg (másodperc). Ideiglenes próbaértékek.
+@export var TODO_soak_seconds := 16.0
+@export var TODO_dry_seconds := 50.0
 
 const PAINT := preload("res://shaders/lamby.gdshader")
 const OUTLINE := preload("res://shaders/lamby_outline.gdshader")
@@ -191,6 +194,15 @@ var _place_from := Vector2.ZERO
 var _place_to := Vector2.ZERO
 var _fidgets := IdleFidgets.new()
 var _bubble := ThoughtBubble.new()
+# Mennyire esik rá most az eső (0..1); a LevelStage adja, mert ő tudja, hol havazik.
+var rained_on := 0.0
+# Mennyire vizes (0..1), és mennyi látszik belőle már a képén.
+var _wet := 0.0
+var _wet_shown := 0.0
+var _drips := DripFx.new()
+# Mikor kezdte megrázni magát (0..1), és mióta van a szárazon; 1 fölött nem ráz.
+var _shake := 2.0
+var _on_land := 0.0
 
 @onready var _body: CharacterBody2D = get_parent()
 
@@ -243,6 +255,7 @@ func _ready() -> void:
 
 	add_child(_trail)
 	add_child(_bubble)
+	add_child(_drips)
 	_trail.draw.connect(_draw_trail)
 
 	var player := _body as PlayerController
@@ -440,6 +453,7 @@ func _physics_process(delta: float) -> void:
 	_space.sense(_body, gravity, _duck, delta)
 	_feel_slope(delta)
 	_feel_water(delta)
+	_feel_wet(delta)
 	_animate_dash(delta)
 	_time += delta
 	_hold_spell()
@@ -532,6 +546,7 @@ func _physics_process(delta: float) -> void:
 	var sway := sin(_time * 1.1) * smoothstep(0.3, 1.5, _idle)
 	_torso.position.x = sway * 1.6
 	_torso.rotation.z = -sway * 0.05
+	_torso.rotation.y += 0.2 * _shiver(0.04)
 
 	# Sebességváltáskor a fej és a végtagok késve követik a testet.
 	var change := velocity - _prev_velocity
@@ -587,6 +602,46 @@ func _feel_water(delta: float) -> void:
 	# Fal előtt felegyenesedik, hogy a feje ne lógjon bele.
 	goal *= smoothstep(24.0, 46.0, _space.ahead(_facing))
 	_pitch = lerpf(_pitch, goal * float(swims), 1.0 - exp(-(6.0 if swims else 11.0) * delta))
+
+
+# Az esőben lassan, a vízben azonnal átázik, aztán csöpögve megszárad. Partra érve megrázza magát, ha épp nem csinál mást.
+func _feel_wet(delta: float) -> void:
+	var player := _body as PlayerController
+	var under := player.water.depth(_body.global_position) if player != null and player.water != null else -INF
+	# Derékig vagy fejig ér-e a víz.
+	var bath := smoothstep(-26.0, 12.0, under)
+	_on_land = 0.0 if bath > 0.0 else _on_land + delta
+	if bath > _wet:
+		_wet = move_toward(_wet, bath, delta * 2.6)
+	elif rained_on > 0.05:
+		_wet = move_toward(_wet, maxf(_wet, rained_on), delta * rained_on / TODO_soak_seconds)
+	else:
+		_wet = move_toward(_wet, 0.0, delta / TODO_dry_seconds)
+	if _wet > 0.7 and _shake > 1.0 and rained_on < 0.05 and _on_land > 0.8 and _on_land < 60.0 and _idle > 0.7 and _action == -1:
+		_shake = 0.0
+	if _shake <= 1.0:
+		var before := _shake
+		_shake += delta / 0.95
+		var power := sin(PI * minf(_shake, 1.0))
+		for i in 2:
+			_ear_speed[i].x += 9.0 * power * cos(_shake * 40.0) * (1.0 if i == 0 else -1.0)
+		if fmod(_shake, 0.12) < fmod(before, 0.12):
+			_drips.spray(_body.global_position, int(9.0 * power * _wet))
+		_wet = maxf(0.0, _wet - 0.42 * delta / 0.95)
+	_drips.floor_y = _body.global_position.y + 32.0 + _dip if _body.is_on_floor() else INF
+	if _wet > 0.12 and bath < 0.5:
+		# A vízből kilépve ömlik róla, később már csak csöpög.
+		var fresh := exp(-_on_land * 1.6) if rained_on < 0.05 else 0.0
+		_drips.drip(_body.global_position, _body.velocity, _wet * (5.0 + 34.0 * fresh), delta)
+	if absf(_wet - _wet_shown) > 0.004 or (_wet == 0.0 and _wet_shown > 0.0):
+		_wet_shown = _wet
+		for skin in _skins:
+			skin.set_shader_parameter("soaked", _wet)
+
+
+# Rázkódás ide-oda, amikor megrázza magát (-1..1).
+func _shiver(late: float) -> float:
+	return sin((_shake - late) * 40.0) * sin(PI * clampf(_shake, 0.0, 1.0)) if _shake < 1.0 else 0.0
 
 
 # A teste egyenes aljú doboz, ezért lejtőn csak a sarka ér le. A figura ennyivel lejjebb kerül,
@@ -1151,7 +1206,8 @@ func _elevation() -> float:
 
 
 func _draw_trail() -> void:
-	if _aim_preview != Vector2.ZERO:
+	# A pöttyös célzóvonal csak a varázslathoz kell, a szablyához nem.
+	if _aim_preview != Vector2.ZERO and (_slot == MAGIC or _charging()):
 		for i in range(2, 12):
 			_trail.draw_circle(_aim_preview * i * 17.0, 2.5, Color(1, 1, 1, 0.75 - i * 0.05))
 	if _action == SABRE:
@@ -1387,7 +1443,7 @@ func _pose() -> void:
 	_head.position = head
 	# Futás közben az arcát kicsit a néző felé tartja.
 	var show := 0.24 * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * _facing
-	_head.rotation = Vector3(-_look.y - 0.78 * _pitch, _look.x - show * (1.0 - _swim), _look.x * 0.2 + _fidgets.roll(_facing))
+	_head.rotation = Vector3(-_look.y - 0.78 * _pitch, _look.x - show * (1.0 - _swim), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = TAIL + Vector3(wag, 0, 0) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))

@@ -6,8 +6,8 @@ extends RefCounted
 enum Kind { NONE, EAR, FOOT, DREAM }
 
 # Látványidőzítések, másodpercben.
-const FIRST_AFTER := 3.5
-const PAUSE := Vector2(2.5, 4.5)
+const FIRST_AFTER := 30.0
+const PAUSE := Vector2(28.0, 32.0)
 const LENGTH := {Kind.EAR: 4.2, Kind.FOOT: 4.0, Kind.DREAM: 7.0}
 
 var kind := Kind.NONE

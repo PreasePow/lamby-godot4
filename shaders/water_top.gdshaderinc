@@ -8,7 +8,29 @@ uniform vec4 near_color : source_color = vec4(0.27, 0.5, 0.56, 0.78);
 uniform vec4 far_color : source_color = vec4(0.78, 0.8, 0.79, 0.95);
 uniform vec4 spark : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 
+// x = mennyire esik.
+global uniform vec4 weather;
+
 varying vec2 place;
+
+float dice(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Esőcseppek karikái a vízen: minden négyzetben újra és újra máshol egy szétfutó kör.
+float rings(vec2 p) {
+	float sum = 0.0;
+	for (int k = 0; k < 3; k++) {
+		vec2 q = p / 58.0 + float(k) * vec2(0.37, 0.61);
+		vec2 cell = floor(q);
+		float beat = TIME * 1.5 + dice(cell + float(k) * 7.0) * 9.0;
+		float age = fract(beat);
+		vec2 seat = 0.3 + 0.4 * vec2(dice(cell + floor(beat)), dice(cell + floor(beat) + 4.7));
+		float r = length(fract(q) - seat);
+		sum += smoothstep(0.035, 0.0, abs(r - age * 0.3)) * (1.0 - age) * (1.0 - age);
+	}
+	return sum;
+}
 
 float wave(vec2 p) {
 	return sin(p.x * 0.021 + TIME * 1.1) * 2.6 + sin(p.x * 0.047 - TIME * 1.7 + p.y * 0.02) * 1.7 + sin(p.x * 0.11 + TIME * 2.6 + p.y * 0.05) * 0.9;
@@ -84,6 +106,8 @@ void fragment() {
 	float ripple = sin(stretch * 2.0 + sin(place.x * 0.011 + TIME * 0.5) * 1.6 + TIME * 0.7) * sin(place.x * 0.017 + stretch * 0.6 - TIME * 0.35);
 	color.rgb += (ripple * 0.05) * (1.0 - away * 0.5);
 	float glint = smoothstep(0.86, 0.97, sin(place.x * 0.05 + stretch * 3.0 + TIME * 0.9) * sin(place.x * 0.021 - stretch * 1.7 + TIME * 0.6));
+	// Borús időben a víz is szürkébb és sötétebb.
+	color.rgb = mix(color.rgb, vec3(dot(color.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.78, 0.86, 0.92), weather.x * 0.6);
 	vec3 water = dimmed(color.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now());
 #ifdef TRACED
 	// A hullámok dőlése: ettől remeg és nyúlik el a tükörkép.
@@ -106,6 +130,9 @@ void fragment() {
 	color.a = mix(color.a, 0.97, power);
 #endif
 	water = mix(water, dimmed(spark.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now()), glint * 0.55);
+	if (weather.x > 0.0) {
+		water = mix(water, dimmed(vec3(0.86, 0.91, 0.94), OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now()), clamp(rings(place), 0.0, 1.0) * 0.55 * weather.x * (1.0 - away * 0.8));
+	}
 	ALBEDO = water;
 	ALPHA = color.a;
 }

@@ -25,13 +25,20 @@ var _flutter := Vector2.ZERO
 enum Stuff { SMOOTH, PLASTER, WOOD, STONE, GROUND, CRAG }
 var stuff := Stuff.SMOOTH
 # A következő formák ezzel elmozdítva és elfordítva kerülnek a helyükre.
-var place := Transform3D.IDENTITY
+var place := Transform3D.IDENTITY:
+	set(value):
+		place = value
+		_mirrored = value.basis.determinant() < 0.0
+# Tükrözött helyen a háromszögek körüljárása is megfordul.
+var _mirrored := false
 # Merre fut a fa erezete.
 var _grain := Vector3.UP
 
 # Az ablakok üvege és a fényudvarok külön hálóba kerülnek, mert más anyaguk van; put() teszi ki őket.
 var glass: SolidMesh
 var halo: SolidMesh
+# A rajta lefolyó esővíz; ha nincs, a házak nem kapnak ereszcsatornát.
+var water: RoofWater
 # A következő ablakok mikor gyulladnak ki és alszanak el (óra, déltől számolva: 12..36).
 var lights := Vector2(18.8, 23.0)
 var _part := 0
@@ -54,7 +61,7 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		return
 	normal = normal.normalized()
 	var turned := place.basis * normal
-	for pair: Array in [[a, ca], [c, cc], [b, cb]]:
+	for pair: Array in ([[a, ca], [b, cb], [c, cc]] if _mirrored else [[a, ca], [c, cc], [b, cb]]):
 		var at: Vector3 = pair[0]
 		_points.append(place * at)
 		_colors.append(pair[1])
@@ -109,6 +116,21 @@ func card(a: Vector3, b: Vector3, c: Vector3, d: Vector3, from: Color, to: Color
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
 	tri(a, b, c, ca, cb, cc)
 	tri(a, c, d, ca, cc, cd)
+
+
+## Négyszög, amelyik biztosan az out felé néz, bármilyen sorrendben jönnek a sarkai körben. A from az a-b él, a to a c-d él színe.
+func face(a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, from: Color, to: Color) -> void:
+	if (b - a).cross(c - a).dot(out) + (c - a).cross(d - a).dot(out) >= 0.0:
+		quad(a, b, c, d, from, from, to, to)
+	else:
+		quad(b, a, d, c, from, from, to, to)
+
+
+## Négyszögletes gerenda két pont között, bármilyen irányban.
+func beam(from: Vector3, to: Vector3, thick: float, top: Color, bottom: Color) -> void:
+	var along := (to - from).normalized()
+	var side := along.cross(Vector3.BACK if absf(along.z) < 0.9 else Vector3.UP).normalized()
+	box(from, Vector3(thick, from.distance_to(to), thick), top, bottom, Basis(side, along, side.cross(along)))
 
 
 ## Lezárja az eddigi formát: a közös pontjaiban kiszámolja a folytonos normálokat.
@@ -187,6 +209,24 @@ func tube(line: PackedVector3Array, radii: PackedFloat32Array, from: Color, to: 
 		var n := (k + 1) % sides
 		tri(line[0], rings[0][n], rings[0][k], from, from, from)
 		tri(line[last], rings[last][k], rings[last][n], to, to, to)
+	done()
+
+
+## Gömbölyded forma. Az at a közepe.
+func ball(at: Vector3, size: Vector3, color: Color, sides := 8, rows := 5) -> void:
+	var dark := color.darkened(0.22)
+	var light := color.lightened(0.08)
+	for r in rows:
+		for k in sides:
+			var corners: Array[Vector3] = []
+			for part: Vector2 in [Vector2(k, r), Vector2(k + 1, r), Vector2(k + 1, r + 1), Vector2(k, r + 1)]:
+				var a := TAU * part.x / sides
+				var b := PI * part.y / rows
+				corners.append(at + Vector3(cos(a) * sin(b) * size.x, -cos(b) * size.y, sin(a) * sin(b) * size.z) * 0.5)
+			var low := dark.lerp(light, float(r) / rows)
+			var high := dark.lerp(light, float(r + 1) / rows)
+			tri(corners[0], corners[2], corners[1], low, high, low)
+			tri(corners[0], corners[3], corners[2], low, high, high)
 	done()
 
 

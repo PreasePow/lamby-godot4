@@ -1,6 +1,6 @@
 # Hangeffektek
 
-Mind számítással készült (`tools/viz_hangok.py`, `tools/tyuk_hangok.py`), idegen felvétel nincs bennük.
+Mind számítással készült (`tools/viz_hangok.py`, `tools/tyuk_hangok.py`, `tools/eso_hang.py`, `tools/csorgas_hang.py`), idegen felvétel nincs bennük.
 
 | Fájl | Mikor szól |
 | --- | --- |
@@ -8,5 +8,6 @@ Mind számítással készült (`tools/viz_hangok.py`, `tools/tyuk_hangok.py`), i
 | `viz_alatt_loop.ogg` | amíg a feje a víz alatt van (körbe jár) |
 | `viz_karcsapas.ogg` | karcsapás úszás közben |
 | `viz_kiugras.ogg` | kiugrik a vízből |
-| `tyuk_kot_1.ogg`, `tyuk_kot_2.ogg` | a tyúkok néha halkan kotyognak |
-| `tyuk_kodacs.ogg`, `tyuk_kodacs_2.ogg` | ritkábban kotkodácsolnak, vagy ha megijednek |
+| `eso_loop.ogg` | amíg esik (körbe jár), a víz alatt tompábban |
+| `csorgas_loop.ogg` | az ereszcsatornák kifolyójánál, közelebb hangosabban (körbe jár) |
+| `tyuk_01.ogg` … `tyuk_10.ogg` | a tyúkok kotyognak, ritkábban vagy ijedten kotkodácsolnak |

@@ -11,6 +11,7 @@ const FIGURE_SHADOW := preload("res://shaders/figure_shadow.gdshader")
 const SKY := preload("res://shaders/sky.gdshader")
 const FLECKS := preload("res://shaders/flecks.gdshader")
 const FAR := 160.0
+const FLECK_COUNT := 90
 
 # A kamera távolsága a játék síkjától: minél nagyobb, annál laposabb a kép.
 @export var distance := 12.0
@@ -19,6 +20,8 @@ const FAR := 160.0
 
 var rig: PlayerRig3D
 var clock: DayClock
+var weather: Weather
+var rain := RainView.new()
 
 var _camera := Camera3D.new()
 var _sun := DirectionalLight3D.new()
@@ -73,7 +76,7 @@ func _ready() -> void:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = QuadMesh.new()
-	many.instance_count = 150
+	many.instance_count = FLECK_COUNT
 	for i in many.instance_count:
 		many.set_instance_transform(i, Transform3D.IDENTITY)
 	# A shader teszi őket a helyükre, ezért sosem szabad kihagyni a rajzolásukat.
@@ -83,6 +86,7 @@ func _ready() -> void:
 	_flecks.material_override = _flecks_look
 	_flecks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flecks)
+	add_child(rain)
 
 	for node: MeshInstance3D in [_figure, _shadow]:
 		node.mesh = QuadMesh.new()
@@ -112,7 +116,7 @@ func set_mood(mood: Dictionary) -> void:
 
 # A napszaknak megfelelő fények.
 func _light_up() -> void:
-	var mood := clock.mood_now(_mood)
+	var mood := clock.mood_now(_mood, weather.rain if weather != null else 0.0)
 	_sun.rotation_degrees = mood.sun_angle
 	RenderingServer.global_shader_parameter_set("shade_tone", mood.shade)
 	RenderingServer.global_shader_parameter_set("sun_tone", mood.sun)
@@ -121,6 +125,7 @@ func _light_up() -> void:
 	for key: String in ["high", "middle", "low", "glow", "cloud", "light"]:
 		_sky_look.set_shader_parameter(key, mood[key])
 	_sky_look.set_shader_parameter("night", mood.night)
+	_sky_look.set_shader_parameter("overcast", mood.overcast)
 	for key: String in ["high", "middle", "low", "glow", "cloud"]:
 		var tone: Color = mood[key]
 		LevelRoom.glass_look().set_shader_parameter(key, Vector4(tone.r, tone.g, tone.b, tone.a))
@@ -128,6 +133,7 @@ func _light_up() -> void:
 	RenderingServer.global_shader_parameter_set("day_tint", Vector4(tint.r, tint.g, tint.b, mood.night))
 	RenderingServer.global_shader_parameter_set("day_hour", clock.running_hour())
 	get_tree().set_group("night_only", "visible", mood.night > 0.0)
+	get_tree().set_group("rain_only", "visible", weather != null and weather.wet > 0.12)
 	for text: Label3D in get_tree().get_nodes_in_group("signs"):
 		text.modulate = (text.get_meta("tone", TownHouse.SIGN) as Color) * tint
 
@@ -165,10 +171,18 @@ func _process(delta: float) -> void:
 	_sky_look.set_shader_parameter("drift", Vector2(middle.x * 0.00006, clampf(-middle.y / 4200.0, -0.1, 1.0)))
 
 	_flecks_look.set_shader_parameter("middle", Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0))
-	_flecks_look.set_shader_parameter("snow", smoothstep(_snow_line - 4.0, _snow_line + 5.0, -middle.y * UNIT) if is_finite(_snow_line) else 0.0)
+	var snow := smoothstep(_snow_line - 4.0, _snow_line + 5.0, -middle.y * UNIT) if is_finite(_snow_line) else 0.0
+	_flecks_look.set_shader_parameter("snow", snow)
+	# Pollen csak ott és akkor száll, ahol a nap megvilágítja: éjjel, esőben és a városban nem.
+	var sunny := float(_mood.get("flecks", 1.0)) * (1.0 - clock.night()) * (1.0 - (weather.rain if weather != null else 0.0))
+	_flecks_look.set_shader_parameter("dust", sunny)
+	_flecks.visible = snow > 0.0 or sunny > 0.01
+	if weather != null:
+		rain.follow(Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0), weather, snow, 1.0 if rig != null and rig.is_swimming() else 0.0, delta)
 
 	if rig == null:
 		return
+	rig.rained_on = weather.rain * (1.0 - snow) if weather != null else 0.0
 	var place := rig.shown_at()
 	var size := PlayerRig3D.VIEW * UNIT
 	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)

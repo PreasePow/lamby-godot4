@@ -5,6 +5,7 @@ render_mode unshaded, cull_front, shadows_disabled;
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
 #include "lamby_space.gdshaderinc"
+#include "lamby_wet.gdshaderinc"
 
 uniform vec3 line_color : source_color = vec3(0.11, 0.055, 0.065);
 uniform float width = 0.9;
@@ -16,6 +17,9 @@ void vertex() {
 	vec3 point = VERTEX;
 	vec3 normal = NORMAL;
 	bend_ears(point, normal, COLOR.g);
+	if (head) {
+		flatten_wool(point, normal, VERTEX, COLOR.r, hair_weight(VERTEX, COLOR.r));
+	}
 	if (limb) {
 		bend_limb(point, normal, UV);
 	}

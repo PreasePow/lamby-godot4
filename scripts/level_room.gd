@@ -21,6 +21,10 @@ var start := Vector2(200, 0)
 var exits := {}
 # A pálya vize, ha van.
 var water: WaterZone
+# A víz felszíne az esőcseppeknek: {from, to, level} képpontban, felfelé; üres, ha nincs.
+var pond := {}
+# Ahol az ereszcsatornákból a földre ömlik az esővíz (képpont, felfelé pozitív magassággal).
+var spouts: Array[Vector3] = []
 # Fény, pára, ég: a LevelStage.set_mood() olvassa.
 var mood := {}
 
@@ -65,6 +69,11 @@ func _with_line(width: float) -> ShaderMaterial:
 
 func _build() -> void:
 	pass
+
+
+## A talaj látható magassága egy (x, z) helyen, képpontban, felfelé.
+func floor_height(_x: float, _z: float) -> float:
+	return 0.0
 
 
 ## A beállítások hívják; csak annak a pályának van vele dolga, ahol víz is van.
@@ -164,6 +173,17 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 	_scene.add_child(node)
 	if ink.glass != null and ink.glass.points() > 0:
 		put(ink.glass, false, false, glass_look())
+	if ink.water != null and not ink.water.is_empty():
+		var film := MeshInstance3D.new()
+		film.mesh = ink.water.mesh()
+		var wet := ShaderMaterial.new()
+		wet.shader = RoofWater.LOOK
+		film.material_override = wet
+		film.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Szárazban nem kell kirajzolni; a LevelStage kapcsolja.
+		film.add_to_group("rain_only")
+		_scene.add_child(film)
+		spouts.append_array(ink.water.outlets)
 	if ink.halo != null and ink.halo.points() > 0:
 		var glow := ShaderMaterial.new()
 		glow.shader = HALO

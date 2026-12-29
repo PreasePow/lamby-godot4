@@ -41,7 +41,7 @@ func _moon_power() -> float:
 
 
 ## A pálya nappali hangulatából a mostani időnek megfelelőt adja.
-func mood_now(day: Dictionary) -> Dictionary:
+func mood_now(day: Dictionary, rain := 0.0) -> Dictionary:
 	var dark := night()
 	var dusk := _dusk()
 	var now := day.duplicate()
@@ -62,6 +62,19 @@ func mood_now(day: Dictionary) -> Dictionary:
 			["glow", Color(1.0, 0.62, 0.34, 0.85), Color(0.4, 0.5, 0.7, 0.25)],
 			["cloud", Color(1.0, 0.73, 0.62, 0.8), Color(0.16, 0.22, 0.38, 0.7)]]:
 		now[tone[0]] = (day[tone[0]] as Color).lerp(tone[1], dusk * 0.85).lerp(tone[2], dark)
+	# Esőben borult: a nap alig süt át, közelebb jön és kiszürkül a pára, az ég egyszínű.
+	now.overcast = rain
+	if rain > 0.0:
+		now.shade = (now.shade as Vector4).lerp(Vector4(0.6, 0.65, 0.73, 0).lerp(Vector4(0.23, 0.28, 0.42, 0), dark), rain)
+		now.sun = (now.sun as Vector4) * lerpf(1.0, 0.16, rain)
+		now.mist = (now.mist as Vector4).lerp(Vector4(0.67, 0.73, 0.79, 0).lerp(Vector4(0.16, 0.21, 0.32, 0), dark), rain * 0.85)
+		var reach: Vector4 = day.mist_range
+		now.mist_range = reach.lerp(Vector4(reach.x * 0.8, reach.y * 0.74, minf(0.96, reach.z + 0.04), 0), rain)
+		for tone: Array in [["high", Color(0.5, 0.56, 0.63)], ["middle", Color(0.62, 0.67, 0.73)], ["low", Color(0.72, 0.76, 0.8)], ["cloud", Color(0.56, 0.61, 0.68, 0.95)]]:
+			var gray: Color = tone[1]
+			now[tone[0]] = (now[tone[0]] as Color).lerp(gray.lerp(Color(0.13, 0.17, 0.27, gray.a), dark), rain * 0.92)
+		var glow: Color = now.glow
+		now.glow = Color(glow.r, glow.g, glow.b, glow.a * (1.0 - rain))
 	now.night = dark
 	now.day_tint = Color.WHITE.lerp(Color(1.0, 0.89, 0.84), dusk).lerp(Color(0.56, 0.65, 0.88), dark)
 	return now

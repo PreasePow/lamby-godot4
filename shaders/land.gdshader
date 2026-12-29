@@ -85,6 +85,12 @@ void fragment() {
 		vec3 dirt = trail_tone * (0.88 + 0.2 * rough);
 		paint = mix(paint, dirt, mask * 0.92);
 	}
+	if (weather.y > 0.0) {
+		// Vizes felület: sötétebb, a fölfelé néző részein az ég fénye csillan, a mélyedésekben tócsa áll.
+		float up = smoothstep(0.35, 0.9, facing.y);
+		float pool = up * smoothstep(0.56, 0.7, grain(spot.xz * 0.021) * 0.7 + grain(spot.xz * 0.06) * 0.3) * (stuff > 3.5 && stuff < 4.5 ? 0.6 : 0.25) * (1.0 - smoothstep(0.0, 0.05, paint.g - max(paint.r, paint.b)));
+		paint = mix(paint * (1.0 - weather.y * (0.13 + 0.12 * up)), mist_tone.rgb, weather.y * (0.06 * up + pool * 0.5));
+	}
 	// Az árnyékos szín az alap, erre jön rá a napfény.
 	EMISSION = to_screen(mix(paint * shade_tone.rgb, mist_tone.rgb, mist), OUTPUT_IS_SRGB);
 }

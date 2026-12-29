@@ -13,6 +13,10 @@ const TIMBERS: Array[String] = ["none", "grid", "cross", "brace", "studs", "bric
 const PANES: Array[String] = ["pair", "three", "wide", "floors", "middle", "mixed"]
 const ATTICS: Array[String] = ["arch", "gable", "round", "twins", "hatch"]
 const EXTRAS: Array[String] = ["none", "tower", "wing", "balcony", "canopy", "stack", "shed", "ivy"]
+# A bejárati lépcső szélessége.
+const STAIR := 66.0
+# A kiugró emeletű házak földszintjének a magassága.
+const JETTY := 100.0
 const TRIMS: Array[String] = ["none", "shutters", "boxes"]
 
 
@@ -42,6 +46,7 @@ static func design(rng: RandomNumberGenerator, used: Dictionary, beside: Array) 
 	look.deep = 130.0
 	if look.body == "long":
 		look.w = rng.randf_range(176, 236)
+		look.tall = rng.randf_range(124, 136)
 		look.dormers = rng.randi() % 4
 	elif look.extra in ["tower", "wing"]:
 		look.w = rng.randf_range(124, 142)
@@ -57,14 +62,22 @@ static func reach(look: Dictionary) -> Vector2:
 	return Vector2(half + (more if look.side < 0.0 else 0.0), half + (more if look.side > 0.0 else 0.0))
 
 
+## Hol van a kémény teteje a ház aljához képest: innen száll a füst.
+static func smoke_spot(look: Dictionary) -> Vector3:
+	if look.body == "long":
+		return Vector3(look.chimney_x, height(look) + 58.0, -75.0)
+	return Vector3(look.chimney_x, float(look.base) + (JETTY if look.body == "jetty" else 0.0) + TownHouse.chimney_span(look).y + 12.0, -float(look.deep) * 0.45 + (20.0 if look.body == "jetty" else 0.0))
+
+
 ## Milyen magasan van a gerince az alapja fölött.
 static func height(look: Dictionary) -> float:
-	return look.base + (minf(look.h, 112.0) + minf(look.roof, 118.0) if look.body == "long" else look.h + look.roof + (88.0 if look.body == "jetty" else 0.0))
+	return look.base + (float(look.get("tall", 128.0)) + minf(look.roof, 118.0) if look.body == "long" else look.h + look.roof + (JETTY if look.body == "jetty" else 0.0))
 
 
 static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, look: Dictionary) -> void:
-	var door_x: float = look.get("door_x", _door_at(look))
+	var door_x: float = look.get("door_x", door_at(look))
 	var stand := at
+	_drain(look)
 	if look.base > 0.0:
 		_plinth(ink, rng, at, look, door_x)
 		stand += Vector3(0, look.base, 0)
@@ -81,7 +94,31 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, look:
 	_extra(ink, rng, stand, wall_at, look, door_x)
 
 
-static func _door_at(look: Dictionary) -> float:
+# Merre vezet az ejtőcső a ház sarkán, és melyik ereszen van csatorna.
+static func _drain(look: Dictionary) -> void:
+	if look.body == "long":
+		return
+	var half: float = look.w * 0.5
+	var drop: Array[Vector3] = []
+	# A kiugró emelet alatt visszakanyarodik a földszint falához.
+	var foot := 0.0
+	var z := 9.6
+	if look.body == "jetty":
+		drop = [Vector3(half - 5.0, 12, 12.4), Vector3(half - 5.0, -5, 12.4), Vector3(half - 13.0, -33, -17.6)]
+		foot = -JETTY
+		z = -17.6
+	else:
+		drop = [Vector3(half - 5.0, minf(look.h * 0.4, 50.0), z)]
+	# A kőalap elé kilép.
+	if look.base > 0.0:
+		drop.append_array([Vector3(drop[drop.size() - 1].x, foot + 26.0, z), Vector3(half + 1.0, foot + 9.0, z + (11.6 if look.body != "jetty" else 18.8))])
+	look.drop = drop
+	# A torony, a szárny és a nagy kémény oldalán nincs hely a csatornának.
+	look.gutters = [-look.side] if look.extra in ["tower", "wing", "stack"] else [-1.0, 1.0]
+
+
+## Hol van az ajtó a ház közepéhez képest.
+static func door_at(look: Dictionary) -> float:
 	if look.body == "long":
 		return look.w * 0.14 * look.side
 	match look.panes:
@@ -154,7 +191,7 @@ static func _openings(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, l
 	var sill := h * 0.42
 	var jetty: bool = look.body == "jetty"
 	if not jetty and look.panes in ["wide", "middle", "mixed", "floors"]:
-		_door(ink, at, look, door_x, minf(82.0, h * 0.7))
+		_door(ink, at, look, door_x, minf(90.0, h * 0.76))
 	match look.panes:
 		"pair":
 			for x: float in [-0.24, 0.24]:
@@ -177,7 +214,7 @@ static func _openings(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, l
 
 
 static func _door(ink: SolidMesh, at: Vector3, look: Dictionary, x: float, tall: float) -> void:
-	TownHouse.door(ink, at + Vector3(x, 2, 0), 38, tall, look.get("door", WOOD))
+	TownHouse.door(ink, at + Vector3(x, 2, 0), look.get("door_wide", 40.0), look.get("door_tall", tall), look.get("door", WOOD))
 
 
 # A padlás: ablak vagy rakodónyílás csigával.
@@ -197,14 +234,15 @@ static func _attic(ink: SolidMesh, at: Vector3, look: Dictionary) -> void:
 				TownHouse.window(ink, seat + Vector3(x, 0, 0), 17, 24, "square")
 		"hatch":
 			ink.stuff = SolidMesh.Stuff.WOOD
-			ink.box(seat - Vector3(0, 3, 0), Vector3(38, 46, 5), WOOD.darkened(0.2), WOOD.darkened(0.3))
-			for x: float in [-9.0, 9.0]:
-				ink.box(seat + Vector3(x, 0, 3), Vector3(16, 40, 4), WOOD.lightened(0.1), WOOD)
-			ink.box(seat + Vector3(0, 50, 16), Vector3(7, 7, 44), WOOD.lightened(0.05), WOOD.darkened(0.15))
+			# Zárt, kétszárnyú padlásajtó keretben, vaspántokkal.
+			ink.box(seat - Vector3(0, 4, 0), Vector3(44, 48, 5), WOOD.lightened(0.06), WOOD.darkened(0.12))
+			for x: float in [-9.4, 9.4]:
+				for k in 3:
+					ink.box(seat + Vector3(x + (k - 1) * 5.8, 0, 2.6), Vector3(5.4, 39, 3), WOOD.darkened(0.1 + 0.07 * (k % 2)), WOOD.darkened(0.22))
+				for y: float in [6.0, 29.0]:
+					ink.box(seat + Vector3(x + signf(x) * 1.6, y, 4.6), Vector3(14, 3.0, 1.2), Color(0.32, 0.32, 0.38), Color(0.28, 0.28, 0.34))
+			ink.box(seat + Vector3(0, -8, 3), Vector3(48, 4.4, 9), WOOD.lightened(0.1), WOOD)
 			ink.stuff = SolidMesh.Stuff.SMOOTH
-			var hook := seat + Vector3(0, 48, 34)
-			ink.tube(PackedVector3Array([hook, hook - Vector3(0, 30, 0)]), PackedFloat32Array([0.9, 0.9]), Color(0.82, 0.74, 0.55), Color(0.82, 0.74, 0.55), 4)
-			ink.box(hook - Vector3(0, 44, 0), Vector3(14, 14, 12), WOOD.lightened(0.16), WOOD)
 
 
 # A kiegészítő rész. A stand a járószint, a wall_at a fal alja.
@@ -216,7 +254,7 @@ static func _extra(ink: SolidMesh, rng: RandomNumberGenerator, stand: Vector3, w
 		"tower":
 			_tower(ink, stand + Vector3(edge + side * 6.0, 0, -14), look, wall_at.y - stand.y + float(look.h) + float(look.roof) * rng.randf_range(0.2, 0.55))
 		"wing":
-			var small := {"w": w * 0.62, "h": float(look.h) * 0.6, "roof": float(look.roof) * 0.58, "deep": 92.0, "eave": 13.0, "wall": look.wall, "tile": look.tile, "frame": rng.randf() < 0.5, "fine": look.get("fine", true)}
+			var small := {"w": w * 0.62, "h": float(look.h) * 0.6, "roof": float(look.roof) * 0.58, "deep": 92.0, "eave": 13.0, "wall": look.wall, "tile": look.tile, "frame": rng.randf() < 0.5, "fine": look.get("fine", true), "gutters": [side]}
 			var seat := stand + Vector3(edge + side * w * 0.27, 0, -20)
 			ink.stuff = SolidMesh.Stuff.STONE
 			ink.box(seat - Vector3(0, 90, 46), Vector3(float(small.w) + 6, 92, 92), STONE.darkened(0.1), STONE.darkened(0.25))
@@ -224,9 +262,9 @@ static func _extra(ink: SolidMesh, rng: RandomNumberGenerator, stand: Vector3, w
 			_pane(ink, rng, seat + Vector3(0, float(small.h) * 0.4, 0), 32, 28, look)
 		"balcony":
 			var y := float(look.h) * (0.56 if look.panes == "floors" else 0.98)
-			TownHouse.balcony(ink, wall_at + Vector3(0, y, 0), w * rng.randf_range(0.5, 1.0))
+			TownHouse.balcony(ink, wall_at + Vector3(0, y, 0), minf(w * rng.randf_range(0.5, 1.0), w - 34.0))
 		"canopy":
-			_canopy(ink, stand + Vector3(door_x, 92, 0), look)
+			_canopy(ink, stand + Vector3(door_x, 106, 0), look)
 			# Pad és hordó a fal mellett.
 			ink.stuff = SolidMesh.Stuff.WOOD
 			ink.box(stand + Vector3(-side * w * 0.2, 15, 16), Vector3(52, 5, 15), WOOD.lightened(0.12), WOOD)
@@ -317,37 +355,56 @@ static func _plinth(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spe
 	# Lépcső az ajtóhoz.
 	ink.stuff = SolidMesh.Stuff.STONE
 	var steps := maxi(3, int(tall / 11.0))
+	# A tornácos háznál a tornác elé kerül.
+	var lead := 36.0 if spec.body == "long" else 16.0
 	for i in steps:
 		var top := tall * (1.0 - float(i) / steps) + 2.0
-		ink.box(at + Vector3(door_x, -40, 16 + i * 11.0), Vector3(62, top + 40, 14 if i > 0 else 26), STONE.lightened(0.1 - 0.02 * (i % 2)), STONE.darkened(0.16))
-	ink.stuff = SolidMesh.Stuff.WOOD
+		ink.box(at + Vector3(door_x, -40, lead + i * 11.0), Vector3(STAIR, top + 40, 14 if i > 0 else 26), STONE.lightened(0.1 - 0.02 * (i % 2)), STONE.darkened(0.16))
+	# A lépcső két oldalán lépcsőzetes kőfal; a főutcai házakon ezen áll a korlát.
 	for side: float in [-1.0, 1.0]:
-		var x := door_x + side * 29.0
-		var from := at + Vector3(x, tall, 8)
-		var to := at + Vector3(x, tall / steps, 16 + (steps - 1) * 11.0)
-		ink.box(from, Vector3(6, 40, 6), WOOD, WOOD.darkened(0.2))
-		ink.box(to, Vector3(6, 40, 6), WOOD, WOOD.darkened(0.2))
-		ink.tube(PackedVector3Array([from + Vector3(0, 37, -2), to + Vector3(0, 37, 3)]), PackedFloat32Array([3.4, 3.4]), WOOD.lightened(0.14), WOOD.lightened(0.1), 6)
+		var x := door_x + side * (STAIR * 0.5 + 4.0)
+		for i in steps:
+			var top := tall * (1.0 - float(i) / steps) + 9.0
+			var deep_ := 14.0 if i > 0 else 26.0
+			ink.box(at + Vector3(x, -40, lead + i * 11.0), Vector3(9, top + 40, deep_ + 1.0), STONE.lightened(0.03), STONE.darkened(0.2))
+			ink.box(at + Vector3(x, top, lead + i * 11.0), Vector3(12, 4, deep_ + 2.0), STONE.lightened(0.16), STONE.lightened(0.02))
+		if not spec.get("rails", false):
+			continue
+		ink.stuff = SolidMesh.Stuff.WOOD
+		var from := at + Vector3(x, tall + 12, lead - 6.0)
+		var to := at + Vector3(x, tall / steps + 12, lead + (steps - 1) * 11.0)
+		for u: float in [0.0, 0.5, 1.0]:
+			ink.box(from.lerp(to, u), Vector3(5.4, 31, 5.4), WOOD.lightened(0.04), WOOD.darkened(0.16))
+		for y: float in [15.0, 30.0]:
+			ink.beam(from + Vector3(0, y, -3), to + Vector3(0, y, 4), 4.4 if y < 20.0 else 6.0, WOOD.lightened(0.16), WOOD.lightened(0.02))
+		ink.stuff = SolidMesh.Stuff.STONE
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
 # Az utcával párhuzamos gerincű ház: a cserepes tető a néző felé lejt, előtte oszlopos tornác, rajta tetőablak.
 static func _long(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec: Dictionary, door_x: float) -> void:
 	var long: float = spec.w
-	var h := minf(float(spec.h), 112.0)
+	# Elég magas, hogy a tornác eresze az ajtó fölé kerüljön.
+	var h: float = spec.get("tall", 128.0)
 	var thick := 150.0
 	var roof := minf(float(spec.roof), 118.0)
 	# Elfordítva épül: a háznak itt az oldala néz az utcára.
 	var turned := spec.duplicate()
-	turned.merge({"w": thick, "deep": long, "h": h, "roof": roof, "shift": 0.0, "eave": 46.0, "frame": true, "chimney": false}, true)
+	turned.merge({"w": thick, "deep": long, "h": h, "roof": roof, "shift": 0.0, "eave": 40.0, "frame": true, "chimney": false, "gutters": []}, true)
 	ink.place = Transform3D(Basis(Vector3.UP, PI * 0.5), at + Vector3(0, 0, -thick * 0.5))
 	TownHouse.shell(ink, rng, Vector3(0, 0, long * 0.5), turned)
 	ink.place = Transform3D.IDENTITY
 	if spec.get("chimney", false):
-		ink.stuff = SolidMesh.Stuff.STONE
-		var pipe := at + Vector3(float(spec.get("chimney_x", -long * 0.26)), h + roof - 30, -thick * 0.5)
-		ink.box(pipe, Vector3(28, 74, 28), Color(0.66, 0.42, 0.36), Color(0.56, 0.36, 0.32))
-		ink.box(pipe + Vector3(0, 72, 0), Vector3(36, 8, 36), STONE.darkened(0.15), STONE.darkened(0.25))
+		TownHouse.chimney(ink, at + Vector3(float(spec.get("chimney_x", -long * 0.26)), h + roof - 26, -thick * 0.5), 72.0)
+	if ink.water != null:
+		# Az utca felőli eresz alatt végigfutó csatorna; a cső a szélső oszlop előtt megy le.
+		var fall := Vector2(thick * 0.5, roof).normalized()
+		var lip := Vector2(fall.x * 45.0 + fall.y * 8.5, h - fall.y * 45.0 + fall.x * 8.5)
+		var deep_ := maxf(39.5, lip.x + 1.4)
+		RainGutter.trough(ink, at + Vector3(-long * 0.5 - 16.0, lip.y - 3.2, deep_), at + Vector3(long * 0.5 + 24.0, lip.y - 3.2, deep_), Vector3.BACK, spec.get("fine", true))
+		var way: float = -signf(door_x + 0.01)
+		var hole := at + Vector3(way * (long * 0.5 - 8.0), lip.y - 3.2 - RainGutter.WIDE, deep_)
+		RainGutter.pipe(ink, [hole, hole - Vector3(0, 9, 0), Vector3(hole.x, hole.y - 14.0, at.z + 39.0)] as Array[Vector3], way, spec.get("fine", true))
 	# Tornác: kőpadló, oszlopok, mellvéd.
 	ink.stuff = SolidMesh.Stuff.STONE
 	ink.box(at + Vector3(0, -30, 15), Vector3(long - 4, 38, 38), STONE.lightened(0.04), STONE.darkened(0.2))
@@ -356,9 +413,12 @@ static func _long(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	var under := h - 34.0
 	for i in posts + 1:
 		var x := lerpf(-long * 0.5 + 8.0, long * 0.5 - 8.0, float(i) / posts)
+		# Az ajtó előtt nem áll oszlop.
+		if absf(x - door_x) < 36.0:
+			x = door_x + 38.0 * (1.0 if x >= door_x else -1.0)
 		ink.box(at + Vector3(x, 6, 28), Vector3(8, under - 6, 8), WOOD.lightened(0.05), WOOD.darkened(0.12))
 	ink.box(at + Vector3(0, under - 6, 28), Vector3(long - 4, 9, 10), WOOD, WOOD.darkened(0.12))
-	for part: Array in [[-long * 0.5 + 10.0, door_x - 34.0], [door_x + 34.0, long * 0.5 - 10.0]]:
+	for part: Array in [[-long * 0.5 + 10.0, door_x - 38.0], [door_x + 38.0, long * 0.5 - 10.0]]:
 		var wide: float = part[1] - part[0]
 		if wide < 20.0:
 			continue
@@ -367,22 +427,26 @@ static func _long(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		for k in int(wide / 13.0):
 			ink.box(at + Vector3(part[0] + 6.0 + k * 13.0, 8, 28), Vector3(4, 27, 4), WOOD.lightened(0.04), WOOD.darkened(0.1))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
-	TownHouse.door(ink, at + Vector3(door_x, 6, 0), 38, 70, spec.get("door", WOOD))
+	TownHouse.door(ink, at + Vector3(door_x, 6, 0), spec.get("door_wide", 42.0), minf(h - 46.0, 98.0), spec.get("door", WOOD))
 	for x: float in [-0.36, -0.16, 0.16, 0.36]:
-		if absf(long * x - door_x) > 40.0:
-			TownHouse.window(ink, at + Vector3(long * x, 34, 0), 28, 32, spec.frame)
+		if absf(long * x - door_x) > 48.0:
+			TownHouse.window(ink, at + Vector3(long * x, 42, 0), 28, 40, spec.frame)
 	# Tetőablakok saját kis tetővel.
 	for x: float in [[], [0.05], [-0.22, 0.22], [-0.3, 0.0, 0.3]][spec.get("dormers", 2)]:
-		var small := {"w": 50, "h": 34, "roof": 30, "deep": 64.0, "eave": 9.0, "wall": spec.wall, "tile": spec.tile, "frame": false, "fine": false}
-		var seat := at + Vector3(long * x, h + roof * 0.2, 2.0 - thick * 0.14)
+		# Az eleje a tetősíkból emelkedik ki: a tető magasságából számolja, hol kezdődhet az ablak.
+		var slope := roof / (thick * 0.5)
+		var front := -11.0
+		var skin := h - front * slope + 14.0 * sqrt(1.0 + slope * slope)
+		var small := {"w": 46, "h": 50, "roof": 24, "deep": 60.0, "eave": 9.0, "wall": spec.wall, "tile": spec.tile, "frame": false, "fine": false, "footing": false, "gutters": []}
+		var seat := at + Vector3(long * x, skin - 16.0, front)
 		TownHouse.shell(ink, rng, seat, small)
-		TownHouse.window(ink, seat + Vector3(0, 9, 0), 24, 22)
+		TownHouse.window(ink, seat + Vector3(0, 25, 0), 24, 21)
 
 
 # Jetty: kő földszint, fölötte gerendavégeken kiugró emelet. Visszaadja az emelet falának az alját.
 static func _ground_floor(ink: SolidMesh, at: Vector3, look: Dictionary, door_x: float) -> Vector3:
 	var w: float = look.w
-	var low := 86.0
+	var low := JETTY
 	var out := 20.0
 	ink.stuff = SolidMesh.Stuff.STONE
 	ink.box(at + Vector3(0, -40, -float(look.deep) * 0.5), Vector3(w - 14, low + 40, float(look.deep) - 6), STONE.lightened(0.04), STONE.darkened(0.18))
@@ -393,8 +457,8 @@ static func _ground_floor(ink: SolidMesh, at: Vector3, look: Dictionary, door_x:
 		ink.box(at + Vector3(x, low - 11, out * 0.5 - 6), Vector3(10, 12, out + 12), WOOD.lightened(0.08), WOOD.darkened(0.15))
 	ink.box(at + Vector3(0, low, out + 2), Vector3(w + 4, 13, 8), WOOD, WOOD.darkened(0.15))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
-	_door(ink, at + Vector3(0, -2, -3), look, door_x, 74)
-	TownHouse.window(ink, at + Vector3(-signf(door_x + 0.01) * w * 0.2, 30, -3), 40, 34, look.frame)
+	_door(ink, at + Vector3(0, -2, -3), look, door_x, 82)
+	TownHouse.window(ink, at + Vector3(-signf(door_x + 0.01) * w * 0.2, 36, -3), 40, 38, look.frame)
 	return at + Vector3(0, low, out)
 
 

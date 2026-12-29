@@ -56,7 +56,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 
 | Pálya | Mi van rajta |
 | --- | --- |
-| `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, mögötte a falu tyúkóllal, pajtával, szélmalommal, körben kőfal; jobbra a kapun túl az erdő |
+| `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, méhes, mögötte a falu tyúkóllal, pajtával, szélmalommal, ruhaszárítókkal, körben kőfal; jobbra a kapun túl az erdő |
 | `forest_room.gd` | fenyves: olvasható útjelző táblák, kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
 | `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
 
@@ -65,6 +65,11 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Ösvény a háttérbe:** `_trail([(x, z) pontok], fél szélesség)`, még a `_meadow()` előtt. Fű, fa és virág nem nő rajta.
 - **Növények:** `_grass`, `_far_grass`, `_flowers`, `_shrubs`, `_woods`; mindnek megadható egy `place(x, z)` függvény, hogy hová nem nőhet.
 - **Napszak:** a világ `DayClock` csomópontja. A `hour` a kezdőóra (17 = délután öt), az Inspectorban átírható, például 20-ra az esti kipróbáláshoz. A pályák `mood` értéke a nappali hangulat, ebből számol alkonyatot és éjszakát.
+- **Időjárás:** a világ `Weather` csomópontja. A `mode` az Inspectorban `AUTO` (magától esik néha), `DRY` vagy `RAIN`; az eső kipróbálásához állítsd `RAIN`-re. A shaderek a `weather` globális értéket olvassák: x = eső, y = nedvesség, z = szél. A szél egy helyen: `Weather.wind_at(x)`.
+- **Ruhaszárító:** `WashingLine.build(egyik oszlop, másik oszlop, ["ing", "nadrag", ...])`. A fajták a `KINDS` listában vannak, a rajzuk az `assets/world/ruhak.png`.
+- **Ereszcsatorna:** ha az `ink.water` egy `RoofWater`, a `TownHouse.shell()` és a `HouseKinds.build()` magától rászereli a csatornát és az ejtőcsövet. Kihagyni a `"gutters": []` kulccsal lehet.
+- **Vizes Lamby:** a `PlayerRig3D` számolja (`_wet`, 0..1), a látványa a `lamby_wet.gdshaderinc`, a cseppek a `DripFx`.
+- **Hol nő növény a városban:** az épületek helyét a `_plots`, a vízszintes telkeket a `_terraces` tárolja; mindkettőt a `_plan()` tölti ki, még a talaj előtt.
 - **Ablakok és lámpák:** az `ink.lights = Vector2(18.6, 22.2)` a következő ablakokra szól: mikor gyulladnak ki és alszanak el (éjfél után 24 fölött folytatódik).
 - **Felületek:** az `ink.stuff` a következő formák anyaga: `PLASTER`, `WOOD`, `STONE` vagy `SMOOTH`.
 - **Ház:** `HouseKinds.design()` választ még nem használt összeállítást, `HouseKinds.build()` megépíti. Kézzel is megadható a `body`, `timber`, `panes`, `attic`, `extra`, `trim`, `base` kulcsokkal.
@@ -87,15 +92,20 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/landscape.gd`, `scripts/solid_mesh.gd` | talaj a járható vonalból, és a 3D-s formák (`Landscape`, `SolidMesh`) |
 | `scripts/spruce_tree.gd`, `shaders/needles.gdshader`, `assets/world/fenyo_ag.png` | a lucfenyők: törzs, ágak, rajzolt lomb (`SpruceTree`) |
 | `scripts/day_clock.gd`, `scripts/clock_hands.gd` | a játékvilág órája és az óratorony mutatói (`DayClock`, `ClockHands`) |
+| `scripts/weather.gd`, `scripts/rain_view.gd`, `shaders/rain.gdshader`, `shaders/rain_splash.gdshader` | időjárás: eső, szél, nedvesség, és az eső látványa és hangja (`Weather`, `RainView`) |
+| `scripts/rain_gutter.gd`, `scripts/roof_water.gd`, `shaders/runoff.gdshader` | ereszcsatornák, és a tetőről lefolyó víz (`RainGutter`, `RoofWater`) |
+| `scripts/washing_line.gd`, `shaders/cloth.gdshader` | ruhaszárító fizikával mozgó ruhákkal és kötéllel (`WashingLine`) |
+| `scripts/town_things.gd` | lámpa, hordó, kút, láda, muskátli, kaptárak (`TownThings`) |
 | `shaders/glass.gdshader`, `shaders/halo.gdshader`, `shaders/lights_on.gdshaderinc` | tükröződő ablaküveg, esti fényudvarok, a napszak közös számításai |
 | `scripts/town_house.gd`, `scripts/house_kinds.gd`, `scripts/mountain_hut.gd` | a házak részei, az egyedi összeállítások és a menedékház (`TownHouse`, `HouseKinds`, `MountainHut`) |
 | `scripts/wood_sign.gd` | domború fatábla kiemelkedő betűkkel (`WoodSign`) |
 | `shaders/water_top.gdshaderinc` | a tó felszíne, egyszerű és sugárkövetett változatban |
-| `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok és a forgó vitorla (`FarmYard`, `YardHen`, `TurningPart`) |
+| `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/hen_house.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok, az ól sora és a forgó vitorla (`FarmYard`, `YardHen`, `HenHouse`, `TurningPart`) |
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
 | `scripts/player_controller.gd` | mozgás, ugrás, úszás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
-| `scripts/idle_fidgets.gd` | várakozó animációk: fül, láb, ábrándozás (`IdleFidgets`) |
+| `scripts/idle_fidgets.gd` | várakozó animációk: fül, láb, ábrándozás; 30 másodperc után kezdődnek (`IdleFidgets`) |
+| `scripts/drip_fx.gd`, `shaders/lamby_wet.gdshaderinc` | a vizes Lamby: csöpögés, és a nedves bunda és ruha (`DripFx`) |
 | `scripts/thought_bubble.gd` | gondolatbuborék (`ThoughtBubble`) |
 | `scripts/body_space.gd` | mennyi hely van a figura körül, ehhez hajlik a haja (`BodySpace`) |
 | `scripts/sabre_guard.gd` | a szablya kikerüli a testet, és eltolja a füleket (`SabreGuard`) |
@@ -118,7 +128,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/fenyo_ag.py`, `tools/feluletek.py` | a fenyőágak és a házak felületeinek rajza (`assets/world/`) |
-| `tools/viz_hangok.py`, `tools/tyuk_hangok.py` | a víz és a tyúkok hangjainak előállítása |
+| `tools/ruhak.py` | a kiteregetett ruhák rajza (`assets/world/ruhak.png`) |
+| `tools/viz_hangok.py`, `tools/tyuk_hangok.py`, `tools/eso_hang.py`, `tools/csorgas_hang.py` | a víz, a tyúkok, az eső és az ereszcsatorna hangjainak előállítása |
 | `tools/mesebetu.py`, `assets/fonts/` | a táblák mesebetűje és a licence |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
@@ -140,6 +151,8 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága), `TODO_crouch_speed` (80).
 - Úszás: `TODO_swim_speed` (175), `TODO_swim_kick` (-265), `TODO_dive_speed` (210), `TODO_sink_speed` (130), `TODO_wade` (0.72 = ennyivel lassabb a fenéken), `TODO_stand_gap` (26 = ilyen közel a fenékhez áll lábra).
 - Idő: `TODO_hour_seconds` (45 = ennyi másodperc egy játékbeli óra), a bolt lámpája: `TODO_SHOP_LIGHTS` (17.9–21.0).
+- Időjárás: `TODO_dry_hours` (6–12 játékbeli óra két eső között), `TODO_rain_hours` (1.6–3), `TODO_wind` (0.9, 1.5, 3.1 m/s: nappal, este, esőben).
+- Vizes Lamby: `TODO_soak_seconds` (16 = ennyi alatt ázik át az esőben), `TODO_dry_seconds` (50 = ennyi alatt szárad meg).
 - Hegy: `TODO_STEP` (162 = a pici platformok távolsága; sima ugrással 96 érhető el).
 - Fal: `TODO_wall_push_speed` (380), `TODO_wall_push_time` (0.2 s).
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
@@ -153,8 +166,7 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 `reset_physics_interpolation()` függvényt, különben egy lépésig átcsúszik a képen.
 
 ## Ismert hiányok
-- A windowsos exe valódi Windowson még nem futott.
 - Android-tableten futott már, de a 0.59 óta készült változások ott még nincsenek visszaigazolva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
-- Egyelőre csak a víz és a tyúkok hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.
+- Egyelőre csak a víz, az eső és a tyúkok hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.

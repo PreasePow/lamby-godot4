@@ -31,6 +31,8 @@ var _trail_tone := PATH
 var _drops := PackedInt32Array()
 # Ilyen közel az ösvényhez nem nő fa.
 var _clearing := 88.0
+# Itt (x, z) sűrűbb a talaj hálója, hogy a rajta álló dolgok ne süllyedjenek el és ne lebegjenek.
+var _detailed := Rect2()
 # Eddig a mélységig közepesen részletesek a fák.
 var _middle := -1500.0
 
@@ -92,6 +94,10 @@ func _bulge(at: Vector2) -> float:
 func _ground_height(x: float, z: float) -> float:
 	var away := maxf(0.0, -z + BACK)
 	return _land.height_at(x) + away * 0.045 + (_spot.get_noise_2d(x * 0.35, z * 0.35) + 0.25) * minf(220.0, away * 0.16) - 5.0
+
+
+func floor_height(x: float, z: float) -> float:
+	return _floor(x, z)
 
 
 # A talaj magassága a járható sávon és mögötte.
@@ -204,8 +210,21 @@ func _meadow(deep: float, from: float, to: float, columns: int) -> void:
 	var hills := SolidMesh.new()
 	hills.stuff = SolidMesh.Stuff.GROUND
 	hills.smooth = true
-	_land.field(hills, from, to, BACK + 10.0, -4600.0, columns, 26, _ground_height)
+	var rough := _ground_height
+	if _detailed.has_area():
+		# A sűrű hálóval borított részen a ritka háló lejjebb kerül, hogy ne bukkanjon elő.
+		rough = func(x: float, z: float) -> float:
+			var inside := _detailed.has_point(Vector2(x, z))
+			var deep_in := _detailed.grow_individual(-150, -230, -150, 0).has_point(Vector2(x, z))
+			return _ground_height(x, z) - (70.0 if deep_in else (7.0 if inside else 0.0))
+	_land.field(hills, from, to, BACK + 10.0, -4600.0, columns, 26, rough)
 	put(hills, false, true, look)
+	if _detailed.has_area():
+		var close := SolidMesh.new()
+		close.stuff = SolidMesh.Stuff.GROUND
+		close.smooth = true
+		_land.field(close, _detailed.position.x, _detailed.end.x, _detailed.end.y, _detailed.position.y, int(_detailed.size.x / 40.0), int(_detailed.size.y / 36.0), _ground_height, 1.0)
+		put(close, false, true, look)
 
 
 ## Távoli, havas hegylánc.
@@ -434,7 +453,7 @@ func _mushrooms(ink: SolidMesh, from: float, to: float, count: int) -> void:
 
 
 ## Kövek az ösvény mellett és a part elején.
-func _pebbles(ink: SolidMesh, from: float, to: float, count: int) -> void:
+func _pebbles(ink: SolidMesh, from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
 	for i in count:
 		var x := _rng.randf_range(from, to)
 		var s := _rng.randf_range(9, 32)
@@ -443,4 +462,6 @@ func _pebbles(ink: SolidMesh, from: float, to: float, count: int) -> void:
 			ink.rock(_bank(x, _rng.randf_range(24, 200)) - Vector3(0, s * 0.3, s * 0.2), Vector3(s * 1.4, s * 0.8, s * 1.1), tone, _rng, 8, 3)
 			continue
 		var z := _rng.randf_range(-400, -56) if i % 3 == 1 else _rng.randf_range(54, 84)
+		if not place.call(x, z):
+			continue
 		ink.rock(Vector3(x, _floor(x, z) - s * 0.2, z), Vector3(s * 1.3, s * 0.8, s * 1.1), tone, _rng, 8, 3)

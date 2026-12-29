@@ -1,20 +1,21 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.89-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.94-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
 A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Pályák:** a város, a fenyves és a tó a hatalmas heggyel, 3D-s tájjal, oldalnézetből. Átjárókkal kapcsolódnak.
 - **Napszakok:** múlik az idő, este kigyulladnak az ablakok és a lámpák, a bolt 21 óráig világít.
+- **Időjárás:** időnként esik, ilyenkor erősebb a szél, vizes a talaj, a tetőkről az ereszcsatornán folyik le a víz.
 - **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
 - **Mozgás:** futás, ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.
 - **Varázslat:** nyomva tartva tölt, közben futhat, ugorhat és célozhat.
-- **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal.
+- **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
 - **Ellenfelek:** három sínen mozgó próbacélpont a régi próbapályán (`scenes/player_test.tscn`), a világban még nincs egy sem.
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
-- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, tyúkok kotkodácsolása.
+- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
 - **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
@@ -28,12 +29,12 @@ Elkészült, de még nincs a játékban:
 - **Dimensity (Mali videókártyás) telefonon** még nem futott. Más Vulkanos játékoknál a Mali-G615-ön előfordult
   fekete képernyő, ezt igazi készüléken kell ellenőrizni.
 - **Linuxon** a letölthető csomag (tar.gz és deb) elindul (szoftveres megjelenítővel próbálva, igazi videokártyán még nem).
-- **Windowson** az exe még nem futott.
+- **Windowson** futott már igazi videokártyán: 2560×1440-ben 175 FPS-sel (egy gép, egy hely a városban).
 
 ## Ismert hiányok
 - Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
-- Egyelőre csak a víznek és a tyúkoknak van hangja, a futás, az ütés és a varázslat még néma.
+- Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a futás, az ütés és a varázslat még néma.
 - A városban még nincsenek lakók, a bolt és a menedékház nem nyitható, küldetések és tárgyak sincsenek.
 - A hegyre még nem lehet feljutni: ahhoz egy később megszerezhető eszköz kell. A tó aknájának az alja zsákutca.
 - A víz alatt nincs levegő-korlát, ez még nincs eldöntve.
@@ -50,6 +51,6 @@ Elkészült, de még nincs a játékban:
    - [ ] Gesztussáv: a szélső gombok nem váltanak ki rendszergesztust.
    - [ ] Visszatérés háttérből és a beállításokból: a mozgás nem ragad be.
    - [ ] Kisebb telefonon is elférnek a gombok.
-   - [ ] A windowsos exe elindul, és a kijelzőmódok váltása működik.
+   - [ ] A windowsos exe elindul letöltés után, és a kijelzőmódok váltása működik.
 
 A távolabbi ötletek (küldetések, emlékek, automata számszeríj, második boss): [`OTLETEK.md`](OTLETEK.md).

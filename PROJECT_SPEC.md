@@ -23,7 +23,7 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - Irányonkénti duplakopp Dash: `double_tap_window`, cooldown és levegőbeli
   buffer. Időzítések és távolságok: **TODO – nincs végleges balanszdöntés**.
 - Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad,
-  koppintás arra támad, amerre Lamby néz; varázslatnál nyomva tartva tölt),
+  koppintás arra támad, amerre Lamby néz; varázslatnál nyomva tartva tölt; célzóvonal csak a varázslathoz látszik),
   valamint egy váltógomb a fegyver (szablya) és a varázslat között.
 - Támadás és varázslás közben is lehet mozogni és ugrani.
 - Fegyver- és varázslat-akciók közös animációs vázat használjanak.
@@ -36,6 +36,8 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - A játék síkja kontrasztos és körvonalas, a háttér távolodva egyre fakóbb és párásabb, hogy Lamby
   mindig jól látsszon.
 - Napszakok: nappal, alkonyat, éjszaka, hajnal. Az ablakok csak este világítanak, a bolté késő este már nem.
+- Időjárás: magától váltakozó eső. A szél esőben a legerősebb, este gyengébb, nappal a leggyengébb. Az idők **TODO** próbaértékek.
+- Lamby esőben és vízben átázik, aztán megszárad. Ennek nincs hatása a játékmenetre.
 - A táblák közelében gomb jelenik meg, amellyel a kamera rájuk közelít és elolvashatók.
 - Nyelv: magyar és angol, a beállításokban váltható. A világ feliratai is váltanak.
 - Pályaváltás: Lamby magától kifut a képből, fekete kör szűkül be, majd a következő pálya széléről befut.
