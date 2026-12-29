@@ -5,9 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.97 – A trombita halk háttér lett
+- A mély részben a trombita már nem kíséri hangról hangra a szaxofont, hanem halk, távoli aláfestés: saját, lassú dallama van, és csak akkor vált hangot, amikor a szaxofon kitart vagy levegőt vesz.
+- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+
 ## 0.96 – A trombita a szaxofon párja
 - A trombita a szaxofonnal együtt vesz levegőt, és vele egyszerre érkezik meg minden hosszú hangra, terccel fölötte, a második körben szélesebben, főleg szexttel. Amíg a szaxofon fut, ő megnyúlva csúszik a következő hangig.
-- [Meghallgatom](docs/media/boss_durbincs.mp3), [bevezetővel](docs/media/boss_durbincs_intro.mp3).
+- [Meghallgatom](docs/media/zene_verziok/boss_v20.mp3).
 
 ## 0.95 – Nyújtott trombita a durbincs zenéjében
 - A mély részben trombita tartja a hosszú hangokat, és lassan, megnyúlva csúszik át egyikből a másikba. Alatta fut a szaxofon.

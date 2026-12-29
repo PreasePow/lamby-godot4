@@ -2,6 +2,6 @@
 
 | Fájl | Mi ez |
 | --- | --- |
-| `boss_v01.mp3` … `boss_v20.mp3` | a harci zene lépésről lépésre; a 13-tól lábdobbal és szaxofonnal (13: alt a szintis részben, 14: alt a mély részben, 15: lassú, kötött tenor a mély részben, 16: másik, ritmusosabb dallam, 17: a 15-ös dallama kétszer olyan gyorsan, 18: ugyanaz, a végén is végig szóló szaxofonnal, 19: nyújtott trombitával, 20: a trombita a szaxofonhoz igazodik); a mostani a [`../boss_durbincs.mp3`](../boss_durbincs.mp3) |
+| `boss_v01.mp3` … `boss_v21.mp3` | a harci zene lépésről lépésre; a 13-tól lábdobbal és szaxofonnal (13: alt a szintis részben, 14: alt a mély részben, 15: lassú, kötött tenor a mély részben, 16: másik, ritmusosabb dallam, 17: a 15-ös dallama kétszer olyan gyorsan, 18: ugyanaz, a végén is végig szóló szaxofonnal, 19: nyújtott trombitával, 20: a trombita a szaxofonhoz igazodik, 21: a trombita csak halk háttér); a mostani a [`../boss_durbincs.mp3`](../boss_durbincs.mp3) |
 | `boss_v19_csak_trombita.mp3` | a 19-es szaxofon nélkül |
 | `intro_v01.mp3` … `intro_v04.mp3` | a bevezető korábbi változatai, még papucscsattogással; a mostani a [`../boss_durbincs_intro.mp3`](../boss_durbincs_intro.mp3) |

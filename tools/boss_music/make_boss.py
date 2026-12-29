@@ -23,7 +23,7 @@ def spots(name,at):
     if name=='bongo':return [(-135 if odd else 135,0,1.3)]     # mindig a másik oldalon
     wide={'uke':[(-90,0,.75),(90,.011,.75)],'org':[(-90,0,.7),(90,.014,.7)],'hat':[(-75,0,.8),(75,.009,.6)],
           'vla':[(-80,0,.75),(80,.012,.75)],'vln':[(0,0,.9),(-70,.014,.4),(70,.019,.4)],'vlc':[(-45,0,.8),(45,.01,.8)],
-          'steel':[(70,0,.9),(-70,.02,.45)],'sax':[(14,0,.95),(-55,.019,.3)],'tr':[(-16,0,.95),(62,.023,.35)],'bub':[(90 if rng.random()<.5 else -90,0,1.0)],'tom':[(-40,0,.8),(40,.006,.6)],'rim':[(20,0,1.0)]}
+          'steel':[(70,0,.9),(-70,.02,.45)],'sax':[(14,0,.95),(-55,.019,.3)],'tr':[(-48,.006,.8),(105,.027,.5)],'bub':[(90 if rng.random()<.5 else -90,0,1.0)],'tom':[(-40,0,.8),(40,.006,.6)],'rim':[(20,0,1.0)]}
     return wide.get(name,[(0,0,1.0)])                          # basszus, nagy dob: elöl
 def put(name,sig,at,pan=0,g=1.0):
     if name not in end_: end_[name]=np.zeros((LEN,2))
@@ -157,8 +157,8 @@ for bar in range(3,28,4): glug(T(bar,int(rng.integers(0,6))),8,.7)
 e=T(END-2,0); put('kick',kick(1.3),e); put('bass',bassn(37,2.2),e)
 for j,m in enumerate(CH[0][1]): put('uke',pluck(m,2.0,.65),e+j*.04,.3)
 put('vln',bowed(73,2.2,*VLN),e,-.35); put('syn',scream(85,1.6),e,.15,.7); glug(e+1.0,22)
-level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.23,'cast':.17,'bongo':.18,'beat':.44,'sax':.225,'tr':.17}
-wet={'vln':.25,'vla':.3,'vlc':.15,'syn':.3,'bub':.35,'kick':.03,'tom':.12,'bass':0,'uke':.18,'org':.15,'steel':.45,'hat':.05,'rim':.25,'solo':.3,'cast':.15,'bongo':.1,'beat':.02,'sax':.42,'tr':.42}
+level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.23,'cast':.17,'bongo':.18,'beat':.44,'sax':.235,'tr':.088}
+wet={'vln':.25,'vla':.3,'vlc':.15,'syn':.3,'bub':.35,'kick':.03,'tom':.12,'bass':0,'uke':.18,'org':.15,'steel':.45,'hat':.05,'rim':.25,'solo':.3,'cast':.15,'bongo':.1,'beat':.02,'sax':.42,'tr':.95}
 ir=rng.standard_normal((int(1.8*SR),2))*np.exp(-np.arange(int(1.8*SR))/SR*3.6)[:,None]
 ir=sosfilt(butter(2,5000,fs=SR,output='sos'),ir,axis=0); ir/=np.sqrt((ir**2).sum(0))
 for k,db in {'bass': -3.5, 'kick': -3, 'syn': 2.5, 'vln': 1, 'vla': 2, 'vlc': 1, 'org': 2, 'hat': 1.5, 'cast': 1.5, 'bongo': 5, 'solo': 0, 'uke': 0}.items(): level[k]*=10**(db/20)
