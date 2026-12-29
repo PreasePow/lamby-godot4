@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.51 – Két kézzel a falnál
+- A falnál mindkét kezével támaszkodik, szablyával is.
+- A penge ilyenkor a markából lefelé lóg, és kicsit a néző felé dől, hogy ne érjen a földbe.
+- [Kép](docs/media/v0.51_fal.png), [videó](docs/media/v0.51_fal.mp4).
+
 ## 0.50 – A szablya szilárd tárgy
 - A penge és a hüvely kikerüli a fejét, a testét, a karját, a lábát, a farkát és a sálját.
 - A füleit a szablya és a keze eltolja, aztán visszalendülnek.

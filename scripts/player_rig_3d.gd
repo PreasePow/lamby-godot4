@@ -59,7 +59,7 @@ const CREEP_LENGTH := 50.0
 const CREEP_STANCE := 0.58
 # Ennyi ideig marad a keze a falon, amikor ellöki magát, és ilyen magasan van a tenyere.
 const PUSH_HOLD := 0.12
-const WALL_HAND := 1.0
+const WALL_HAND := 1.5
 # Futáskor egy láb a lépés ekkora részében van a talajon; a két láb között repül.
 const STANCE := 0.24
 # A kamera ennyivel néz feljebb, hogy a feje ugrálás közben se vágódjon le.
@@ -407,9 +407,9 @@ func _physics_process(delta: float) -> void:
 	turn -= 12.0 * _fidgets.any_weight()
 	turn = lerpf(turn, -16.0, _fidgets.weight(IdleFidgets.Kind.EAR))
 	# A falnál félig a néző felé fordul, és karnyújtásnyira áll tőle.
-	turn = lerpf(turn, 34.0, _wall_hold)
+	turn = lerpf(turn, 52.0, _wall_hold)
 	var bent := sin(PI * clampf(_push_t / 0.1, 0.0, 1.0))
-	_model.position.x = -5.0 * _wall_side * _wall_hold * (1.0 - bent)
+	_model.position.x = -2.0 * _wall_side * _wall_hold * (1.0 - bent)
 	_model.rotation.y = rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
@@ -425,6 +425,8 @@ func _physics_process(delta: float) -> void:
 		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
 		_torso.position.y += (bounce - 0.4) * bob_height * run
 		twist = -0.22 * cos(_phase) * run
+	# Falnál a vállával is arra fordul, hogy mindkét keze elérje.
+	twist += 0.62 * _wall_side * _wall_hold
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
 	_torso.rotation.x = lerpf(_torso.rotation.x, maxf(lean_angle * run, 0.14 if _combat > 0.0 else 0.0) + 0.016 * _duck + _fidgets.bow(), 1.0 - exp(-10.0 * delta))
 	# A falnak nekidől, elrugaszkodáskor pedig hátrahajol tőle.
@@ -471,7 +473,7 @@ func _physics_process(delta: float) -> void:
 			_pos[key] = _pos[key].lerp(target, 1.0 - exp(-50.0 * delta))
 			_vel[key] = Vector3.ZERO
 			continue
-		if key == ("hand_l" if _wall_side < 0.0 else "hand_r") and _wall_hold > 0.5:
+		if key.begins_with("hand") and _wall_hold > 0.5 and _hand_on_wall(-1.0 if key == "hand_l" else 1.0) > 0.5:
 			# A falon tartott keze nem rugózik.
 			_pos[key] = _pos[key].lerp(target, 1.0 - exp(-45.0 * delta))
 			_vel[key] = Vector3.ZERO
@@ -517,12 +519,22 @@ func _on_pushed_off_wall(side: float) -> void:
 
 
 # A tenyere helye a falon, a törzshöz képest. Addig marad rajta, ameddig a karja elér.
-func _wall_point() -> Vector3:
+func _wall_point(side: float) -> Vector3:
 	var away := _wall_hand - _body.global_position
-	var at := Vector3(away.x - 3.6 * _wall_side, WALL_HAND - away.y - _model.position.y, 3.0)
-	var shoulder: Vector3 = _torso.transform * Vector3(9.0 * _wall_side, -2, 0)
+	# A kamera felőli karja vízszintesen nyúlik, a másik keze kicsit följebb látszik mögötte.
+	var near := side == -_wall_side
+	var at := Vector3(away.x - 3.6 * _wall_side, WALL_HAND + (1.0 if near else 4.5) - away.y - _model.position.y, 11.0 if near else -3.0)
+	var shoulder: Vector3 = _torso.transform * Vector3(9.0 * side, -2, 0)
 	var reach := _model.basis.inverse() * (at - Vector3(_model.position.x, 0, 0)) - shoulder
-	return _torso.transform.affine_inverse() * (shoulder + reach.limit_length(ARM_BONE * 2.05))
+	return _torso.transform.affine_inverse() * (shoulder + reach.limit_length(ARM_BONE * 2.3))
+
+
+# Mennyire van ez a keze a falon. Amíg a szablyát húzza elő vagy teszi el, az a keze nem ér rá.
+func _hand_on_wall(side: float) -> float:
+	var busy := 0.0
+	if side == -_facing:
+		busy = smoothstep(0.0, 0.15, _drawn) * (1.0 - smoothstep(0.85, 1.0, _drawn))
+	return smoothstep(0.0, 1.0, _wall_hold) * (1.0 - busy)
 
 
 # Alacsony helyen behúzza a fejét. A haja a platformhoz simul, a mozgással ellentétesen
@@ -800,6 +812,7 @@ func _place_sabre() -> void:
 			_held_basis(170.0).get_rotation_quaternion(), smoothstep(0.55, 0.7, _drawn)))
 	else:
 		turn = _held_basis(lerpf(170.0, _sabre_angle, smoothstep(0.7, 1.0, _drawn)))
+	turn = Basis(turn.get_rotation_quaternion().slerp(_wall_grip().get_rotation_quaternion(), _hand_on_wall(-_facing)))
 	var away := Vector3(-_facing, 0, 0)
 	if _swap_t < 1.0:
 		# Egyik kezéből a másikba a teste előtt adja át.
@@ -890,6 +903,15 @@ func _push_ears() -> void:
 			_ear_tip[i] = clear + tip * 0.4
 			_ear_speed[i] = _ear_speed[i].slide(_ear_push[i].normalized())
 			_ear_tip_speed[i] = _ear_speed[i]
+
+
+# A falnak támaszkodva a penge a markából lefelé lóg a fal mentén. Kicsit a néző felé is dől,
+# mert egyenesen lefelé a földbe érne.
+func _wall_grip() -> Basis:
+	var along := Vector3(-0.06 * _wall_side, -0.58, 0.81).normalized()
+	var curve := Vector3(-0.75 * _wall_side, 0, 0.55)
+	curve = (curve - along * curve.dot(along)).normalized()
+	return (_model.basis.inverse() * Basis(curve.cross(along), curve, along)).orthonormalized()
 
 
 func _held_basis(angle: float) -> Basis:
@@ -1175,8 +1197,8 @@ func _targets() -> Dictionary:
 			if not air:
 				carried.y += sin(_breath_phase - 0.8) * (1.0 - run)
 			hand = _sabre_hand(side, hand, carried)
-		if side == _wall_side and _wall_hold > 0.0:
-			hand = hand.lerp(_wall_point(), smoothstep(0.0, 1.0, _wall_hold))
+		if _wall_hold > 0.0:
+			hand = hand.lerp(_wall_point(side), _hand_on_wall(side))
 		if _action != -1:
 			hand = _action_hand(side, hand)
 		t["hand_" + s] = _torso.transform * hand
