@@ -33,10 +33,12 @@ A projekt fő jelenete (`run/main_scene`) telefonon és tableten még a HUD, sz�
 
 A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a tálca is megnyitható) vagy ablak.
 
-## Windowsos exe
-`tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
+## Letölthető változatok (Windows, Linux)
+`tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
-A kész zip a `letoltes/Lamby-windows.zip`, mindig csak a legfrissebb. Nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
+A kész csomag a `letoltes/Lamby-windows.zip` és a `letoltes/Lamby-linux.zip`, mindig csak a legfrissebb.
+Verzióváltáskor a `README.md` gombjain (`docs/media/letoltes_*.png`) is át kell írni a számot.
+Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
 
 ## Fájlok
 | Fájl | Szerep |
@@ -64,7 +66,7 @@ A kész zip a `letoltes/Lamby-windows.zip`, mindig csak a legfrissebb. Nincs dig
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
-| `tools/windows/`, `letoltes/` | a windowsos exe készítése, és a kész zip |
+| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész zipek |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a próbapálya nem használja |
 | `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`) és pajzsidőzítő (`ShieldTimerController`), egyelőre csak a fenti vázban |

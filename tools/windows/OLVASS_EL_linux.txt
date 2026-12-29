@@ -1,0 +1,26 @@
+LAMBY - próbapálya
+
+Indítás: Lamby.x86_64 (telepíteni nem kell)
+Kell hozzá: 64 bites (x86_64) Linux, OpenGL 3.3-at tudó videokártya.
+
+Ha dupla kattintásra nem indul, a fájl tulajdonságainál engedélyezd a
+futtatást, vagy terminálban ebben a mappában:
+chmod +x Lamby.x86_64 && ./Lamby.x86_64
+
+Csak a projekt saját GitHub-oldaláról töltsd le:
+https://github.com/PreasePow/lamby-godot4
+
+IRÁNYÍTÁS
+A / D vagy balra, jobbra nyíl     futás, kétszer gyorsan: Dash
+S vagy le nyíl                    guggolás, platformon leugrás
+Szóköz                            ugrás
+Shift                             Dash
+Bal egérgomb                      támadás az egér felé, mágiánál nyomva tartva tölt
+Q                                 fegyverváltás
+Esc                               beállítások, kilépés
+
+A kijelző módja a Beállítások Grafika fülén választható: teljes kijelző,
+dedikált (közben a tálca is megnyitható) vagy ablak.
+
+(c) 2026 PreasePow. Minden jog fenntartva.
+A játék a Godot motorral készült, a licence a GODOT_LICENC.txt fájlban van.

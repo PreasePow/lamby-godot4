@@ -1,7 +1,12 @@
 # Lamby (`lamby-godot4`)
 
-Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra és Windowsra.
+Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Windowsra és Linuxra.
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most egy próbapálya játszható.
+
+<p>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="300" alt="Letöltés Windowsra (0.62, 40 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip"><img src="docs/media/letoltes_linux.png" width="300" alt="Letöltés Linuxra (0.62, 32 MB)"></a>
+</p>
 
 ![A próbapálya: Lamby futás közben varázsol](docs/media/jatek.png)
 
@@ -12,7 +17,8 @@ Egyszemélyes hobbiprojekt, fejlesztés alatt: most egy próbapálya játszható
 - Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincs bekötve.
 
 ## Kipróbálás
-- **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip) (0.62, 40 MB). Csomagold ki, és indítsd el a `Lamby.exe` fájlt.
+- **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).
+- **Linux:** [Lamby-linux.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip). Csomagold ki, és indítsd el a `Lamby.x86_64` fájlt. Ha nem indul, engedélyezd a futtatását a fájl tulajdonságainál.
 - **Android vagy bármi más:** nyisd meg a projektet a Godot 4.8 szerkesztőben, majd a `scenes/player_test.tscn` jelenetnél nyomj **F6**-ot (vagy a jelenet indítása gombot).
 
 Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).

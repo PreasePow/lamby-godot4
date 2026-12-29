@@ -3,7 +3,7 @@
 ## Cél és hangulat
 
 Kompakt, touch-first, flow-alapú 2D akció-platformer Godot 4-hez, Androidra,
-billentyűzettel és egérrel Windowsra is.
+billentyűzettel és egérrel Windowsra és Linuxra is.
 Főhős: Lamby (Bárányka). Fő motívum: Életputtony (`LifeBag`), kezdetben 3/3
 töltettel.
 

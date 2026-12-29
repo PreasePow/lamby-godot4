@@ -27,7 +27,7 @@ provide timer feedback, but must not implement damage calculations.
 
 ## Checking changes
 
-- Android uses the Vulkan (`mobile`) renderer, the Windows build uses OpenGL
+- Android uses the Vulkan (`mobile`) renderer, the Windows and Linux builds use OpenGL
   (`gl_compatibility`). Check visual changes in both; a shader bug can show up
   in only one of them.
 - When behavior changes, update `CHANGELOG.md`, `docs/DOKUMENTACIO.md`, and

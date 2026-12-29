@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Windows-os exe készítése: tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA
+# Letölthető csomag készítése: tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]
 # Kell hozzá a Godot 4.8 parancssorból és az ugyanahhoz a verzióhoz tartozó export sablonok.
 set -euo pipefail
-godot=$1 version=$2 target=$3
+godot=$1 version=$2 target=$3 system=${4:-windows}
+case $system in
+	windows) preset=Windows file=Lamby.exe ;;
+	linux) preset=Linux file=Lamby.x86_64 ;;
+	*) echo "Ismeretlen rendszer: $system" >&2; exit 1 ;;
+esac
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$target"; out=$(cd "$target" && pwd)
 # Másolatból dolgozik, hogy a saját export-beállításaidhoz ne nyúljon.
@@ -12,10 +17,15 @@ sed "s/@VERZIO@/$version/" "$root/tools/windows/presets.cfg" > "$work/export_pre
 sed -i "s/^config\/name=.*/&\nconfig\/version=\"$version\"/" "$work/project.godot"
 "$godot" --headless --path "$work" --import > "$out/build.log" 2>&1
 pack="$work/csomag/Lamby"; mkdir -p "$pack"
-"$godot" --headless --path "$work" --export-release "${4:-Windows}" "$pack/Lamby.exe" >> "$out/build.log" 2>&1
+"$godot" --headless --path "$work" --export-release "$preset" "$pack/$file" >> "$out/build.log" 2>&1
 "$godot" --headless --path "$work" -s res://tools/windows/licenc.gd -- "$pack/GODOT_LICENC.txt" >> "$out/build.log" 2>&1
-sed 's/$/\r/' "$root/tools/windows/OLVASS_EL.txt" > "$pack/OLVASS_EL.txt"
-rm -f "$out/Lamby-$version-windows.zip"
-(cd "$work/csomag" && python3 -m zipfile -c "$out/Lamby-$version-windows.zip" Lamby)
-cp "$pack/Lamby.exe" "$out/"
+if [ "$system" = windows ]; then
+	sed 's/$/\r/' "$root/tools/windows/OLVASS_EL.txt" > "$pack/OLVASS_EL.txt"
+else
+	cp "$root/tools/windows/OLVASS_EL_linux.txt" "$pack/OLVASS_EL.txt"
+	chmod +x "$pack/$file"
+fi
+rm -f "$out/Lamby-$version-$system.zip"
+(cd "$work/csomag" && python3 -m zipfile -c "$out/Lamby-$version-$system.zip" Lamby)
+cp "$pack/$file" "$out/"
 ls -l "$out"

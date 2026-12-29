@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.64 – Letöltőgombok, linuxos változat
+- A főoldal tetején külön gomb van a windowsos és a linuxos letöltéshez.
+- Új: [Lamby-linux.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip), 64 bites Linuxra. A játék ugyanaz, mint a 0.62.
+
 ## 0.63 – Frissített leírások
 - A teljes repó átnézve. Újraírva a `README.md` és a `STATUS.md`, javítva a többi leírás elavult része.
 - A játék nem változott, a windowsos letöltés a 0.62.
