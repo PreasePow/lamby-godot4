@@ -1244,11 +1244,12 @@ func _targets() -> Dictionary:
 
 
 # Egy láb útja futás közben: rövid elrugaszkodás a talajon, aztán a sarka
-# felcsapódik, magas térddel előrelendül, és előrenyúlva érkezik.
+# felcsapódik, behajlított térddel előrelendül, és előrenyúlva érkezik. A lábfeje végig a
+# csípője alatt marad: ha odáig felhúzná, a lába a testébe érne, és a térde átfordulna.
 const SWING_TIMES: Array[float] = [0.0, 0.24, 0.5, 0.74, 0.92, 1.0]
 const SWING_PATH: Array[Vector3] = [
-	Vector3(0, 0, -17), Vector3(0, 12, -20), Vector3(0, 16, -4),
-	Vector3(0, 13, 13), Vector3(0, 6, 18), Vector3(0, 0, 14),
+	Vector3(0, 0, -17), Vector3(0, 7.5, -16), Vector3(0, 7.5, -3),
+	Vector3(0, 6.5, 9), Vector3(0, 3, 15), Vector3(0, 0, 14),
 ]
 
 
@@ -1308,6 +1309,9 @@ func _pose() -> void:
 		var end: MeshInstance3D = _ends[key]
 		if key.begins_with("foot"):
 			var hip: Vector3 = _torso.transform * Vector3(6.0 * side, -12, 0)
+			# A lába nem húzódhat fel a testébe: a csípője alatt marad, amennyire a talaj engedi.
+			var across := minf(1.0, absf(target.z - hip.z) / 12.0)
+			target.y = minf(target.y, maxf(-28.0 if _body.is_on_floor() else -32.0, hip.y - 2.2 - lerpf(8.5, 3.0, across * across)))
 			# Ha a láb nem éri el a talajt, a pata elemelkedik: ettől valódi az elrugaszkodás.
 			var ankle := hip + (target + Vector3(0, 2.2, 0) - hip).limit_length(LEG_BONE * 2.15)
 			target = ankle - Vector3(0, 2.2, 0)

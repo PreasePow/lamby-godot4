@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.55 – Nem pördül át a lába futás közben
+- Futás közben a lábfeje a csípője fölé csúszott, ezért eltűnt a testében, és átfordult a térde. Most végig a csípője alatt marad.
+- Ebben a változatban kisebbet is lép, a 0.56 ezt visszaállítja.
+- [Kép](docs/media/v0.55_lab.png), [régi és új, lassítva](docs/media/v0.55_lab.mp4).
+
 ## 0.54 – Nem remeg a keze vágás után
 - A szablya és a saját karja lépésenként oda-vissza lökte egymást, ezért vágás után remegett a keze. Most simán megáll, guggolva is.
 - A füle és a hátán a hüvely is puhábban tér ki és vissza.
