@@ -7,7 +7,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$target"; out=$(cd "$target" && pwd)
 # Másolatból dolgozik, hogy a saját export-beállításaidhoz ne nyúljon.
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-tar -C "$root" -c --exclude=.git --exclude=.godot --exclude=./docs --exclude=./marketing --exclude=./models . | tar -C "$work" -x
+tar -C "$root" -c --exclude=.git --exclude=.godot --exclude=./docs --exclude=./marketing --exclude=./models --exclude=./letoltes . | tar -C "$work" -x
 sed "s/@VERZIO@/$version/" "$root/tools/windows/presets.cfg" > "$work/export_presets.cfg"
 sed -i "s/^config\/name=.*/&\nconfig\/version=\"$version\"/" "$work/project.godot"
 "$godot" --headless --path "$work" --import > "$out/build.log" 2>&1

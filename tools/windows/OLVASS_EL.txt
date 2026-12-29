@@ -6,7 +6,7 @@ Kell hozzá: 64 bites Windows 10 vagy 11, OpenGL 3.3-at tudó videokártya.
 Első indításkor a Windows szólhat, hogy ismeretlen a kiadó, mert a fájl nincs
 digitálisan aláírva. Ilyenkor: További információ, majd Futtatás mindenképpen.
 Csak a projekt saját GitHub-oldaláról töltsd le:
-https://github.com/PreasePow/lamby-godot4/releases
+https://github.com/PreasePow/lamby-godot4
 
 IRÁNYÍTÁS
 A / D vagy balra, jobbra nyíl     futás, kétszer gyorsan: Dash

@@ -36,7 +36,7 @@ A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a
 ## Windowsos exe
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
-A kész fájl a GitHub kiadásai közé kerül, nem a repóba. Nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
+A kész zip a `letoltes/Lamby-windows.zip`, mindig csak a legfrissebb. Nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
 
 ## Fájlok
 | Fájl | Szerep |
