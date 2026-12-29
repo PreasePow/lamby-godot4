@@ -47,6 +47,7 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 - A mély részben tenorszaxofon szól a vonósok fölött: a dúdolt dallamot fújja díszítve,
   kétszeres tempóban, pontosan a dobra (`labdob_szax.py`).
   Egyik íve sem lóghat át a 42. ütemen, mert ott vált a kör a befejezésre; a szkript ezt ellenőrzi.
+- Ugyanitt trombita tartja a hosszú hangokat, amik lassan, megnyúlva csúsznak át egymásba (`trombita.py`).
 - Víz alatti bugyborékolás.
 
 ## Térhatás (fülhallgatóhoz)
@@ -56,6 +57,7 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
 | szinti, mély vonós szólam | elöl és hátul |
 | lábdob | elöl, középen |
 | szaxofon | elöl, kicsit jobbra |
+| trombita | elöl, kicsit balra |
 | kasztanyetta, bongó | balhátul és jobbhátul, ütemenként cserélve |
 | bugyborékok | balról vagy jobbról |
 
