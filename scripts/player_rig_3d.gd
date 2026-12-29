@@ -164,6 +164,12 @@ var _skins: Array[ShaderMaterial] = []
 var _duck := 0.0
 var _hair := 0.0
 var _hair_vel := 0.0
+var _roof_before := PackedFloat32Array()
+# A shadereknek adott értékek és a sál előző és mostani állapota: a képernyő frissítése
+# ezek közé eső, köztes képeket mutat (lásd _process).
+var _glides := {}
+var _scarf_from: Array[PackedVector3Array] = []
+var _scarf_to: Array[PackedVector3Array] = []
 # Melyik oldalon támaszkodik a falnak, mennyire, és hol a keze a pályán.
 var _wall_side := 0.0
 var _wall_hold := 0.0
@@ -253,6 +259,7 @@ func _fit_resolution() -> void:
 	_view.size = Vector2i(pixels, pixels)
 	_sprite.scale = Vector2.ONE * VIEW / pixels
 	_sprite.offset.y = -LOOK_UP * pixels / VIEW
+	_sprite.reset_physics_interpolation()
 
 
 func select_slot(slot_index: int) -> void:
@@ -360,6 +367,22 @@ func _mesh_node(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshI
 	node.position = at
 	parent.add_child(node)
 	return node
+
+
+# A mozgást 60-szor számolja másodpercenként. A gyorsabb kijelző a köztes képeket kapja:
+# a csomópontokat a Godot simítja, a shaderek értékeit és a sálat pedig ez.
+func _process(_delta: float) -> void:
+	var part := Engine.get_physics_interpolation_fraction()
+	for glide: Dictionary in _glides.values():
+		var value: Variant = lerp(glide.from, glide.to, part)
+		for mat: ShaderMaterial in glide.mats:
+			mat.set_shader_parameter(glide.name, value)
+	_draw_scarf(part)
+
+
+func _glide(key: String, mats: Array, param: StringName, value: Variant) -> void:
+	var before: Variant = _glides[key].to if _glides.has(key) else value
+	_glides[key] = {"mats": mats, "name": param, "from": before, "to": value}
 
 
 func _physics_process(delta: float) -> void:
@@ -548,12 +571,18 @@ func _fit_space(velocity: Vector2, delta: float) -> void:
 	var tight := _space.is_tight()
 	# A tincsek egyenként is megmozdulnak, ahogy végigsúrolják.
 	var ruffle := 1.1 * rub * minf(1.0, absf(velocity.x) / 120.0) * sin(_body.global_position.x * 0.45)
+	var head := [_head.material_override, _head.material_override.next_pass]
+	_glide("sway", head, "hair_sway", _hair)
+	_glide("ruffle", head, "hair_ruffle", ruffle)
+	# Két lépés között a szűkebb hely számít, így a köztes képeken sem lóg bele semmibe.
+	var roof := _space.roof.duplicate()
+	for i in roof.size():
+		roof[i] = minf(roof[i], _roof_before[i]) if _roof_before.size() == roof.size() else roof[i]
+	_roof_before = _space.roof.duplicate()
 	for skin in _skins:
-		skin.set_shader_parameter("hair_sway", _hair)
-		skin.set_shader_parameter("hair_ruffle", ruffle)
 		skin.set_shader_parameter("confined", tight)
 		if tight:
-			skin.set_shader_parameter("roof", _space.roof)
+			skin.set_shader_parameter("roof", roof)
 			skin.set_shader_parameter("walls", _space.walls)
 
 
@@ -647,7 +676,7 @@ func _animate_dash(delta: float) -> void:
 	if player == null:
 		return
 	var dashing := player.is_dashing()
-	_dash_fx.update(dashing, signf(player.velocity.x), player.is_on_floor(), delta)
+	_dash_fx.update(_body.global_position, dashing, signf(player.velocity.x), player.is_on_floor(), delta)
 	# Megnyúlik Dash közben, utána rugalmasan visszaáll.
 	# Fal előtt nem, hogy ne érjen bele.
 	var free := _space.ahead(signf(player.velocity.x)) > 50.0
@@ -1303,10 +1332,10 @@ func _pose() -> void:
 		var angles := Vector4(_ear_angle[i].x, _ear_angle[i].y, bend.x, bend.y)
 		if i == 0:
 			angles = -angles
-		for mat: ShaderMaterial in [paint, paint.next_pass]:
-			mat.set_shader_parameter("ear_left" if i == 0 else "ear_right", angles)
+		var ear := "ear_left" if i == 0 else "ear_right"
+		_glide(ear, [paint, paint.next_pass], ear, angles)
 	var blink := sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0))
-	paint.set_shader_parameter("blink", maxf(blink, _fidgets.eyes_closed()))
+	_glide("blink", [paint], "blink", maxf(blink, _fidgets.eyes_closed()))
 
 
 # Két sálvég: valódi kötélként lógnak. Súlyuk van, a levegő fékezi őket, ezért futáskor
@@ -1407,17 +1436,31 @@ func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
 	return rods
 
 
-# Végenként egyetlen, elvékonyodó szalag, hogy ne látszódjanak illesztések.
+# A sál helye a figurához képest, ebben a lépésben.
 func _pose_scarf() -> void:
-	const RING := 10
-	var steps := SCARF_POINTS
 	var place := _body.global_position
 	var inverse := Transform3D(_model.basis, _model.position + Vector3(place.x, -place.y, 0)).affine_inverse()
+	_scarf_from = _scarf_to
+	_scarf_to = []
+	for line in _scarf_now:
+		_scarf_to.append(inverse * line)
+	if _scarf_from.is_empty():
+		_scarf_from = _scarf_to
+
+
+# Végenként egyetlen, elvékonyodó szalag, hogy ne látszódjanak illesztések.
+func _draw_scarf(part: float) -> void:
+	const RING := 10
+	var steps := SCARF_POINTS
+	if _scarf_to.is_empty():
+		return
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var triangles := PackedInt32Array()
 	for tail in 2:
-		var line := inverse * _scarf_now[tail]
+		var line := _scarf_to[tail].duplicate()
+		for i in steps:
+			line[i] = _scarf_from[tail][i].lerp(line[i], part)
 		var first := points.size()
 		var across := Vector3.UP
 		for i in steps:
@@ -1471,10 +1514,10 @@ func _joint(from: Vector3, to: Vector3, bone: float, pole: Vector3) -> Vector3:
 
 func _bend(limb: MeshInstance3D, from: Vector3, joint: Vector3, to: Vector3) -> void:
 	var mat: ShaderMaterial = limb.material_override
-	for layer: ShaderMaterial in [mat, mat.next_pass]:
-		layer.set_shader_parameter("limb_from", from)
-		layer.set_shader_parameter("limb_joint", joint)
-		layer.set_shader_parameter("limb_to", to)
+	var key := str(limb.get_instance_id())
+	_glide(key + "a", [mat, mat.next_pass], "limb_from", from)
+	_glide(key + "b", [mat, mat.next_pass], "limb_joint", joint)
+	_glide(key + "c", [mat, mat.next_pass], "limb_to", to)
 
 
 func _limb(radius: Vector2, mat: ShaderMaterial) -> MeshInstance3D:

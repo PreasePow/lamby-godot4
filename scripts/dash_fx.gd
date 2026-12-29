@@ -26,9 +26,11 @@ func setup(view: SubViewport, world_size: float, raise := 0.0) -> void:
 	_view = view
 	_raise = raise
 	_size = world_size
+	# A pályához tartozik, nem a figurához: a nyomok így két lépés között sem mozdulnak el.
+	top_level = true
 
 
-func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> void:
+func update(here: Vector2, dashing: bool, direction: float, on_floor: bool, delta: float) -> void:
 	for list: Array[Dictionary] in [_ghosts, _rings, _dust]:
 		for item in list:
 			item.age += delta
@@ -39,7 +41,6 @@ func update(dashing: bool, direction: float, on_floor: bool, delta: float) -> vo
 		d.at += d.velocity * delta
 	_streak_life = maxf(0.0, _streak_life - delta * 4.0)
 
-	var here := global_position
 	if dashing:
 		if not _was_dashing:
 			_capture()
@@ -81,10 +82,9 @@ func _kick_dust(at: Vector2, side: float, count: int) -> void:
 
 
 func _draw() -> void:
-	var here := global_position
 	if _streak_life > 0.0:
-		var from := _streak_from - here
-		var to := _streak_to - here
+		var from := _streak_from
+		var to := _streak_to
 		for layer: Array in [[16.0, Color(0.7, 0.7, 0.7, 0.1)], [7.0, Color(0.75, 0.75, 0.75, 0.16)],
 				[2.0, Color(0.85, 0.85, 0.85, 0.28)]]:
 			var color: Color = layer[1]
@@ -98,12 +98,12 @@ func _draw() -> void:
 		for g in _ghosts:
 			var t: float = g.age / GHOST_LIFE
 			var tint := Color(0.85, 0.85, 0.85, 0.28 * (1.0 - t))
-			draw_texture_rect(_snapshot, Rect2(g.at - here - size / 2.0 - Vector2(0, _raise), size), false, tint)
+			draw_texture_rect(_snapshot, Rect2(g.at - size / 2.0 - Vector2(0, _raise), size), false, tint)
 	for r in _rings:
 		var t: float = r.age / RING_LIFE
-		draw_set_transform(r.at - here, 0.0, Vector2(0.4, 1.0))
+		draw_set_transform(r.at, 0.0, Vector2(0.4, 1.0))
 		draw_arc(Vector2.ZERO, 14.0 + 46.0 * t, 0.0, TAU, 40, Color(0.75, 0.75, 0.75, 0.4 * (1.0 - t)), 5.0 * (1.0 - t), true)
 		draw_set_transform(Vector2.ZERO)
 	for d in _dust:
 		var t: float = d.age / DUST_LIFE
-		draw_circle(d.at - here, 3.0 + 5.0 * t, Color(0.55, 0.55, 0.55, 0.4 * (1.0 - t)))
+		draw_circle(d.at, 3.0 + 5.0 * t, Color(0.55, 0.55, 0.55, 0.4 * (1.0 - t)))

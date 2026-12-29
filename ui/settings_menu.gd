@@ -5,8 +5,8 @@ extends Control
 
 const PATH := "user://settings.cfg"
 const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
-const FPS_VALUES: Array[int] = [30, 45, 60, 75, 90, 120, 0]
-const FPS_NAMES: Array[String] = ["30", "45", "60", "75", "90", "120", "Nincs"]
+const FPS_VALUES: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
+const FPS_NAMES: Array[String] = ["30", "45", "60", "75", "90", "120", "144", "Nincs"]
 
 var _volume := 1.0
 var _quality := 1
@@ -99,7 +99,7 @@ func _build() -> void:
 	var rates := _choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
 		_fps = i
 		_apply())
-	rates.custom_minimum_size.x = 640
+	rates.custom_minimum_size.x = 720
 	_row(performance, _title("FPS-limit", 24), rates)
 
 	var done := Button.new()

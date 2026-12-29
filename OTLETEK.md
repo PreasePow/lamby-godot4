@@ -31,3 +31,7 @@ ezt a fegyvert.
 - Hogy ki lesz, az még nyitott.
 - A zenéje hangulatban a Kiltro „Ofelia” című számára hasonlítson.
   Csak a hangulat a minta, a dallam saját lesz.
+
+## PC-s változat
+- Egyszer PC-n is játszható lesz.
+- Oda külön, magasabb FPS-beállítások kellenek (144 fölött is).

@@ -18,7 +18,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | ATTACK stick nyomva tartva (mágia) | egy helyben tölt, közben célozható, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
 | HEAL | a próbapályán még nem csinál semmit |
-| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit; nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit (30–144 vagy nincs); nyitva a játék megáll |
 
 ## Fájlok
 | Fájl | Szerep |
@@ -61,6 +61,11 @@ A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírható
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
 - Varázslat: `HOMING` (0.18), `CHARGE_TIME` (0.7 s), `FLY_TIME`, `BLAST_RADIUS`.
 - Harcállás: `COMBAT_HOLD` (2.5 s), `ALERT_RADIUS`.
+
+## Képfrissítés
+A fizika és az animáció 60 lépés/mp. A köztes képeket a Godot fizikai simítása adja (`physics/common/physics_interpolation`),
+a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelyezel a pályán, utána hívd meg rajta a
+`reset_physics_interpolation()` függvényt, különben egy lépésig átcsúszik a képen.
 
 ## Ismert hiányok
 - Android-eszközön a 0.36-os változatig futott; a 0.37 és 0.45 közötti változások ott még nincsenek kipróbálva.
