@@ -68,7 +68,7 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 `reset_physics_interpolation()` függvényt, különben egy lépésig átcsúszik a képen.
 
 ## Ismert hiányok
-- Android-eszközön a 0.36-os változatig futott; a 0.37 és 0.45 közötti változások ott még nincsenek kipróbálva.
+- Android-eszközön a 0.36-os változatig futott; a 0.37 óta készült változások ott még nincsenek kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.

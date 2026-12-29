@@ -14,7 +14,8 @@ első 3D modellje (`models/durbincs/`). A mozgás bal oldali joystickkel megy,
 lehúzva Lamby guggol, platformon leugrik.
 
 A 0.37–0.45 óta: guggolva járás, nyomva tartott varázslat, várakozó animációk,
-platformhoz simuló haj, ellökés a faltól, és a háta mögül előhúzott szablya.
+platformhoz simuló haj, ellökés a faltól, és a háta mögül előhúzott szablya. A 0.47–0.52 óta a szablya nem megy át
+Lambyn, a falnál két kézzel támaszkodik, és 60 fps fölött is sima a mozgás.
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.
