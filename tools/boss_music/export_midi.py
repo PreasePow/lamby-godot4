@@ -26,6 +26,7 @@ ns={'hook':hook,'wrap':wrap,'TRP':lambda a,d,m,g:EV.append(('tr',m,a,d,g)),'SAX'
 src=src.replace("def hz(m):","_put=put\ndef put(name,sig,at,pan=0,g=1.0):\n    i=INFO.get(id(sig))\n    if i and i[0] is not None: EV.append((name,i[0],at,i[1],g))\n    elif not i and name not in ('solo','sax','tr'): MISS.add(name)\n    _put(name,sig,at,pan,g)\ndef hz(m):",1)
 MISS=set(); ns.update(INFO=INFO,EV=EV,MISS=MISS); exec(src,ns)
 assert not MISS,MISS
+assert any(e[0]=='tr' for e in EV) and any(e[0]=='sax' for e in EV),'kimaradt a trombita vagy a szaxofon'
 # a mély szólam folyamatos hangmagasság-görbe: félhangokra bontva
 pit,amp,D0,SR=ns['pit'],ns['amp'],ns['D0'],ns['SR']; step=SR//100
 q=[int(round(pit[i])) if amp[i]>.35 else None for i in range(0,len(pit),step)]

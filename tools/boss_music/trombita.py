@@ -1,4 +1,5 @@
-# Nyújtott trombita a mély részben: hosszan tartott hangok, amik lassan, megnyúlva csúsznak át egymásba, a szaxofon gyors futamai fölött.
+# Nyújtott trombita a mély részben, a szaxofon párja: vele együtt vesz levegőt, vele együtt érkezik meg minden hosszú hangra
+# (terccel vagy szexttel fölötte), és amíg a szaxofon fut, ő megnyúlva, lassan csúszik át a következő hangra.
 rt=np.random.default_rng(21)
 def trumpet_line(notes,at0):                       # notes: (kezdet mp, hossz mp, hang, csúszás mp, erő)
     n=int((notes[-1][0]+notes[-1][1]-at0+.3)*SR); t=np.arange(n)/SR
@@ -26,13 +27,40 @@ def trumpet_line(notes,at0):                       # notes: (kezdet mp, hossz mp
     y=y*push*(1+.5*start)+.09*start*sosfilt(butter(2,[900,5200],'band',fs=SR,output='sos'),rt.standard_normal(n))
     y+=.012*push*sosfilt(butter(2,[2500,8000],'band',fs=SR,output='sos'),rt.standard_normal(n))
     return np.tanh(y*.7)*env(n,.004,.05)
-def trumpet(notes):                                # (ütem, lépés, hossz, hang, csúszás lépésben, erő)
-    played=[(T(b,s),T(b,s+l)-T(b,s),m,gl*S,g) for b,s,l,m,gl,g in notes]
-    assert not played[0][0]<T(42,0)-.02<played[-1][0]+played[-1][1]-.03,(notes[0],'átlóg a 42. ütemen')
+SKALA={1,3,4,6,8,9,11}
+AKKORD=dict(zip(range(28,44),('B','B','G#m','E','C#m','C#m','F#m','A','A','F#m','F#m','C#m','C#m','E','F#m','B')))   # deep.py választotta
+HANGOK={'C#m':(1,4,8),'A':(9,1,4),'B':(11,3,6),'G#m':(8,11,3),'F#m':(6,9,1),'E':(4,8,11)}
+def parok(dallam):                                 # (hely, hang) sorhoz a trombita szólama: szép hangköz, és együtt mozog a szaxofonnal
+    allapot={None:(0,[])}; elozo_m=None
+    for at,m in dallam:
+        ch=HANGOK[AKKORD[min(int(at)//16,43)]]; uj={}
+        for k,szep in ((3,1.0),(4,1.0),(8,.95),(9,.95),(5,.3),(7,.4),(12,.3)):
+            p=m+k
+            if p%12 not in SKALA or not 63<=p<=81: continue
+            for q,(v,ut) in allapot.items():
+                w=v+szep+(.7 if p%12 in ch else 0)
+                if q is not None: w-=.11*abs((p-q)-(m-elozo_m))+(.5 if (p-q)*(m-elozo_m)<0 else 0)
+                if p not in uj or uj[p][0]<w: uj[p]=(w,ut+[p])
+        allapot=uj; elozo_m=m
+    return max(allapot.values(),key=lambda x:x[0])[1]
+TS=lambda s: T(s/16.0//1,0)+(s%16)*S-.006          # a szaxofonnal azonos pillanat
+PAROK=[(at,m) for iv in IVEK for at,l,m in iv if l>=2]; PAROK=[(at,m,p) for (at,m),p in zip(PAROK,parok(PAROK))]; hang={at:p for at,m,p in PAROK}
+for iv in IVEK:
+    cel=[]                                          # a szaxofon hosszú hangjai: ezekre érkeznek együtt
+    for at,l,m in iv:
+        if l>=2:
+            cel.append((at,l,hang[at]))
+    kezd=iv[0][0]; veg=iv[-1][0]+iv[-1][1]
+    if cel[0][0]>kezd: notes=[(TS(kezd),.04,cel[0][2]-(5 if (cel[0][2]-5)%12 in SKALA else 4),0,.62)]; elso=0
+    else: notes=[(TS(kezd),0,cel[0][2],0,.85)]; elso=1
+    for k in range(elso,len(cel)):
+        at,l,p=cel[k]
+        if k==0: indul=TS(kezd)+.04
+        else:
+            e_at,e_l,_=cel[k-1]; indul=max(TS(e_at+e_l*.45),TS(at-6))   # az előző hang közepétől már nyúlik a következő felé
+        notes.append((indul,0,p,TS(at)+.015-indul,.8+.05*min(l,4)))
+    kesz=[]
+    for k,(a,d,p,gl,g) in enumerate(notes): kesz.append((a,(notes[k+1][0] if k+1<len(notes) else TS(veg))-a,p,gl,g))
+    assert not kesz[0][0]<T(42,0)-.02<kesz[-1][0]+kesz[-1][1]-.03,(iv[0],'átlóg a 42. ütemen')
+    played=kesz
     put('tr',trumpet_line(played,played[0][0]),played[0][0])
-trumpet([(28,8,8,66,0,.7),(29,0,8,71,6,.8),(29,8,8,71,0,.85),(30,0,6,71,0,.8),(30,6,8,68,3,.75)])
-trumpet([(31,2,6,68,0,.75),(31,8,8,76,8,.9),(32,0,10,76,0,1.0),(32,10,2,75,1,.85),(32,12,8,73,1.5,.85)])
-trumpet([(33,8,6,68,0,.75),(33,14,2,69,2,.8),(34,0,8,78,7,.95),(34,8,4,76,2,.9),(34,12,4,73,2,.85),(35,0,8,81,8,1.0),(35,8,8,81,0,1.1),(36,0,4,81,0,1.0),(36,4,10,76,4,.85)])
-trumpet([(37,0,8,78,0,.85),(37,8,6,73,3,.8),(37,14,2,69,2,.75),(38,0,6,69,0,.75),(38,6,10,78,9,.95),(39,0,14,76,2,1.0)])
-trumpet([(40,0,8,73,0,.8),(40,8,8,68,4,.75),(41,0,8,76,8,.9),(41,8,7,76,0,.95)])
-trumpet([(42,0,8,78,0,.9),(42,8,4,76,2,.9),(42,12,4,73,2,.85),(43,0,8,75,3,.9)])
