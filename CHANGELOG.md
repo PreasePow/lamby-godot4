@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.70 – Telepítés Linuxra terminálból
+- Új telepítő: [`letoltes/lamby-linux.sh`](letoltes/lamby-linux.sh). Letölti, ellenőrzi, a menübe teszi, frissíti és törli is a játékot.
+- A parancsok a főoldalon vannak, telepítő nélkül is.
+
 ## 0.69 – Fekete letöltőgombok halvány krém fénnyel
 - A gombok feketék lettek, Lamby felől halvány, meleg krém fény terül szét rajtuk (`ejfel` színezés).
 - [Kép](docs/media/v0.69_gombok.png).
