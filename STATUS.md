@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.87-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.88-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik

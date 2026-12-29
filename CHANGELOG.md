@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.88 – Lankás mező az erdő lépcsőinél
+- Az erdő lépcsőinél a mező elöl lankásan megy át egyik szintből a másikba, eltűnt az éles, függőleges fűperem.
+- A letölthető csomagokban ez még nincs benne, azok a 0.87-et tartalmazzák.
+- Videó a világról, hanggal: [város és erdő](docs/media/lamby_teszt-32_1_varos_erdo.mp4), [tó, hegy, este](docs/media/lamby_teszt-32_2_to_hegy_este.mp4).
+
 ## 0.87 – Magyar és angol nyelv
 - Új fül: Beállítás → Nyelv, Magyar vagy English. Azonnal átvált, nem kell újraindítani.
 - A gombok, a beállítások, a billentyűsúgó és a világ feliratai (bolt, menedékház, erdei tábla) is váltanak. Az erdei tábla domború betűit ilyenkor újrafaragja a játék.

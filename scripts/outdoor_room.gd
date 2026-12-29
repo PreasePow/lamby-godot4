@@ -27,6 +27,8 @@ var _trails: Array[PackedVector2Array] = []
 var _trail_half: Array[float] = []
 var _ground_look: ShaderMaterial
 var _trail_tone := PATH
+# A járható vonal meredek fokai (a szakaszok sorszáma).
+var _drops := PackedInt32Array()
 # Ilyen közel az ösvényhez nem nő fa.
 var _clearing := 88.0
 # Eddig a mélységig közepesen részletesek a fák.
@@ -39,6 +41,11 @@ func _prepare(line: PackedVector2Array, start_from: int) -> void:
 	_spot.frequency = 0.004
 	ground(line)
 	_land = Landscape.new(line, _paint)
+	_drops.clear()
+	for i in line.size() - 1:
+		var way := line[i + 1] - line[i]
+		if absf(way.y) > 20.0 and absf(way.y) > way.x * 2.0:
+			_drops.append(i)
 
 
 # A felszín színe a helye és a dőlése szerint.
@@ -74,6 +81,10 @@ func _turf(_at: Vector3, depth: float, spot: float) -> float:
 # Mennyire domborodik ki a talaj elülső oldala: a széleitől befelé egyre jobban.
 func _bulge(at: Vector2) -> float:
 	var inside := at.y + _land.height_at(at.x)
+	# A lépcsőknél a fok felé ellaposodik, így elöl lankásan megy át egyik szintből a másikba, nem sarkosan.
+	for i in _drops:
+		var near := Geometry2D.get_closest_point_to_segment(at, _land.line[i], _land.line[i + 1])
+		inside = minf(inside, ((at - near) * Vector2(0.45, 1.0)).length())
 	return 210.0 * (1.0 - exp(-inside / 190.0))
 
 
