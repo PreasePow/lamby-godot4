@@ -10,7 +10,7 @@ Próbapálya, irányítás és fájlok: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTAC
 Változások és videók: [`CHANGELOG.md`](CHANGELOG.md).
 Az első HUD- és játékrendszer-vázak a `scripts/` és `ui/` könyvtárban találhatók.
 
-Windowsra letölthető: [kiadások](https://github.com/PreasePow/lamby-godot4/releases).
+A windowsos változat a [kiadások](https://github.com/PreasePow/lamby-godot4/releases) közé kerül.
 
 > A projekt kezdeti váz: a játékmeneti egyensúlyhoz szükséges értékek TODO/helyőrzők.
 

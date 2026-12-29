@@ -6,7 +6,7 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## 0.57 – Windowsos változat
-- Letölthető exe a [kiadások](https://github.com/PreasePow/lamby-godot4/releases) között, telepítés nélkül indul.
+- Elkészült az exe, telepítés nélkül indul. A zip a [kiadások](https://github.com/PreasePow/lamby-godot4/releases) közé kerül.
 - Számítógépen billentyűzettel és egérrel irányítható, az érintős gombok csak érintésre jelennek meg.
 - A beállításokban számítógépen 165, 240 és 360 fps, ablak vagy teljes képernyő, billentyűsúgó és kilépés is van. Telefonon és tableten semmi nem változott.
 - Valódi Windowson még nincs kipróbálva.
