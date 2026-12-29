@@ -1,16 +1,21 @@
 class_name SettingsMenu
 extends Control
 ## Beállításpanel: hangerő, grafikai minőség, FPS-limit. Nincs benne játéklogika.
+## Számítógépen több FPS-limit, teljes képernyő, billentyűsúgó és kilépés is van.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
 const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
-const FPS_VALUES: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
-const FPS_NAMES: Array[String] = ["30", "45", "60", "75", "90", "120", "144", "Nincs"]
+const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
+const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
+const SCREEN_NAMES: Array[String] = ["Ablak", "Teljes képernyő"]
 
 var _volume := 1.0
 var _quality := 1
-var _fps := 2
+var _desktop := OS.has_feature("pc")
+var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
+var _max_fps := 60
+var _fullscreen := true
 var _volume_label := Label.new()
 
 
@@ -22,6 +27,7 @@ func _ready() -> void:
 	hide()
 	# A figura később kerülhet a fába, mint a HUD.
 	_apply.call_deferred()
+	_apply_screen.call_deferred()
 
 
 func open() -> void:
@@ -94,12 +100,19 @@ func _build() -> void:
 	_row(graphics, _title("Felbontás", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
 		_quality = i
 		_apply()))
+	if _desktop:
+		_row(graphics, _title("Képernyő", 24), _choices("Screen", SCREEN_NAMES, int(_fullscreen), func(i: int) -> void:
+			_fullscreen = i == 1
+			_apply_screen()))
 
 	var performance := _tab(tabs, "Teljesítmény")
-	var rates := _choices("Fps", FPS_NAMES, _fps, func(i: int) -> void:
-		_fps = i
+	var names: Array[String] = []
+	for value in _fps_values:
+		names.append(str(value) if value > 0 else "Nincs")
+	var rates := _choices("Fps", names, _fps_values.find(_max_fps), func(i: int) -> void:
+		_max_fps = _fps_values[i]
 		_apply())
-	rates.custom_minimum_size.x = 720
+	rates.custom_minimum_size.x = 780 if _desktop else 720
 	_row(performance, _title("FPS-limit", 24), rates)
 
 	var done := Button.new()
@@ -108,7 +121,50 @@ func _build() -> void:
 	done.custom_minimum_size = Vector2(220, 72)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_END
 	done.pressed.connect(close)
-	column.add_child(done)
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_END
+	bottom.add_theme_constant_override("separation", 14)
+	column.add_child(bottom)
+	if _desktop:
+		_build_help(_tab(tabs, "Irányítás"))
+		var quit := Button.new()
+		quit.name = "Quit"
+		quit.text = "KILÉPÉS"
+		quit.custom_minimum_size = Vector2(220, 72)
+		quit.pressed.connect(func() -> void:
+			_save()
+			get_tree().quit())
+		bottom.add_child(quit)
+	bottom.add_child(done)
+
+
+func _build_help(page: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 8)
+	page.add_child(grid)
+	for keys: String in DesktopControls.HELP:
+		var name_label := _title(keys, 20)
+		name_label.add_theme_color_override("font_color", ACCENT)
+		grid.add_child(name_label)
+		grid.add_child(_title(DesktopControls.HELP[keys], 20))
+
+
+func toggle_fullscreen() -> void:
+	_fullscreen = not _fullscreen
+	var button := find_child("Screen%d" % int(_fullscreen), true, false) as Button
+	if button != null:
+		button.button_pressed = true
+	_apply_screen()
+	_save()
+
+
+func _apply_screen() -> void:
+	# A szerkesztőbe ágyazva és ablak nélkül futtatva nem nyúl hozzá.
+	if not _desktop or OS.has_feature("editor") or DisplayServer.get_name() == "headless":
+		return
+	get_window().mode = Window.MODE_FULLSCREEN if _fullscreen else Window.MODE_WINDOWED
 
 
 func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
@@ -191,7 +247,7 @@ func _apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(_volume))
 	AudioServer.set_bus_mute(bus, _volume <= 0.0)
-	Engine.max_fps = FPS_VALUES[_fps]
+	Engine.max_fps = _max_fps
 	get_tree().call_group("graphics", "set_quality", _quality)
 
 
@@ -201,14 +257,16 @@ func _load() -> void:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
 	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 1)
-	var saved := FPS_VALUES.find(int(config.get_value("graphics", "max_fps", 60)))
-	if saved >= 0:
-		_fps = saved
+	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
+	if saved in _fps_values:
+		_max_fps = saved
+	_fullscreen = config.get_value("graphics", "fullscreen", _fullscreen)
 
 
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
 	config.set_value("graphics", "quality", _quality)
-	config.set_value("graphics", "max_fps", FPS_VALUES[_fps])
+	config.set_value("graphics", "max_fps", _max_fps)
+	config.set_value("graphics", "fullscreen", _fullscreen)
 	config.save(PATH)

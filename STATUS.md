@@ -17,6 +17,7 @@ A 0.37–0.45 óta: guggolva járás, nyomva tartott varázslat, várakozó anim
 platformhoz simuló haj, ellökés a faltól, és a háta mögül előhúzott szablya. A 0.47–0.52 óta a szablya nem megy át
 Lambyn, a falnál két kézzel támaszkodik, és 60 fps fölött is sima a mozgás.
 A 0.54–0.56 óta vágás után nem remeg a keze, és futás közben nem csúszik a testébe a lába.
+A 0.57-tel elkészült az első windowsos exe, billentyűzettel és egérrel.
 
 ## Koncepció és működés (jelenlegi váz)
 - Műfaj és cél: Kompakt, touch-first 2D flow-alapú akció-platformer Androidra, Godot 4-ben.

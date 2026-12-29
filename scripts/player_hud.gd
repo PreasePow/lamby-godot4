@@ -58,13 +58,15 @@ func _ready() -> void:
 	%AttackStick.held_changed.connect(attack_held_changed.emit)
 	%AttackStick.released.connect(func(direction: Vector2) -> void: attack_requested.emit(direction))
 	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
-	%WeaponButton.pressed.connect(_on_weapon_button_pressed)
+	%WeaponButton.pressed.connect(next_weapon)
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
 	_shield_indicator.hide()
 	_shield_label.hide()
 	%SettingsButton.pressed.connect(%SettingsMenu.open)
 	# A menü a többi vezérlő fölött legyen.
 	move_child(%SettingsMenu, -1)
+	if OS.has_feature("pc"):
+		add_child(DesktopControls.new())
 
 
 func _notification(what: int) -> void:
@@ -187,7 +189,7 @@ func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
 	bar.value = clampf(current, 0.0, bar.max_value)
 
 
-func _on_weapon_button_pressed() -> void:
+func next_weapon() -> void:
 	_slot_index = (_slot_index + 1) % WEAPON_NAMES.size()
 	%WeaponButton.text = WEAPON_NAMES[_slot_index]
 	slot_selected.emit(_slot_index)

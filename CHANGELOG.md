@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.57 – Windowsos változat
+- Letölthető exe a [kiadások](https://github.com/PreasePow/lamby-godot4/releases) között, telepítés nélkül indul.
+- Számítógépen billentyűzettel és egérrel irányítható, az érintős gombok csak érintésre jelennek meg.
+- A beállításokban számítógépen 165, 240 és 360 fps, ablak vagy teljes képernyő, billentyűsúgó és kilépés is van. Telefonon és tableten semmi nem változott.
+- Valódi Windowson még nincs kipróbálva.
+- [Kép](docs/media/v0.57_pc.png), [billentyűk](docs/media/v0.57_iranyitas.png).
+
 ## 0.56 – Újra nagyot lép
 - Visszakerült a korábbi, jól kinyújtott futólépés. Csak az az egy pillanat más, amikor a lábát a teste alatt előrehúzza.
 - [Kép](docs/media/v0.56_lepes.png), [0.55 és 0.56, lassítva](docs/media/v0.56_lepes.mp4).

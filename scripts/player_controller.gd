@@ -52,6 +52,7 @@ var _stand_height := 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")
 	# Saját alak, mert guggoláskor változik.
 	_shape.shape = _shape.shape.duplicate()
 	_stand_height = _shape.shape.size.y

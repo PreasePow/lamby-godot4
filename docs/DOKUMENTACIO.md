@@ -20,6 +20,24 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | HEAL | a próbapályán még nem csinál semmit |
 | BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit (30–144 vagy nincs); nyitva a játék megáll |
 
+### Számítógépen
+| Elem | Mit csinál |
+| --- | --- |
+| A / D vagy balra, jobbra nyíl | futás, kétszer gyorsan: Dash |
+| S vagy le nyíl | guggolás, platformon leugrás |
+| Szóköz, W vagy fel nyíl | ugrás |
+| Shift | Dash |
+| Bal egérgomb | támadás az egér felé, mágiánál nyomva tartva tölt |
+| J | támadás arra, amerre néz |
+| Q, jobb egérgomb vagy görgő | fegyverváltás |
+| Esc | beállítások, kilépés |
+| F11 | ablak vagy teljes képernyő |
+
+## Windowsos exe
+`tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
+A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
+A kész fájl a GitHub kiadásai közé kerül, nem a repóba. Nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
+
 ## Fájlok
 | Fájl | Szerep |
 | --- | --- |
@@ -37,6 +55,7 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
 | `ui/touch_stick.gd` | a két joystick közös alapja (`TouchStick`) |
 | `ui/move_stick.gd` | mozgató joystick (`MoveStick`) |
+| `ui/desktop_controls.gd` | billentyűzet és egér számítógépen (`DesktopControls`), csak a HUD jeleit küldi |
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
 | `scenes/player_test.tscn` | próbapálya |
@@ -68,6 +87,7 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 `reset_physics_interpolation()` függvényt, különben egy lépésig átcsúszik a képen.
 
 ## Ismert hiányok
+- A windowsos exe valódi Windowson még nem futott.
 - Android-eszközön a 0.36-os változatig futott; a 0.37 óta készült változások ott még nincsenek kipróbálva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.

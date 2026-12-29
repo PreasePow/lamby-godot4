@@ -33,5 +33,4 @@ ezt a fegyvert.
   Csak a hangulat a minta, a dallam saját lesz.
 
 ## PC-s változat
-- Egyszer PC-n is játszható lesz.
-- Oda külön, magasabb FPS-beállítások kellenek (144 fölött is).
+- Az első windowsos exe a 0.57-tel elkészült, 360-ig emelhető FPS-limittel.
