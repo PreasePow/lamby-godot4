@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.58 – Egyszerűbb billentyűk, kijelző a Grafika fülön
+- Kikerült a W és a felfelé nyíl, a J, a jobb egérgomb, a görgő és az F11. Ugrás: Szóköz, fegyverváltás: Q.
+- A Grafika fülön a kijelző lehet teljes, dedikált (közben a tálca is megnyitható) vagy ablak.
+- [Kijelző](docs/media/v0.58_kijelzo.png), [billentyűk](docs/media/v0.58_iranyitas.png).
+
 ## 0.57 – Windowsos változat
 - Elkészült az exe, telepítés nélkül indul. A zip a [kiadások](https://github.com/PreasePow/lamby-godot4/releases) közé kerül.
 - Számítógépen billentyűzettel és egérrel irányítható, az érintős gombok csak érintésre jelennek meg.

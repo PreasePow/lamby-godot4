@@ -6,18 +6,15 @@ extends Node
 const HELP := {
 	"A / D vagy ← →": "futás, kétszer gyorsan: Dash",
 	"S vagy ↓": "guggolás, platformon leugrás",
-	"Szóköz, W vagy ↑": "ugrás",
+	"Szóköz": "ugrás",
 	"Shift": "Dash",
 	"Bal egérgomb": "támadás az egér felé, mágiánál nyomva tartva tölt",
-	"J": "támadás arra, amerre néz",
-	"Q, jobb egérgomb vagy görgő": "fegyverváltás",
+	"Q": "fegyverváltás",
 	"Esc": "beállítások",
-	"F11": "ablak vagy teljes képernyő",
 }
 const LEFT: Array[Key] = [KEY_A, KEY_LEFT]
 const RIGHT: Array[Key] = [KEY_D, KEY_RIGHT]
 const DOWN: Array[Key] = [KEY_S, KEY_DOWN]
-const JUMP: Array[Key] = [KEY_SPACE, KEY_W, KEY_UP]
 # Ennyi ideig látszik induláskor a súgósor.
 const HINT_SECONDS := 12.0
 
@@ -27,8 +24,7 @@ var _held := {}
 var _side := 0.0
 var _down := false
 var _last_side := 1.0
-# Mivel támad éppen: 0 = semmivel, különben az egérgomb vagy a J.
-var _attack := 0
+var _attacking := false
 var _hint := Label.new()
 var _weapon_place := Vector2.ZERO
 
@@ -70,28 +66,25 @@ func _input(event: InputEvent) -> void:
 		_show_touch(true)
 	elif event is InputEventKey and not event.echo:
 		_key(event)
-	elif event is InputEventMouseButton and not event.pressed and event.button_index == _attack:
-		_finish_attack(_aim())
+	elif _attacking and event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_finish_attack()
 
 
 # Ami eddig eljut, azt nem kapta el egyetlen gomb sem.
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventMouseButton or not event.pressed or get_tree().paused:
+	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	# Az érintésből emulált egeret kihagyja.
-	if event.device == InputEvent.DEVICE_ID_EMULATION:
-		return
-	match event.button_index:
-		MOUSE_BUTTON_LEFT:
-			_start_attack(MOUSE_BUTTON_LEFT)
-		MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-			_hud.next_weapon()
+	if event.device != InputEvent.DEVICE_ID_EMULATION and not get_tree().paused:
+		_attacking = true
+		_hud.attack_held_changed.emit(true)
+		_hud.aim_changed.emit(_aim())
 
 
 func _process(_delta: float) -> void:
 	if get_tree().paused:
 		_release()
-	elif _attack == MOUSE_BUTTON_LEFT:
+	elif _attacking:
 		_hud.aim_changed.emit(_aim())
 
 
@@ -109,23 +102,17 @@ func _key(event: InputEventKey) -> void:
 				_menu.close()
 			else:
 				_menu.open()
-		elif key == KEY_F11 or (key == KEY_ENTER and event.alt_pressed):
-			_menu.toggle_fullscreen()
 		if get_tree().paused:
 			return
 		_held[key] = true
-		if key in JUMP:
+		if key == KEY_SPACE:
 			_hud.jump_requested.emit()
 		elif key == KEY_SHIFT:
 			_dash()
 		elif key == KEY_Q:
 			_hud.next_weapon()
-		elif key == KEY_J:
-			_start_attack(KEY_J)
 	else:
 		_held.erase(key)
-		if key == KEY_J and _attack == KEY_J:
-			_finish_attack(Vector2.ZERO)
 	_update_move(key if event.pressed else KEY_NONE)
 
 
@@ -173,27 +160,18 @@ func _dash() -> void:
 		_push(side, false)
 
 
-func _start_attack(with: int) -> void:
-	if _attack != 0:
-		return
-	_attack = with
-	_hud.attack_held_changed.emit(true)
-	if with == MOUSE_BUTTON_LEFT:
-		_hud.aim_changed.emit(_aim())
-
-
 # Ugyanaz a sorrend, mint a célzó joysticknál.
-func _finish_attack(direction: Vector2) -> void:
-	_attack = 0
+func _finish_attack() -> void:
+	_attacking = false
 	_hud.aim_changed.emit(Vector2.ZERO)
-	_hud.attack_requested.emit(direction)
+	_hud.attack_requested.emit(_aim())
 	_hud.attack_held_changed.emit(false)
 
 
 # Szünetnél és fókuszvesztésnél támadás nélkül enged el mindent.
 func _release() -> void:
-	if _attack != 0:
-		_attack = 0
+	if _attacking:
+		_attacking = false
 		_hud.aim_changed.emit(Vector2.ZERO)
 		_hud.attack_held_changed.emit(false)
 	if not _held.is_empty():

@@ -1,21 +1,25 @@
 class_name SettingsMenu
 extends Control
 ## Beállításpanel: hangerő, grafikai minőség, FPS-limit. Nincs benne játéklogika.
-## Számítógépen több FPS-limit, teljes képernyő, billentyűsúgó és kilépés is van.
+## Számítógépen több FPS-limit, kijelzőmód, billentyűsúgó és kilépés is van.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
 const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
 const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
 const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
-const SCREEN_NAMES: Array[String] = ["Ablak", "Teljes képernyő"]
+const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
+# Dedikált: keret nélkül kitölti a kijelzőt, de a tálca közben is megnyitható.
+const SCREEN_MODES: Array[Window.Mode] = [
+	Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_FULLSCREEN, Window.MODE_WINDOWED,
+]
 
 var _volume := 1.0
 var _quality := 1
 var _desktop := OS.has_feature("pc")
 var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
 var _max_fps := 60
-var _fullscreen := true
+var _screen := 0
 var _volume_label := Label.new()
 
 
@@ -101,9 +105,11 @@ func _build() -> void:
 		_quality = i
 		_apply()))
 	if _desktop:
-		_row(graphics, _title("Képernyő", 24), _choices("Screen", SCREEN_NAMES, int(_fullscreen), func(i: int) -> void:
-			_fullscreen = i == 1
-			_apply_screen()))
+		var screens := _choices("Screen", SCREEN_NAMES, _screen, func(i: int) -> void:
+			_screen = i
+			_apply_screen())
+		screens.custom_minimum_size.x = 540
+		_row(graphics, _title("Kijelző", 24), screens)
 
 	var performance := _tab(tabs, "Teljesítmény")
 	var names: Array[String] = []
@@ -151,20 +157,11 @@ func _build_help(page: VBoxContainer) -> void:
 		grid.add_child(_title(DesktopControls.HELP[keys], 20))
 
 
-func toggle_fullscreen() -> void:
-	_fullscreen = not _fullscreen
-	var button := find_child("Screen%d" % int(_fullscreen), true, false) as Button
-	if button != null:
-		button.button_pressed = true
-	_apply_screen()
-	_save()
-
-
 func _apply_screen() -> void:
 	# A szerkesztőbe ágyazva és ablak nélkül futtatva nem nyúl hozzá.
 	if not _desktop or OS.has_feature("editor") or DisplayServer.get_name() == "headless":
 		return
-	get_window().mode = Window.MODE_FULLSCREEN if _fullscreen else Window.MODE_WINDOWED
+	get_window().mode = SCREEN_MODES[_screen]
 
 
 func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
@@ -260,7 +257,7 @@ func _load() -> void:
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
 		_max_fps = saved
-	_fullscreen = config.get_value("graphics", "fullscreen", _fullscreen)
+	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_MODES.size() - 1)
 
 
 func _save() -> void:
@@ -268,5 +265,5 @@ func _save() -> void:
 	config.set_value("audio", "volume", _volume)
 	config.set_value("graphics", "quality", _quality)
 	config.set_value("graphics", "max_fps", _max_fps)
-	config.set_value("graphics", "fullscreen", _fullscreen)
+	config.set_value("graphics", "screen", _screen)
 	config.save(PATH)

@@ -25,13 +25,13 @@ A projekt fő jelenete (`run/main_scene`) továbbra is a HUD.
 | --- | --- |
 | A / D vagy balra, jobbra nyíl | futás, kétszer gyorsan: Dash |
 | S vagy le nyíl | guggolás, platformon leugrás |
-| Szóköz, W vagy fel nyíl | ugrás |
+| Szóköz | ugrás |
 | Shift | Dash |
 | Bal egérgomb | támadás az egér felé, mágiánál nyomva tartva tölt |
-| J | támadás arra, amerre néz |
-| Q, jobb egérgomb vagy görgő | fegyverváltás |
+| Q | fegyverváltás |
 | Esc | beállítások, kilépés |
-| F11 | ablak vagy teljes képernyő |
+
+A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a tálca is megnyitható) vagy ablak.
 
 ## Windowsos exe
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.

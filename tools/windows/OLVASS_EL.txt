@@ -11,13 +11,14 @@ https://github.com/PreasePow/lamby-godot4/releases
 IRÁNYÍTÁS
 A / D vagy balra, jobbra nyíl     futás, kétszer gyorsan: Dash
 S vagy le nyíl                    guggolás, platformon leugrás
-Szóköz, W vagy fel nyíl           ugrás
+Szóköz                            ugrás
 Shift                             Dash
 Bal egérgomb                      támadás az egér felé, mágiánál nyomva tartva tölt
-J                                 támadás arra, amerre néz
-Q, jobb egérgomb vagy görgő       fegyverváltás
+Q                                 fegyverváltás
 Esc                               beállítások, kilépés
-F11                               ablak vagy teljes képernyő
+
+A kijelző módja a Beállítások Grafika fülén választható: teljes kijelző,
+dedikált (közben a tálca is megnyitható) vagy ablak.
 
 (c) 2026 PreasePow. Minden jog fenntartva.
 A játék a Godot motorral készült, a licence a GODOT_LICENC.txt fájlban van.
