@@ -1,7 +1,7 @@
 # Lamby (`lamby-godot4`)
 
 Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Windowsra és Linuxra.
-Egyszemélyes hobbiprojekt, fejlesztés alatt: most egy próbapálya játszható.
+Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
   <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.62, 40 MB)"></a>
@@ -24,10 +24,11 @@ curl -fLO https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb
 sudo apt install ./lamby.deb
 ```
 
-![A próbapálya: Lamby futás közben varázsol](docs/media/jatek.png)
+![Lamby a városban](docs/media/jatek.png)
 
 ## Mi van már meg?
-- Lamby 3D-s figurája a 2D-s pályán: futás, ugrás, Dash, guggolás, falnak támaszkodás.
+- Három 3D-s pálya oldalnézetből: a város, a fenyves és a tó a hatalmas heggyel, átjárókkal összekötve.
+- Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
 - Várakozó animációk, beállítások (Full HD / 4K, FPS-limit), érintős és billentyűs irányítás.
 - Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincs bekötve.
@@ -36,7 +37,7 @@ sudo apt install ./lamby.deb
 - **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).
 - **Linux:** [Lamby-linux.tar.gz](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz). Csomagold ki, és indítsd el a `Lamby.x86_64` fájlt. Ha nem indul, engedélyezd a futtatását a fájl tulajdonságainál.
 - **Ubuntu, Debian, Linux Mint:** [lamby.deb](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb). Dupla kattintás és Telepítés, vagy a fenti két parancs. Utána a menüből indul. Törlés: `sudo apt remove lamby`. Ubuntu 22.04, Debian 12, Mint 21 vagy újabb kell hozzá.
-- **Android vagy bármi más:** nyisd meg a projektet a Godot 4.8 szerkesztőben, majd a `scenes/player_test.tscn` jelenetnél nyomj **F6**-ot (vagy a jelenet indítása gombot).
+- **Android vagy bármi más:** nyisd meg a projektet a Godot 4.8 szerkesztőben, majd nyomj **F5**-öt (vagy a lejátszás gombot).
 
 Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).
 

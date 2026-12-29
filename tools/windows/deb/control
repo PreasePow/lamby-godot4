@@ -8,6 +8,6 @@ Depends: libc6 (>= 2.34), libgl1, libx11-6, libxcursor1, libxext6, libxi6, libxi
 Recommends: libasound2t64 | libasound2, libpulse0
 Maintainer: PreasePow <PreasePow@users.noreply.github.com>
 Homepage: https://github.com/PreasePow/lamby-godot4
-Description: Lamby, 2D akció-platformer (próbapálya)
+Description: Lamby, 2D akció-platformer 3D-s pályákon
  Lamby, a bárányka szablyával és varázslattal. Fejlesztés alatt álló
- hobbiprojekt, egyelőre egy próbapálya játszható benne.
+ hobbiprojekt, egyelőre három pálya járható be benne.

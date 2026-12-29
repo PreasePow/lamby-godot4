@@ -31,6 +31,20 @@ aktív pajzs alatt gyógyítani, mit jelent az 50% HP-nál felmerült második e
 nyitva marad. Ez tehát nem kánon, hanem egy tábortűznél továbbadott, élő
 koncepciós váz: bármelyik sora átírható, ahogy új ötlet lobban fel a parázsban.
 
+## A város és a medve
+
+Lamby egy kisebb, békés városban lakik. A lakókat zavarja valamiért a hal (a durbincs)
+tevékenysége a közeli tóban.
+
+A sebhelyét régebben szerezte: bement a város határán lévő fenyőerdőbe, és egy barnamedve
+rátámadott. Túlélte, és ez egy ilyen békés helyen nagy dolognak számít. Azóta egy kis
+csoportban tanul, akik imádják ezért. A városban mágiát gyakorol, és alapszinten kardot forgat.
+
+A térkép balról jobbra: a város az óratoronnyal, a fenyőerdő, a tó, mögötte a hatalmas hegy.
+A tó alján egy akna vezet lefelé.
+
+**Még nincs eldöntve:** pontosan mi zavarja a lakókat, kik vannak a csoportban, és hová vezet az akna.
+
 ## Kuprit — fő motívum
 
 **Mi ez?** Faragott kristályflaska, benne Lamby vére. Ha a `3/3` életereje

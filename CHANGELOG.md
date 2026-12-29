@@ -1,9 +1,35 @@
-# Changelog – próbapálya (`scenes/player_test.tscn`)
+# Changelog
 
 Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utólagos címkék: a köztes
 állapotok nem kaptak külön commitot. A 0.19-től verziónként van commit
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
+
+## 0.78 – Élő falu, ösvények, virágok és vízhangok
+- A házak mögött domboldalra épült falu, tyúkól kapirgáló tyúkokkal, pajta, szénaboglyák, veteményesek madárijesztővel, szárítókötelek, méhkasok és forgó szélmalom.
+- A falut alacsony kőfal veszi körül, az erdő felé nyitott kapuval.
+- Ösvények a házak között, az erdőben pedig a fák között a mélybe vezetnek.
+- Fű minden zöld részen, a házak mögött is. Hatféle virág, virágzó és bogyós bokrok, a menedékháznál havasi virágok.
+- A játék első hangjai: csobbanás, mély víz alatti zúgás, karcsapás és a vízből kiugrás. Mind saját készítésű (`tools/viz_hangok.py`).
+- [Képek](docs/media/v0.78_falu_erdo.jpg).
+
+## 0.77 – Város, erdő és átjárók
+- Két új pálya: Lamby városa (óratorony, bolt, gyakorlótér) és a fenyves, ahol egy öreg fán még látszik a medve karmolása.
+- Átjáró a pályák között: a széléhez érve Lamby magától kifut a képből, a kép fekete körré szűkül, a következő pályán pedig a széléről fut be, miközben a kör kitágul.
+- A játék mostantól ezzel a világgal indul telefonon, tableten és számítógépen is. A régi próbapálya (`scenes/player_test.tscn`) megmaradt.
+- [Képek](docs/media/v0.77_varos_erdo.jpg), [a szűkülő kör](docs/media/v0.77_atjaro.jpg).
+
+## 0.76 – Úszás
+- Mély vízben Lamby úszni tud, ha akar: ugrás gombbal karcsapás, oldalra húzva tempózik, lehúzva merül. A felszínen lebeg, onnan ki is tud ugrani.
+- A fenék közelében magától lábra áll. Ha nem úszik, lassan lesüllyed, és a fenéken jár.
+- Úszáshoz elteszi a szablyát. Buborékok, csobbanás és gyűrűk a vízen.
+- [Képek](docs/media/v0.76_uszas.jpg).
+
+## 0.75 – 3D-s pálya oldalnézetből
+- A tavas pálya valódi 3D-s táj lett, mélységgel, árnyékokkal és párával. A játék továbbra is síkban zajlik: minden pont ott van, ahol eddig.
+- A platformok, a part és az akna széle természetes, szabálytalan szikla. Fű, virágok, nád, hínár, gombák, lebegő pollen, a hegyen hóesés.
+- Android (Vulkan) és számítógép (OpenGL) alatt ugyanúgy néz ki.
+- [Képek](docs/media/v0.75_to_3d.jpg).
 
 ## 0.74 – Követő kamera és az első hosszú pálya
 - Új jelenet: `scenes/world.tscn`. A kamera (`scripts/follow_camera.gd`) oldalra kicsit előrenéz, ugráskor nem mozog fel-le, zuhanáskor gyorsan követ, és a pálya szélén megáll.

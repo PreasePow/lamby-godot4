@@ -1,26 +1,52 @@
 class_name LevelRoom
 extends Node2D
-## Egy pálya: a területe, a talaja, a platformjai és a tájrétegei.
+## Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
 ## A leszármazottak a _build() függvényben rakják össze.
 
-const SWAY := preload("res://shaders/sway.gdshader")
-const SKY := preload("res://shaders/sky.gdshader")
+const LAND := preload("res://shaders/land.gdshader")
+const OUTLINE := preload("res://shaders/land_outline.gdshader")
+# Ilyen széles szeletekben kerülnek ki a fák és a füvek.
+const SLICE := 700.0
+const SMOKE := preload("res://shaders/smoke.gdshader")
 
 # Ezen kívülre a kamera nem lát ki.
 var bounds := Rect2(0, 0, 1152, 648)
 # Itt kezd Lamby, ha nem átjárón érkezik (a talpa helye).
 var start := Vector2(200, 0)
-# A tájrétegek ehhez a kameraálláshoz vannak megrajzolva.
-var anchor := Vector2.ZERO
+# Átjárók: név -> {side: melyik széle, to: melyik pálya, door: ott melyik átjárónál jön ki}.
+var exits := {}
+# A pálya vize, ha van.
+var water: WaterZone
+# Fény, pára, ég: a LevelStage.set_mood() olvassa.
+var mood := {}
 
-var _sway: ShaderMaterial
-var _sky: ShaderMaterial
+var _scene := Node3D.new()
+var _plain: ShaderMaterial
+var _inked: ShaderMaterial
+# Vékonyabb körvonal a sűrű formáknak (fák, nád).
+var _fine: ShaderMaterial
 
 
 func _ready() -> void:
-	_sway = ShaderMaterial.new()
-	_sway.shader = SWAY
+	_plain = ShaderMaterial.new()
+	_plain.shader = LAND
+	_inked = _with_line(1.3)
+	_fine = _with_line(0.7)
+	# A térbeli formák is képpontban vannak megadva.
+	_scene.scale = Vector3.ONE * LevelStage.UNIT
+	_scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_scene)
 	_build()
+
+
+func _with_line(width: float) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = LAND
+	var line := ShaderMaterial.new()
+	line.shader = OUTLINE
+	line.set_shader_parameter("width", width)
+	look.next_pass = line
+	return look
 
 
 func _build() -> void:
@@ -55,29 +81,70 @@ func _solid(shape: Shape2D, at: Vector2, one_way: bool) -> StaticBody2D:
 	return body
 
 
-## Kirajzol egy réteget. A z a sorrendje: negatív = Lamby mögött, pozitív = előtte.
-func layer(ink: InkMesh, z: int, scroll := Vector2.ONE) -> BackdropLayer:
-	var node := BackdropLayer.new()
-	node.drawing = ink.mesh()
-	node.scroll = scroll
-	node.anchor = anchor
-	node.z_index = z
-	node.material = _sway
-	add_child(node)
+## Hol a talaj egy átjárónál (a talpa helye), kifelé out képponttal a pálya szélén túl.
+func door_point(door: String, out: float) -> Vector2:
+	var side: float = exits[door].side
+	var x := bounds.position.x - out if side < 0.0 else bounds.end.x + out
+	var query := PhysicsRayQueryParameters2D.create(Vector2(x, bounds.position.y), Vector2(x, bounds.end.y))
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	return hit.position if not hit.is_empty() else Vector2(x, start.y)
+
+
+## Kéményfüst: lassan felszálló, szétterülő pamacsok. Az at a kémény teteje.
+func _smoke(at: Vector3) -> void:
+	var puff := SolidMesh.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	puff.smooth = true
+	puff.rock(Vector3(0, -1, 0), Vector3(2, 2, 2), Color.WHITE, rng, 9, 5)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = puff.mesh()
+	many.instance_count = 9
+	for i in 9:
+		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(i / 9.0, 0, 0)))
+	many.custom_aabb = AABB(Vector3(-20, 0, -40), Vector3(120, 220, 80))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	var look := ShaderMaterial.new()
+	look.shader = SMOKE
+	node.material_override = look
+	node.position = at
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_scene.add_child(node)
+
+
+## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.
+func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = ink.mesh()
+	node.material_override = look if look != null else (_inked if inked else _plain)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_scene.add_child(node)
 	return node
 
 
-func sky(high: Color, middle: Color, low: Color, glow: Color, light: Vector2, disc := 0.07) -> void:
-	var under := CanvasLayer.new()
-	under.layer = -10
-	add_child(under)
-	var rect := ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sky = ShaderMaterial.new()
-	_sky.shader = SKY
-	for pair: Array in [["high", high], ["middle", middle], ["low", low], ["glow", glow], ["light", light], ["disc", disc]]:
-		_sky.set_shader_parameter(pair[0], pair[1])
-	rect.material = _sky
-	rect.resized.connect(func() -> void: _sky.set_shader_parameter("aspect", rect.size.x / maxf(1.0, rect.size.y)))
-	under.add_child(rect)
+## Ugyanaz a forma sok helyen (fák, füvek). Szeletekre bontja, így csak a képernyőn látszó rész rajzolódik ki.
+func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArray(), inked := false, shadow := true) -> void:
+	var mesh := ink.mesh()
+	var slices := {}
+	for i in places.size():
+		var key := floori(places[i].origin.x / SLICE)
+		if not slices.has(key):
+			slices[key] = PackedInt32Array()
+		slices[key].append(i)
+	for slice: PackedInt32Array in slices.values():
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.use_colors = not tints.is_empty()
+		many.mesh = mesh
+		many.instance_count = slice.size()
+		for n in slice.size():
+			many.set_instance_transform(n, places[slice[n]])
+			if many.use_colors:
+				many.set_instance_color(n, tints[slice[n]])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = _fine if inked else _plain
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_scene.add_child(node)

@@ -18,6 +18,8 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - Bal oldali mozgató joystick: balra/jobbra futás, lehúzva a földön guggolás,
   átjárható platformon leugrás, ferdén lehúzva guggolva járás.
 - Falnak futva megtámaszkodik, elfordulva ellöki magát.
+- Mély vízben úszás: Ugrás = karcsapás, oldalra = tempózás, lehúzva = merülés. A fenék
+  közelében magától lábra áll.
 - Irányonkénti duplakopp Dash: `double_tap_window`, cooldown és levegőbeli
   buffer. Időzítések és távolságok: **TODO – nincs végleges balanszdöntés**.
 - Jobb oldalon Ugrás, célzó Támadás-joystick (húzás céloz, elengedés támad,
@@ -25,6 +27,15 @@ motívum később átnevezhető legyen a kód átírása nélkül.
   valamint egy váltógomb a fegyver (szablya) és a varázslat között.
 - Támadás és varázslás közben is lehet mozogni és ugrani.
 - Fegyver- és varázslat-akciók közös animációs vázat használjanak.
+
+## Pályák és kamera
+
+- 3D-s táj, 2D-s játékmenet oldalnézetből. Az ütközők síkban vannak, a látvány hozzájuk igazodik.
+- A pályák mérete Lamby mozgásához van szabva: 64 magas, 96 képpontot ugrik fel és kb. 190-et előre.
+  Az elérhető lépcsők legfeljebb 80–85 magasak; ami ennél magasabb, az szándékosan akadály.
+- A játék síkja kontrasztos és körvonalas, a háttér távolodva egyre fakóbb és párásabb, hogy Lamby
+  mindig jól látsszon.
+- Pályaváltás: Lamby magától kifut a képből, fekete kör szűkül be, majd a következő pálya széléről befut.
 
 ## HUD és visszajelzés
 

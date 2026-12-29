@@ -1,0 +1,150 @@
+class_name LevelStage
+extends Node3D
+## A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
+## A játék továbbra is síkban zajlik. A z = 0 sík minden pontja pontosan oda esik a képernyőn,
+## ahová a 2D-s kamera teszi, ezért az ütközések és a látvány együtt mozognak.
+
+# Egy képpont ennyi a térben.
+const UNIT := 0.01
+const FIGURE := preload("res://shaders/figure.gdshader")
+const FIGURE_SHADOW := preload("res://shaders/figure_shadow.gdshader")
+const SKY := preload("res://shaders/sky.gdshader")
+const FLECKS := preload("res://shaders/flecks.gdshader")
+const FAR := 160.0
+
+# A kamera távolsága a játék síkjától: minél nagyobb, annál laposabb a kép.
+@export var distance := 12.0
+# Ennyivel néz fölülről, ettől látszik a talaj teteje.
+@export var raise := 1.7
+
+var rig: PlayerRig3D
+
+var _camera := Camera3D.new()
+var _sun := DirectionalLight3D.new()
+var _environment := Environment.new()
+var _sky := MeshInstance3D.new()
+var _sky_look := ShaderMaterial.new()
+var _flecks := MultiMeshInstance3D.new()
+var _flecks_look := ShaderMaterial.new()
+# E fölött a magasság fölött (méter) havazik; ha nincs ilyen, sosem.
+var _snow_line := INF
+var _figure := MeshInstance3D.new()
+var _shadow := MeshInstance3D.new()
+# Milyen közel van a nézőhöz: úszás közben a rönkök előtt halad el.
+var _depth := 0.14
+
+
+func _ready() -> void:
+	add_to_group("graphics")
+	# Mindent a képkockánként kiszámolt helyére tesz, nem kell külön simítás.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	process_priority = 100
+	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	add_child(_camera)
+	_camera.make_current()
+
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 34.0
+	_sun.directional_shadow_split_1 = 0.45
+	_sun.shadow_bias = 0.1
+	_sun.shadow_normal_bias = 2.6
+	add_child(_sun)
+
+	_environment.background_mode = Environment.BG_COLOR
+	_environment.background_color = Color.BLACK
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	var world := WorldEnvironment.new()
+	world.environment = _environment
+	add_child(world)
+
+	_sky_look.shader = SKY
+	var plane := QuadMesh.new()
+	_sky.mesh = plane
+	_sky.material_override = _sky_look
+	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_sky)
+
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = QuadMesh.new()
+	many.instance_count = 150
+	for i in many.instance_count:
+		many.set_instance_transform(i, Transform3D.IDENTITY)
+	# A shader teszi őket a helyükre, ezért sosem szabad kihagyni a rajzolásukat.
+	many.custom_aabb = AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0)
+	_flecks_look.shader = FLECKS
+	_flecks.multimesh = many
+	_flecks.material_override = _flecks_look
+	_flecks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_flecks)
+
+	for node: MeshInstance3D in [_figure, _shadow]:
+		node.mesh = QuadMesh.new()
+		var look := ShaderMaterial.new()
+		look.shader = FIGURE if node == _figure else FIGURE_SHADOW
+		node.material_override = look
+		add_child(node)
+	_figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+
+## Átveszi Lamby képét: innentől a térben látszik, nem a síkban.
+func show_rig(which: PlayerRig3D) -> void:
+	rig = which
+	rig.leave_canvas()
+	for node: MeshInstance3D in [_figure, _shadow]:
+		(node.material_override as ShaderMaterial).set_shader_parameter("picture", rig.picture())
+
+
+## A pálya hangulata: fény, árnyék, pára, ég.
+func set_mood(mood: Dictionary) -> void:
+	_sun.rotation_degrees = mood.sun_angle
+	RenderingServer.global_shader_parameter_set("shade_tone", mood.shade)
+	RenderingServer.global_shader_parameter_set("sun_tone", mood.sun)
+	RenderingServer.global_shader_parameter_set("mist_tone", mood.mist)
+	RenderingServer.global_shader_parameter_set("mist_range", mood.mist_range)
+	_snow_line = mood.get("snow_line", INF)
+	for key: String in ["high", "middle", "low", "glow", "cloud", "light"]:
+		_sky_look.set_shader_parameter(key, mood[key])
+
+
+## 0 = Full HD, 1 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
+func set_quality(level: int) -> void:
+	var height := float(get_window().size.y)
+	get_viewport().scaling_3d_scale = clampf((1080.0 if level == 0 else 2160.0) / maxf(1.0, height), 0.25, 1.0)
+
+
+func _process(delta: float) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var canvas := get_viewport().get_canvas_transform().affine_inverse()
+	var middle := canvas * (view * 0.5)
+	# Ferdén eltolt látómező: fölülről néz, de a játék síkja nem torzul.
+	var height := (canvas.basis_xform(Vector2(0, view.y))).y * UNIT
+	var near := 1.0
+	_camera.set_frustum(height * near / distance, Vector2(0, -raise * near / distance), near, FAR)
+	_camera.position = Vector3(middle.x * UNIT, -middle.y * UNIT + raise, distance)
+
+	# Az ég egy nagy lap a látómező végén.
+	var back := FAR * 0.94
+	var wide := height * view.x / view.y
+	_sky.scale = Vector3(wide * back / distance, height * back / distance, 1.0)
+	_sky.position = _camera.position + Vector3(0, -raise * back / distance, -back)
+	_sky_look.set_shader_parameter("aspect", view.x / view.y)
+	_sky_look.set_shader_parameter("drift", Vector2(middle.x * 0.00006, clampf(-middle.y / 4200.0, -0.1, 1.0)))
+
+	_flecks_look.set_shader_parameter("middle", Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0))
+	_flecks_look.set_shader_parameter("snow", smoothstep(_snow_line - 4.0, _snow_line + 5.0, -middle.y * UNIT) if is_finite(_snow_line) else 0.0)
+
+	if rig == null:
+		return
+	var place := rig.shown_at()
+	var size := PlayerRig3D.VIEW * UNIT
+	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)
+	_shadow.position = at
+	_shadow.scale = Vector3(size, size, 1.0)
+	# Kicsit közelebb hozva, hogy a talaj ne vágjon bele a patájába; a képernyőn ugyanott marad.
+	_depth = move_toward(_depth, 0.66 if rig.is_swimming() else 0.14, delta * 2.4)
+	var closer := _depth / distance
+	_figure.position = at.lerp(_camera.position, closer)
+	_figure.scale = _shadow.scale * (1.0 - closer)

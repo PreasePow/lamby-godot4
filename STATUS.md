@@ -1,16 +1,19 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.73-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.78-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
-A próbapálya (`scenes/player_test.tscn`) játszható:
-- **Mozgás:** futás, ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól.
+A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
+- **Pályák:** a város, a fenyves és a tó a hatalmas heggyel, 3D-s tájjal, oldalnézetből. Átjárókkal kapcsolódnak.
+- **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
+- **Mozgás:** futás, ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.
 - **Varázslat:** nyomva tartva tölt, közben futhat, ugorhat és célozhat.
 - **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal.
-- **Ellenfelek:** három sínen mozgó próbacélpont.
+- **Ellenfelek:** három sínen mozgó próbacélpont a régi próbapályán (`scenes/player_test.tscn`), a világban még nincs egy sem.
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
+- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből.
 - **Beállítások:** hangerő, Full HD vagy 4K, FPS-limit, számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:
@@ -26,19 +29,23 @@ Elkészült, de még nincs a játékban:
 ## Ismert hiányok
 - Lambynak nincs életereje, ezért a HEAL gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
-- Nincs hang a játékban, ezért a hangerő-csúszkának nincs hallható hatása.
-- A projekt fő jelenete telefonon és tableten még a HUD, ezért ott a próbapályát külön kell elindítani. Számítógépen a próbapálya indul.
+- Egyelőre csak a víznek van hangja, a futás, az ütés és a varázslat még néma.
+- A városban még nincsenek lakók, a bolt és a menedékház nem nyitható, küldetések és tárgyak sincsenek.
+- A hegyre még nem lehet feljutni: ahhoz egy később megszerezhető eszköz kell. A tó aknájának az alja zsákutca.
+- A víz alatt nincs levegő-korlát, ez még nincs eldöntve.
 - A `scenes/main_game.tscn` a gyógyítás és a pajzs korai váza, a próbapálya nem használja.
 
 ## Következő lépések
 1. **Döntések:** Lamby életereje, a gyógyítás mértéke, a pajzs indítása, ideje és hatása, a támadások ereje.
 2. **Durbincs boss:** könnyebb modell (most 147 ezer háromszög), járás, harc, bevezető film, a zene bekötése.
-3. **Hangok:** sebződés, ütés, ugrás, szörnyhangok (`assets/audio/`).
-4. **Próba több készüléken:**
+3. **A történet eleje:** Bozontos Mikha, a „Válj hőssé” küldetés, a bolt, a pénz, a tábor ([`OTLETEK.md`](OTLETEK.md)).
+4. **Hangok:** sebződés, ütés, ugrás, szörnyhangok (`assets/audio/`).
+5. **Próba több készüléken:**
+   - [ ] A 3D-s pályák telefonon és tableten is folyamatosan futnak.
    - [ ] Kamerakivágás (notch): egyik gomb sem kerül alá.
    - [ ] Gesztussáv: a szélső gombok nem váltanak ki rendszergesztust.
    - [ ] Visszatérés háttérből és a beállításokból: a mozgás nem ragad be.
    - [ ] Kisebb telefonon is elférnek a gombok.
    - [ ] A windowsos exe elindul, és a kijelzőmódok váltása működik.
 
-A távolabbi ötletek (küldetés, automata számszeríj, második boss): [`OTLETEK.md`](OTLETEK.md).
+A távolabbi ötletek (küldetések, emlékek, automata számszeríj, második boss): [`OTLETEK.md`](OTLETEK.md).

@@ -1,5 +1,24 @@
 # Ötletek (még nincsenek megvalósítva)
 
+## Küldetés: „Válj hőssé” (a történet eleje)
+- A városban, Bozontos Mikhánál (angolul: Shaggy Mikha). Ő a kardforgató, alapszinten megtanítja Lambyt a kardforgatásra.
+- A végén Lamby megkapja a kardját.
+- Utána a boltba kell menni: ott egy kis pénzt, ingyen gyógyító italt (heal poti) és egy nyesőt kap.
+
+## Tábor
+- A nyesővel tábort lehet állítani, ha Lamby fát gyűjt.
+- Akkor működik, ha van nála kis aprító és kis fa.
+- Hogy a tábor pontosan mit ad, az még nyitott.
+
+## Emlékek
+- Lamby múltja kisfilmekben: hogyan támadta meg a barnamedve a fenyőerdőben, és hogyan szerezte a sebhelyét.
+- A képek és a jelenetek terve később jön.
+
+## A hegy
+- A pici platformjai olyan messze vannak egymástól, hogy sima ugrással nem lehet feljutni.
+- Kell hozzá egy eszköz, amivel Lamby magasabbra ugrik. Hogy mi az, még nyitott.
+- Félúton menedékház áll, mint a valódi hegymászóknak.
+
 ## Küldetés: „Tyúkanyó csibéje” (Mother Hen's Chick)
 - Egy NPC adja. A pontos feladat még nyitott.
 - Lényege: valamit vagy valakit vissza kell vinni neki; ő vagy az a „csibe”.

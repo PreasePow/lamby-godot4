@@ -1,4 +1,4 @@
-LAMBY - próbapálya
+LAMBY
 
 Indítás: Lamby.exe (telepíteni nem kell)
 Kell hozzá: 64 bites Windows 10 vagy 11, OpenGL 3.3-at tudó videokártya.
@@ -11,7 +11,7 @@ https://github.com/PreasePow/lamby-godot4
 IRÁNYÍTÁS
 A / D vagy balra, jobbra nyíl     futás, kétszer gyorsan: Dash
 S vagy le nyíl                    guggolás, platformon leugrás
-Szóköz                            ugrás
+Szóköz                            ugrás, vízben karcsapás
 Shift                             Dash
 Bal egérgomb                      támadás az egér felé, mágiánál nyomva tartva tölt
 Q                                 fegyverváltás

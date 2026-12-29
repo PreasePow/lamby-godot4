@@ -62,7 +62,8 @@ func _physics_process(delta: float) -> void:
 
 	var here := target.global_position.y
 	var falling := here > _ground + 6.0
-	if target.is_on_floor() or falling:
+	var swims := target is PlayerController and (target as PlayerController).is_swimming()
+	if target.is_on_floor() or falling or swims:
 		_ground = here
 	else:
 		_ground = minf(_ground, here + jump_room)

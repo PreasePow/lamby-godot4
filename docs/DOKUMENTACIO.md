@@ -1,10 +1,10 @@
-# Próbapálya – dokumentáció
+# Lamby – dokumentáció
 
 Állapot: 2026-12-29. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Futtatás
-Godot 4.8-ban nyisd meg a `scenes/player_test.tscn` jelenetet, és nyomj **F6**-ot.
-A projekt fő jelenete (`run/main_scene`) telefonon és tableten még a HUD, számítógépen a próbapálya.
+Godot 4.8-ban nyisd meg a projektet, és nyomj **F5**-öt: a világ (`scenes/world.tscn`) indul el, a városban.
+A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön elindítani.
 
 ## Irányítás
 | Elem | Mit csinál |
@@ -13,11 +13,12 @@ A projekt fő jelenete (`run/main_scene`) telefonon és tableten még a HUD, sz�
 | Mozgató stick lehúzva | a földön guggol, átjárható platformon leugrik alá |
 | Mozgató stick ferdén le | guggolva megy, platformon is |
 | Falnak futva, majd elfordulva | ráteszi a kezét, aztán ellöki magát |
-| JUMP | ugrás (coyote time és pufferelés) |
+| JUMP | ugrás (coyote time és pufferelés); vízben karcsapás, a felszínen kiugrás |
+| Mozgató stick a vízben | oldalra úszik, lehúzva merül; a fenéknél magától lábra áll |
 | ATTACK stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | ATTACK stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
-| HEAL | a próbapályán még nem csinál semmit |
+| HEAL | még nem csinál semmit |
 | BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), FPS-limit (30–144 vagy nincs); nyitva a játék megáll |
 
 ### Számítógépen
@@ -35,17 +36,44 @@ A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a
 
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
-A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
+A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott OpenGL-lel fut a játék.
 A kész csomag a `letoltes/Lamby-windows.zip`, a `letoltes/Lamby-linux.tar.gz` és a `letoltes/lamby.deb`, mindig csak a legfrissebb.
 A linuxos változathoz glibc 2.34 kell (Ubuntu 22.04, Debian 12, Mint 21 vagy újabb). A `.deb` leírója a `tools/windows/deb/` mappában van.
 A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
 Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
 
+## Pályák
+A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül fel.
+
+| Pálya | Mi van rajta |
+| --- | --- |
+| `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, mögötte a falu tyúkóllal, pajtával, szélmalommal, körben kőfal; jobbra a kapun túl az erdő |
+| `forest_room.gd` | fenyves: kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
+| `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
+
+- **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
+- **Átjáró:** `"kelet": {"side": 1.0, "to": "lake", "door": "nyugat"}` = a jobb szélén a tóhoz vezet, ott a `nyugat` nevű átjárónál jön ki.
+- **Ösvény a háttérbe:** `_trail([(x, z) pontok], fél szélesség)`, még a `_meadow()` előtt. Fű, fa és virág nem nő rajta.
+- **Növények:** `_grass`, `_far_grass`, `_flowers`, `_shrubs`, `_woods`; mindnek megadható egy `place(x, z)` függvény, hogy hová nem nőhet.
+- **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
+- **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
+- **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
+- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 0,4–1 millió háromszög.
+
 ## Fájlok
 | Fájl | Szerep |
 | --- | --- |
-| `scripts/player_controller.gd` | mozgás, ugrás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
+| `scenes/world.tscn`, `scripts/room_world.gd` | a világ: pályák betöltése és az átjárók (`RoomWorld`) |
+| `scripts/follow_camera.gd` | követő kamera (`FollowCamera`) |
+| `scripts/screen_iris.gd` | a szűkülő fekete kör (`ScreenIris`) |
+| `scripts/level_stage.gd` | térbeli színpad: 3D-s kamera, nap, ég, Lamby képe a térben (`LevelStage`) |
+| `scripts/level_room.gd`, `scripts/outdoor_room.gd` | a pályák közös alapja, és a szabadtéri táj: fű, fák, dombok (`LevelRoom`, `OutdoorRoom`) |
+| `scripts/landscape.gd`, `scripts/solid_mesh.gd` | talaj a járható vonalból, és a 3D-s formák (`Landscape`, `SolidMesh`) |
+| `scripts/town_house.gd`, `scripts/mountain_hut.gd` | a város házai és a menedékház (`TownHouse`, `MountainHut`) |
+| `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok és a forgó vitorla (`FarmYard`, `YardHen`, `TurningPart`) |
+| `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
+| `scripts/player_controller.gd` | mozgás, ugrás, úszás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
 | `scripts/idle_fidgets.gd` | várakozó animációk: fül, láb, ábrándozás (`IdleFidgets`) |
 | `scripts/thought_bubble.gd` | gondolatbuborék (`ThoughtBubble`) |
@@ -62,16 +90,17 @@ Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelm
 | `ui/desktop_controls.gd` | billentyűzet és egér számítógépen (`DesktopControls`), csak a HUD jeleit küldi |
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
-| `scenes/player_test.tscn` | próbapálya |
+| `scenes/player_test.tscn` | régi próbapálya a három próbacélponttal |
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
+| `tools/viz_hangok.py` | a víz hangjainak előállítása |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
-| `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a próbapálya nem használja |
+| `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
 | `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`) és pajzsidőzítő (`ShieldTimerController`), egyelőre csak a fenti vázban |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
@@ -85,6 +114,8 @@ Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelm
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
 - Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága), `TODO_crouch_speed` (80).
+- Úszás: `TODO_swim_speed` (175), `TODO_swim_kick` (-265), `TODO_dive_speed` (210), `TODO_sink_speed` (130), `TODO_wade` (0.72 = ennyivel lassabb a fenéken), `TODO_stand_gap` (26 = ilyen közel a fenékhez áll lábra).
+- Hegy: `TODO_STEP` (162 = a pici platformok távolsága; sima ugrással 96 érhető el).
 - Fal: `TODO_wall_push_speed` (380), `TODO_wall_push_time` (0.2 s).
 - Dash: `TODO_double_tap_window` (0.25 s), `TODO_dash_speed`, `TODO_dash_time`, `TODO_dash_cooldown`, `TODO_dash_buffer`.
 - Ellenfél: `TODO_speed`, `TODO_hits_to_defeat` (3), `TODO_respawn_seconds`.
@@ -101,4 +132,4 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 - Android-tableten futott már, de a 0.59 óta készült változások ott még nincsenek visszaigazolva.
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
-- A játék még semmit nem játszik le (a boss zenéje elkészült, de nincs bekötve), ezért a hangerő-csúszkának nincs hallható hatása.
+- Egyelőre csak a víz hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.

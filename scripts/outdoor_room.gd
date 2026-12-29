@@ -1,0 +1,405 @@
+class_name OutdoorRoom
+extends LevelRoom
+## Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet. A város, az erdő és a tó is erre épül.
+
+const GRASS := Color(0.53, 0.63, 0.38)
+const MOSS := Color(0.36, 0.49, 0.34)
+const PATH := Color(0.69, 0.58, 0.44)
+const SOIL := Color(0.47, 0.37, 0.32)
+const DEEP := Color(0.22, 0.2, 0.25)
+const SAND := Color(0.73, 0.65, 0.51)
+const ROCK := Color(0.56, 0.56, 0.62)
+const WHITE := Color(0.88, 0.92, 0.98)
+
+# A járható sáv mögött itt kezdődik a háttér.
+const BACK := -330.0
+
+var _land: Landscape
+var _rng := RandomNumberGenerator.new()
+var _spot := FastNoiseLite.new()
+# A növények és a hókupacok helye; egyszerre kerülnek ki.
+var _tufts: Array[Transform3D] = []
+var _drifts: Array[Transform3D] = []
+# Mennyire kitaposott az ösvény.
+var _trodden := 0.62
+# A háttérbe vezető ösvények (x, z) pontjai, és a fél szélességük.
+var _trails: Array[PackedVector2Array] = []
+var _trail_half: Array[float] = []
+var _ground_look: ShaderMaterial
+var _trail_tone := PATH
+# Ilyen közel az ösvényhez nem nő fa.
+var _clearing := 88.0
+
+
+func _prepare(line: PackedVector2Array, start_from: int) -> void:
+	_rng.seed = start_from
+	_spot.seed = start_from
+	_spot.frequency = 0.004
+	ground(line)
+	_land = Landscape.new(line, _paint)
+
+
+# A felszín színe a helye és a dőlése szerint.
+func _paint(at: Vector3, normal: Vector3) -> Color:
+	var spot := _spot.get_noise_3d(at.x, at.y, at.z)
+	return _grain(_earth_color(at, normal, spot), at)
+
+
+func _grain(color: Color, at: Vector3) -> Color:
+	var fine := _spot.get_noise_3d(at.x * 5.0, at.y * 5.0, at.z * 5.0) * 0.1
+	return color.lightened(fine) if fine > 0.0 else color.darkened(-fine)
+
+
+func _earth_color(at: Vector3, normal: Vector3, spot: float) -> Color:
+	if at.z < BACK:
+		return MOSS.lerp(GRASS, 0.4 + spot)
+	if normal.y > 0.55:
+		var color := MOSS.lerp(GRASS, smoothstep(-0.45, 0.3, spot))
+		# Kitaposott ösvény ott, ahol Lamby jár.
+		return color.lerp(PATH, _trodden * smoothstep(-0.5, 0.35, spot + 0.15) * (1.0 - smoothstep(40.0, 72.0, absf(at.z))))
+	var depth := _land.under
+	var color := SOIL.lerp(DEEP, smoothstep(20.0, 620.0, depth + spot * 90.0))
+	# Földrétegek.
+	color = color.darkened(0.12 * smoothstep(0.1, 0.9, sin(depth * 0.05 + spot * 5.0)))
+	return color.lerp(MOSS.lerp(GRASS, 0.35 + spot), _turf(at, depth, spot))
+
+
+# Meddig nyúlik le a gyep a part elején: 1 = füves, 0 = föld.
+func _turf(_at: Vector3, depth: float, spot: float) -> float:
+	return 1.0 - smoothstep(110.0, 260.0, depth + spot * 120.0)
+
+
+# Mennyire domborodik ki a talaj elülső oldala: a széleitől befelé egyre jobban.
+func _bulge(at: Vector2) -> float:
+	var inside := at.y + _land.height_at(at.x)
+	return 210.0 * (1.0 - exp(-inside / 190.0))
+
+
+# A háttér dombjai a járható sáv mögött.
+func _ground_height(x: float, z: float) -> float:
+	var away := maxf(0.0, -z + BACK)
+	return _land.height_at(x) + away * 0.045 + (_spot.get_noise_2d(x * 0.35, z * 0.35) + 0.25) * minf(220.0, away * 0.16) - 5.0
+
+
+# A talaj magassága a járható sávon és mögötte.
+func _floor(x: float, z: float) -> float:
+	if z < BACK:
+		return _ground_height(x, z)
+	var line := _land.height_at(x)
+	return line + (_land.rough(x, -line, z) * minf(26.0, maxf(0.0, -z - 45.0) * 0.22))
+
+
+# A part elejének egy pontja, down képponttal a pereme alatt.
+func _bank(x: float, down: float) -> Vector3:
+	var y := -_land.height_at(x) + down
+	var edge := _land.lip(x, y - down)
+	var z := edge + _bulge(Vector2(x, y))
+	z += _land.rough(x, y, 400.0) * minf(30.0, (z - edge) * 0.35) + minf(down, 10.0) * 0.9
+	return Vector3(x, -y - 1.5, z - 1.0)
+
+
+## Ösvény a háttérbe. A pontok (x, z): a z = 0 a játék síkja, a negatív a mélybe visz.
+func _trail(points: Array[Vector2], wide := 46.0) -> void:
+	_trails.append(_round(PackedVector2Array(points), 3))
+	_trail_half.append(wide * 0.5)
+
+
+static func _round(points: PackedVector2Array, passes: int) -> PackedVector2Array:
+	for n in passes:
+		var result := PackedVector2Array([points[0]])
+		for i in points.size() - 1:
+			result.append(points[i].lerp(points[i + 1], 0.25))
+			result.append(points[i].lerp(points[i + 1], 0.75))
+		result.append(points[points.size() - 1])
+		points = result
+	return points
+
+
+## Milyen messze van ez a hely a legközelebbi ösvény szélétől (0 alatt rajta van).
+func _trail_gap(x: float, z: float) -> float:
+	var at := Vector2(x, z)
+	var best := INF
+	for n in _trails.size():
+		var line := _trails[n]
+		for i in line.size() - 1:
+			# Gyors kizárás: a távoli szakaszokkal nem számol.
+			if minf(absf(line[i].x - x), absf(line[i + 1].x - x)) - best - absf(line[i].x - line[i + 1].x) > 60.0:
+				continue
+			best = minf(best, Geometry2D.get_closest_point_to_segment(at, line[i], line[i + 1]).distance_to(at) - _trail_half[n])
+	return best
+
+
+## A talaj anyaga, rajta az ösvények térképével. A _trail() hívások után kell kérni.
+func _ground_material(from: float, to: float, tone := PATH) -> ShaderMaterial:
+	if _ground_look != null:
+		return _ground_look
+	_ground_look = ShaderMaterial.new()
+	_ground_look.shader = LAND
+	if _trails.is_empty():
+		return _ground_look
+	const WIDE := 1024
+	const HIGH := 384
+	var area := Rect2(from, -3000.0, to - from, 3110.0)
+	var map := Image.create_empty(WIDE, HIGH, false, Image.FORMAT_R8)
+	var cell := area.size / Vector2(WIDE, HIGH)
+	for n in _trails.size():
+		var line := _trails[n]
+		var reach := _trail_half[n] * 1.7
+		for i in line.size() - 1:
+			var low := ((line[i].min(line[i + 1]) - Vector2.ONE * reach - area.position) / cell).floor()
+			var high := ((line[i].max(line[i + 1]) + Vector2.ONE * reach - area.position) / cell).ceil()
+			for py in range(maxi(0, int(low.y)), mini(HIGH, int(high.y) + 1)):
+				for px in range(maxi(0, int(low.x)), mini(WIDE, int(high.x) + 1)):
+					var at := area.position + (Vector2(px, py) + Vector2.ONE * 0.5) * cell
+					var away := Geometry2D.get_closest_point_to_segment(at, line[i], line[i + 1]).distance_to(at)
+					var value := clampf(1.0 - away / reach, 0.0, 1.0)
+					if value > map.get_pixel(px, py).r:
+						map.set_pixel(px, py, Color(value, 0, 0))
+	_ground_look.set_shader_parameter("trails", true)
+	_ground_look.set_shader_parameter("trail_map", ImageTexture.create_from_image(map))
+	_ground_look.set_shader_parameter("trail_area", Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
+	_ground_look.set_shader_parameter("trail_tone", Vector3(tone.r, tone.g, tone.b))
+	return _ground_look
+
+
+## Kövek az ösvények mentén, elszórva.
+func _trail_stones(ink: SolidMesh, every := 150.0) -> void:
+	for n in _trails.size():
+		var walked := 0.0
+		var line := _trails[n]
+		for i in line.size() - 1:
+			walked += line[i].distance_to(line[i + 1])
+			if walked < every or line[i].y > -120.0:
+				continue
+			walked = 0.0
+			var side := (line[i + 1] - line[i]).normalized().orthogonal() * (_trail_half[n] + _rng.randf_range(4, 18)) * (1.0 if _rng.randf() < 0.5 else -1.0)
+			var at := line[i] + side
+			var s := _rng.randf_range(13, 30)
+			ink.rock(Vector3(at.x, _floor(at.x, at.y) - s * 0.2, at.y), Vector3(s * 1.3, s * 0.8, s), ROCK.lightened(_rng.randf_range(0.0, 0.14)), _rng, 8, 3)
+
+
+## A járható talaj, az eleje és a mögötte lévő dombok.
+func _meadow(deep: float, from: float, to: float, columns: int) -> void:
+	var near := SolidMesh.new()
+	near.smooth = true
+	_land.strip(near, 0, _land.line.size() - 1, BACK)
+	_land.front(near, 0, _land.line.size() - 1, deep, _bulge)
+	var look := _ground_material(from, to, _trail_tone)
+	put(near, false, true, look)
+	var hills := SolidMesh.new()
+	hills.smooth = true
+	_land.field(hills, from, to, BACK + 10.0, -4600.0, columns, 26, _ground_height)
+	put(hills, false, true, look)
+
+
+## Távoli, havas hegylánc.
+func _peaks(from: float, to: float) -> void:
+	var before := _land.paint
+	_land.paint = func(at: Vector3, normal: Vector3) -> Color:
+		var snow := smoothstep(620.0, 900.0, at.y + _spot.get_noise_2d(at.x, at.y) * 260.0)
+		return Color(0.46, 0.53, 0.64).lerp(WHITE, snow * (0.9 if normal.y > 0.3 else 0.35))
+	var far := SolidMesh.new()
+	_land.field(far, from, to, -5200.0, -8200.0, int((to - from) / 280.0), 9, func(x: float, z: float) -> float:
+		var crest := sin(PI * clampf((-z - 5200.0) / 3000.0, 0.0, 1.0))
+		var tall := absf(_spot.get_noise_2d(x * 0.16, 7.0)) * 1.7 + absf(_spot.get_noise_2d(x * 0.5, z * 0.4)) * 0.55
+		return -200.0 + crest * (260.0 + 1500.0 * tall), 1.0)
+	put(far, false, false)
+	_land.paint = before
+
+
+## Fenyők. A place(x, z) megmondja, mekkora fa állhat ott (0 = semmi).
+func _woods(count: int, from: float, to: float, far: float, place: Callable, dark := Color(0.19, 0.33, 0.33), light := Color(0.43, 0.59, 0.46)) -> void:
+	var kinds: Array[SolidMesh] = []
+	for i in 5:
+		var tree := SolidMesh.new()
+		tree.spruce(400.0 + i * 22.0, dark, light, _rng)
+		kinds.append(tree)
+	# A távoliakból kevesebb ágsor és kevesebb ág is elég.
+	var simple: Array[SolidMesh] = []
+	for i in 5:
+		var tree := SolidMesh.new()
+		tree.spruce(400.0 + i * 22.0, dark, light, _rng, 0.14, 7, 8)
+		simple.append(tree)
+	var near: Array = [[], [], [], [], []]
+	var distant: Array = [[], [], [], [], []]
+	for i in count:
+		var z := -120.0 + (far + 120.0) * pow(_rng.randf(), 1.35)
+		var x := _rng.randf_range(from, to)
+		var size: float = place.call(x, z)
+		# Az ösvények előtt és mellett nem áll fa, hogy be lehessen látni rajtuk.
+		if size <= 0.0 or _trail_gap(x, z) < _clearing * size:
+			continue
+		size *= _rng.randf_range(0.8, 1.5)
+		var turn := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * _rng.randf_range(0.92, 1.12), size))
+		(near if z > -620.0 else distant)[_rng.randi() % 5].append(Transform3D(turn, Vector3(x, _floor(x, z) - 6.0, z)))
+	for i in 5:
+		for group: Array in [[near[i], true, kinds[i]], [distant[i], false, simple[i]]]:
+			var places: Array[Transform3D] = []
+			places.assign(group[0])
+			var tints := PackedColorArray()
+			for p in places:
+				var t := _rng.randf_range(0.86, 1.08)
+				tints.append(Color(t, t * _rng.randf_range(0.97, 1.03), t))
+			scatter(group[2], places, tints, group[1], group[1])
+
+
+## Fűcsomók: az ösvény mellett, a peremen és a part elején.
+func _grass(from: float, to: float, density: float) -> void:
+	for i in int((to - from) * density):
+		var x := _rng.randf_range(from, to)
+		var z := _rng.randf_range(-430.0, 100.0)
+		# Az ösvényen ritkább.
+		if (absf(z) < 38.0 and _rng.randf() < 0.82) or _trail_gap(x, z) < 4.0:
+			continue
+		if z > 74.0:
+			z = _land.lip(x, -_land.height_at(x)) - _rng.randf_range(-3, 10)
+		_tuft(Vector3(x, _floor(x, z) - 1.0, z), _rng.randf_range(0.45, 1.15))
+	for i in int((to - from) * density * 0.55):
+		_tuft(_bank(_rng.randf_range(from, to), _rng.randf_range(6.0, 215.0)), _rng.randf_range(0.5, 1.2))
+
+
+## Fű a háttérben is, a házak mögött és a dombokon. A place(x, z) megmondja, nőhet-e ott.
+func _far_grass(from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	var tuft := SolidMesh.new()
+	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), _rng, 1.5, false)
+	var places: Array[Transform3D] = []
+	var tints := PackedColorArray()
+	for i in count:
+		# Elöl sűrűbb; távolabb nagyobb csomók, hogy onnan is látszódjanak.
+		var z := -425.0 - 2300.0 * pow(_rng.randf(), 1.5)
+		var x := _rng.randf_range(from + z * 0.5, to - z * 0.5)
+		if _trail_gap(x, z) < 6.0 or not place.call(x, z):
+			continue
+		var size := _rng.randf_range(0.7, 1.35) * lerpf(1.0, 1.7, smoothstep(-500.0, -2400.0, z))
+		places.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * size), Vector3(x, _floor(x, z) - 1.5, z)))
+		var t := _rng.randf_range(0.84, 1.1)
+		tints.append(Color(t * _rng.randf_range(0.95, 1.06), t, t * 0.95))
+	scatter(tuft, places, tints, false, false)
+
+
+func _tuft(at: Vector3, size: float) -> void:
+	_tufts.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * size), at))
+
+
+## Kirakja az összegyűjtött füvet és hókupacokat.
+func _sow() -> void:
+	var tuft := SolidMesh.new()
+	tuft.tuft(26.0, 8, Color(0.66, 0.76, 0.46), Color(0.36, 0.5, 0.32), _rng)
+	var tints := PackedColorArray()
+	for i in _tufts.size():
+		var t := _rng.randf_range(0.82, 1.1)
+		tints.append(Color(t * _rng.randf_range(0.94, 1.08), t, t * 0.95))
+	scatter(tuft, _tufts, tints, false, false)
+	var drift := SolidMesh.new()
+	drift.rock(Vector3.ZERO, Vector3(26, 11, 22), WHITE, _rng, 9, 3)
+	scatter(drift, _drifts, PackedColorArray(), false, false)
+
+
+## Virágok csoportokban: az ösvény mellett, a part elején és messze a háttérben is.
+func _flowers(from: float, to: float, groups: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	var kinds: Array = [
+		[0, Color(0.97, 0.95, 0.89), Color(0.96, 0.78, 0.33)], [0, Color(0.98, 0.83, 0.42), Color(0.78, 0.5, 0.26)],
+		[1, Color(0.6, 0.55, 0.86), Color.WHITE], [2, Color(0.88, 0.33, 0.28), Color(0.2, 0.16, 0.18)],
+		[0, Color(0.93, 0.63, 0.7), Color(0.98, 0.88, 0.55)], [1, Color(0.9, 0.58, 0.66), Color.WHITE],
+	]
+	for kind: Array in kinds:
+		var flower := SolidMesh.new()
+		flower.bloom(kind[0], kind[1], kind[2], 23.0, _rng)
+		var beds: Array[Transform3D] = []
+		for group in groups:
+			var center := Vector2(_rng.randf_range(from, to), 0.0)
+			match group % 5:
+				0, 1:
+					center.y = _rng.randf_range(-260, -62)
+				2:
+					center.y = 200.0
+				_:
+					center.y = -300.0 - 1700.0 * pow(_rng.randf(), 1.4)
+					center.x = _rng.randf_range(from + center.y * 0.5, to - center.y * 0.5)
+			for i in _rng.randi_range(6, 13):
+				var x := center.x + _rng.randfn(0.0, 34.0)
+				var size := _rng.randf_range(0.75, 1.25)
+				var spot: Vector3
+				if group % 5 == 2:
+					spot = _bank(x, _rng.randf_range(10.0, 190.0))
+				else:
+					var z := center.y + _rng.randfn(0.0, 20.0)
+					if (z > -46.0 and z < 46.0) or _trail_gap(x, z) < 5.0 or not place.call(x, z):
+						continue
+					# Távolabb nagyobb, hogy onnan is látszódjon a színe.
+					size *= lerpf(1.0, 2.1, smoothstep(-300.0, -1900.0, z))
+					spot = Vector3(x, _floor(x, z), z)
+				beds.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.5, 0.5)).scaled(Vector3.ONE * size), spot))
+		scatter(flower, beds, PackedColorArray(), false, false)
+
+
+## Bokrok szétszórva: zöldek, virágzók és bogyósok.
+func _shrubs(from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	var kinds: Array[SolidMesh] = []
+	for i in 5:
+		var ink := SolidMesh.new()
+		var dark := Color(0.27, 0.42, 0.31).lerp(Color(0.36, 0.45, 0.28), i * 0.2)
+		var light := Color(0.5, 0.64, 0.4).lerp(Color(0.6, 0.66, 0.38), i * 0.2)
+		ink.bush(Vector3(0, -4, 0), 34.0, dark, light, _rng)
+		if i > 1:
+			# Virágok vagy bogyók a felszínén.
+			var tone: Color = [Color(0.95, 0.72, 0.78), Color(0.96, 0.94, 0.88), Color(0.82, 0.26, 0.24)][i - 2]
+			for k in 22:
+				var a := _rng.randf_range(-0.2, PI + 0.2)
+				var lift := _rng.randf_range(0.2, 1.3)
+				var out := Vector3(cos(a) * cos(lift), sin(lift), sin(a) * cos(lift))
+				var s := 6.4 if i < 4 else 4.6
+				ink.rock(Vector3(0, 6, 0) + out * Vector3(31, 27, 27) - Vector3(0, s * 0.5, 0), Vector3(s, s, s), tone.lightened(_rng.randf_range(0.0, 0.12)), _rng, 6, 2)
+		kinds.append(ink)
+	var near: Array = [[], [], [], [], []]
+	var far: Array = [[], [], [], [], []]
+	for i in count:
+		var spot: Vector3
+		var size := _rng.randf_range(0.55, 1.25)
+		if i % 6 == 0:
+			# A part elején, Lamby lába alatt; kicsik, hogy ne takarják el.
+			size *= 0.75
+			spot = _bank(_rng.randf_range(from, to), _rng.randf_range(70.0, 200.0))
+		else:
+			var z := -92.0 - 1800.0 * pow(_rng.randf(), 1.6)
+			var x := _rng.randf_range(from + z * 0.5, to - z * 0.5)
+			if _trail_gap(x, z) < 30.0 * size + 6.0 or not place.call(x, z):
+				continue
+			size *= lerpf(1.0, 1.5, smoothstep(-500.0, -1800.0, z))
+			spot = Vector3(x, _floor(x, z), z)
+		(near if spot.z > -620.0 else far)[_rng.randi() % 5].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.8, 0.8)).scaled(Vector3(size * _rng.randf_range(0.9, 1.25), size, size)), spot))
+	for i in 5:
+		for group: Array in [[near[i], true], [far[i], false]]:
+			var places: Array[Transform3D] = []
+			places.assign(group[0])
+			scatter(kinds[i], places, PackedColorArray(), group[1], group[1])
+
+
+func _bushes(ink: SolidMesh, places: Array) -> void:
+	for place: Array in places:
+		if _trail_gap(place[0], place[1]) < float(place[2]):
+			continue
+		ink.bush(Vector3(place[0], _floor(place[0], place[1]) - 5.0, place[1]), place[2], Color(0.29, 0.43, 0.32), Color(0.5, 0.63, 0.4), _rng)
+
+
+func _mushrooms(ink: SolidMesh, from: float, to: float, count: int) -> void:
+	for i in count:
+		var x := _rng.randf_range(from, to)
+		var z := _rng.randf_range(-120, -58)
+		var size := _rng.randf_range(0.7, 1.4)
+		var h := _floor(x, z)
+		ink.tube(PackedVector3Array([Vector3(x, h - 2, z), Vector3(x, h + 8 * size, z)]), PackedFloat32Array([2.4 * size, 1.8 * size]), Color(0.93, 0.89, 0.8), Color(0.93, 0.89, 0.8), 6)
+		ink.rock(Vector3(x, h + 7 * size, z), Vector3(13, 7, 13) * size, Color(0.76, 0.36, 0.28), _rng, 8, 3)
+
+
+## Kövek az ösvény mellett és a part elején.
+func _pebbles(ink: SolidMesh, from: float, to: float, count: int) -> void:
+	for i in count:
+		var x := _rng.randf_range(from, to)
+		var s := _rng.randf_range(9, 32)
+		var tone := ROCK.lightened(_rng.randf_range(0.0, 0.14))
+		if i % 3 == 0:
+			ink.rock(_bank(x, _rng.randf_range(24, 200)) - Vector3(0, s * 0.3, s * 0.2), Vector3(s * 1.4, s * 0.8, s * 1.1), tone, _rng, 8, 3)
+			continue
+		var z := _rng.randf_range(-400, -56) if i % 3 == 1 else _rng.randf_range(54, 84)
+		ink.rock(Vector3(x, _floor(x, z) - s * 0.2, z), Vector3(s * 1.3, s * 0.8, s * 1.1), tone, _rng, 8, 3)

@@ -1,6 +1,6 @@
 class_name PlayerController
 extends CharacterBody2D
-## Futás, ugrás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
+## Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash. A bemenetet a PlayerHUD jelei adják.
 ## A TODO_ értékek kipróbálható helyőrzők, nem balanszdöntések.
 
 @export var TODO_run_speed := 260.0
@@ -21,10 +21,24 @@ extends CharacterBody2D
 # A faltól elfordulva egy rövid ideig ennyivel gyorsabban indul.
 @export var TODO_wall_push_speed := 380.0
 @export var TODO_wall_push_time := 0.2
+# Úszás: oldalra ennyivel halad, egy karcsapás ennyivel emeli, lefelé húzva ennyivel merül.
+@export var TODO_swim_speed := 175.0
+@export var TODO_swim_kick := -265.0
+@export var TODO_dive_speed := 210.0
+# Ha nem úszik, ilyen lassan süllyed, a fenéken pedig a futásának ekkora részével jár.
+@export var TODO_sink_speed := 130.0
+@export var TODO_wade := 0.72
+# Ennél közelebb a fenékhez leteszi a lábát.
+@export var TODO_stand_gap := 26.0
 
 # Ellökte magát a faltól; side = melyik oldalon volt a fal.
 signal pushed_off_wall(side: float)
 
+# A pálya vize; ha nincs, null.
+var water: WaterZone
+var _swimming := false
+# Pályaváltáskor magától fut: -1 = balra, 1 = jobbra, 0 = a játékos irányít.
+var _led := 0.0
 var _left := false
 var _right := false
 var _down := false
@@ -76,7 +90,20 @@ func set_move_down(pressed: bool) -> void:
 
 
 func request_jump() -> void:
+	if is_led():
+		return
 	_buffer_left = TODO_jump_buffer
+
+
+## Átveszi az irányítást, és ebbe az irányba futtatja (0 = visszaadja a játékosnak).
+func lead(side: float) -> void:
+	_led = side
+	_buffer_left = 0.0
+	_dash_buffer_left = 0.0
+
+
+func is_led() -> bool:
+	return _led != 0.0
 
 
 func is_dashing() -> bool:
@@ -85,6 +112,54 @@ func is_dashing() -> bool:
 
 func is_crouching() -> bool:
 	return _crouching
+
+
+func is_swimming() -> bool:
+	return _swimming
+
+
+## A teste közepe a víz alatt van.
+func is_wet() -> bool:
+	return _depth() > 4.0
+
+
+# Milyen mélyen van a teste közepe; 0 vagy kevesebb, ha a víz fölött.
+func _depth() -> float:
+	return water.depth(global_position) if water != null else -INF
+
+
+func _bottom_near() -> bool:
+	return test_move(global_transform, Vector2(0, TODO_stand_gap))
+
+
+# Úszás és süllyedés. Akkor úszik, ha akar: ugrás gombbal karcsapás, oldalra húzva tempózik, lehúzva merül.
+# A fenék közelében magától visszaáll a lábára.
+func _swim(direction: float, depth: float, delta: float) -> void:
+	_set_crouch(false)
+	_coyote_left = 0.0
+	if _buffer_left > 0.0:
+		_buffer_left = 0.0
+		_swimming = true
+		# A felszín közelében kiugrik a vízből.
+		velocity.y = TODO_jump_velocity if depth < 26.0 else TODO_swim_kick
+	else:
+		_buffer_left = maxf(0.0, _buffer_left - delta)
+	var near := velocity.y >= 0.0 and _bottom_near()
+	if near:
+		_swimming = false
+	elif direction != 0.0 or _down:
+		_swimming = true
+	var sideways := direction * (TODO_swim_speed if _swimming else TODO_run_speed * TODO_wade)
+	velocity.x = move_toward(velocity.x, sideways, TODO_acceleration * 0.3 * delta)
+	var sink := TODO_sink_speed
+	if _swimming:
+		sink = 22.0
+		if _down:
+			sink = TODO_dive_speed
+		elif depth < 34.0 and velocity.y > -60.0:
+			# A felszínen fennmarad, a feje kint van a vízből.
+			sink = (9.0 - depth) * 7.0
+	velocity.y = move_toward(velocity.y, sink, (520.0 if velocity.y < sink else 1500.0) * delta)
 
 
 func wall_side() -> float:
@@ -173,7 +248,7 @@ func _physics_process(delta: float) -> void:
 	_finish_drop()
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	# A cooldown vége előtt kért Dash rövid ideig megmarad a pufferben.
-	if _dash_buffer_left > 0.0 and _cooldown_left <= 0.0:
+	if _dash_buffer_left > 0.0 and _cooldown_left <= 0.0 and not is_led():
 		_dash_left = TODO_dash_time
 		_cooldown_left = TODO_dash_cooldown
 		_dash_buffer_left = 0.0
@@ -190,17 +265,29 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _dash_direction * TODO_run_speed
 		return
 
-	var direction := float(_right) - float(_left)
-	if _down and direction == 0.0 and is_on_floor() and _dropping == null:
+	var direction := _led if is_led() else float(_right) - float(_left)
+	var down := _down and not is_led()
+	if down and direction == 0.0 and is_on_floor() and _dropping == null:
 		var platform := _platform_below()
 		if platform != null:
 			_drop_through(platform)
-	_set_crouch(_down and is_on_floor() and _dropping == null)
+	_set_crouch(down and is_on_floor() and _dropping == null)
+
+	var depth := _depth()
+	# Úszás közben a felszínen egy kicsit a vízvonal fölé is emelkedhet.
+	if not is_on_floor() and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
+		_swim(direction, depth, delta)
+		move_and_slide()
+		_touch_wall(0.0)
+		return
+	_swimming = false
 
 	_push_off_wall(direction, delta)
 	var speed := TODO_crouch_speed if _crouching else TODO_run_speed
 	if _push_left > 0.0:
 		speed = TODO_wall_push_speed
+	if depth > 20.0:
+		speed *= TODO_wade
 	velocity.x = move_toward(velocity.x, direction * speed, TODO_acceleration * delta)
 
 	if is_on_floor() and _dropping == null:
@@ -210,7 +297,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y += TODO_gravity * delta
 
 	if _buffer_left > 0.0 and _coyote_left > 0.0:
-		velocity.y = TODO_jump_velocity
+		# A fenékről ellökve magát úszni kezd.
+		velocity.y = TODO_jump_velocity if depth < 26.0 else TODO_swim_kick * 1.2
 		_buffer_left = 0.0
 		_coyote_left = 0.0
 	else:

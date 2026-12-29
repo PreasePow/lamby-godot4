@@ -1,10 +1,11 @@
-extends LevelRoom
+extends OutdoorRoom
 ## Tavas pálya: part az erdő szélén, hosszú tó úszó rönkökkel, alatta egy lefelé vezető akna,
-## a túlsó oldalon meredek hegy. Itt lakik majd a durbincs.
+## a túlsó oldalon egy hatalmas hegy, félúton menedékházzal. Itt lakik majd a durbincs.
 ## A hegyre sima ugrással nem lehet feljutni: a pici platformjai ahhoz túl messze vannak egymástól.
 ## Egy későbbi eszköz kell majd hozzá, amivel Lamby magasabbra ugrik.
 
-const WATER := preload("res://shaders/water.gdshader")
+const WATER_TOP := preload("res://shaders/water_top.gdshader")
+const WATER_CUT := preload("res://shaders/water_cut.gdshader")
 const LEVEL := 22.0
 const EAST := 6500.0
 const TOP := -4200.0
@@ -20,225 +21,64 @@ const SLOPE: Array[Vector2] = [
 ]
 # Kipróbálható helyőrző: ekkora magasságkülönbségekkel jönnek a pici platformok (sima ugrással 96 érhető el).
 const TODO_STEP := 162.0
-
-var _cliff := PackedVector2Array()
-var _bed := PackedVector2Array()
-
+const SHAFT := Rect2(2300, 232, 460, 768)
 
 func _build() -> void:
+	exits = {"nyugat": {"side": -1.0, "to": "forest", "door": "kelet"}}
 	bounds = Rect2(0, TOP - 560, EAST, 1160 - TOP + 560)
 	start = Vector2(260, -34)
-	anchor = Vector2(700, -130)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-
-	var shore := PackedVector2Array([Vector2(-700, -62), Vector2(0, -60), Vector2(260, -46), Vector2(560, -16), Vector2(860, 0), Vector2(1500, 0)])
-	var bed_left := PackedVector2Array([Vector2(1500, 0), Vector2(1640, 46), Vector2(1840, 122), Vector2(2060, 196), Vector2(2200, 226), Vector2(2300, 232)])
-	var bed_right := PackedVector2Array([Vector2(2760, 232), Vector2(2880, 224), Vector2(3060, 176), Vector2(3260, 104), Vector2(3440, 40), Vector2(3560, 0)])
-	var shaft := PackedVector2Array([Vector2(2300, 232), Vector2(2300, 1000), Vector2(2760, 1000), Vector2(2760, 232)])
-	_cliff = PackedVector2Array([Vector2(3560, 0)])
-	for i in SLOPE.size() - 1:
-		# A menedékház párkánya sík marad.
-		if SLOPE[i].y == SLOPE[i + 1].y:
-			_cliff.append(SLOPE[i])
-		else:
-			var part := InkMesh.wobble(PackedVector2Array([SLOPE[i], SLOPE[i + 1]]), 5.0, rng, 42.0, false)
-			part[0] = SLOPE[i]
-			_cliff.append_array(part.slice(0, -1))
-	_cliff.append(SLOPE[SLOPE.size() - 1])
-	_cliff.append(Vector2(EAST + 500, TOP))
-	var whole := shore + bed_left.slice(1) + shaft.slice(1) + bed_right.slice(1) + _cliff.slice(1)
-	_bed = PackedVector2Array([Vector2(0, 0)]) + bed_left + bed_right
-	ground(whole)
-	# A pálya két vége: balra az erdő sűrűje, jobbra a szikla zárja le.
-	ground(PackedVector2Array([Vector2(0, -900), Vector2(0, -40)]))
+	_rng.seed = 7
+	mood = {
+		"sun_angle": Vector3(-40, -34, 0), "shade": Vector4(0.58, 0.65, 0.78, 0), "sun": Vector4(0.44, 0.35, 0.19, 0),
+		"mist": Vector4(0.79, 0.81, 0.83, 0), "mist_range": Vector4(14, 84, 0.92, 0),
+		"high": Color(0.36, 0.5, 0.68), "middle": Color(0.72, 0.77, 0.81), "low": Color(0.98, 0.85, 0.71),
+		"snow_line": 25.0, "glow": Color(1.0, 0.88, 0.68, 0.65), "cloud": Color(1.0, 0.97, 0.94, 0.75), "light": Vector2(0.12, 0.34),
+	}
+	var shore := PackedVector2Array([Vector2(-900, -64), Vector2(0, -60), Vector2(260, -46), Vector2(560, -16), Vector2(860, 0), Vector2(1500, 0)])
+	var bed_left := PackedVector2Array([Vector2(1640, 46), Vector2(1840, 122), Vector2(2060, 196), Vector2(2200, 226), Vector2(2300, 232)])
+	var shaft := PackedVector2Array([Vector2(2300, 1000), Vector2(2760, 1000), Vector2(2760, 232)])
+	var bed_right := PackedVector2Array([Vector2(2880, 224), Vector2(3060, 176), Vector2(3260, 104), Vector2(3440, 40), Vector2(3560, 0)])
+	var line := shore + bed_left + shaft + bed_right
+	line.append_array(_cliff())
+	line.append(Vector2(EAST + 700, TOP))
+	_prepare(line, 7)
+	# Jobbra a szikla zárja le a pályát, balra az erdőbe vezet az út.
 	ground(PackedVector2Array([Vector2(EAST - 120, TOP - 500), Vector2(EAST - 120, TOP)]))
 
-	sky(Color(0.3, 0.4, 0.55), Color(0.72, 0.74, 0.76), Color(0.99, 0.84, 0.7), Color(1.0, 0.9, 0.74, 0.55), Vector2(0.66, 0.2), 0.05)
-	_far(rng)
-	_cave(rng, shaft)
-	_land(rng, shore, bed_left, bed_right, shaft)
-	_logs(rng)
-	_perches(rng)
-	_hut(rng)
-	_plants(rng, shore)
+	var well := shore.size() + bed_left.size() - 1
+	# A tónál a perem egyenes, mert ott a víz metszete simul hozzá.
+	_land.calm = func(x: float) -> float: return smoothstep(1300.0, 1480.0, x) * (1.0 - smoothstep(3580.0, 3700.0, x))
+	_land.facets = func(at: Vector3) -> bool: return at.x > 3500.0
+	_terrain(well)
+	_mountain()
+	_far_lands()
+	_forest()
+	_shaft_ledges()
+	_logs()
+	_perches()
+	_growth()
 	_water()
+	var hut := SolidMesh.new()
+	MountainHut.build(hut, _rng, Vector3(4790, -HUT, -70), Vector3(5155, -HUT + 190, -120))
+	put(hut, true)
+	_smoke(Vector3(4870, -HUT + 352, -180))
+	_scene.add_child(MountainHut.sign_text(Vector3(4790, -HUT, -70)))
 
 
-func _far(rng: RandomNumberGenerator) -> void:
-	var clouds := InkMesh.new()
-	for i in 15:
-		Scenery.cloud(clouds, rng, Vector2(-500.0 + i * 190.0 + rng.randf_range(-60, 60), rng.randf_range(-600, -270)), rng.randf_range(200, 460), Color(1, 0.93, 0.87, 0.2))
-	layer(clouds, -50, Vector2(0.06, 0.05))
-	# Felhőtenger: a hegyen félúton átér rajta, onnan már lenéz rá.
-	var sea := InkMesh.new()
-	for i in 26:
-		Scenery.cloud(sea, rng, Vector2(-500.0 + i * 120.0 + rng.randf_range(-50, 50), -470.0 + rng.randf_range(-46, 46)), rng.randf_range(260, 520), Color(1, 0.96, 0.93, 0.34))
-	var far := InkMesh.new()
-	Scenery.ridge(far, rng, -500, 2700, -110, 270, 190, Color(0.55, 0.62, 0.72), Color(0.85, 0.8, 0.77), 700)
-	layer(far, -45, Vector2(0.12, 0.1))
-	layer(sea, -44, Vector2(0.15, 0.155))
-	var hills := InkMesh.new()
-	Scenery.ridge(hills, rng, -600, 3300, -70, 130, 230, Color(0.48, 0.58, 0.64), Color(0.76, 0.78, 0.77), 700, false)
-	for i in 95:
-		var x := -560.0 + i * 40.0 + rng.randf_range(-14, 14)
-		Scenery.spruce(hills, rng, Vector2(x, -46 + rng.randf_range(-12, 16)), rng.randf_range(60, 125), Color(0.42, 0.53, 0.59), Color(0.56, 0.66, 0.69), 0.0, 0.05)
-	layer(hills, -40, Vector2(0.24, 0.2))
-	var mist := InkMesh.new()
-	mist.quad(Vector2(-900, -190), Vector2(5200, -190), Vector2(5200, 20), Vector2(-900, 20), Color(0.9, 0.86, 0.82, 0.0), Color(0.9, 0.86, 0.82, 0.0), Color(0.88, 0.87, 0.85, 0.62), Color(0.88, 0.87, 0.85, 0.62))
-	mist.quad(Vector2(-900, 20), Vector2(5200, 20), Vector2(5200, 900), Vector2(-900, 900), Color(0.88, 0.87, 0.85, 0.62), Color(0.88, 0.87, 0.85, 0.62), Color(0.7, 0.76, 0.78, 0.9), Color(0.7, 0.76, 0.78, 0.9))
-	layer(mist, -35, Vector2(0.3, 0.26))
-	# Az erdő a túlparton és a bal szélen, közelebb.
-	var wood := InkMesh.new()
-	for i in 78:
-		var x := -700.0 + i * 52.0 + rng.randf_range(-20, 20)
-		Scenery.spruce(wood, rng, Vector2(x, 6 + rng.randf_range(-10, 24)), rng.randf_range(120, 260) * (1.25 if x < 500.0 else 0.85), Color(0.27, 0.39, 0.44), Color(0.43, 0.56, 0.56), 0.0, 0.07)
-	Scenery.ridge(wood, rng, -900, 3900, 6, 26, 90, Color(0.27, 0.39, 0.42), Color(0.21, 0.31, 0.36), 900, false)
-	layer(wood, -30, Vector2(0.46, 0.42))
-
-
-# A meder és az akna hátsó fala: ez látszik a víz mögött.
-func _cave(rng: RandomNumberGenerator, shaft: PackedVector2Array) -> void:
-	var wall := InkMesh.new()
-	var pool := PackedVector2Array([Vector2(1500, LEVEL), Vector2(3560, LEVEL), Vector2(3440, 60), Vector2(2880, 240), Vector2(2790, 260), Vector2(2270, 260), Vector2(2060, 210)])
-	wall.shape(pool, Color(0.33, 0.5, 0.55), Color(0.16, 0.27, 0.34))
-	wall.quad(Vector2(2296, 236), Vector2(2764, 236), Vector2(2764, 1010), Vector2(2296, 1010), Color(0.16, 0.27, 0.34), Color(0.16, 0.27, 0.34), Color(0.09, 0.16, 0.23), Color(0.09, 0.16, 0.23))
-	for i in 46:
-		var at := Vector2(rng.randf_range(2310, 2750), rng.randf_range(250, 990))
-		var r := rng.randf_range(16, 52)
-		var dim := 1.0 - (at.y - 250.0) / 900.0
-		var ring := PackedVector2Array()
-		for k in 7:
-			ring.append(at + Vector2.from_angle(TAU * k / 7.0) * Vector2(r, r * 0.62) * rng.randf_range(0.75, 1.1))
-		wall.shape(ring, Color(0.27, 0.38, 0.44, 0.34 * dim), Color(0.08, 0.13, 0.18, 0.4 * dim), Color(0.03, 0.05, 0.09, 0.5 * dim), 1.6)
-	for i in 26:
-		var x := rng.randf_range(1700, 3400)
-		if x > 2270.0 and x < 2790.0:
+# A hegy vonala kicsit egyenetlenül; a menedékház párkánya sík marad.
+func _cliff() -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for i in SLOPE.size() - 1:
+		var a := SLOPE[i]
+		var b := SLOPE[i + 1]
+		line.append(a)
+		if a.y == b.y:
 			continue
-		Scenery.reeds(wall, rng, Vector2(x, 240), rng.randf_range(60, 130), 5, Color(0.27, 0.46, 0.42), Color(0.14, 0.29, 0.31), false)
-	layer(wall, -12)
-	var ledges := InkMesh.new()
-	for i in 9:
-		var y := 312.0 + i * 78.0
-		var x := shaft[0].x + 95.0 if i % 2 == 0 else shaft[2].x - 95.0
-		platform(Vector2(x, y), 190)
-		Scenery.shelf(ledges, rng, Vector2(x, y), 190, Color(0.46, 0.54, 0.58))
-	# Fölül mindkét oldalon van párkány, így mindkét partra ki lehet jutni.
-	platform(Vector2(shaft[2].x - 95.0, 312), 190)
-	Scenery.shelf(ledges, rng, Vector2(shaft[2].x - 95.0, 312), 190, Color(0.46, 0.54, 0.58))
-	layer(ledges, -4)
-
-
-func _land(rng: RandomNumberGenerator, shore: PackedVector2Array, left: PackedVector2Array, right: PackedVector2Array, shaft: PackedVector2Array) -> void:
-	var land := InkMesh.new()
-	var top := Color(0.38, 0.3, 0.28)
-	var deep := Color(0.11, 0.1, 0.14)
-	Scenery.soil(land, shore, 1700, top, deep)
-	Scenery.soil(land, left, 1700, top, deep)
-	Scenery.soil(land, PackedVector2Array([shaft[1], shaft[2]]), 1700, Color(0.13, 0.13, 0.17), deep)
-	Scenery.soil(land, right, 1700, top, deep)
-	var rock := Color(0.47, 0.47, 0.53)
-	Scenery.soil(land, _cliff, 1700, rock.lightened(0.12), Color(0.17, 0.16, 0.21), -2600.0, 1300.0)
-	# A szikla töve egyenetlenül nyúlik bele a földbe.
-	var root := PackedVector2Array([Vector2(3562, 2), Vector2(3562, 1700)])
-	var foot := 1700.0
-	while foot > 40.0:
-		root.append(Vector2(3562 - rng.randf_range(6, 74) * smoothstep(0.0, 260.0, foot), foot))
-		foot -= rng.randf_range(26, 70)
-	land.shape(root, rock.lightened(0.12).lerp(Color(0.17, 0.16, 0.21), smoothstep(-2600.0, 1300.0, 0.0)), Color(0.17, 0.16, 0.21))
-	Scenery.stones(land, rng, Rect2(-600, 30, 5600, 1150), 420, Color(0.36, 0.32, 0.33), _is_earth)
-	Scenery.stones(land, rng, Rect2(3700, TOP, EAST - 3300, -TOP), 760, Color(0.5, 0.5, 0.57), _is_earth)
-	# Repedések a sziklán.
-	for i in 260:
-		var at := Vector2(rng.randf_range(3760, EAST), rng.randf_range(TOP, 40))
-		if not _is_earth(at, 34.0):
-			continue
-		land.stroke(PackedVector2Array([at, at + Vector2(rng.randf_range(-12, 12), 24), at + Vector2(rng.randf_range(-6, 20), 48), at + Vector2(rng.randf_range(0, 34), 86)]), 2.2, Color(Scenery.LINE, 0.45), false, true)
-	var grass := Color(0.5, 0.62, 0.38)
-	var moss := Color(0.25, 0.37, 0.28)
-	Scenery.turf(land, rng, shore, grass, moss)
-	Scenery.turf(land, rng, PackedVector2Array([SLOPE[6], SLOPE[7]]), grass, moss, 9.0)
-	var sand := Color(0.62, 0.54, 0.43)
-	Scenery.turf(land, rng, left, sand, sand.darkened(0.45), 9.0)
-	Scenery.turf(land, rng, right, sand, sand.darkened(0.45), 9.0)
-	Scenery.edge(land, shaft)
-	Scenery.edge(land, _cliff)
-	_snow(land, rng)
-	layer(land, -3)
-
-
-func _is_earth(at: Vector2, margin: float) -> bool:
-	if at.x > 3560.0:
-		return at.y > TOP + margin and at.x - margin > _slope_at(at.y - margin) and absf(at.y - HUT - 6.0) > margin and at.y < 1160.0
-	if at.x > 1500.0 - margin:
-		if at.x > 2300.0 - margin and at.x < 2760.0 + margin:
-			return at.y > 1000.0 + margin
-		return at.y > 250.0 + margin
-	return at.y > 20.0 + margin
-
-
-func _logs(rng: RandomNumberGenerator) -> void:
-	var logs := InkMesh.new()
-	for i in 8:
-		var at := Vector2(1690.0 + i * 236.0, 6.0 if i % 2 == 0 else 2.0)
-		var width := 138.0 if i % 3 != 1 else 116.0
-		platform(at, width)
-		Scenery.log_float(logs, rng, at, width)
-	layer(logs, -2)
-
-
-# Hó a hegy felső részén: vastag sapka a csúcson, foltok az oldalán.
-func _snow(land: InkMesh, rng: RandomNumberGenerator) -> void:
-	var white := Color(0.95, 0.97, 1.0)
-	var shade := Color(0.7, 0.78, 0.9)
-	for i in 34:
-		var y := lerpf(SNOW, TOP + 90.0, pow(float(i) / 33.0, 0.8)) + rng.randf_range(-20, 20)
-		var tall := rng.randf_range(34, 92)
-		var wide := rng.randf_range(24, 110)
-		var points := PackedVector2Array([Vector2(_slope_at(y), y)])
-		points.append(Vector2(_slope_at(y) + wide * 0.6, y - tall * 0.1))
-		points.append(Vector2(_slope_at(y) + wide, y + tall * 0.24))
-		for k in 5:
-			var u := (k + 1) / 5.0
-			points.append(Vector2(lerpf(_slope_at(y) + wide, _slope_at(y + tall), u) + 2.0, lerpf(y + tall * 0.24, y + tall, u) + (9.0 if k % 2 == 0 else -5.0)))
-		land.shape(points, white, shade, Color(0.42, 0.48, 0.6), 1.2)
-	Scenery.turf(land, rng, PackedVector2Array([SLOPE[SLOPE.size() - 1], Vector2(EAST + 500, TOP)]), white, shade, 26.0)
-
-
-# A hegy pici platformjai.
-func _perches(rng: RandomNumberGenerator) -> void:
-	var rocks := InkMesh.new()
-	var y := -TODO_STEP
-	var i := 0
-	while y > TOP + 60.0:
-		# A párkány környékén nem kell.
-		if y < HUT + 60.0 and y > HUT - 100.0:
-			y -= 40.0
-			continue
-		var wide := 58.0 if i % 2 == 0 else 48.0
-		# A hegy oldala ezen a magasságon.
-		var wall := _slope_at(y)
-		var at := Vector2(wall - wide * 0.5 + 4.0 - (34.0 if i % 2 == 1 else 0.0), y)
-		platform(at, wide)
-		# Kőtalp, amivel a hegyhez kapcsolódik.
-		var color := Color(0.52, 0.52, 0.58)
-		rocks.shape(PackedVector2Array([at + Vector2(-wide * 0.42, 8), Vector2(wall + 14, y + 6), Vector2(_slope_at(y + 44) + 14, y + 46), Vector2(_slope_at(y + 36) - 2, y + 36)]),
-			color.darkened(0.1), color.darkened(0.45), Scenery.LINE, 2.2)
-		Scenery.shelf(rocks, rng, at, wide, color, 16.0)
-		var snowy := y < SNOW
-		Scenery.turf(rocks, rng, PackedVector2Array([at - Vector2(wide * 0.5, 0), at + Vector2(wide * 0.5, 0)]),
-			Color(0.95, 0.97, 1.0) if snowy else Color(0.55, 0.64, 0.45), Color(0.7, 0.78, 0.9) if snowy else Color(0.3, 0.39, 0.32), 6.0 if snowy else 5.0)
-		y -= TODO_STEP
-		i += 1
-	layer(rocks, -2)
-
-
-# Menedékház hegymászóknak, a hegy párkányán.
-func _hut(rng: RandomNumberGenerator) -> void:
-	var hut := InkMesh.new()
-	MountainHut.draw(hut, rng, Vector2(4790, HUT), Vector2(5150, HUT - 190))
-	layer(hut, -4)
-	add_child(MountainHut.sign_text(Vector2(4790, HUT)))
+		var parts := int(a.distance_to(b) / 44.0)
+		for k in range(1, parts):
+			line.append(a.lerp(b, float(k) / parts) + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-4, 4)))
+	line.append(SLOPE[SLOPE.size() - 1])
+	return line
 
 
 func _slope_at(y: float) -> float:
@@ -248,53 +88,379 @@ func _slope_at(y: float) -> float:
 	return SLOPE[0].x if y > TOP else SLOPE[SLOPE.size() - 1].x
 
 
-func _plants(rng: RandomNumberGenerator, shore: PackedVector2Array) -> void:
-	var back := InkMesh.new()
-	# Az erdő széle.
-	for i in 13:
-		var x := -260.0 + i * 74.0 + rng.randf_range(-26, 26)
-		var tall := lerpf(560, 250, clampf(x / 760.0, 0.0, 1.0)) * rng.randf_range(0.85, 1.12)
-		Scenery.spruce(back, rng, Vector2(x, _shore_height(shore, x) + 6), tall, Color(0.13, 0.24, 0.26), Color(0.31, 0.47, 0.43), 1.6)
-	Scenery.boulder(back, rng, Vector2(1010, 0), Vector2(120, 58), Color(0.5, 0.5, 0.56))
-	Scenery.boulder(back, rng, Vector2(1090, 0), Vector2(66, 32), Color(0.54, 0.53, 0.58))
-	Scenery.boulder(back, rng, Vector2(EAST - 40, TOP), Vector2(250, 210), Color(0.6, 0.63, 0.7))
-	for i in 60:
-		var x := rng.randf_range(0, 1470)
-		Scenery.tuft(back, rng, Vector2(x, _shore_height(shore, x)), rng.randf_range(10, 24), Color(0.56, 0.68, 0.4), Color(0.27, 0.42, 0.29))
-	for i in 24:
-		var x := rng.randf_range(SLOPE[6].x + 20.0, SLOPE[7].x)
-		Scenery.tuft(back, rng, Vector2(x, HUT), rng.randf_range(10, 22), Color(0.56, 0.68, 0.4), Color(0.27, 0.42, 0.29))
-	for x: float in [1466.0, 1548.0, 3526.0]:
-		Scenery.reeds(back, rng, Vector2(x, _shore_height(_bed, x) + 4), 112, 9, Color(0.56, 0.62, 0.38), Color(0.29, 0.4, 0.28))
-	layer(back, -5)
-	# Elöl, Lamby előtt.
-	var front := InkMesh.new()
-	for x: float in [1622.0, 3452.0]:
-		Scenery.reeds(front, rng, Vector2(x, _shore_height(_bed, x) + 6), 96, 5, Color(0.42, 0.5, 0.32), Color(0.2, 0.31, 0.24))
-	for i in 24:
-		var x := rng.randf_range(20, 1440)
-		Scenery.tuft(front, rng, Vector2(x, _shore_height(shore, x) + 9), rng.randf_range(12, 19), Color(0.38, 0.52, 0.32), Color(0.2, 0.33, 0.24))
-	layer(front, 8)
+func _paint(at: Vector3, normal: Vector3) -> Color:
+	var spot := _spot.get_noise_3d(at.x, at.y, at.z)
+	var color: Color
+	if at.x > 3590.0 + spot * 40.0:
+		color = _rock_color(at, normal, spot)
+	elif at.y < -LEVEL + 6.0 and at.x > 1500.0 and at.z < Landscape.FRONT - 1.0:
+		# Víz alatt: homok, lefelé egyre sötétebb.
+		color = SAND.lerp(Color(0.5, 0.57, 0.6), smoothstep(-10.0, -260.0, at.y))
+		if at.y < -240.0:
+			color = Color(0.48, 0.54, 0.59).lerp(Color(0.34, 0.4, 0.47), smoothstep(-240.0, -900.0, at.y))
+	else:
+		color = _earth_color(at, normal, spot)
+		if at.z < BACK:
+			color = color.lerp(SAND, smoothstep(30.0, -14.0, at.y) * float(at.x > 1300.0))
+	return _grain(color, at)
 
 
-func _shore_height(line: PackedVector2Array, x: float) -> float:
-	for i in line.size() - 1:
-		if x <= line[i + 1].x:
-			return lerpf(line[i].y, line[i + 1].y, clampf((x - line[i].x) / (line[i + 1].x - line[i].x), 0.0, 1.0))
-	return line[line.size() - 1].y
+# A vízhez közel a part eleje már föld.
+func _turf(at: Vector3, depth: float, spot: float) -> float:
+	return (1.0 - smoothstep(90.0, 230.0, depth + spot * 120.0)) * (1.0 - smoothstep(1330.0, 1520.0, at.x))
+
+
+func _rock_color(at: Vector3, normal: Vector3, spot: float) -> Color:
+	var high := smoothstep(-200.0, 3600.0, at.y)
+	var color := ROCK.darkened(0.12).lerp(ROCK.lightened(0.1), high)
+	# Vízszintes kőrétegek.
+	color = color.darkened(0.08 * smoothstep(0.2, 0.8, sin(at.y * 0.021 + spot * 5.0)))
+	var snowy := smoothstep(-SNOW - 260.0, -SNOW + 500.0, at.y + spot * 420.0)
+	if normal.y > 0.55:
+		var green := MOSS.lerp(GRASS, 0.5 + spot)
+		color = color.lerp(green, 0.75 * (1.0 - smoothstep(1900.0, 2500.0, at.y)))
+		color = color.lerp(WHITE, smoothstep(0.05, 0.3, snowy))
+	elif snowy > 0.0 and spot + normal.y * 0.5 > 0.42 - snowy * 0.62:
+		color = WHITE.darkened(0.05)
+	return color
+
+
+func _terrain(well: int) -> void:
+	var ground_mesh := SolidMesh.new()
+	ground_mesh.smooth = true
+	_land.strip(ground_mesh, 0, well, -330.0)
+	_land.strip(ground_mesh, well, well + 3, -200.0)
+	_land.strip(ground_mesh, well + 3, well + 8, -330.0)
+	put(ground_mesh)
+	var cliff := SolidMesh.new()
+	_land.strip(cliff, well + 8, _land.line.size() - 1, -330.0)
+	_land.front(cliff, 0, _land.line.size() - 1, 1500.0, _bulge)
+	put(cliff)
+	# Az akna hátfala, és mögötte a tófenék.
+	var wall := SolidMesh.new()
+	var grid: Array[PackedVector3Array] = []
+	for r in 13:
+		var row := PackedVector3Array()
+		for c in 8:
+			var edge := c == 0 or c == 7 or r == 0
+			row.append(Vector3(SHAFT.position.x + SHAFT.size.x * c / 7.0, -SHAFT.position.y - SHAFT.size.y * r / 12.0, -200.0 + (0.0 if edge else _rng.randf_range(0, 34))))
+		grid.append(row)
+	for r in 12:
+		for c in 7:
+			var tone := Color(0.46, 0.53, 0.59).lerp(Color(0.33, 0.39, 0.46), r / 11.0).lightened(_rng.randf_range(0.0, 0.08))
+			wall.quad(grid[r + 1][c], grid[r + 1][c + 1], grid[r][c + 1], grid[r][c], tone, tone, tone, tone)
+	var sand := Color(0.5, 0.57, 0.6)
+	wall.quad(Vector3(2300, -232, -199), Vector3(2760, -232, -199), Vector3(2760, -232, -340), Vector3(2300, -232, -340), sand, sand, sand, sand)
+	# Kicsit lejjebb és szélesebben is, hogy a szélén ne maradjon rés.
+	wall.quad(Vector3(2180, -246, -190), Vector3(2300, -240, -190), Vector3(2300, -240, -400), Vector3(2180, -246, -400), sand, sand, sand, sand)
+	wall.quad(Vector3(2760, -240, -190), Vector3(2880, -246, -190), Vector3(2880, -246, -400), Vector3(2760, -240, -400), sand, sand, sand, sand)
+	put(wall)
+
+
+# Mennyire domborodik ki a talaj elülső oldala: a széleitől befelé egyre jobban.
+func _bulge(at: Vector2) -> float:
+	var inside := INF
+	if at.x > 3500.0:
+		for i in SLOPE.size() - 1:
+			inside = minf(inside, Geometry2D.get_closest_point_to_segment(at, SLOPE[i], SLOPE[i + 1]).distance_to(at))
+		if at.x > SLOPE[SLOPE.size() - 1].x:
+			inside = minf(inside, at.y - TOP)
+		# Nagy kőtömbök a hegy oldalán.
+		var block := _spot.get_noise_2d(at.x * 1.7 + 900.0, at.y * 1.3)
+		return (230.0 + block * 190.0) * (1.0 - exp(-inside / 230.0))
+	inside = -_land.height_at(at.x)
+	inside = at.y - inside
+	if at.x > 1500.0:
+		var gap := maxf(maxf(SHAFT.position.x - at.x, at.x - SHAFT.end.x), at.y - SHAFT.end.y)
+		inside = minf(inside, maxf(0.0, gap)) if at.y > SHAFT.position.y else inside
+		return 70.0 * (1.0 - exp(-inside / 160.0))
+	return super(at) * (1.0 - 0.67 * smoothstep(1250.0, 1500.0, at.x))
+
+
+# A hegy térben: a járható fal mögött a néző felé forduló, hatalmas sziklaoldal.
+func _mountain() -> void:
+	var ink := SolidMesh.new()
+	var spine := PackedVector2Array(SLOPE)
+	spine.append_array([Vector2(5960, TOP - 120), Vector2(6160, TOP - 230), Vector2(6420, TOP - 330), Vector2(6700, TOP - 210), Vector2(7100, TOP - 90), Vector2(8200, TOP - 20)])
+	var points := PackedVector2Array([Vector2(3660, 260)])
+	for i in spine.size() - 1:
+		var parts := maxi(1, int(spine[i].distance_to(spine[i + 1]) / 72.0))
+		for k in parts:
+			points.append(spine[i].lerp(spine[i + 1], float(k) / parts))
+	points.append(spine[spine.size() - 1])
+	# Az első sáv a járható fal mögé nyúlik be, hogy ferdén nézve se maradjon rés.
+	var depths := [-236.0, -250.0, -330.0, -400.0, -470.0, -550.0, -640.0, -740.0, -850.0, -970.0, -1100.0, -1240.0, -1390.0, -1560.0, -1750.0, -1980.0, -2300.0, -2750.0, -3300.0]
+	var rows: Array[PackedVector3Array] = []
+	for p in points:
+		var row := PackedVector3Array()
+		var over := maxf(0.0, TOP - p.y)
+		for z: float in depths:
+			var out := smoothstep(-300.0, -1700.0, z)
+			var shift := (-24.0 - 120.0 * smoothstep(-250.0, -430.0, z) if p.y != HUT else 0.0) - 760.0 * out + 1500.0 * smoothstep(-1900.0, -3300.0, z)
+			if z == -236.0:
+				shift = 420.0
+			var wild := smoothstep(-300.0, -560.0, z)
+			var crag := _spot.get_noise_3d(p.x * 0.6, p.y * 1.5, z * 1.7) * 300.0 + _spot.get_noise_3d(p.x * 2.6, p.y * 2.6, z * 2.6) * 130.0 + _spot.get_noise_3d(p.x * 9.0, p.y * 9.0, z * 9.0) * 34.0
+			# A csúcs csak hátrébb emelkedik a járható tető fölé.
+			var lift := over * smoothstep(-330.0, -1000.0, z)
+			row.append(Vector3(p.x + shift + crag * wild, -minf(p.y + over, 1e6) + lift + crag * 0.25 * wild - (5.0 if p.y == HUT else 0.0), z + _spot.get_noise_3d(p.x * 8.0, p.y * 8.0, z * 8.0) * 60.0 * wild))
+		rows.append(row)
+	for i in rows.size() - 1:
+		for k in depths.size() - 1:
+			var a := rows[i][k]
+			var b := rows[i + 1][k]
+			var c := rows[i + 1][k + 1]
+			var d := rows[i][k + 1]
+			for face: Array in [[a, b, c], [a, c, d]]:
+				var normal: Vector3 = (face[1] - face[0]).cross(face[2] - face[0]).normalized()
+				var tone := _rock_color((face[0] + face[1] + face[2]) / 3.0, normal, _spot.get_noise_3d(face[0].x, face[0].y, face[0].z))
+				ink.tri(face[0], face[1], face[2], tone, tone, tone)
+	put(ink)
+
+
+func _ground_height(x: float, z: float) -> float:
+	var left := _land.height_at(clampf(x, -900.0, 1500.0))
+	var away := maxf(0.0, -z - 330.0)
+	var hills := away * 0.045 + (_spot.get_noise_2d(x * 0.35, z * 0.35) + 0.25) * minf(220.0, away * 0.16)
+	var land := left + hills
+	var bend := _spot.get_noise_2d(z * 0.8, 40.0) * 170.0 * smoothstep(330.0, 700.0, -z)
+	var lake := smoothstep(1470.0 + bend, 1720.0 + bend, x) * (1.0 - smoothstep(-1280.0, -1560.0, z))
+	var bed := maxf(-232.0, _land.height_at(clampf(x, 1500.0, 3560.0)) if x < 2300.0 or x > 2760.0 else -232.0) - 4.0
+	return lerpf(land, minf(bed, land), lake) - 5.0
+
+
+func _far_lands() -> void:
+	var near := SolidMesh.new()
+	near.smooth = true
+	_land.field(near, -3200.0, 6200.0, -320.0, -4600.0, 74, 26, _ground_height)
+	put(near)
+	_peaks(-9000.0, 15000.0)
+
+
+func _forest() -> void:
+	_woods(620, -2600.0, 5200.0, -3720.0, func(x: float, z: float) -> float:
+		if z > -1500.0:
+			# A közeli erdő a pálya bal szélén áll, a tó felé ritkul.
+			if x > 960.0 + z * 0.12 or _rng.randf() < smoothstep(300.0, 1000.0, x) * 0.75:
+				return 0.0
+		elif x > 1300.0 and _floor(x, z) < 4.0:
+			return 0.0
+		return 1.12 if x < 500.0 else 0.85)
+
+
+# Havasi virágok a menedékház párkányán.
+func _ledge_flowers() -> void:
+	var gentian := SolidMesh.new()
+	gentian.bloom(0, Color(0.4, 0.48, 0.85), Color(0.95, 0.93, 0.8), 19.0, _rng)
+	var edelweiss := SolidMesh.new()
+	edelweiss.bloom(0, Color(0.96, 0.95, 0.9), Color(0.9, 0.82, 0.5), 17.0, _rng)
+	for ink: SolidMesh in [gentian, edelweiss]:
+		var places: Array[Transform3D] = []
+		for i in 46:
+			var z := _rng.randf_range(-56, -46) if i % 3 == 0 else _rng.randf_range(48, 84)
+			places.append(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * _rng.randf_range(0.7, 1.1)), Vector3(_rng.randf_range(4410, 5110), -HUT, z)))
+		scatter(ink, places, PackedColorArray(), false, false)
+
+
+# A part, a meder és az akna pereme: törött sziklaszegély, benne ülő kövekkel.
+func _edging(stones: SolidMesh) -> void:
+	var line := _land.line
+	var last := 0
+	while line[last].x < 3560.0 or last < 14:
+		last += 1
+	_land.rim(stones, 5, last, 40.0, func(at: Vector2, out: float) -> Color:
+		var dry := smoothstep(60.0, 10.0, at.y)
+		var stone := SOIL.lerp(ROCK, 0.5).lerp(Color(0.38, 0.41, 0.47), smoothstep(150.0, 700.0, at.y)).lerp(SOIL.lerp(GRASS, 0.4), dry * 0.6)
+		# Kifelé beleolvad a földbe.
+		return stone.lerp(SOIL.lerp(DEEP, smoothstep(20.0, 620.0, at.y)), out * 0.85), _rng)
+	# Beágyazott kövek a föld metszetében.
+	for i in 150:
+		var at := Vector2(_rng.randf_range(1480, 3520), _rng.randf_range(60, 1100))
+		var s := _rng.randf_range(8, 30)
+		var depth := at.y + _land.height_at(at.x)
+		if depth < s + 14.0 or (at.x > SHAFT.position.x - s and at.x < SHAFT.end.x + s and at.y < SHAFT.end.y + s):
+			continue
+		stones.rock(Vector3(at.x, -at.y, Landscape.FRONT + _bulge(at) - s * 0.2), Vector3(s * 1.3, s * 0.8, s * 0.8), SOIL.lerp(ROCK, _rng.randf_range(0.3, 0.8)).darkened(smoothstep(100.0, 900.0, at.y) * 0.3), _rng, 7, 3)
+
+
+func _growth() -> void:
+	_grass(-700.0, 1510.0, 0.75)
+	# A menedékház párkánya, a széle sűrűbben, hogy ne legyen egyenes vágás.
+	for i in 230:
+		var x := _rng.randf_range(4404.0, 5124.0)
+		var z := _rng.randf_range(-330.0, 60.0) if i % 2 == 0 else _land.lip(x, HUT) - _rng.randf_range(-4, 12)
+		_tuft(Vector3(x, -HUT - 1.0, z), _rng.randf_range(0.45, 1.0))
+	_sow()
+	# A túlparton is, csak a vízben nem.
+	_far_grass(-300.0, 3700.0, 4600, func(x: float, z: float) -> bool: return x < 1250.0 or _floor(x, z) > 12.0)
+	var dry := func(x: float, z: float) -> bool: return x < 1300.0 or _floor(x, z) > 14.0
+	_flowers(-60.0, 1440.0, 26, dry)
+	_shrubs(-100.0, 1440.0, 90, dry)
+	# A túlparton és a menedékház körül is.
+	_flowers(1500.0, 3600.0, 18, func(x: float, z: float) -> bool: return z < -900.0 and _floor(x, z) > 14.0)
+	_ledge_flowers()
+	var brush := SolidMesh.new()
+	_bushes(brush, [[90, -150, 46], [470, -128, 34], [620, -210, 50], [930, -230, 40], [1210, -150, 36], [1330, -260, 52], [1420, -110, 24]])
+	_mushrooms(brush, 40, 620, 14)
+	put(brush, true)
+
+	var stones := SolidMesh.new()
+	stones.rock(Vector3(1015, -6, -118), Vector3(136, 70, 110), ROCK.lightened(0.06), _rng, 11, 5)
+	stones.rock(Vector3(1102, -6, -92), Vector3(72, 40, 62), ROCK.lightened(0.12), _rng, 9)
+	stones.rock(Vector3(EAST - 30, -TOP - 12, -30), Vector3(270, 230, 260), ROCK.lightened(0.18), _rng, 12, 6)
+	_pebbles(stones, -200.0, 1460.0, 90)
+	_edging(stones)
+	put(stones, true)
+
+	var reeds := SolidMesh.new()
+	reeds.sway(0.0, 110.0, 5.0)
+	for i in 9:
+		var x := _rng.randf_range(-30, 30)
+		var z := _rng.randf_range(-24, 24)
+		var tall := _rng.randf_range(70, 118)
+		var bend := _rng.randf_range(-30, 30)
+		var stem := Color(0.6, 0.67, 0.44)
+		reeds.tube(PackedVector3Array([Vector3(x, -10, z), Vector3(x + bend * 0.4, tall * 0.5, z), Vector3(x + bend, tall, z)]), PackedFloat32Array([1.9, 1.6, 1.0]), stem.darkened(0.3), stem, 5)
+		if i % 3 == 0:
+			reeds.tube(PackedVector3Array([Vector3(x + bend, tall - 3, z), Vector3(x + bend * 1.05, tall + 7, z), Vector3(x + bend * 1.1, tall + 20, z)]), PackedFloat32Array([3.4, 4.2, 3.2]), Color(0.5, 0.35, 0.26), Color(0.58, 0.42, 0.3), 7)
+	reeds.sway(0, 0, 0)
+	var spots: Array[Transform3D] = []
+	for i in 34:
+		var x := 1535.0 + _rng.randf_range(-24, 70) if i % 4 > 0 else _rng.randf_range(3420, 3540)
+		var z := _rng.randf_range(-900, -60)
+		x += _spot.get_noise_2d(z * 0.8, 40.0) * 170.0 * smoothstep(330.0, 700.0, -z) if i % 4 > 0 else 0.0
+		spots.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.05)), Vector3(x, maxf(-60.0, _land.height_at(clampf(x, 1500, 3560))), z)))
+	scatter(reeds, spots, PackedColorArray(), true, true)
+
+	# Hínár a fenéken.
+	var weed := SolidMesh.new()
+	weed.tuft(90.0, 7, Color(0.36, 0.56, 0.44), Color(0.17, 0.33, 0.3), _rng, 0.6)
+	var beds: Array[Transform3D] = []
+	for i in 90:
+		var x := _rng.randf_range(1720, 3380)
+		if x > 2270.0 and x < 2790.0:
+			continue
+		var z := _rng.randf_range(-310, -50) if i % 5 > 0 else _rng.randf_range(50, 80)
+		beds.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.7, 0.7)).scaled(Vector3.ONE * _rng.randf_range(0.5, 1.3)), Vector3(x, _land.height_at(x) - 3.0, z)))
+	scatter(weed, beds, PackedColorArray(), false, false)
+
+
+func _shaft_ledges() -> void:
+	var ledges := SolidMesh.new()
+	var left := SHAFT.position.x + 95.0
+	var right := SHAFT.end.x - 95.0
+	var spots: Array[Vector2] = [Vector2(right, 312)]
+	for i in 9:
+		spots.append(Vector2(left if i % 2 == 0 else right, 312.0 + i * 78.0))
+	for at in spots:
+		platform(at, 190)
+		var side := -1.0 if at.x == left else 1.0
+		var dim := smoothstep(300.0, 1000.0, at.y)
+		var stone := Color(0.55, 0.6, 0.64).lerp(Color(0.42, 0.47, 0.54), dim)
+		ledges.ledge(Vector3(at.x + side * 6.0, -at.y, -34), Vector3(202, 86, 226), Vector3(side * 74.0, 0, 0), stone, Color(0.56, 0.67, 0.58).lerp(Color(0.5, 0.58, 0.62), dim), _rng, 20)
+	put(ledges, true)
+
+
+func _logs() -> void:
+	var logs := SolidMesh.new()
+	logs.smooth = true
+	var bark := Color(0.53, 0.4, 0.31)
+	for i in 8:
+		var at := Vector2(1690.0 + i * 236.0, 6.0 if i % 2 == 0 else 2.0)
+		var width := 138.0 if i % 3 != 1 else 116.0
+		platform(at, width)
+		# Három összekötött rönk.
+		for k in 3:
+			var z := (k - 1) * 24.0
+			var half := width * 0.5 + _rng.randf_range(-6, 5)
+			var tone := bark.lightened(_rng.randf_range(0.0, 0.12))
+			logs.tube(PackedVector3Array([Vector3(at.x - half, -at.y - 12, z), Vector3(at.x, -at.y - 12, z), Vector3(at.x + half, -at.y - 12, z)]), PackedFloat32Array([12, 12.5, 11.5]), tone, tone.darkened(0.08), 10)
+			# Vágott vége, évgyűrűvel.
+			for end: float in [-1.0, 1.0]:
+				logs.tube(PackedVector3Array([Vector3(at.x + end * (half + 0.2), -at.y - 12, z), Vector3(at.x + end * (half + 1.6), -at.y - 12, z)]), PackedFloat32Array([10.2, 10.0]), Color(0.86, 0.71, 0.51), Color(0.86, 0.71, 0.51), 10)
+				logs.tube(PackedVector3Array([Vector3(at.x + end * (half + 1.6), -at.y - 12, z), Vector3(at.x + end * (half + 2.4), -at.y - 12, z)]), PackedFloat32Array([5.0, 4.8]), Color(0.67, 0.49, 0.33), Color(0.67, 0.49, 0.33), 8)
+		for x: float in [-0.3, 0.3]:
+			logs.box(Vector3(at.x + x * width, -at.y - 1.6, 0), Vector3(5, 3.4, 74), Color(0.8, 0.7, 0.5), Color(0.62, 0.52, 0.36))
+	put(logs, true)
+
+
+# A hegy pici platformjai.
+func _perches() -> void:
+	var rocks := SolidMesh.new()
+	var y := -TODO_STEP
+	var i := 0
+	while y > TOP + 60.0:
+		# A menedékház párkánya környékén nem kell.
+		if y < HUT + 60.0 and y > HUT - 100.0:
+			y -= 40.0
+			continue
+		var wide := 58.0 if i % 2 == 0 else 48.0
+		var wall := _slope_at(y)
+		var at := Vector2(wall - wide * 0.5 + 4.0 - (34.0 if i % 2 == 1 else 0.0), y)
+		platform(at, wide)
+		var snowy := y < SNOW
+		# Kiálló szikladarab, ami lefelé belesimul a hegybe.
+		rocks.ledge(Vector3(at.x, -y, -4), Vector3(wide, 66, 92), Vector3(wall - at.x + 34.0, 0, -14), ROCK.lightened(0.05), WHITE if snowy else GRASS.lerp(ROCK, 0.2), _rng, 14)
+		_perch_tufts(at, wide, snowy)
+		y -= TODO_STEP
+		i += 1
+	put(rocks, true)
+
+
+func _perch_tufts(at: Vector2, wide: float, snowy: bool) -> void:
+	for k in 5:
+		var spot := Vector3(at.x + _rng.randf_range(-0.42, 0.42) * wide, -at.y - 1.0, _rng.randf_range(-40, -14) if k % 2 == 0 else _rng.randf_range(16, 36))
+		if snowy:
+			_drifts.append(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 0.7, 1.0) * _rng.randf_range(0.45, 0.8)), spot))
+		else:
+			_tuft(spot, _rng.randf_range(0.4, 0.75))
 
 
 func _water() -> void:
-	var water := WaterArea.new()
-	# A meder alakját követi, hogy a víz ne lógjon rá a földre.
-	water.outline = PackedVector2Array([Vector2(1540, LEVEL - 12), Vector2(3510, LEVEL - 12), Vector2(3494, LEVEL), Vector2(3440, 40), Vector2(3260, 104), Vector2(3060, 176), Vector2(2880, 224), Vector2(2760, 232), Vector2(2760, 1000),
+	# A felszín két részben: a hátsó Lamby mögött, az elülső előtte.
+	for part: Array in [[-Landscape.FLAT * 0.0, -1540.0, 22, -1], [Landscape.FRONT - 2.0, 0.0, 2, 1]]:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var points := PackedVector3Array()
+		var order := PackedInt32Array()
+		var columns := 60
+		var rows: int = part[2]
+		for r in rows + 1:
+			for c in columns + 1:
+				points.append(Vector3(lerpf(1350.0 if part[3] < 0 else 1560.0, 3760.0 if part[3] < 0 else 3500.0, float(c) / columns), -LEVEL, lerpf(part[0], part[1], pow(float(r) / rows, 1.5))))
+		for r in rows:
+			for c in columns:
+				var n := r * (columns + 1) + c
+				order.append_array([n, n + columns + 1, n + 1, n + 1, n + columns + 1, n + columns + 2])
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_INDEX] = order
+		_water_part(arrays, WATER_TOP, part[3])
+	# A víz elülső metszete: ezen át látszik, ami a tóban van.
+	var outline := PackedVector2Array([Vector2(1540, LEVEL - 12), Vector2(3510, LEVEL - 12), Vector2(3494, LEVEL), Vector2(3440, 40), Vector2(3260, 104), Vector2(3060, 176), Vector2(2880, 224), Vector2(2760, 232), Vector2(2760, 1000),
 		Vector2(2300, 1000), Vector2(2300, 232), Vector2(2200, 226), Vector2(2060, 196), Vector2(1840, 122), Vector2(1640, 46), Vector2(1567, LEVEL)])
-	water.level = LEVEL
-	water.z_index = 6
+	# Az átlátszó perem fölötti sáv nem számít víznek.
+	water = WaterZone.new(PackedVector2Array([Vector2(1540, LEVEL)]) + outline.slice(2, -1), LEVEL)
+	var cut := []
+	cut.resize(Mesh.ARRAY_MAX)
+	var face := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for p in outline:
+		face.append(Vector3(p.x, -p.y, Landscape.FRONT - 1.0))
+		uvs.append(Vector2(p.x, p.y - LEVEL))
+	cut[Mesh.ARRAY_VERTEX] = face
+	cut[Mesh.ARRAY_TEX_UV] = uvs
+	cut[Mesh.ARRAY_INDEX] = Geometry2D.triangulate_polygon(outline)
+	_water_part(cut, WATER_CUT, 2)
+
+
+func _water_part(arrays: Array, shader: Shader, order: int) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var look := ShaderMaterial.new()
-	look.shader = WATER
-	look.set_shader_parameter("shallow", Color(0.42, 0.66, 0.7, 0.34))
-	look.set_shader_parameter("deep", Color(0.08, 0.2, 0.3, 0.44))
-	look.set_shader_parameter("foam", Color(0.93, 0.98, 0.97, 0.85))
-	water.material = look
-	add_child(water)
+	look.shader = shader
+	look.render_priority = order
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_scene.add_child(node)

@@ -38,7 +38,7 @@ elif [ "$system" = deb ]; then
 	install -Dm644 "$root/assets/icon.png" "$deb/usr/share/icons/hicolor/256x256/apps/lamby.png"
 	install -d "$deb/usr/share/doc/lamby"
 	# Az indításról szóló rész itt nem kell, mert a menüből indul.
-	{ printf 'LAMBY - próbapálya\n\nIndítás: a menüből (Lamby), vagy terminálban: lamby\n\n'; sed -n '/^IRÁNYÍTÁS/,$p' "$pack/OLVASS_EL.txt" | sed 's/a GODOT_LICENC.txt/az itteni copyright/'; } > "$deb/usr/share/doc/lamby/OLVASS_EL.txt"
+	{ printf 'LAMBY\n\nIndítás: a menüből (Lamby), vagy terminálban: lamby\n\n'; sed -n '/^IRÁNYÍTÁS/,$p' "$pack/OLVASS_EL.txt" | sed 's/a GODOT_LICENC.txt/az itteni copyright/'; } > "$deb/usr/share/doc/lamby/OLVASS_EL.txt"
 	install -Dm644 "$pack/GODOT_LICENC.txt" "$deb/usr/share/doc/lamby/copyright"
 	sed -i '1i A Lamby (c) 2026 PreasePow, minden jog fenntartva: https://github.com/PreasePow/lamby-godot4\n' "$deb/usr/share/doc/lamby/copyright"
 	size=$(du -sk "$deb" | cut -f1)

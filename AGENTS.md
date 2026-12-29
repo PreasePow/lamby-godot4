@@ -30,5 +30,7 @@ provide timer feedback, but must not implement damage calculations.
 - Android uses the Vulkan (`mobile`) renderer, the Windows and Linux builds use OpenGL
   (`gl_compatibility`). Check visual changes in both; a shader bug can show up
   in only one of them.
+- The level scenery is shaded in screen (sRGB) colours by `shaders/land.gdshader`, because the two
+  renderers add light differently. Use the helpers in `shaders/land_mist.gdshaderinc` for new 3D shaders.
 - When behavior changes, update `CHANGELOG.md`, `docs/DOKUMENTACIO.md`, and
   `STATUS.md` in the same commit, so that no document describes an older state.
