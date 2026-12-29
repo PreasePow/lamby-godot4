@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.64-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-29, a 0.73-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -20,7 +20,7 @@ Elkészült, de még nincs a játékban:
 ## Hol futott már
 - **Android-tableten** igen, a Godot szerkesztőből. A 0.59-ben javított fülhiba is ott derült ki.
   A 0.59 óta készült változások ott még nincsenek visszaigazolva.
-- **Linuxon** a letölthető csomag elindul (szoftveres megjelenítővel próbálva, igazi videokártyán még nem).
+- **Linuxon** a letölthető csomag (tar.gz és deb) elindul (szoftveres megjelenítővel próbálva, igazi videokártyán még nem).
 - **Windowson** az exe még nem futott.
 
 ## Ismert hiányok
