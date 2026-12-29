@@ -37,8 +37,7 @@ A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott a próbapálya indul, OpenGL-lel.
 A kész csomag a `letoltes/Lamby-windows.zip` és a `letoltes/Lamby-linux.zip`, mindig csak a legfrissebb.
-Terminálból a `letoltes/lamby-linux.sh` telepíti Linuxra. A letöltést a `letoltes/SHA256SUMS` alapján ellenőrzi, ezért új zip után
-ezt is frissíteni kell: `cd letoltes && sha256sum Lamby-linux.zip Lamby-windows.zip > SHA256SUMS`.
+A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
 Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelmeztethet.
 
