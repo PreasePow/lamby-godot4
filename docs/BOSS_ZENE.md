@@ -48,7 +48,8 @@ a loopot kb. 0,12 s alatt elhalkítani, és elindítani a befejezést.
   kétszeres tempóban, pontosan a dobra (`labdob_szax.py`).
   Egyik íve sem lóghat át a 42. ütemen, mert ott vált a kör a befejezésre; a szkript ezt ellenőrzi.
 - Ugyanitt halk, tompított trombita a háttér: saját, lassú dallama van, megnyúlva csúszó hangokkal. Csak akkor vált hangot,
-  amikor a szaxofon kitart vagy levegőt vesz, és mindig legalább öt félhanggal fölötte marad (`trombita.py`).
+  amikor a szaxofon kitart vagy levegőt vesz, és mindig legalább öt félhanggal fölötte marad.
+  Végig szól; a szaxofon legmagasabb hangjainál (`CSUCS`) nekifutva felerősödik (`trombita.py`).
 - Víz alatti bugyborékolás.
 
 ## Térhatás (fülhallgatóhoz)

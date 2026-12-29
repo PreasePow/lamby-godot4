@@ -157,7 +157,7 @@ for bar in range(3,28,4): glug(T(bar,int(rng.integers(0,6))),8,.7)
 e=T(END-2,0); put('kick',kick(1.3),e); put('bass',bassn(37,2.2),e)
 for j,m in enumerate(CH[0][1]): put('uke',pluck(m,2.0,.65),e+j*.04,.3)
 put('vln',bowed(73,2.2,*VLN),e,-.35); put('syn',scream(85,1.6),e,.15,.7); glug(e+1.0,22)
-level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.23,'cast':.17,'bongo':.18,'beat':.44,'sax':.235,'tr':.088}
+level={'vln':.22,'vla':.075,'vlc':.09,'syn':.14,'bub':.12,'kick':.3,'tom':.15,'bass':.27,'uke':.19,'org':.07,'steel':.13,'hat':.06,'rim':.14,'solo':.23,'cast':.17,'bongo':.18,'beat':.44,'sax':.235,'tr':.125}
 wet={'vln':.25,'vla':.3,'vlc':.15,'syn':.3,'bub':.35,'kick':.03,'tom':.12,'bass':0,'uke':.18,'org':.15,'steel':.45,'hat':.05,'rim':.25,'solo':.3,'cast':.15,'bongo':.1,'beat':.02,'sax':.42,'tr':.95}
 ir=rng.standard_normal((int(1.8*SR),2))*np.exp(-np.arange(int(1.8*SR))/SR*3.6)[:,None]
 ir=sosfilt(butter(2,5000,fs=SR,output='sos'),ir,axis=0); ir/=np.sqrt((ir**2).sum(0))
