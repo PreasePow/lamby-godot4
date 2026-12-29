@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.59 – Nem csúszik el a füle
+- Tableten a bal füle rossz helyre hajlott, és fekete folt maradt alatta. A shaderben kétszer szerepelt ugyanaz a név, és ez csak a Vulkan megjelenítőnél akadt össze. Számítógépen, OpenGL-lel nem látszott.
+- Mostantól az ellenőrző képek és videók Vulkannal is készülnek.
+- [Kép](docs/media/v0.59_ful.png), [régi és új egymás mellett](docs/media/v0.59_ful.mp4).
+
 ## 0.58 – Egyszerűbb billentyűk, kijelző a Grafika fülön
 - Kikerült a W és a felfelé nyíl, a J, a jobb egérgomb, a görgő és az F11. Ugrás: Szóköz, fegyverváltás: Q.
 - A Grafika fülön a kijelző lehet teljes, dedikált (közben a tálca is megnyitható) vagy ablak.
