@@ -33,6 +33,7 @@ Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTA
 | [`LORE_DRAFT.md`](LORE_DRAFT.md) | a történet vázlata és a Kuprit |
 | [`OTLETEK.md`](OTLETEK.md) | tervek, amelyek még nincsenek a játékban |
 | [`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md) | az első boss zenéje és bevezető filmjének terve |
+| [`kellekek/`](kellekek/README.md) | régi elemek, például az első Lamby, hogy később is elővehetők legyenek |
 
 A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` kezdetű számok próbaértékek.
 

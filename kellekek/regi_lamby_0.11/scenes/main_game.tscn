@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/main_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/heal_bag.gd" id="2_heal"]
+[ext_resource type="Script" path="res://scripts/shield_timer_controller.gd" id="3_shield"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="4_hud"]
+
+[node name="MainGame" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="HealBag" type="Node" parent="."]
+script = ExtResource("2_heal")
+
+[node name="ShieldTimerController" type="Node" parent="."]
+script = ExtResource("3_shield")
+
+[node name="PlayerHUD" parent="." instance=ExtResource("4_hud")]

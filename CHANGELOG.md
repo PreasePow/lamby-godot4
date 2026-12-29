@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.65 – Kellékek
+- Új mappa a régi elemeknek: [kellekek](kellekek/README.md). Elsőként a 0.11-es játék került bele, a régi Lambyvel, önállóan megnyitható projektként.
+- A régi `lamby-player-test` ág megszűnt, mert minden megvan belőle a `main`-ben.
+
 ## 0.64 – Letöltőgombok, linuxos változat
 - A főoldal tetején külön gomb van a windowsos és a linuxos letöltéshez.
 - Új: [Lamby-linux.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.zip), 64 bites Linuxra. A játék ugyanaz, mint a 0.62.

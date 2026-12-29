@@ -67,6 +67,7 @@ Az exe nincs digitálisan aláírva, ezért a Windows első indításkor figyelm
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
 | `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész zipek |
+| `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a próbapálya nem használja |
 | `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`) és pajzsidőzítő (`ShieldTimerController`), egyelőre csak a fenti vázban |
