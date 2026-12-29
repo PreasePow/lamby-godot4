@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.62 – Jobbra és balra ugyanúgy mozog a füle
+- A két fül rugója eltérő erősségű volt, ezért jobbra nézve egy kicsit másképp lengett, mint balra. Most a két irány pontos tükörképe egymásnak.
+- [Jobbra és balra egymás alatt](docs/media/v0.62_ful_jobbra_balra.png).
+
 ## 0.61 – Mozgás varázslás közben
 - Töltés közben futhat, ugorhat, guggolhat és Dashelhet is.
 - Célzás nélkül arra lő, amerre megy. Célozva a célja felé néz, és ha ellenkező irányba megy, hátrálva fut.

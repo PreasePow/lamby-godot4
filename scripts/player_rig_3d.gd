@@ -614,7 +614,8 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 	wind.x += 0.05 * sin(2.0 * _phase) * run
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var stiff := 92.0 if i == 0 else 100.0
+		# A kamera felőli és a túlsó füle nem egyszerre leng, de jobbra és balra nézve ugyanúgy.
+		var stiff := 100.0 if side == signf(facing) else 92.0
 		var goal := wind
 		var low := -0.1
 		var droop := -0.34
