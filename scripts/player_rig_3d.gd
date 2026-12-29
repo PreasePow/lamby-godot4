@@ -1543,9 +1543,9 @@ func _limb(radius: Vector2, mat: ShaderMaterial) -> MeshInstance3D:
 
 # Lekerekített végű egységcső; a hajlítást a shader végzi.
 func _limb_mesh() -> ArrayMesh:
-	const SIDES := 20
-	const CAP := 4
-	const RINGS := 22
+	const SIDES := 16
+	const CAP := 3
+	const RINGS := 14
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rows := RINGS + 2 * CAP + 1
@@ -1581,6 +1581,8 @@ func _between(limb: MeshInstance3D, from: Vector3, to: Vector3) -> void:
 func _capsule(radius: float, mat: Material) -> MeshInstance3D:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
+	mesh.radial_segments = 20
+	mesh.rings = 4
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat

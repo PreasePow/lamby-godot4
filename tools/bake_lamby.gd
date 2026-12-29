@@ -6,6 +6,8 @@ extends SceneTree
 ## A csúcsok színe maszk: R = bunda, G = fülsúly, B = fül belseje, A = mélyedés.
 
 const EPS := 0.12
+# Ennyi háromszögre egyszerűsíti a részeket: a sima felületek ritkulnak, a tincsek és élek maradnak.
+const TRIANGLES := {"head": 13000, "torso": 3000, "scarf": 1800, "foot": 1000, "hand": 900, "tail": 1000}
 
 var _part := ""
 # [középpont, sugár]
@@ -242,10 +244,40 @@ func _bake(part: String, box: AABB, step: float) -> void:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = triangles
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mesh := _lighten(arrays, TRIANGLES[part])
 	ResourceSaver.save(mesh, "res://assets/lamby/%s.res" % part, ResourceSaver.FLAG_COMPRESS)
-	print("%s: %d csúcs, %d háromszög, %d ms" % [part, points.size(), triangles.size() / 3, Time.get_ticks_msec() - start])
+	print("%s: %d csúcs, %d háromszög, %d ms" % [part, mesh.surface_get_array_len(0), mesh.surface_get_array_index_len(0) / 3, Time.get_ticks_msec() - start])
+
+
+# Elhagyja a fölösleges csúcsokat. A megmaradók helye, normálja és maszkja nem változik,
+# ezért az árnyékolás és a rajzolt minták ugyanolyan simák maradnak.
+func _lighten(arrays: Array, count: int) -> ArrayMesh:
+	var full := ArrayMesh.new()
+	full.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var tool := SurfaceTool.new()
+	tool.create_from(full, 0)
+	var kept := tool.generate_lod(1.0, count * 3)
+	var moved := {}
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var triangles := PackedInt32Array()
+	for old in kept:
+		if not moved.has(old):
+			moved[old] = points.size()
+			points.append(arrays[Mesh.ARRAY_VERTEX][old])
+			normals.append(arrays[Mesh.ARRAY_NORMAL][old])
+			colors.append(arrays[Mesh.ARRAY_COLOR][old])
+		triangles.append(moved[old])
+	var light := []
+	light.resize(Mesh.ARRAY_MAX)
+	light[Mesh.ARRAY_VERTEX] = points
+	light[Mesh.ARRAY_NORMAL] = normals
+	light[Mesh.ARRAY_COLOR] = colors
+	light[Mesh.ARRAY_INDEX] = triangles
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, light)
+	return mesh
 
 
 const EDGES := [

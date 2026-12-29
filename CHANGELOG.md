@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.60 – Könnyebb modell
+- Lamby 87 ezer helyett 28 ezer háromszögből áll, a kinézete nem változott. A sima részek ritkultak, a tincsek és az élek maradtak.
+- A `tools/bake_lamby.gd` elején részenként állítható, mennyi legyen.
+- [Előtte és utána](docs/media/v0.60_haromszogek.png).
+
 ## 0.59 – Nem csúszik el a füle
 - Tableten a bal füle rossz helyre hajlott, és fekete folt maradt alatta. A shaderben kétszer szerepelt ugyanaz a név, és ez csak a Vulkan megjelenítőnél akadt össze. Számítógépen, OpenGL-lel nem látszott.
 - Mostantól az ellenőrző képek és videók Vulkannal is készülnek.
