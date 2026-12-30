@@ -30,6 +30,9 @@
 | `bolt_proba_mely_fuvosok.mp3` | sorban: tuba, fagott, harsona, mély tuba |
 | `bolt_proba_vekony_hangszerek.mp3` | ugyanaz a dallam klarinéton, fuvolán, okarinán, vonós és pengetett hegedűn |
 | `bolt_v06_reszlet.mp3` | a 6. változat 1:00–1:38 része |
+| `bolt_v13.mp3` | a 0.116-os, masterelt keverés |
+| `bolt_v14_sima.mp3` | PreasePow exportja kikapcsolt térhatással |
+| `bolt_v15_terben.mp3` | ugyanaz a projekt bekapcsolt térhatással, ez szól a játékban |
 | `bolt_v08_csak_a_trombitas_resz.mp3` | a 8. változat 1:32–2:10 része |
 
 A szaxofon hangjai: Music Technology Group (MTG), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A próbák többi hangja CC0:

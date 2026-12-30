@@ -2,7 +2,7 @@
 
 Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. A zene kész, a játékban használható fájl az [`assets/audio/music/bolt.ogg`](../assets/audio/music/bolt.ogg). A 0.114 óta szól a boltban, -16 LUFS hangosan, beszélgetés közben még halkabban.
 
-A bolt zenéjének masterelése, vagyis a végső hangereje és a csúcsvédelme a [Térfaragó](https://github.com/PreasePow/terfarago-letolto) programban készült (a 0.116 óta). A hangszerek arányát és a hangszínét ez nem változtatta meg.
+A bolt zenéjének masterelése, vagyis a végső hangereje és a csúcsvédelme a [Térfaragó](https://github.com/PreasePow/terfarago-letolto) programban készült (a 0.116 óta). A 0.117 óta a hangszerek térbeli helye is onnan jön: a beállítás a `tools/shop_music/A_bolt_zeneje.terfarago` projektfájl, bekapcsolt térhatással, WAV-ba mentve, 160,092 másodpercnél elvágva, hogy pontosan ismétlődjön.
 
 [Meghallgatom](media/bolt_zene.mp3) · korábbi változatok: [11.](media/zene_verziok/bolt_v11.mp3), [10.](media/zene_verziok/bolt_v10.mp3), [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 

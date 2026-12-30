@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.117 – A bolt zenéje térben
+
+- **A bolt zenéje mostantól körülvesz:** a hangszerek helyét PreasePow állította be a Térfaragóban. Tizenkettő egyszerre több helyről szól, a szaxofon, a trombita, a marimba és a dob fölülről is. Fejhallgatóval az igazi.
+- A hossza (2:40), a hangereje (-16 LUFS) és az ütemezése nem változott, így a kovács továbbra is a zenére kalapál.
+- Fent van a beállítás is ([projektfájl](tools/shop_music/A_bolt_zeneje.terfarago), a Térfaragóban nyitható meg), a [térbeli](docs/media/zene_verziok/bolt_v15_terben.mp3), a [sima](docs/media/zene_verziok/bolt_v14_sima.mp3) és az [előző](docs/media/zene_verziok/bolt_v13.mp3) változat. Szaxofonhangok: MTG, CC BY 4.0.
+
 ## Térfaragó 1.3 – saját repó, MIDI, auto balansz, festés a buborékon
 
 - **Saját repóba költözött:** [PreasePow/terfarago-letolto](https://github.com/PreasePow/terfarago-letolto), letöltőgombokkal. Az újabb változatok bejegyzései már oda kerülnek.
