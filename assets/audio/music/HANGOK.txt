@@ -1,0 +1,11 @@
+A bolt zenéjének (bolt.ogg) dallama és összhangzatai saját szerzemények. A hangszerek valódi felvett hangokból szólnak:
+
+Tenorszaxofon: "MTG Solo Saxophones", Music Technology Group (MTG), https://freesound.org/people/MTG/
+SFZ-változat: kinwie, https://github.com/sfzinstruments/MTG.SoloSax
+Licenc: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Módosítva: rövidítve, átalakítva és dallammá összefűzve.
+
+Tuba: "War Tuba", Jakub Lewicki játéka, Karoryfer Samples, https://github.com/sfzinstruments/karoryfer.war-tuba
+Seprűs dob: "Swirly Drums", Karoryfer Samples, https://github.com/sfzinstruments/karoryfer.swirly-drums
+A többi hangszer: "VSCO 2 Community Edition", Versilian Studios, Sam Gossner, Simon Dalzell (Ivy Audio), https://github.com/sgossner/VSCO-2-CE
+Licenc: CC0 1.0

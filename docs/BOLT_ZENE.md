@@ -1,6 +1,6 @@
 # A bolt zenéje
 
-Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. Egyelőre nincs bekötve, mert a bolt sincs kész.
+Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. A zene kész, a játékban használható fájl az [`assets/audio/music/bolt.ogg`](../assets/audio/music/bolt.ogg). Egyelőre nincs bekötve, mert a bolt sincs kész.
 [Meghallgatom](media/zene_verziok/bolt_v10.mp3) · korábbi változatok: [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
@@ -42,7 +42,7 @@ Kutatások szerint a zene akkor a legélvezetesebb, ha a kiszámíthatóság és
 - **Minden részhez új dallam:** a régi jazz a ragtime-tól örökölte, hogy egy számban több külön dallamrész követi egymást.
 - **Tizenöt–húsz másodpercenként történjen valami új,** és a hirtelen csend erősebb lehet, mint egy újabb hangszer ([iZotope](https://www.izotope.com/en/learn/9-ways-to-make-sure-your-song-takes-us-on-a-journey)).
 - **Nyújtott trombita:** a kürtösök főleg az egymáshoz közeli hangokat kötik csúszással ([International Horn Society](https://www.hornsociety.org/news-and-events/press-releases/2068-pedagogy-column-the-seamless-slur)). Nálunk is a közeli hangok csúsznak át egymásba, távolabbinál gyors a váltás, és a hangok szünet nélkül, egyenletes erővel érnek össze.
-- **Befejezés:** a zárórész a fő dallamot hozza vissza, és közben fokozatosan fogynak a hangszerek ([Composing the Outro](https://kadobot.github.io/books/synthwave_cinematics__a_practical_guide_to_composing_trailer_music_across_retro-futuristic_genres/013.html)). Két korábbi változat a végére új dallamot kapott, és ettől más zenének hatott. Most 2:19 után minden hang az első szaxofonos részből való, és ugyanabban a hangnemben ér véget, amelyikben a zene újraindul.
+- **Befejezés:** a zárórész a fő dallamot hozza vissza, és közben fokozatosan fogynak a hangszerek ([Composing the Outro](https://kadobot.github.io/books/synthwave_cinematics__a_practical_guide_to_composing_trailer_music_across_retro-futuristic_genres/013.html)). Két korábbi változat a végére új dallamot kapott, és ettől más zenének hatott. Most 2:19 után a dallam az első szaxofonos részből való, és ugyanabban a hangnemben ér véget, amelyikben a zene újraindul.
 - **Az egész íve:** kevés hanggal, halkan indul, és fokozatosan lesz hangosabb és sűrűbb a csúcsig ([Gary Burton, Berklee](https://online.berklee.edu/takenote/?p=13715)).
 - **Időzítés:** a szólisták a leütéseken egy hajszállal a dob mögött játszanak, a szvingelt nyolcadon pontosan vele
   ([Nelias és mások, 2022](https://www.nature.com/articles/s42005-022-00995-z), [Friberg és Sundström, 2002](https://doi.org/10.1525/mp.2002.19.3.333)).
@@ -55,4 +55,6 @@ A tempó kicsit ingadozik, és mindenkinek helye van egy elképzelt teremben, et
 **Későbbre:** az ajtón kívülről tompán szűrődjön ki, éjjel csak néhány hangszer és az óra szóljon.
 
 Előállítás: `python3 tools/shop_music/make_bolt.py MAPPA`, aztán a `MAPPA`-ban `python3 …/tools/shop_music/keveres.py` (numpy, scipy, soundfile).
+Ellenőrzés: `python3 tools/shop_music/ellenorzes.py MAPPA [KORÁBBI_MAPPA]` megméri, mi változott, súrlódnak-e a hangszerek, hol csúszik túl sokáig a trombita, és mennyire hasonlít egy-egy rész az 1:06-osra.
+Hangpróbák és kivágott részletek: [`zene_verziok`](media/zene_verziok/README.md).
 A felvett hangok forrása és licence: [`tools/shop_music/mintak`](../tools/shop_music/mintak/README.md).

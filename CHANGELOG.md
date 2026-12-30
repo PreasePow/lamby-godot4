@@ -5,6 +5,14 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.112 – Ami eddig kimaradt
+- **A bolt zenéje kész**, a játékban használható formában is: `assets/audio/music/bolt.ogg`. Magától ismétlődik. Még nincs bekötve, mert a bolt sincs meg.
+- Hangpróbák és kivágott részletek a [zeneváltozatok](docs/media/zene_verziok/README.md) között: seprűs dob, mély fúvósok, vékony hangszerek, a durbincs zenéjének szaxofonja és trombitája.
+- Kimaradt képek: [Lamby 0.19-től 0.26-ig](docs/media/v0.19-0.26_osszehasonlitas.png), [drótváz](docs/media/v0.58_drotvaz.png), [a három letöltőgomb](docs/media/v0.73_gombok.png).
+- Az első windowsos csomag (0.57) archívumként: `letoltes/regi/`.
+- `tools/shop_music/ellenorzes.py`: ezzel mértük a zenét változatról változatra.
+- A letölthető csomagok a 0.94-esek. A játék azóta nem változott, csak a zenék, és azok még nincsenek bekötve.
+
 ## 0.111 – A bolt zenéje: a vége is a fő dallam
 - 2:19 után nincs új dallam. Visszatér az 1:18-as futam a közös lecsapással, aztán a dallam elejét egymás után mondja el a klarinét, a szaxofon és a kontrafagott, az eredeti hangnemben és kísérettel.
 - [Meghallgatom](docs/media/zene_verziok/bolt_v10.mp3).
@@ -274,7 +282,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 ## 0.60 – Könnyebb modell
 - Lamby 87 ezer helyett 28 ezer háromszögből áll, a kinézete nem változott. A sima részek ritkultak, a tincsek és az élek maradtak.
 - A `tools/bake_lamby.gd` elején részenként állítható, mennyi legyen.
-- [Előtte és utána](docs/media/v0.60_haromszogek.png).
+- [Előtte és utána](docs/media/v0.60_haromszogek.png), [az eredeti drótváza](docs/media/v0.58_drotvaz.png).
 
 ## 0.59 – Nem csúszik el a füle
 - Tableten a bal füle rossz helyre hajlott, és fekete folt maradt alatta. A shaderben kétszer szerepelt ugyanaz a név, és ez csak a Vulkan megjelenítőnél akadt össze. Számítógépen, OpenGL-lel nem látszott.
@@ -288,7 +296,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - [Kijelző](docs/media/v0.58_kijelzo.png), [billentyűk](docs/media/v0.58_iranyitas.png).
 
 ## 0.57 – Windowsos változat
-- Elkészült az exe, telepítés nélkül indul. A legfrissebb a `letoltes/` mappában van.
+- Elkészült az exe, telepítés nélkül indul. A legfrissebb a `letoltes/` mappában van, ez az első a [`letoltes/regi/`](letoltes/regi) mappában.
 - Számítógépen billentyűzettel és egérrel irányítható, az érintős gombok csak érintésre jelennek meg.
 - A beállításokban számítógépen 165, 240 és 360 fps, ablak vagy teljes képernyő, billentyűsúgó és kilépés is van. Telefonon és tableten semmi nem változott.
 - Valódi Windowson még nincs kipróbálva.

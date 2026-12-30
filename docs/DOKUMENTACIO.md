@@ -123,7 +123,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `ui/aim_stick.gd` | célzó joystick (`AimStick`) |
 | `ui/player_hud.tscn`, `scripts/player_hud.gd` | HUD (`PlayerHUD`), játéklogika nélkül |
 | `scenes/player_test.tscn` | régi próbapálya a három próbacélponttal |
-| `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
+| `assets/audio/` | hanggyűjtemény: `bosses/`, `music/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `tools/shop_music/` | a bolt zenéjének előállítása, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |

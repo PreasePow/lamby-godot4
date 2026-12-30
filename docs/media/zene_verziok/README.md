@@ -11,8 +11,24 @@
 | `bolt_v04.mp3` | a negyedik: gyors, dörmögős, minden lépcsőfokon új hangszer új dallammal |
 | `bolt_v05.mp3` | az ötödik: ugyanez szaxofonszólóval 1:22-től |
 | `bolt_v06.mp3` | a hatodik: az 1:06-os szaxofondallam megy végig a zene végéig, játékosan |
-| `bolt_v10.mp3` | a tizedik: 2:19 után a fő dallam tér vissza, külön hangszereken |
+| `bolt_v10.mp3` | a tizedik, **ez a végleges**: 2:19 után a fő dallam tér vissza, külön hangszereken |
 | `bolt_v09.mp3` | a kilencedik: szépen átnyúló trombita, új befejezés 2:19-től |
 | `bolt_v08.mp3` | a nyolcadik: ugyanaz a dallam, nyújtott trombitával |
 | `bolt_v07.mp3` | a hetedik: 1:37 után követhető dalforma, a végén elcsendesül |
 | `bolt_v01_csak_cintanyer.mp3` | ugyanebből csak a megnyújtott cintányér |
+
+## Hangpróbák és részletek
+
+| Fájl | Mi ez |
+| --- | --- |
+| `boss_v11_ujrakezdes_es_vege.mp3` | így kezdődik újra a harci zene, és így vált át a végére, amikor a boss elesik |
+| `boss_proba_szaxofon.mp3`, `boss_proba_trombita.mp3`, `boss_proba_szaxofon_es_trombita.mp3` | a mély rész szaxofonja és trombitája külön, aztán együtt |
+| `bolt_proba_seprus_dob.mp3` | seprűvel simogatott dob és cintányér, felhullámzó cintányér, a végén mind nagybőgővel |
+| `bolt_proba_mely_fuvosok.mp3` | sorban: tuba, fagott, harsona, mély tuba |
+| `bolt_proba_vekony_hangszerek.mp3` | ugyanaz a dallam klarinéton, fuvolán, okarinán, vonós és pengetett hegedűn |
+| `bolt_v06_reszlet.mp3` | a 6. változat 1:00–1:38 része |
+| `bolt_v08_csak_a_trombitas_resz.mp3` | a 8. változat 1:32–2:10 része |
+
+A szaxofon hangjai: Music Technology Group (MTG), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A próbák többi hangja CC0:
+[VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL) (okarina),
+[Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums), [War Tuba](https://github.com/sfzinstruments/karoryfer.war-tuba).

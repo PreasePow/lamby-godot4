@@ -23,6 +23,7 @@ pack="$work/csomag/Lamby"; mkdir -p "$pack"
 { printf '\n\n----- EaronMese (assets/fonts) -----\n\n'; cat "$root/assets/fonts/OFL.txt"; } >> "$pack/GODOT_LICENC.txt"
 # A zene felvett hangszerhangjainak készítői (CC BY 4.0: kötelező feltüntetni).
 { printf '\n\n----- Zene (assets/audio/bosses) -----\n\n'; cat "$root/assets/audio/bosses/durbincs/HANGOK.txt"; } >> "$pack/GODOT_LICENC.txt"
+{ printf '\n\n----- Zene (assets/audio/music) -----\n\n'; cat "$root/assets/audio/music/HANGOK.txt"; } >> "$pack/GODOT_LICENC.txt"
 if [ "$system" = windows ]; then
 	sed 's/$/\r/' "$root/tools/windows/OLVASS_EL.txt" > "$pack/OLVASS_EL.txt"
 else

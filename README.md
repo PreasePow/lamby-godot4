@@ -32,7 +32,7 @@ sudo apt install ./lamby.deb
 - Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
 - Várakozó animációk, beállítások (Full HD / 4K, raytracing, FPS-limit, FPS-mérő), magyar és angol nyelv, érintős és billentyűs irányítás.
-- Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincs bekötve.
+- Az első boss (durbincs) zenéje és 3D modellje, és a bolt zenéje. A játékba még nincsenek bekötve.
 
 ## Kipróbálás
 - **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).
