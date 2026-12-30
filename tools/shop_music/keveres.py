@@ -23,7 +23,9 @@ def sav(r,k):
     return x.astype('f4')
 rms=lambda x: float(20*np.log10(np.sqrt((x**2).mean())+1e-9))
 def akt(x):                                                           # a sáv szintje ott, ahol tényleg szól
-    e=np.sqrt(np.convolve((x**2).mean(1),np.ones(8820)/8820,'same')[::882]); e=e[e>e.max()*.03]; return float(20*np.log10(np.percentile(e,75)+1e-9))
+    e=np.sqrt(np.convolve((x**2).mean(1),np.ones(8820)/8820,'same')[::882])
+    if 'szolo' in K: a,b=(int(t_(q)*SR/882) for q in K['szolo']); e=np.concatenate([e[:a],e[b:]])     # a szóló nélkül mér, hogy a többi rész aránya ne változzon
+    e=e[e>e.max()*.03]; return float(20*np.log10(np.percentile(e,75)+1e-9))
 CEL=dict(bogo=-19.5,tuba=-18.5,kfag=-18.5,harsona=-20.5,marimba=-23.5,utos=-19.5,zongora=-25.5,sepru=-24.5,ora=-32,cint=-24,enek=-28.5,hegedu=-21,klarinet=-19.5,trombita=-18,szax=-18.5,taps=-20)
 # ---- a terem: 13 x 9 x 4,5 méter, két mikrofon középen elöl, mindenki a maga helyéről szól
 TER=np.array([13.,9.,4.5]); MIK=np.array([[6.3,2.6,1.9],[6.7,2.6,1.9]])
@@ -58,7 +60,7 @@ def ragaszt(x,k=.3):                                                  # enyhe bu
     e=np.sqrt(np.maximum(sosfilt(f(1,5,'low'),(x**2).mean(1)),1e-9)); th=np.percentile(e,78); return x*((np.maximum(e,th)/th)**-k)[:,None]
 mester=lambda x,g: (lambda y: np.where(np.abs(y)<.72,y,np.sign(y)*(.72+.24*np.tanh((np.abs(y)-.72)/.24))))(x*g)
 def csend(n): z=np.random.default_rng(9).standard_normal((n,2)); return sosfilt(f(1,[60,900],'band'),z,axis=0)*.0016      # a terem halk alapzaja
-demo=ragaszt(kever('EHVK')); g=.9/np.percentile(np.abs(demo).max(1),99.97); demo=mester(demo+csend(len(demo))/g*1.0,g); v=int((t_(UTEM+.5)+7.6)*SR); demo=demo[:v]; a=int(.8*SR); demo[:a]*=np.linspace(0,1,a)[:,None]; q=int(1.8*SR); demo[-q:]*=np.linspace(1,0,q)[:,None]**1.4
+demo=ragaszt(kever('EHVK')); g=.9/np.percentile(np.abs(demo).max(1),99.97); demo=mester(demo+csend(len(demo))/g*1.0,g); v=int((t_(UTEM+.5)+5.9)*SR); demo=demo[:v]; a=int(.8*SR); demo[:a]*=np.linspace(0,1,a)[:,None]; q=int(1.8*SR); demo[-q:]*=np.linspace(1,0,q)[:,None]**1.4
 E,L=int(t_(0)*SR),int((t_(UTEM)-t_(0))*SR); h=kever('H'); hur=h[E:E+L].copy(); m=min(len(h)-E-L,L); hur[:m]+=h[E+L:E+L+m]; k=min(E,L); hur[-k:]+=h[E-k:E]; hur=mester(ragaszt(hur),g)
 for nev,x in (('demo',demo),('hurok',hur)): sf.write(nev+'.wav',x,SR)
 if __name__=='__main__':
