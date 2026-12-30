@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Körhang</title>
+<meta name="claude:search" content="Térhatású zenekeverő fejhallgatóhoz: középen egy emberi alak ül, körülötte a zene hangszerei egy krémszínű korongon. A sávokat kiválasztva meg lehet adni, honnan szóljanak, körbejárjanak-e, milyen gyorsan és merre, pontokon vagy rajzolt úton haladjanak, és zöld meg piros kijelölővel be lehet rajzolni, hol szóljanak és hol tűnjenek el. 8D audio, spatial audio panner, térbeli hangkeverő.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#241a2b">
+<link rel="icon" href="ikon.svg">
+<link rel="stylesheet" href="stilus.css">
+</head>
+<body>
+<header id="fej">
+  <div class="cim"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f3e5cb"/><circle cx="16" cy="16" r="5" fill="#241a2b"/><path d="M16 5.5a10.5 10.5 0 0 1 10.5 10.5" fill="none" stroke="#e4572e" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="17" r="3" fill="#e4572e"/></svg><h1>Körhang</h1></div>
+  <div class="jatek">
+    <button id="eleje" class="kerek" aria-label="Vissza az elejére"></button>
+    <button id="play" class="kerek nagy" aria-label="Lejátszás"></button>
+    <button id="hurok" class="kerek" aria-label="Ismétlés" aria-pressed="false"></button>
+    <output id="ora"><b>0:00</b><span></span></output>
+  </div>
+  <div class="gombok">
+    <button id="vissza" class="kerek" aria-label="Visszavonás"></button>
+    <button id="ujra" class="kerek" aria-label="Mégis"></button>
+    <button id="segit" class="szoveges"></button>
+    <button id="otletek" class="szoveges"></button>
+    <button id="menu" class="szoveges"></button>
+    <button id="ment" class="szoveges fo"></button>
+  </div>
+</header>
+<main>
+  <section id="savok" aria-label="Sávok">
+    <div class="sor fejlec"><h2>Sávok</h2><button id="mind" class="kis">Mind</button><button id="egysem" class="kis">Egyik se</button></div>
+    <ul id="lista"></ul>
+    <button id="hozzaad" class="szoveges szeles"></button>
+    <input id="fajl" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.opus" multiple hidden>
+  </section>
+  <section id="szinpad" aria-label="A figura és a hangok">
+    <div id="eszkozok" role="toolbar" aria-label="Eszközök"></div>
+    <canvas id="ter"></canvas>
+    <div id="sugo" role="status"></div>
+    <div id="ecset"></div>
+  </section>
+  <section id="panel" aria-label="Beállítások"></section>
+</main>
+<nav id="fulek" aria-label="Nézet"></nav>
+<footer id="ido" aria-label="Idővonal">
+  <div class="sor" id="idogombok"></div>
+  <canvas id="vonal"></canvas>
+</footer>
+<div id="tolt"><div><p id="toltszoveg">Betöltöm a hangszereket…</p><progress id="toltes" max="1" value="0"></progress></div></div>
+<dialog id="ablak"></dialog>
+<div id="uzenet" role="status" popover="manual"></div>
+<script src="mozgas.js"></script>
+<script src="ikonok.js"></script>
+<script src="kodolo/WasmMediaEncoder.min.js"></script>
+<script src="hang.js"></script>
+<script src="segito.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hu.preasepow.korhang" android:versionCode="1" android:versionName="@VERZIO@">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <!-- Csak a Claude-segítőhöz kell net, minden más enélkül megy. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:label="Körhang" android:icon="@mipmap/ikon" android:theme="@style/Tema" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="true" android:usesCleartextTraffic="false">
+        <activity android:name=".Foablak" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## Körhang 1.0 – térhatású zenekeverő
+- **Külön program a zenékhez** ([kép](tools/korhang/korhang.png), [leírás](tools/korhang/README.md)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
+- A számolást végző magja **Blood** nyelven készült.
+
 ## 0.115 – Bent is fut, és nincs két egyforma lépés
 - **A boltban Lamby ugyanúgy fut, mint kint** ([videó](docs/media/v0.115_futas.mp4), [kép](docs/media/v0.115_futas.jpg)): ugyanaz a sebesség, ugyanaz a mozdulat. Eddig fele olyan gyorsan ment, ezért csak félig futott, és közben csúszott a lába: a megtett út felét. Most kint is, bent is csak a tizedét.
 - **Bent is lobog a sála:** eddig a szoba mozgatta, a sál viszont nem tudott róla, ezért csak lógott.
