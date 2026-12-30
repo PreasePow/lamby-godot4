@@ -193,8 +193,8 @@ let kozel = null; $('szolit').onclick = () => kozel && szolit(kozel); $('b-tovab
 function allit() { $('tav').textContent = `${tav}. fokozat`; $('kozelebb').disabled = tav === 1; $('tavolabb').disabled = tav === 5; try { localStorage.setItem('bolt-kamera', tav); } catch {} }
 $('kozelebb').onclick = () => { tav = Math.max(1, tav - 1); allit(); }; $('tavolabb').onclick = () => { tav = Math.min(5, tav + 1); allit(); }; allit();
 const teljes = $('teljes'); if (!document.fullscreenEnabled) teljes.hidden = true; teljes.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('ter').requestFullscreen().catch(() => { teljes.hidden = true; });
-// ---- zene: a fájl -12,2 LUFS, 3,8 dB-lel halkítva -16; beszélgetés alatt még 6 dB-lel lejjebb megy
-const HALKIT = -3.8; let AC = null, SZOL = null, zeneBe = false;
+// ---- zene: ez az mp3 -12,7 LUFS, 3,3 dB-lel halkítva -16 (a játék bolt.ogg fájljának -3,8 dB kell); beszélgetés alatt még 6 dB-lel lejjebb megy
+const HALKIT = -3.3; let AC = null, SZOL = null, zeneBe = false;
 const zeneSzint = () => { if (SZOL) SZOL.gain.setTargetAtTime(zeneBe ? 10 ** ((HALKIT - (beszel ? 6 : 0)) / 20) : 0, AC.currentTime, beszel ? .12 : .35); };
 $('zene').onclick = async e => {
   const b = e.currentTarget; if (!AC) { AC = new (window.AudioContext || webkitAudioContext)(); b.disabled = true; b.textContent = 'Töltöm…'; try { const h = await AC.decodeAudioData(await (await fetch('bolt.mp3')).arrayBuffer()), f = AC.createBufferSource(); f.buffer = h; f.loop = true; SZOL = AC.createGain(); SZOL.gain.value = 0; f.connect(SZOL).connect(AC.destination); f.start(); } catch { b.textContent = 'A zene nem töltődött be'; return; } b.disabled = false; }
