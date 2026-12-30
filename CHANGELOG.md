@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.104 – A bolt zenéje lépcsősen, mint egy koncert
+- A zenekar tagjai egymás után lépnek be: tuba, kontrafagott, pengetett nagybőgő, zongora és dob, szaxofon, trombita. A végén fentről lefelé szállnak le, utoljára a tuba.
+- Két új mély fúvós, valódi felvételekből: tuba és kontrafagott. A csendekben ők búgnak, a csúcson ők felelnek a riffre.
+- Élőbb hangzás: emberien ingadozó tempó, közös terem, lélegzetvétel, taps.
+- [Meghallgatom](docs/media/zene_verziok/bolt_v03.mp3), [csak a lépcső](docs/media/zene_verziok/bolt_v03_lepcso.mp3), [leírás](docs/BOLT_ZENE.md).
+
 ## 0.103 – A bolt zenéje igazi jazzfelépítéssel
 - Hosszabb és változatosabb: előjáték, téma, középrész, zongoraszóló, nagybőgőszóló, felelgetés, csúcs. Közben kétszer megáll a zenekar, és csak a bolt faliórája ketyeg.
 - A pengetett nagybőgő főszerepet kapott, a hangszerek időzítése és kísérete pedig a jazz-zenészek mért szokásait követi ([mit tanultunk](docs/BOLT_ZENE.md#amit-a-profiktól-tanultunk)).

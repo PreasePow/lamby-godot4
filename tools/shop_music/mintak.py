@@ -2,8 +2,9 @@
 """A bolt zenéjéhez használt, felvett hangok előkészítése a mintak/ mappába.
 
 Honnan: https://github.com/sgossner/VSCO-2-CE (zongora, nagybőgő, cintányér) és https://github.com/sfzinstruments/karoryfer.swirly-drums
-(seprűs dob), mindkettő CC0. A részletek: mintak/README.md. A trombita és a szaxofon a ../boss_music/mintak mappából jön.
-Futtatás: python3 mintak.py VSCO_MAPPA SWIRLY_MAPPA   (numpy, scipy, soundfile kell hozzá)
+(seprűs dob), https://github.com/sfzinstruments/karoryfer.war-tuba (tuba),
+https://github.com/sgossner/VCSL (tapsok), mind CC0. A részletek: mintak/README.md. A trombita és a szaxofon a ../boss_music/mintak mappából jön.
+Futtatás: python3 mintak.py VSCO_MAPPA SWIRLY_MAPPA TUBA_MAPPA VCSL_MAPPA   (numpy, scipy, soundfile kell hozzá)
 """
 import glob, os, sys
 import numpy as np, soundfile as sf
@@ -11,7 +12,7 @@ from scipy.signal import resample_poly
 
 SR = 44100
 KI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mintak')
-V, D = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/Samples/'
+V, D, W = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/Samples/', sys.argv[3].rstrip('/') + '/Samples/'
 
 
 def ment(nev, f, hossz=None, st=False, melyseg='PCM_24', norm=False, vag=False):
@@ -45,4 +46,28 @@ for nev, minta, hossz in [('simit3', 'snare_stir/stir_dl3_rr*.wav', None), ('sim
 for r in (1, 2):                              # a bolt órájának ketyegéséhez
     ment(f'fa_{r}', f'{V}Percussion/Claves1_Hit_v3_rr{r}_Sum.wav', .5, False, 'PCM_24', True)
     ment(f'doboz_{r}', f'{V}Percussion/LogDrumHi_MedM_v2_rr{r}_Sum.wav', .7, False, 'PCM_24', True)
+
+
+def fuvos(nev, f, hang, oktav=0):
+    """Mély fúvós hang: levágja az elejét, megméri a magasságát, és egy oktávval lejjebb is viheti (fagottból kontrafagott)."""
+    y, sr = sf.read(f); y = y if y.ndim == 1 else y.mean(1)
+    if sr != SR:
+        g = np.gcd(sr, SR); y = resample_poly(y, SR // g, sr // g)
+    if oktav:
+        y = resample_poly(y, 2, 1)
+    e = np.sqrt(np.convolve(y ** 2, np.ones(441) / 441, 'same')); y = y[max(0, int(np.argmax(e > .06 * e.max())) - 500):][:int(4.2 * SR)]
+    y[-2000:] *= np.linspace(1, 0, 2000); s = y[int(.4 * SR):int(1.8 * SR)]; s = s * np.hanning(len(s)); n = 1 << 18; S = np.abs(np.fft.rfft(s, n))
+    def pont(p): return sum(np.log(S[int(round(440 * 2 ** ((p - 69) / 12) * h / SR * n)) - 1:int(round(440 * 2 ** ((p - 69) / 12) * h / SR * n)) + 2].max() + 1e-6) for h in range(1, 10))
+    m = max(np.arange(hang - 1.5, hang + 1.51, .02), key=pont); y = y / np.sqrt((y[int(.15 * SR):int(1.2 * SR)] ** 2).mean()) * .1
+    sf.write(os.path.join(KI, f'{nev}_{m:.2f}.flac'), y * min(1, .97 / np.abs(y).max()), SR, subtype='PCM_16')
+
+
+for n, m in [('f0', 29), ('g0', 31), ('a0', 33), ('b0', 35), ('c1', 36), ('d1', 38), ('e1', 40), ('f1', 41), ('g1', 43), ('a1', 45), ('b1', 47), ('c2', 48), ('d2', 50)]:
+    fuvos('tuba', f'{W}{n}_sus_cnd.wav', m)
+for n, m in [('A#0', 34), ('C#1', 37), ('F1', 41), ('A1', 45), ('C2', 48), ('G2', 55)]:
+    fuvos('kfagott', f'{V}Woodwinds/Bassoon/sus/PSBassoon_{n}_v2_1.wav', m - 12, 1)
+for r in range(1, 5):
+    ment(f'taps_{r}', f'{sys.argv[4]}/Idiophones/Struck Idiophones/Claps/SoloClap_vl{r}.wav', .5, False, 'PCM_16', True, True)
+for r in range(1, 7):
+    ment(f'taps_{r + 4}', f'{sys.argv[4]}/Idiophones/Struck Idiophones/Claps/Clap_rr{r}.wav', .5, False, 'PCM_16', True, True)
 print(len(os.listdir(KI)), 'fájl')
