@@ -1,0 +1,431 @@
+/// A Térfaragó magja: hol jár egy hang egy adott pillanatban, és mennyire hallatszik ott.
+/// A figura az origóban ül, x = jobbra, y = előre a térképen (1 = a korong széle), z = fölfelé (méter).
+/// A szög 0 = elöl, 90 = jobbra. A böngésző csak rajzol és lejátszik, a mozgást és a zónákat ez számolja.
+namespace korhang
+
+/// A térkép közepe nagyított: a távolság a sugár négyzetével nő, a korong széle 4,6 méter.
+pub const SZEL: f64 = 4.6
+/// A zónák rácsa ekkora oldalú, és a korongnál kicsit nagyobb területet fed le.
+pub const RACS: u64 = 160
+pub const SUGAR: f64 = 1.06
+const PI: f64 = 3.141592653589793
+
+/// Egy mozgás számai, ebben a sorrendben: fajta, x, y, magasság, eltolás a sorban,
+/// indulás szöge, sugár, irány, hullámzás, lapítás, lengés íve, ugrik, visszafordul,
+/// buborékon jár, dőlés foka, oldalra dől. A pontokból hármasával jönnek a számok: x, y, magasság.
+pub const SZAMOK: u64 = 16
+pub const ALL: u32 = 0
+pub const KOR: u32 = 1
+pub const LENG: u32 = 2
+pub const PONT: u32 = 3
+pub const RAJZ: u32 = 4
+pub const KOBOROL: u32 = 5
+
+fn fog(v: f64, a: f64, b: f64) -> f64 { if v < a { a } else { if v > b { b } else { v } } }
+fn sima(u: f64) -> f64 { u * u * (3.0 - 2.0 * u) }
+fn hossz(x: f64, y: f64) -> f64 { (x * x + y * y).sqrt() }
+/// Maradék, ami negatív számra is nulla és n közé esik.
+fn marad(u: f64, n: f64) -> f64 { u - (u / n).floor() * n }
+/// Oda-vissza jár nulla és n között.
+fn oda(u: f64, n: f64) -> f64 {
+    if n <= 0.0 { return 0.0 }
+    let m = marad(u, 2.0 * n)
+    if m > n { 2.0 * n - m } else { m }
+}
+fn szamol(b: [f32], i: u64) -> f64 { b[i].to_f64() }
+
+/// Ismételhető véletlen: ugyanott jár a hang lejátszáskor és a zene mentésekor is.
+@overflow(wrap)
+pub fn veletlen(mag: u32, i: u32) -> f64 {
+    let a: u32 = mag * 374761393 + i * 668265263
+    let b: u32 = (a ^ (a >> 13)) * 1274126177
+    let c: u32 = b ^ (b >> 16)
+    c.to_f64() / 4294967296.0
+}
+
+fn tesz(mut ki: [f32], x: f64, y: f64, z: f64) {
+    ki[0] = x.to_f32()
+    ki[1] = y.to_f32()
+    ki[2] = z.to_f32()
+}
+
+/// Térbeli hely (méter) vissza a térképre.
+fn teszm(mut ki: [f32], x: f64, y: f64, z: f64) {
+    let h = hossz(x, y)
+    if h < 0.000001 {
+        tesz(mut ki, 0.0, 0.0, z)
+        return
+    }
+    let u = fog((h / SZEL).sqrt(), 0.0, 1.0)
+    tesz(mut ki, x / h * u, y / h * u, z)
+}
+
+/// Egy oldalú szög a két befogóból, nulla és pi között. Felezi a szöget, amíg a sor pontos nem lesz.
+fn szoge(szemben: f64, mellette: f64) -> f64 {
+    let c = hossz(szemben, mellette)
+    if c < 0.000000001 { return 0.0 }
+    let co = mellette / c
+    let szorzo: f64 = 1.0
+    for _i: u64 in 0..6 {
+        co = fog((1.0 + co) / 2.0, 0.0, 1.0).sqrt()
+        szorzo = szorzo * 2.0
+    }
+    let t = fog(1.0 - co * co, 0.0, 1.0).sqrt() / co
+    szorzo * (t - t * t * t / 3.0 + t * t * t * t * t / 5.0)
+}
+
+/// A buborék falán megy egyik helytől a másikig: a legrövidebb íven, a távolság közben egyenletesen változik.
+/// Ha a két hely pont szemben van, a fej fölött kel át. Minden adat méterben.
+fn gombon(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, u: f64, mut ki: [f32]) {
+    let la = hossz(hossz(ax, ay), az)
+    let lb = hossz(hossz(bx, by), bz)
+    if la < 0.01 || lb < 0.01 {
+        teszm(mut ki, ax + (bx - ax) * u, ay + (by - ay) * u, az + (bz - az) * u)
+        return
+    }
+    let x = ax / la
+    let y = ay / la
+    let z = az / la
+    let c = (x * bx + y * by + z * bz) / lb
+    let ex = bx / lb - c * x
+    let ey = by / lb - c * y
+    let ez = bz / lb - c * z
+    let e = hossz(hossz(ex, ey), ez)
+    let szog = szoge(e, c)
+    if e < 0.02 && c < 0.0 {
+        // Fölfelé indul; ha épp a fej fölül jön, akkor előre.
+        let fuggo = z > 0.98 || z < 0.0 - 0.98
+        let k = if fuggo { y } else { z }
+        ex = 0.0 - k * x
+        ey = (if fuggo { 1.0 } else { 0.0 }) - k * y
+        ez = (if fuggo { 0.0 } else { 1.0 }) - k * z
+        e = hossz(hossz(ex, ey), ez)
+    }
+    let d = la + (lb - la) * u
+    let q = d * (szog * u).cos()
+    let s = if e > 0.000001 { d * (szog * u).sin() / e } else { 0.0 }
+    teszm(mut ki, x * q + ex * s, y * q + ey * s, z * q + ez * s)
+}
+
+/// A kör és a lengés megdöntése: előre dőlve az eleje emelkedik, oldalra dőlve a jobb széle.
+fn dont(b: [f32], mut ki: [f32]) {
+    let fok = szamol(b, 14)
+    if fok == 0.0 { return }
+    let x0 = szamol(ki, 0)
+    let y0 = szamol(ki, 1)
+    let k = SZEL * hossz(x0, y0)
+    let x = x0 * k
+    let y = y0 * k
+    let z = szamol(ki, 2)
+    let c = (fok * PI / 180.0).cos()
+    let s = (fok * PI / 180.0).sin()
+    if szamol(b, 15) > 0.5 { teszm(mut ki, x * c - z * s, y, x * s + z * c) } else { teszm(mut ki, x, y * c - z * s, y * s + z * c) }
+}
+
+/// Négy pont közül a középső kettő között halad, ívesen.
+fn ivelt(a: f64, b: f64, c: f64, d: f64, u: f64) -> f64 {
+    let elso = (c - a) * u
+    let masod = (2.0 * a - 5.0 * b + 4.0 * c - d) * u * u
+    let harmad = (3.0 * b - a - 3.0 * c + d) * u * u * u
+    0.5 * (2.0 * b + elso + masod + harmad)
+}
+
+fn sorszam(i: f64, n: u64, vissza: bool) -> u64 {
+    let db = n.to_f64()
+    if vissza { fog(i, 0.0, db - 1.0).to_u64() } else { marad(i, db).to_u64() }
+}
+
+/// Lerakott pontok: átsiklik közöttük ívesen, átugrik egyikből a másikba, vagy a buborék falán megy.
+fn pontok(b: [f32], p: [f32], u: f64, mut ki: [f32]) {
+    let n: u64 = p.len() / 3
+    if n == 0 {
+        tesz(mut ki, szamol(b, 1), szamol(b, 2), szamol(b, 3))
+        return
+    }
+    if n == 1 {
+        tesz(mut ki, szamol(p, 0), szamol(p, 1), szamol(p, 2))
+        return
+    }
+    let vissza = szamol(b, 12) > 0.5
+    let db = n.to_f64()
+    if szamol(b, 11) > 0.5 {
+        let hanyadik = u.floor()
+        let k: u64 = if vissza { oda(hanyadik, db - 1.0).to_u64() } else { sorszam(hanyadik, n, false) }
+        tesz(mut ki, szamol(p, 3 * k), szamol(p, 3 * k + 1), szamol(p, 3 * k + 2))
+        return
+    }
+    let v = if vissza { oda(u, db - 1.0) } else { u }
+    let i = if vissza && v > db - 2.0 { db - 2.0 } else { v.floor() }
+    let r = v - i
+    let q1 = 3 * sorszam(i, n, vissza)
+    let q2 = 3 * sorszam(i + 1.0, n, vissza)
+    if szamol(b, 13) > 0.5 {
+        let k1 = SZEL * hossz(szamol(p, q1), szamol(p, q1 + 1))
+        let k2 = SZEL * hossz(szamol(p, q2), szamol(p, q2 + 1))
+        gombon(szamol(p, q1) * k1, szamol(p, q1 + 1) * k1, szamol(p, q1 + 2), szamol(p, q2) * k2, szamol(p, q2 + 1) * k2, szamol(p, q2 + 2), sima(r), mut ki)
+        return
+    }
+    // Két pont között egyenesen, de finoman indulva és érkezve megy.
+    let ketto = n == 2 && !vissza
+    let f = if ketto { sima(r) } else { r }
+    let q0 = if ketto { q1 } else { 3 * sorszam(i - 1.0, n, vissza) }
+    let q3 = if ketto { q2 } else { 3 * sorszam(i + 2.0, n, vissza) }
+    let x = ivelt(szamol(p, q0), szamol(p, q1), szamol(p, q2), szamol(p, q3), f)
+    let y = ivelt(szamol(p, q0 + 1), szamol(p, q1 + 1), szamol(p, q2 + 1), szamol(p, q3 + 1), f)
+    let z = ivelt(szamol(p, q0 + 2), szamol(p, q1 + 2), szamol(p, q2 + 2), szamol(p, q3 + 2), f)
+    tesz(mut ki, x, y, z)
+}
+
+/// Két útpont távolsága: lapos útnál a térképen mérve, térbelinél méterben.
+fn tavuk(p: [f32], i: u64, j: u64, ter: bool) -> f64 {
+    let ax = szamol(p, 3 * i)
+    let ay = szamol(p, 3 * i + 1)
+    let bx = szamol(p, 3 * j)
+    let by = szamol(p, 3 * j + 1)
+    if !ter { return hossz(bx - ax, by - ay) }
+    let ka = SZEL * hossz(ax, ay)
+    let kb = SZEL * hossz(bx, by)
+    hossz(hossz(bx * kb - ax * ka, by * kb - ay * ka), szamol(p, 3 * j + 2) - szamol(p, 3 * i + 2))
+}
+
+/// Rajzolt út: a teljes hossza mentén egyenletesen halad, f = 0 az eleje, 1 a vége.
+fn uton(p: [f32], zart: bool, f: f64, mut ki: [f32]) {
+    let n: u64 = p.len() / 3
+    let szakasz: u64 = if zart { n } else { n - 1 }
+    let ter = false
+    for i: u64 in 1..n { if szamol(p, 3 * i + 2) != szamol(p, 2) { ter = true } }
+    let teljes: f64 = 0.0
+    for i: u64 in 0..szakasz { teljes += tavuk(p, i, (i + 1) % n, ter) }
+    let hatra = fog(f, 0.0, 1.0) * teljes
+    for i: u64 in 0..szakasz {
+        let j: u64 = (i + 1) % n
+        let d = tavuk(p, i, j, ter)
+        if hatra <= d || i + 1 == szakasz {
+            let r = if d > 0.000001 { fog(hatra / d, 0.0, 1.0) } else { 0.0 }
+            let x = szamol(p, 3 * i)
+            let y = szamol(p, 3 * i + 1)
+            let z = szamol(p, 3 * i + 2)
+            tesz(mut ki, x + (szamol(p, 3 * j) - x) * r, y + (szamol(p, 3 * j + 1) - y) * r, z + (szamol(p, 3 * j + 2) - z) * r)
+            return
+        }
+        hatra -= d
+    }
+}
+
+/// Hová kóborol legközelebb: ha van zöld terület, annak egy pontjára, különben akárhová a figura köré.
+fn celpont(mag: u32, i: u32, zold: [u32], mut ki: [f32]) {
+    let v = veletlen(mag, i)
+    if zold.len() > 0 {
+        let k: u64 = zold[(v * zold.len().to_f64()).to_u64()].to_u64()
+        let lepes = 2.0 * SUGAR / RACS.to_f64()
+        let x = ((k % RACS).to_f64() + 0.5) * lepes - SUGAR
+        let y = SUGAR - ((k / RACS).to_f64() + 0.5) * lepes
+        tesz(mut ki, x, y, 0.0)
+        return
+    }
+    let r = 0.35 + 0.55 * veletlen(mag + 9, i)
+    let a = 2.0 * PI * v
+    tesz(mut ki, r * a.sin(), r * a.cos(), 0.0)
+}
+
+/// A buborékon kóborolva bárhová mehet, fölé és alá is, mindig ugyanakkora távolságra. Méterben adja vissza.
+fn gombcel(mag: u32, i: u32, tav: f64, mut ki: [f32]) {
+    let z = 2.0 * veletlen(mag + 9, i) - 1.0
+    let a = 2.0 * PI * veletlen(mag, i)
+    let h = tav * fog(1.0 - z * z, 0.0, 1.0).sqrt()
+    tesz(mut ki, h * a.sin(), h * a.cos(), tav * z)
+}
+
+/// Egy mozgás helye, amikor már ennyi lépést tett meg (egy kör, egy lengés, egy pont vagy egy út = 1).
+pub fn mozog(b: [f32], p: [f32], zold: [u32], lepes: f64, mag: u32, mut ki: [f32]) {
+    let fajta: u32 = szamol(b, 0).to_u32()
+    let z = szamol(b, 3)
+    let f = lepes + szamol(b, 4)
+    let kezd = szamol(b, 5) * PI / 180.0
+    let r = szamol(b, 6)
+    if fajta == KOR {
+        let a = kezd + szamol(b, 7) * 2.0 * PI * f
+        tesz(mut ki, r * a.sin(), r * a.cos() * (1.0 - szamol(b, 9)), z + szamol(b, 8) * (2.0 * PI * f).sin())
+        dont(b, mut ki)
+        return
+    }
+    if fajta == LENG {
+        let a = kezd + szamol(b, 10) * PI / 360.0 * (2.0 * PI * f).sin()
+        tesz(mut ki, r * a.sin(), r * a.cos(), z)
+        dont(b, mut ki)
+        return
+    }
+    if fajta == PONT {
+        pontok(b, p, lepes + szamol(b, 4) * (p.len() / 3).to_f64(), mut ki)
+        return
+    }
+    if fajta == RAJZ && p.len() >= 6 {
+        let elore = szamol(b, 7) > 0.0
+        let vissza = szamol(b, 12) > 0.5
+        let g = if vissza { oda(2.0 * f, 1.0) } else { marad(f, 1.0) }
+        uton(p, !vissza, if elore { g } else { 1.0 - g }, mut ki)
+        return
+    }
+    if fajta == KOBOROL {
+        let i = f.floor()
+        let s = sima(f - i)
+        if szamol(b, 13) > 0.5 {
+            let k = SZEL * hossz(szamol(b, 1), szamol(b, 2))
+            let tav = fog(hossz(hossz(szamol(b, 1) * k, szamol(b, 2) * k), z), 0.4, SZEL)
+            gombcel(mag, i.to_u32(), tav, mut ki)
+            let ax = szamol(ki, 0)
+            let ay = szamol(ki, 1)
+            let az = szamol(ki, 2)
+            gombcel(mag, i.to_u32() + 1, tav, mut ki)
+            let bx = szamol(ki, 0)
+            let by = szamol(ki, 1)
+            let bz = szamol(ki, 2)
+            gombon(ax, ay, az, bx, by, bz, s, mut ki)
+            return
+        }
+        celpont(mag, i.to_u32(), zold, mut ki)
+        let x = szamol(ki, 0)
+        let y = szamol(ki, 1)
+        celpont(mag, i.to_u32() + 1, zold, mut ki)
+        tesz(mut ki, x + (szamol(ki, 0) - x) * s, y + (szamol(ki, 1) - y) * s, z)
+        return
+    }
+    tesz(mut ki, szamol(b, 1), szamol(b, 2), z)
+}
+
+/// Mennyire van befestve a rács ezen a helyen, nulla és egy között, a szomszédokból simítva.
+pub fn minta(racs: [u8], x: f64, y: f64) -> f64 {
+    let n = RACS.to_f64()
+    let u = fog((x + SUGAR) / (2.0 * SUGAR) * n - 0.5, 0.0, n - 1.001)
+    let v = fog((SUGAR - y) / (2.0 * SUGAR) * n - 0.5, 0.0, n - 1.001)
+    let i = u.floor()
+    let j = v.floor()
+    let a = u - i
+    let b = v - j
+    let k: u64 = j.to_u64() * RACS + i.to_u64()
+    let fent = racs[k].to_f64() * (1.0 - a) + racs[k + 1].to_f64() * a
+    let lent = racs[k + RACS].to_f64() * (1.0 - a) + racs[k + RACS + 1].to_f64() * a
+    (fent * (1.0 - b) + lent * b) / 255.0
+}
+
+/// Egy ecsetvonás a rácsra. A széle a lágyság szerint fut ki; törölni ugyanígy lehet.
+pub fn fest(mut racs: [u8], x: f64, y: f64, r: f64, lagy: f64, torol: bool) {
+    let n = RACS.to_f64()
+    let h = 2.0 * SUGAR / n
+    let cx = (x + SUGAR) / h - 0.5
+    let cy = (SUGAR - y) / h - 0.5
+    let rr = r / h
+    let szel = if rr * lagy > 1.0 { rr * lagy } else { 1.0 }
+    let bal: u64 = fog((cx - rr).floor(), 0.0, n).to_u64()
+    let jobb: u64 = fog((cx + rr).floor() + 2.0, 0.0, n).to_u64()
+    let fent: u64 = fog((cy - rr).floor(), 0.0, n).to_u64()
+    let lent: u64 = fog((cy + rr).floor() + 2.0, 0.0, n).to_u64()
+    for j: u64 in fent..lent {
+        for i: u64 in bal..jobb {
+            let e: u8 = (fog((rr - hossz(i.to_f64() - cx, j.to_f64() - cy)) / szel, 0.0, 1.0) * 255.0).to_u8()
+            let k: u64 = j * RACS + i
+            if torol {
+                if racs[k] > 255 - e { racs[k] = 255 - e }
+            } else {
+                if racs[k] < e { racs[k] = e }
+            }
+        }
+    }
+}
+
+/// Hangerő a távolság szerint (méter): közel hangosabb, távol halkabb, két méteren éppen egy.
+pub fn tavol(d: f64) -> f64 {
+    let m = if d < 0.3 { 0.3 } else { d }
+    fog((0.85 * (2.0 / m).ln()).exp(), 0.2, 3.4)
+}
+
+// ---- amit a böngésző hívhat
+
+@export("kh_mozog")
+pub fn kh_mozog(b: [f32], p: [f32], zold: [u32], lepes: f64, mag: u32, mut ki: [f32]) { mozog(b, p, zold, lepes, mag, mut ki) }
+
+@export("kh_minta")
+pub fn kh_minta(racs: [u8], x: f64, y: f64) -> f64 { minta(racs, x, y) }
+
+@export("kh_fest")
+pub fn kh_fest(mut racs: [u8], x: f64, y: f64, r: f64, lagy: f64, torol: u32) { fest(mut racs, x, y, r, lagy, torol != 0) }
+
+@export("kh_tavol")
+pub fn kh_tavol(d: f64) -> f64 { tavol(d) }
+
+@export("kh_veletlen")
+pub fn kh_veletlen(mag: u32, i: u32) -> f64 { veletlen(mag, i) }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Térfaragó mag, két méteren a hangerő: ${tavol(2.0)}\n")?
+}
+
+// ---- próbák
+
+fn kozel(a: f64, b: f64) -> bool { a - b < 0.001 && b - a < 0.001 }
+
+test "a kör elölről jobbra, hátra, balra megy" {
+    let b: [f32; 16] = [1.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    let p: [f32; 0] = []
+    let zold: [u32; 0] = []
+    let ki: [f32; 3] = [0.0, 0.0, 0.0]
+    mozog(b, p, zold, 0.0, 1, mut ki)
+    assert kozel(ki[0].to_f64(), 0.0) && kozel(ki[1].to_f64(), 0.5)
+    mozog(b, p, zold, 0.25, 1, mut ki)
+    assert kozel(ki[0].to_f64(), 0.5) && kozel(ki[1].to_f64(), 0.0)
+    mozog(b, p, zold, 0.5, 1, mut ki)
+    assert kozel(ki[1].to_f64(), 0.0 - 0.5)
+}
+
+test "a pontokon sorban áthalad, a végén elölről kezdi" {
+    let b: [f32; 16] = [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    let p: [f32; 9] = [0.0 - 0.5, 0.0, 0.0, 0.0, 0.5, 0.0, 0.5, 0.0, 0.0]
+    let zold: [u32; 0] = []
+    let ki: [f32; 3] = [0.0, 0.0, 0.0]
+    mozog(b, p, zold, 1.0, 1, mut ki)
+    assert kozel(ki[0].to_f64(), 0.0) && kozel(ki[1].to_f64(), 0.5)
+    mozog(b, p, zold, 3.0, 1, mut ki)
+    assert kozel(ki[0].to_f64(), 0.0 - 0.5)
+}
+
+test "a megdöntött kör átmegy a fej fölött" {
+    let b: [f32; 16] = [1.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 90.0, 0.0]
+    let p: [f32; 0] = []
+    let zold: [u32; 0] = []
+    let ki: [f32; 3] = [0.0, 0.0, 0.0]
+    mozog(b, p, zold, 0.0, 1, mut ki)
+    assert kozel(hossz(szamol(ki, 0), szamol(ki, 1)), 0.0) && kozel(szamol(ki, 2), 1.15)
+    mozog(b, p, zold, 0.25, 1, mut ki)
+    assert kozel(szamol(ki, 0), 0.5) && kozel(szamol(ki, 2), 0.0)
+    mozog(b, p, zold, 0.5, 1, mut ki)
+    assert kozel(szamol(ki, 2), 0.0 - 1.15)
+}
+
+test "a buborékon végig ugyanolyan messze marad, és szemközt a fej fölött kel át" {
+    let b: [f32; 16] = [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0]
+    let p: [f32; 6] = [0.0 - 0.5, 0.0, 0.0, 0.5, 0.0, 0.0]
+    let zold: [u32; 0] = []
+    let ki: [f32; 3] = [0.0, 0.0, 0.0]
+    for i: u64 in 0..21 {
+        mozog(b, p, zold, i.to_f64() / 20.0, 1, mut ki)
+        let k = SZEL * hossz(szamol(ki, 0), szamol(ki, 1))
+        assert kozel(hossz(hossz(szamol(ki, 0) * k, szamol(ki, 1) * k), szamol(ki, 2)), 1.15)
+    }
+    mozog(b, p, zold, 0.5, 1, mut ki)
+    assert kozel(szamol(ki, 2), 1.15)
+}
+
+test "ahová festettek, ott telt, máshol üres" {
+    let racs: Vec<u8> = Vec.new()
+    for _i: u64 in 0..RACS * RACS { racs.push(0) }
+    fest(mut racs, 0.5, 0.0, 0.2, 0.5, false)
+    assert minta(racs, 0.5, 0.0) > 0.98
+    assert minta(racs, 0.0 - 0.5, 0.0) == 0.0
+    fest(mut racs, 0.5, 0.0, 0.3, 0.1, true)
+    assert minta(racs, 0.5, 0.0) < 0.02
+}
+
+test "közel hangosabb, távol halkabb" {
+    assert kozel(tavol(2.0), 1.0)
+    assert tavol(0.5) > 2.0 && tavol(4.0) < 0.6
+}

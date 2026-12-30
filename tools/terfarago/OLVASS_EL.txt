@@ -1,0 +1,27 @@
+TÉRFARAGÓ 1.1 – térhatású zenekeverő
+
+INDÍTÁS WINDOWSON
+Kattints duplán a Terfarago.exe fájlra. Telepíteni nem kell. Az első indításkor a Windows kék ablakban figyelmeztethet, mert a program nincs aláírva: További információ, majd Futtatás mindenképpen.
+Az ablakot a gépeden lévő Edge vagy Chrome nyitja meg, de minden a saját gépeden marad.
+
+TELEPÍTÉS ANDROIDRA
+Nyisd meg a Terfarago.apk fájlt. A telefon megkérdezi, telepíthet-e ebből a forrásból: engedélyezd. Android 8 vagy újabb kell hozzá. A korábbi Körhangot frissíti, a munkád megmarad.
+
+HASZNÁLAT
+Fejhallgatóval hallgasd! Válassz egy hangszert, és húzd a korongon oda, ahonnan szóljon.
+A jobb oldalon megadod, hogyan szóljon: egy helyen, több helyen egyszerre, körbejárva, ide-oda, pontokon, rajzolt úton, vagy magától kóborolva.
+A Buborék gombbal térben látod: a hangszereket a buborék falán húzod, fölé és alá is. A két csúszkával forgatod.
+Több kijelölt sávot csapatba rakhatsz: onnantól egy helyről szólnak és együtt mozognak.
+A zöld kijelölővel befested, hol szóljon, a pirossal, hol tűnjön el.
+A hangszer kerek képére koppintva a képét, a nevét és a színét választod ki.
+Összegyúrás: két vagy akár több száz hangfájlból egyet csinál, egymás után vagy egyszerre.
+Projektek: bal fent, a projekt nevére koppintva. Minden magától mentődik.
+Exportálás: a kész zene, minden sáv külön, vagy az egész projekt (.terfarago), amit másik gépen az Importálás gombbal nyitsz meg.
+Szóköz: lejátszás. Ctrl+Z: visszavonás. Nyilak: öt másodperc előre vagy hátra.
+
+A Claude gombhoz a letöltött programban saját API-kulcs kell: Menü, Claude és API-kulcs. Kulcsot a platform.claude.com oldalon készíthetsz, a használatát az Anthropic neked számlázza.
+
+FORRÁS
+A bolt zenéje saját szerzemény. Szaxofonhangok: MTG, CC BY 4.0 (https://freesound.org/people/MTG/), rövidítve és átalakítva.
+A többi hangszer: VSCO 2 Community Edition, Karoryfer War Tuba és Swirly Drums, CC0.
+Betű: Sofia Sans és Sofia Sans Condensed (OFL). Kódolók: wasm-media-encoders (MIT), LAME (LGPL), libvorbis (BSD).

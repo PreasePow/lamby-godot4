@@ -1,0 +1,36 @@
+# Térfaragó
+
+Térhatású zenekeverő fejhallgatóhoz. Egy buborék közepén áll egy srác, körülötte a zene hangszerei: meg lehet adni, honnan szóljanak, hogyan mozogjanak, és hol tűnjenek el. A bolt zenéjének 15 hangszere előre benne van, de saját zenét is be lehet tölteni. Windowson, Androidon és böngészőben ugyanaz a program fut.
+
+![Buborék: a hangszerek a falán ülnek, elöl, hátul, fent és lent](buborek.png)
+
+![Felülnézet: a piros részen elhallgat a szaxofon](felulrol.png)
+
+## Mit tud
+
+- **Hely és mozgás:** egy helyen, egyszerre legfeljebb nyolc helyen, körbe (akár megdöntve, a fejed fölött is), ide-oda, pontról pontra, rajzolt úton, vagy magától.
+- **Buborék:** forgatható 3D nézet. A hangszereket a buborék falán lehet húzni, fölé és alá is.
+- **Csapatok:** a csapat tagjai egy helyről szólnak és együtt mozognak, a hangerejük külön állítható.
+- **Összegyúrás:** két vagy akár több száz hangfájlból egy lesz, egymás után áttűnéssel vagy egyszerre.
+- **Projektek:** mindegyik külön, magától mentődik, és egy `.terfarago` fájlban másik gépre vihető.
+- **Exportálás:** kész zene (MP3, OGG, WAV), minden sáv külön, vagy az egész projekt. Androidon azonnal tovább is küldhető, és más alkalmazásból is lehet ide hangot küldeni.
+- **Claude:** leírod, mit szeretnél hallani, ő beállítja. A böngészős változatban a saját Claude-fiókoddal megy, a letöltött programban saját API-kulcs kell hozzá (Menü, Claude és API-kulcs).
+
+## Mi hol van
+
+| Mappa | Mi van benne |
+| --- | --- |
+| `blood/` | a program magja Blood nyelven: mozgás, zónák, visszhang, hangosságmérés, csúcsvédelem, WAV-fájl. WebAssemblyre fordul (`web/terfarago.wasm`) |
+| `web/` | a felület: `app.js` (gombok, korong, idővonal), `buborek.js` (3D nézet), `figura.js` (a srác, képletekből), `hang.js` (lejátszás), `projekt.js` (projektek, export, küldés), `gyuro.js` (összegyúrás), `mozgas.js` (híd a Blood-maghoz), `segito.js` (Claude) |
+| `web/zene/` | a hangszerek külön sávjai, a `savok.py` készíti a `tools/shop_music` kimenetéből |
+| `windows/` | az exe: magában hordja a `web/` mappát, és Edge-ablakban nyitja meg |
+| `android/` | az APK ablaka, fájlválasztója, mentője, küldés és fogadás |
+| `epit.sh` | elkészíti mindkét csomagot |
+
+**Próba böngészőben:** a `web/` mappában `python3 -m http.server`, aztán a kiírt címet kell megnyitni.
+
+**Építés:** `./epit.sh 1.1 KIMENET KULCSTAR JELSZO`. Az Android aláíró kulcsa nincs a repóban. Ugyanazzal a kulccsal kell aláírni minden új változatot, különben a telefon nem frissíti a régit.
+
+A program 1.0-ban Körhang néven futott. Az Android-csomag neve és a mentések belső neve ezért maradt `korhang`: így a frissítés után is megvan minden korábbi munka.
+
+A hangok forrása: [`OLVASS_EL.txt`](OLVASS_EL.txt).

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ikonhatter">#ffc61a</color>
+    <color name="hatter">#c6cac3</color>
+    <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hatter</item>
+        <item name="android:statusBarColor">@color/hatter</item>
+        <item name="android:navigationBarColor">@color/hatter</item>
+    </style>
+</resources>

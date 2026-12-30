@@ -5,8 +5,19 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## Térfaragó 1.1 – buborék, projektek, összegyúrás
+
+- **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.
+- **Buborék:** forgatható 3D nézet. A hangszereket a buborék falán lehet húzni, így fölé és alá is kerülhetnek. A kör megdönthető, a pontok között és kóborolva is a buborék falán mehetnek.
+- **Több helyen egyszerre** (legfeljebb nyolc) és **csapatok:** a csapat tagjai egy helyről szólnak és együtt mozognak.
+- **Kép, név és szín** minden sávhoz, saját fotó is. A fájl nevéből felismeri a hangszert, és szól, ha nem sikerült.
+- **Összegyúrás:** két vagy akár több száz hangfájlból egy, áttűnéssel vagy egyszerre.
+- **Projektek, importálás, exportálás:** kész zene, minden sáv külön, vagy az egész projekt egy fájlban. Androidon tovább is küldhető, és más alkalmazásból is lehet ide hangot küldeni.
+- **Saját API-kulcs** a Claude-segítőhöz a Menüben.
+- **Javítva:** az új hangok nem egymás tetejére kerülnek, és ha betöltés közben zárod be, nem vész el semmi.
+
 ## Körhang 1.0 – térhatású zenekeverő
-- **Külön program a zenékhez** ([kép](tools/korhang/korhang.png), [leírás](tools/korhang/README.md)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
+- **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
 - A számolást végző magja **Blood** nyelven készült.
 
 ## 0.115 – Bent is fut, és nincs két egyforma lépés
