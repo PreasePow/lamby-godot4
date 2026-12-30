@@ -18,9 +18,7 @@ const FOV := 26.0
 const SEEN := 6.4 * 64.0
 # Beszélgetéskor ennyivel jön közelebb.
 const TALK_CLOSE := 0.8
-const CAMERA_PACE := 4.5
-# Séta: nem harci érték, csak a tempója.
-const PACE := 150.0
+const CAMERA_PACE := 6.0
 const RADIUS := 13.0
 # A zene hangereje: a bolt.ogg -12,2 LUFS, így -16 lesz belőle. Beszélgetés közben halkabb.
 const MUSIC_DB := -3.8
@@ -67,7 +65,12 @@ var _lift_before := 0.0
 # Az ajtón kifelé vagy befelé tart, ilyenkor magától megy.
 var leaving := false
 
+# Bent is ugyanúgy fut, mint kint: a RoomWorld a játékos saját futósebességét és gyorsulását adja át.
+var run_speed := 260.0
+var quickening := 2200.0
+
 var _pull := Vector2.ZERO
+var _going := Vector2.ZERO
 var _path := PackedVector2Array()
 var _stuck := 0.0
 var _goal := {}
@@ -130,12 +133,13 @@ func _own_look(shader: Shader) -> ShaderMaterial:
 	return look
 
 
-## Belépéskor hívja a RoomWorld: az ajtóból besétál, és elölről indul a zene (az elején szól a csengő).
+## Belépéskor hívja a RoomWorld: az ajtóból befut, és elölről indul a zene (az elején szól a csengő).
 func arrive() -> void:
 	spot = Vector2((DOOR_X.x + DOOR_X.y) * 0.5, DOOR_Z + 30.0)
 	heading = PI
 	lift = 0.0
 	pace = 0.0
+	_going = Vector2.ZERO
 	_spot_before = spot
 	_heading_before = heading
 	_lift_before = lift
@@ -211,6 +215,18 @@ func shown_heading() -> float:
 	return lerp_angle(_heading_before, heading, Engine.get_physics_interpolation_fraction())
 
 
+## Hol áll és merre fordul ebben a lépésben: a figura +x tengelye néz előre, a teste közepe 32 képponttal van a talpa fölött.
+func stand() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, heading - PI * 0.5), Vector3(spot.x, lift + 32.0, spot.y))
+
+
+## Oldalra futva mennyire fordítsa a fejét a kamera felé (radián, + = jobbra); szemből és hátulról nem kell.
+func glance() -> float:
+	var off := angle_difference(TURN, heading)
+	var turn := clampf(absf(off) - deg_to_rad(60.0), 0.0, 0.45)
+	return turn * signf(off) * (1.0 - smoothstep(deg_to_rad(125.0), deg_to_rad(165.0), absf(off)))
+
+
 ## Milyen fény esik Lambyre: nappal kintről, este a lámpáktól, a kohó közelében a tűztől.
 func light_on_figure() -> Dictionary:
 	var at := foot() + Vector3(0, 40, 0)
@@ -229,24 +245,30 @@ func step(delta: float) -> void:
 	_heading_before = heading
 	_lift_before = lift
 	var move := Vector2.ZERO
+	var fastest := run_speed
 	if leaving:
 		move = Vector2(clampf(((DOOR_X.x + DOOR_X.y) * 0.5 - spot.x) / 30.0, -0.7, 0.7), 1.0).normalized()
-	elif _talk.is_empty() and _pull.length() > 0.18:
+	elif _talk.is_empty() and _pull.length() > 0.3:
 		_path = PackedVector2Array()
 		_goal = {}
-		# A joystick a képernyőhöz igazodik, a szoba pedig el van fordulva.
-		var way := _pull.limit_length(1.0)
+		# A joystick a képernyőhöz igazodik, a szoba pedig el van fordulva. Akármennyire tolja, fut.
+		var way := _pull.normalized()
 		move = Vector2(cos(TURN), -sin(TURN)) * way.x + Vector2(sin(TURN), cos(TURN)) * way.y
-		move *= smoothstep(0.1, 0.8, way.length()) / maxf(way.length(), 0.01) if way.length() > 0.0 else 0.0
 	elif not _path.is_empty():
 		move = _follow_path(delta)
-	var go := move * PACE * delta
-	for axis: Vector2 in [Vector2(go.x, 0), Vector2(0, go.y)]:
-		if leaving or _path.size() > 0 or _is_free(spot + axis) or not _is_free(spot):
-			spot += axis
-	pace = lerpf(pace, spot.distance_to(before) / maxf(delta, 0.0001), 1.0 - exp(-14.0 * delta))
-	if pace < 4.0:
-		pace = 0.0
+		# Az út végén időben lassít, hogy ne szaladjon túl rajta.
+		if _path.size() == 1:
+			fastest = minf(run_speed, sqrt(2.0 * quickening * 0.7 * spot.distance_to(_path[0])))
+	if not _path.is_empty():
+		_going = move * minf(fastest, _going.length() + quickening * delta)
+	else:
+		_going = _going.move_toward(_free_way(move) * fastest, quickening * delta)
+	for axis: Vector2 in [Vector2(_going.x, 0), Vector2(0, _going.y)]:
+		if leaving or _path.size() > 0 or _is_free(spot + axis * delta) or not _is_free(spot):
+			spot += axis * delta
+		else:
+			_going -= axis
+	pace = spot.distance_to(before) / maxf(delta, 0.0001)
 	if move.length() > 0.05:
 		heading = lerp_angle(heading, atan2(move.x, move.y), 1.0 - exp(-13.0 * delta))
 	elif not _talk.is_empty():
@@ -259,18 +281,34 @@ func step(delta: float) -> void:
 		left.emit()
 
 
+# Falnak vagy bútornak futva nem csoszog: ha ferdén éri, végigfut mellette, ha szemből, megáll.
+func _free_way(move: Vector2) -> Vector2:
+	if leaving or move == Vector2.ZERO or not _is_free(spot):
+		return move
+	const NEAR := 5.0
+	var way := move
+	if move.x != 0.0 and not _is_free(spot + Vector2(signf(move.x) * NEAR, 0)):
+		way.x = 0.0
+	if move.y != 0.0 and not _is_free(spot + Vector2(0, signf(move.y) * NEAR)):
+		way.y = 0.0
+	if way == move:
+		return move
+	return way.normalized() if way.length() > 0.35 else Vector2.ZERO
+
+
 func _follow_path(delta: float) -> Vector2:
-	var way := _path[0] - spot
 	_stuck += delta
-	if way.length() < 4.0 or _stuck > 4.0:
+	while not _path.is_empty():
+		var way := _path[0] - spot
+		if way.length() > 5.0 and _stuck < 4.0:
+			return way.normalized()
 		_stuck = 0.0
 		_path.remove_at(0)
-		if _path.is_empty() and not _goal.is_empty():
-			_talk = _goal
-			_goal = {}
-			_line = 0
-		return Vector2.ZERO
-	return way.normalized() * clampf(way.length() / 9.0, 0.25, 1.0)
+	if not _goal.is_empty():
+		_talk = _goal
+		_goal = {}
+		_line = 0
+	return Vector2.ZERO
 
 
 func _is_free(at: Vector2) -> bool:

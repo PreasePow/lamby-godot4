@@ -41,7 +41,9 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - A táblák, ajtók és szereplők fölött lebegő gomb mondja meg, mit lehet ott tenni (olvasás, belépés, beszélgetés).
   Számítógépen egy E billentyű is látszik rajta.
 - A boltba be lehet menni. Bent ferdén, fölülről látszik a szoba, a kamera közelről követi Lambyt, és ő a padlón
-  minden irányba járhat. Nem támad, a szablyát elteszi, a két füle csak kicsit emelkedik meg járás közben.
+  minden irányba futhat, ugyanolyan gyorsan és ugyanazzal a mozdulattal, mint kint. Nem támad, a szablyát elteszi,
+  a két füle csak kicsit emelkedik meg futás közben.
+- A futólépések nem egyformák: mindegyik kicsit más hosszú, magas és ütemű, és érezni a súlyát.
 - Akivel Lamby beszél, az ránéz. A kovács addig leteszi a kalapácsot.
 - A bolt zenéje -16 LUFS hangos, beszélgetés alatt 6 dB-lel halkabb.
 - Nyelv: magyar és angol, a beállításokban váltható. A világ feliratai is váltanak.

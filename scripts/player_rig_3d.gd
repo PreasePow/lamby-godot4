@@ -90,6 +90,7 @@ var _pos := {}
 var _vel := {}
 var _prev_velocity := Vector2.ZERO
 var _phase := 0.0
+var _steps := StepVariety.new()
 var _time := 0.0
 var _squash := 0.0
 # 0 = áll, 1 = teljesen leguggolt.
@@ -161,6 +162,10 @@ var _trail := Node2D.new()
 var _camera: Camera3D
 # Bent, békés helyen: nem támad, elteszi a szablyát, és egyenesen arra néz, amerre megy.
 var at_ease := false
+# Bent hol áll a szobában, és merre néz (képpont, y fölfelé): a sála ehhez képest lobog.
+var inside_at := Transform3D.IDENTITY
+# Bent futás közben ennyivel fordítja a fejét a jobb keze felé (radián), hogy látsszon az arca.
+var glance := 0.0
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
 var _pixels := 480
@@ -494,7 +499,10 @@ func _physics_process(delta: float) -> void:
 	# A lépés hossza a megtett úthoz igazodik, ezért a pata nem csúszkál a talajon.
 	if on_floor:
 		# Hátrálva visszafelé lép.
-		_phase = fposmod(_phase + velocity.x * _facing * delta * lerpf(0.052, TAU / CREEP_LENGTH, minf(1.0, _crouch)), TAU)
+		var ahead := velocity.x * _facing * delta * lerpf(0.052 * _steps.rate, TAU / CREEP_LENGTH, minf(1.0, _crouch))
+		# Minden leérő lábnál érezni a súlyát: egy kicsit összenyomódik.
+		_squash_vel += squash_amount * 4.0 * _steps.advance(_phase, _phase + ahead, STANCE) * clampf(absf(velocity.x) / 260.0, 0.0, 1.0) * maxf(0.0, 1.0 - _crouch)
+		_phase = fposmod(_phase + ahead, TAU)
 
 	if on_floor and not _was_on_floor:
 		_squash_vel += squash_amount * 14.0 * clampf(_prev_velocity.y / 520.0, 0.3, 1.0)
@@ -541,8 +549,8 @@ func _physics_process(delta: float) -> void:
 	var twist := 0.0
 	if on_floor:
 		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
-		_torso.position.y += (bounce - 0.4) * bob_height * run
-		twist = -0.22 * cos(_phase) * run
+		_torso.position.y += (bounce * _steps.hop - 0.4) * bob_height * run
+		twist = -0.22 * cos(_phase) * _steps.pump[0] * run
 	# Falnál a vállával is arra fordul, hogy mindkét keze elérje.
 	twist += 0.62 * _wall_side * _wall_hold
 	_torso.rotation.y = lerpf(_torso.rotation.y, twist, 1.0 - exp(-20.0 * delta))
@@ -570,8 +578,10 @@ func _physics_process(delta: float) -> void:
 	)
 	# Álló helyzetben lassan áthelyezi a súlyát egyik lábáról a másikra.
 	var sway := sin(_time * 1.1) * smoothstep(0.3, 1.5, _idle)
-	_torso.position.x = sway * 1.6
-	_torso.rotation.z = -sway * 0.05
+	# Futás közben a súlya mindig a talajon lévő lába fölé kerül.
+	var over := cos(_phase - STANCE * PI) * run * float(on_floor)
+	_torso.position.x = sway * 1.6 - 1.1 * over
+	_torso.rotation.z = -sway * 0.05 + 0.035 * over
 	_torso.rotation.y += 0.2 * _shiver(0.04)
 
 	# Sebességváltáskor a fej és a végtagok késve követik a testet.
@@ -772,7 +782,7 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 	# Futás közben a lépések ütemére alig láthatóan rugóznak.
 	wind.x += 0.05 * sin(2.0 * _phase) * run
 	# Bent minden oldalról látszik: mindkét füle ugyanabból az alaphelyzetből mozdul, és csak annyi
-	# történik velük, hogy járás közben kicsit megemelkednek.
+	# történik velük, hogy futás közben kicsit megemelkednek.
 	var calm := 0.0 if at_ease else 1.0
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
@@ -784,7 +794,7 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 		if side == _facing and _fidgets.weight(IdleFidgets.Kind.EAR) > 0.0:
 			droop = -1.0
 		if at_ease:
-			goal = Vector2(-0.12 + 0.32 * run, 0.0)
+			goal = Vector2(-0.12 + 0.19 * run, 0.0)
 		elif side == signf(facing):
 			# A túlsó fül: éppen annyira kerül előre, hogy a hegye kilátsszon a feje mögül.
 			goal.y = _peek_angle(absf(facing)) + wind.y * 0.3
@@ -1361,9 +1371,9 @@ func _targets() -> Dictionary:
 	for side: float in [-1.0, 1.0]:
 		var s := "l" if side < 0.0 else "r"
 		var step := _phase + (0.0 if side < 0.0 else PI)
-		var foot := Vector3(6.0 * side, -28, 0) + _stride(step) * run
+		var foot := Vector3(6.0 * side, -28, 0) + _stride(step, 0 if side < 0.0 else 1) * run
 		# Behajlított könyökkel pumpál, mindig az ellenkező lábával együtt.
-		var pump := Vector3(16.5 * side, -8, -11).lerp(Vector3(13.0 * side, 1, 14), 0.5 - 0.5 * cos(step))
+		var pump := Vector3(16.5 * side, -8, -11).lerp(Vector3(13.0 * side, 1, 14), 0.5 - 0.5 * cos(step) * _steps.pump[0 if side < 0.0 else 1])
 		var hand := Vector3(19.0 * side, -12, 0).lerp(pump, run)
 		if _combat > 0.0 and run < 0.05:
 			# Harcállás: terpesz, egyik láb elöl, a szabad kéz védésben.
@@ -1451,10 +1461,13 @@ func _creep_weight() -> float:
 	return smoothstep(5.0, 60.0, absf(_body.velocity.x)) * minf(1.0, _crouch) * float(_body.is_on_floor())
 
 
-func _stride(step: float) -> Vector3:
+func _stride(step: float, leg: int) -> Vector3:
 	var cycle := fposmod(step, TAU) / TAU
+	var from := _steps.landed[leg]
+	var pace := 31.0 / _steps.paced[leg]
 	if cycle < STANCE:
-		return Vector3(0, 0, lerpf(14.0, -17.0, cycle / STANCE))
+		# A talajjal együtt halad hátra, bármilyen ütemű a lépés.
+		return from + Vector3(0, 0, 14.0 - pace * cycle / STANCE)
 	var t := (cycle - STANCE) / (1.0 - STANCE)
 	var i := 0
 	while i < SWING_TIMES.size() - 2 and t > SWING_TIMES[i + 1]:
@@ -1463,17 +1476,20 @@ func _stride(step: float) -> Vector3:
 	var b := SWING_TIMES[i + 1]
 	var before := maxi(i - 1, 0)
 	var after := mini(i + 2, SWING_PATH.size() - 1)
-	return SWING_PATH[i].cubic_interpolate_in_time(
+	from.z += 31.0 - pace
+	var path := SWING_PATH[i].cubic_interpolate_in_time(
 		SWING_PATH[i + 1], SWING_PATH[before], SWING_PATH[after], (t - a) / (b - a),
 		b - a, SWING_TIMES[before] - a if before < i else -0.1, SWING_TIMES[after] - a if after > i + 1 else b - a + 0.1
 	)
+	path.y *= _steps.high[leg]
+	return path + from.lerp(_steps.landing[leg], smoothstep(0.0, 1.0, t))
 
 
 func _pose() -> void:
 	var head: Vector3 = _pos["head"]
 	_head.position = head
 	# Futás közben az arcát kicsit a néző felé tartja.
-	var show := 0.24 * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * _facing
+	var show := (glance if at_ease else 0.24 * _facing) * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
 	_head.rotation = Vector3(-_look.y - 0.78 * _pitch, _look.x - show * (1.0 - _swim), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = TAIL + Vector3(wag, 0, 0) + _jiggle * 1.5
@@ -1542,9 +1558,9 @@ const SCARF_LINK: Array[float] = [2.3, 1.9]
 
 
 func _swing_scarf(run: float, delta: float) -> void:
-	var place := _body.global_position
+	var place := _place_in_space()
 	var wet := float(_body is PlayerController and (_body as PlayerController).is_wet())
-	var frame := Transform3D(_model.basis, _model.position + Vector3(place.x, -place.y, 0))
+	var frame := place * Transform3D(_model.basis, _model.position)
 	var back := frame.basis * Vector3(0, -0.55, -0.83)
 	var head: Vector3 = frame * (_pos["head"] + Vector3(0, 2, 0))
 	const PARTS := 2
@@ -1601,7 +1617,7 @@ func _swing_scarf(run: float, delta: float) -> void:
 						now[i - 1] += fix * 0.5
 			var inverse := frame.affine_inverse()
 			var rods := _scarf_rods(frame)
-			var ground := -place.y - 29.0 - _dip if _body.is_on_floor() else -INF
+			var ground := place.origin.y - 29.0 - _dip if _body.is_on_floor() else -INF
 			for i in range(1, SCARF_POINTS):
 				now[i].y = maxf(now[i].y, ground)
 				for rod: PackedVector3Array in rods:
@@ -1622,6 +1638,11 @@ func _swing_scarf(run: float, delta: float) -> void:
 		_scarf_was[tail] = was
 
 
+# Hol áll a térben (y fölfelé). Bent a szoba mozgatja, ezért onnan jön a helye és az iránya.
+func _place_in_space() -> Transform3D:
+	return inside_at if at_ease else Transform3D(Basis.IDENTITY, Vector3(_body.global_position.x, -_body.global_position.y, 0))
+
+
 # A szablya és a hüvelye a pályán: a sál ezeken sem mehet át.
 func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
 	var rods: Array[PackedVector3Array] = []
@@ -1637,8 +1658,7 @@ func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
 
 # A sál helye a figurához képest, ebben a lépésben.
 func _pose_scarf() -> void:
-	var place := _body.global_position
-	var inverse := Transform3D(_model.basis, _model.position + Vector3(place.x, -place.y, 0)).affine_inverse()
+	var inverse := (_place_in_space() * Transform3D(_model.basis, _model.position)).affine_inverse()
 	_scarf_from = _scarf_to
 	_scarf_to = []
 	for line in _scarf_now:

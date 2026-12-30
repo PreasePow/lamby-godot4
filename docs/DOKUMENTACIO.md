@@ -20,7 +20,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
 | GYÓGYÍTÁS | még nem csinál semmit |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
-| Mozgató stick a boltban | minden irányba jár |
+| Mozgató stick a boltban | minden irányba fut |
 | BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű vagy részletes; a részletes a processzor és a videókártya nevét is kiírja), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
@@ -71,6 +71,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Időjárás:** a világ `Weather` csomópontja. A `mode` az Inspectorban `AUTO` (magától esik néha), `DRY` vagy `RAIN`; az eső kipróbálásához állítsd `RAIN`-re. A shaderek a `weather` globális értéket olvassák: x = eső, y = nedvesség, z = szél. A szél egy helyen: `Weather.wind_at(x)`.
 - **Ruhaszárító:** `WashingLine.build(egyik oszlop, másik oszlop, ["ing", "nadrag", ...])`. A fajták a `KINDS` listában vannak, a rajzuk az `assets/world/ruhak.png`.
 - **Ereszcsatorna:** ha az `ink.water` egy `RoofWater`, a `TownHouse.shell()` és a `HouseKinds.build()` magától rászereli a csatornát és az ejtőcsövet. Kihagyni a `"gutters": []` kulccsal lehet.
+- **Változatos lépések:** a `StepVariety` elején lévő tartományok mondják meg, mennyit térhet el egy lépés (`REACH`, `HIGH`, `RATE`, `HOP`), és milyen sűrűn jön egy nagyobb (`LEAP_EVERY`). A talajon lévő lábhoz nem nyúl, ezért az nem csúszik el.
 - **Vizes Lamby:** a `PlayerRig3D` számolja (`_wet`, 0..1), a látványa a `lamby_wet.gdshaderinc`, a cseppek a `DripFx`.
 - **Hol nő növény a városban:** az épületek helyét a `_plots`, a vízszintes telkeket a `_terraces` tárolja; mindkettőt a `_plan()` tölti ki, még a talaj előtt.
 - **Ablakok és lámpák:** az `ink.lights = Vector2(18.6, 22.2)` a következő ablakokra szól: mikor gyulladnak ki és alszanak el (éjfél után 24 fölött folytatódik).
@@ -78,6 +79,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Ház:** `HouseKinds.design()` választ még nem használt összeállítást, `HouseKinds.build()` megépíti. Kézzel is megadható a `body`, `timber`, `panes`, `attic`, `extra`, `trim`, `base` kulcsokkal.
 - **Bemenni valahová:** a pálya `doors` listájába kerül az ajtó (`x`, `y`, `to`, és `high`, `deep`: hol lebegjen a gomb). A `RoomWorld` intézi a be- és kilépést, és kijövetelkor ugyanoda teszi Lambyt.
 - **A bolt:** a `ShopRoom` mozgatja Lambyt a padlón (`steer`, `step`), és ő adja a kamera helyét is. A kamera iránya `TURN` és `LIFT`, a távolsága `SEEN` (6,4 Lamby magas a kép, ez a 4. fokozat), beszélgetéskor `TALK_CLOSE`.
+- **Futás a boltban:** a sebességet és a gyorsulást a `RoomWorld` adja át a játékostól (`run_speed`, `quickening`), így mindig a kintivel egyezik. A sála a `stand()` helyét kapja meg, a feje a `glance()` szerint fordul a kamera felé.
 - **Bútor a boltban:** ami útban van, annak a téglalapja a `FULL` listába kell; ebből készül az ütközés és az útkeresés rácsa is.
 - **Szereplők a boltban:** `ShopFolk`; a mondataik a `ShopRoom._people()` függvényben vannak, egyelőre próbaszövegek. A kovács a `BARS` ütemeire kalapál, a zene lejátszási helyéből számolva.
 - **Bent Lamby maga a 3D-s modell:** kint a képe kerül a térbe, bent a `PlayerRig3D.stand_in()` a szobába állítja a modellt. A fényét a `ShopRoom.light_on_figure()` adja.
@@ -114,6 +116,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
 | `scripts/player_controller.gd` | mozgás, ugrás, úszás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
+| `scripts/step_variety.gd` | nincs két egyforma futólépés: a lépések hossza, magassága, üteme (`StepVariety`) |
 | `scripts/idle_fidgets.gd` | várakozó animációk: fül, láb, ábrándozás; 30 másodperc után kezdődnek (`IdleFidgets`) |
 | `scripts/drip_fx.gd`, `shaders/lamby_wet.gdshaderinc` | a vizes Lamby: csöpögés, és a nedves bunda és ruha (`DripFx`) |
 | `scripts/thought_bubble.gd` | gondolatbuborék (`ThoughtBubble`) |

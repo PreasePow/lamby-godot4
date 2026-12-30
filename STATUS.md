@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-30, a 0.114-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-30, a 0.115-ös változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -9,7 +9,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Napszakok:** múlik az idő, este kigyulladnak az ablakok és a lámpák, a bolt 21 óráig világít.
 - **Időjárás:** időnként esik, ilyenkor erősebb a szél, vizes a talaj, a tetőkről az ereszcsatornán folyik le a víz.
 - **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
-- **Mozgás:** futás, ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
+- **Mozgás:** futás (minden lépés egy kicsit más), ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.
 - **Varázslat:** nyomva tartva tölt, közben futhat, ugorhat és célozhat.
 - **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
@@ -17,7 +17,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
 - **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
-- **A bolt:** a városban be lehet menni. Bent ferde nézetben, minden irányba lehet járni, szól a zene, és meg lehet szólítani az eladónőt és a kovácsot. Venni még nem lehet, és a mondataik próbaszövegek.
+- **A bolt:** a városban be lehet menni. Bent ferde nézetben, minden irányba lehet futni, szól a zene, és meg lehet szólítani az eladónőt és a kovácsot. Venni még nem lehet, és a mondataik próbaszövegek.
 - **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:

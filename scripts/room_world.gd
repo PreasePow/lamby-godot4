@@ -94,8 +94,11 @@ func _physics_process(delta: float) -> void:
 	_mind_signs()
 	if stage.inside != null:
 		stage.inside.step(delta)
-		# A figura a helyén marad, csak a lépései és a sála kapják meg a sebességet.
+		# A játékos teste a helyén marad: a figura a lépéseihez a sebességet, a sálához a helyét kapja meg.
 		player.velocity = Vector2(stage.inside.pace, 0.0)
+		var rig: PlayerRig3D = $Player/Rig
+		rig.inside_at = stage.inside.stand()
+		rig.glance = stage.inside.glance()
 	match _stage:
 		Stage.PLAY:
 			# Ha valahogy kiesne a pályáról, visszakerül az elejére.
@@ -218,6 +221,8 @@ func _go_in() -> void:
 	rig.visible = false
 	hud.set_peaceful(true)
 	stage.inside = shop
+	shop.run_speed = player.TODO_run_speed
+	shop.quickening = player.TODO_acceleration
 	shop.arrive()
 	_stage = Stage.INSIDE
 	set_physics_process(true)

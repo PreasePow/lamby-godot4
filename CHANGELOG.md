@@ -5,6 +5,15 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.115 – Bent is fut, és nincs két egyforma lépés
+- **A boltban Lamby ugyanúgy fut, mint kint** ([videó](docs/media/v0.115_futas.mp4), [kép](docs/media/v0.115_futas.jpg)): ugyanaz a sebesség, ugyanaz a mozdulat. Eddig fele olyan gyorsan ment, ezért csak félig futott, és közben csúszott a lába: a megtett út felét. Most kint is, bent is csak a tizedét.
+- **Bent is lobog a sála:** eddig a szoba mozgatta, a sál viszont nem tudott róla, ezért csak lógott.
+- **Minden lépése más egy kicsit**, kint is: hol hosszabb, hol magasabbra lendül, és az üteme sem egyforma. Az egyik oldalával állandóan egy hajszállal nagyobbat lép, és néha jön egy nagyobb, ruganyosabb lépés.
+- **Súlya van:** minden leérő lábnál egy kicsit összenyomódik, és mindig a talajon lévő lába fölé dől.
+- Bútornak vagy falnak ferdén futva végigfut mellette, szemből megáll, de nem csoszog.
+- Oldalra futva kicsit a néző felé fordítja a fejét, hogy látsszon az arca.
+- **Letölthető csomagok** Windowsra és Linuxra a 0.115-ből.
+
 ## 0.114 – Be lehet menni a boltba
 - **A bolt belseje** ([kép](docs/media/v0.114_bolt.jpg), [videó](docs/media/v0.114_bolt.mp4)): elöl az eladónő a pultnál, a fiókos fal előtt, a boltív mögött a férje, a dagi kovács, aki a bolt zenéjének ütemére kalapál. Beljebb szőttes szőnyeg, pad a falnál, zöldséges ládák, kohó lobogó tűzzel.
 - **Bent más a nézet:** ferdén, fölülről látszik a szoba, a kamera közelről követi Lambyt, és a padlón minden irányba járhat. Bent maga a 3D-s modell áll a szobában, nem a képe: rá is esik a tűz fénye, és valódi árnyéka van.
