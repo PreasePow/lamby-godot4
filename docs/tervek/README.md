@@ -17,7 +17,7 @@
 - A párbeszédek: a tervben csak próbaszövegek vannak.
 
 ### A zene hangereje
-A `bolt.ogg` magában -12,2 LUFS, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing: New Horizons főcíme -25,3 LUFS.
+A `bolt.ogg` magában -12,2 LUFS, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing „New Horizons” száma -25,3 LUFS.
 
 | Fokozat | Halkítás | Végeredmény |
 | --- | --- | --- |
