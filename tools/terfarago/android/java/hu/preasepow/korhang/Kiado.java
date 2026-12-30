@@ -12,9 +12,8 @@ import java.io.FileNotFoundException;
 
 /** A küldésre szánt fájlt adja át a kiválasztott alkalmazásnak. Csak a "kuldes" mappából ad, csak olvasásra, és csak annak, akinek a küldéskor engedélyt adtunk. */
 public class Kiado extends ContentProvider {
-    static final String HELY = "hu.preasepow.korhang.kiado";
     static File mappa(android.content.Context c) { File m = new File(c.getCacheDir(), "kuldes"); m.mkdirs(); return m; }
-    static Uri cim(File f) { return new Uri.Builder().scheme("content").authority(HELY).appendPath(f.getName()).build(); }
+    static Uri cim(android.content.Context c, File f) { return new Uri.Builder().scheme("content").authority(c.getPackageName() + ".kiado").appendPath(f.getName()).build(); }
 
     private File fajl(Uri u) throws FileNotFoundException {
         String n = u.getLastPathSegment();

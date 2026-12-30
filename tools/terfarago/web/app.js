@@ -98,7 +98,7 @@ const hosszat = () => { A.hossz = Math.max(1, ...A.savok.map(s => M.hangok.get(s
 const claudeTol = async k => { try { return window.claude?.use ? await Promise.race([claude.use(k), new Promise(o => setTimeout(o, 8000, null))]) : null; } catch { return null; } };
 
 // ---- Kis segédek a felülethez
-let uzenOra; const uzen = t => { const u = $('#uzenet'), h = $('#szinpad').getBoundingClientRect(); u.textContent = t; u.style.bottom = innerHeight - h.bottom + (document.body.classList.contains('bubor') ? 98 : 40) + 'px'; try { u.hidePopover(); u.showPopover(); } catch {} u.classList.add('be'); clearTimeout(uzenOra); uzenOra = setTimeout(() => u.classList.remove('be'), 3200); };
+let uzenOra; const uzen = t => { const u = $('#uzenet'), h = KEPERNYO.doboz($('#szinpad')); u.textContent = t; u.style.setProperty('--alul', (KEPERNYO.mod === 'kicsi' ? 14 : KEPERNYO.h - h.bottom + (GOMB.be() ? 84 : 44)) + 'px'); try { u.hidePopover(); u.showPopover(); } catch {} u.classList.add('be'); clearTimeout(uzenOra); uzenOra = setTimeout(() => u.classList.remove('be'), 3200); };
 const teli = i => i.style.setProperty('--t', (i.value - i.min) / (i.max - i.min) * 100 + '%');
 const vez = {}; // csúszkák: azonosító → { ki(érték) szöveg, be(érték) }
 const csuszka = (id, cimke, min, max, step, v, ki, be) => { vez[id] = { ki, be }; return `<label class="csuszka"><span>${cimke}</span><output for="${id}">${ki(v)}</output><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" style="--t:${(v - min) / (max - min) * 100}%"></label>`; };
@@ -185,7 +185,7 @@ const HATAS = [['tiszta', 'Tiszta'], ['szomszed', 'Másik szobából'], ['telefo
 const HATASOK = { tiszta: { vekony: 0, tompa: 0, mely: 0, magas: 0, vissz: .28 }, szomszed: { vekony: 0, tompa: .78, mely: 2, magas: 0, vissz: .55 }, telefon: { vekony: .82, tompa: .42, mely: 0, magas: 0, vissz: .05 }, viz: { vekony: 0, tompa: .92, mely: 5, magas: -4, vissz: .8 }, suttog: { vekony: .35, tompa: 0, mely: -3, magas: 5, vissz: .04 } };
 const hangPanel = s => {
   const cs = (k, n, a, b, l, f) => csuszka(k, n, a, b, l, s[k], f, v => alkHang(k, q => q[k] = +v)), sz = v => `${Math.round(v * 100)}%`, d = v => `${v > 0 ? '+' : ''}${szam(+v)} dB`;
-  return '<div style="height:12px"></div>' + cs('ero', 'Hangerő', -30, 12, .5, d) + cs('vissz', 'Visszhang', 0, 1, .01, sz) + valaszto('hatas', 'Milyen legyen', HATAS, Object.entries(HATASOK).find(([, e]) => Object.entries(e).every(([k, v]) => s[k] === v))?.[0]) + cs('mely', 'Mély hangok', -12, 12, .5, d) + cs('magas', 'Magas hangok', -12, 12, .5, d) + cs('tompa', 'Tompítás', 0, 1, .01, sz) + cs('vekony', 'Vékonyítás', 0, 1, .01, sz) + cs('szel', 'Milyen széles legyen', 0, 1, .01, v => +v < .03 ? 'egy pont' : sz(v)) + (s.sajat ? '<button class="szoveges szeles" data-t="savtorol">Sáv törlése</button>' : '');
+  return '<div style="height:12px"></div>' + cs('ero', 'Hangerő', -30, 12, .5, d) + cs('vissz', 'Visszhang', 0, 1, .01, sz) + valaszto('hatas', 'Milyen legyen', HATAS, Object.entries(HATASOK).find(([, e]) => Object.entries(e).every(([k, v]) => s[k] === v))?.[0]) + cs('mely', 'Mély hangok', -12, 12, .5, d) + cs('magas', 'Magas hangok', -12, 12, .5, d) + cs('tompa', 'Tompítás', 0, 1, .01, sz) + cs('vekony', 'Vékonyítás', 0, 1, .01, sz) + cs('szel', 'Milyen széles legyen', 0, 1, .01, v => +v < .03 ? 'egy pont' : sz(v)) + (s.sajat ? `<button class="szoveges szeles" data-t="szedd" style="margin-bottom:9px">${ikon('szed')}Szétszedem hangszerekre</button><button class="szoveges szeles" data-t="savtorol">Sáv törlése</button>` : '');
 };
 const panel = () => {
   const s = elso(), P = $('#panel');
@@ -233,11 +233,12 @@ $('#panel').onclick = e => {
   else if (d.t === 'szetszed') szetszed(mozgok());
   else if (d.t === 'kivesz') szetszed(kivalok());
   else if (d.t === 'szaktorol') { alk('', (m, s) => { const i = KH.resz(s, most()); if (i) s.reszek.splice(i, 1); }); panel(); }
+  else if (d.t === 'szedd') SZEDO.nyit(elso());
   else if (d.t === 'savtorol') { const l = kivalok().filter(s => s.sajat).map(s => s.id); valt('', () => { for (const id of l) { M.elt(id); A.savok.splice(A.savok.findIndex(s => s.id === id), 1); kiv.delete(id); } csapatRend(); }); hosszat(); frissit(); }
 };
 $('#panel').addEventListener('pointerdown', e => {
   const g = e.target.closest('#magas'); if (!g) return; e.preventDefault(); g.setPointerCapture(e.pointerId);
-  const all = q => { const z = Math.round(magZ((q.clientY - g.getBoundingClientRect().top) / g.clientHeight * 150) * 20) / 20; alk('mag', m => m.mag = z); magRajz(z); };
+  const all = q => { const z = Math.round(magZ((KEPERNYO.ujjhegy(q)[1] - KEPERNYO.doboz(g).top) / g.clientHeight * 150) * 20) / 20; alk('mag', m => m.mag = z); magRajz(z); };
   all(e); g.onpointermove = all; g.onpointerup = g.onpointercancel = () => g.onpointermove = null;
 });
 
@@ -257,7 +258,7 @@ const festoCel = () => N.kinek === 'mind' ? [A.zona] : egysegek(mozgok()).map(t 
 // ---- A korong
 const R = { kell: true }, V = $('#ter'), G = V.getContext('2d');
 const utvonal = {}, jel = n => utvonal[n] ||= new Path2D(IKON[n] || IKON.ismeretlen);
-const meret = () => { const r = V.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); V.width = r.width * d; V.height = r.height * d; R.d = d; R.w = r.width; R.h = r.height; const alacsony = innerHeight < 560 && r.width > r.height * .8, fent = 6, lent = alacsony ? 4 : r.width < 430 ? 44 : 30; R.s = Math.max(60, Math.min(r.width / 2 - 10, (r.height - fent - lent) / 2 - 2) / 1.12); R.x = r.width / 2; R.y = fent + (r.height - fent - lent) / 2; R.kell = true; vonalMeret(); };
+const meret = () => { const r = KEPERNYO.doboz(V), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; V.width = r.width * d; V.height = r.height * d; R.d = d; R.w = r.width; R.h = r.height; const k = R.szabad = KEPERNYO.hely(R.w, R.h); R.s = Math.max(50, k.r / 1.12); R.x = k.x; R.y = k.y; R.kell = true; vonalMeret(); };
 const kepre = (x, y) => [R.x + x * R.s, R.y - y * R.s], terbe = (px, py) => [(px - R.x) / R.s, (R.y - py) / R.s];
 const zonakep = new WeakMap();
 const zonat = (z, r, g, b) => {
@@ -310,7 +311,7 @@ const jelveny = (p, q, r, fel, l, tobbi, k) => {
   G.fillStyle = 'rgba(0,0,0,.38)'; alak(p, q + 3, 1); G.fill();
   G.fillStyle = '#121516'; alak(p, q, 2); G.fill();
   G.save(); alak(p, q); G.clip(); l.forEach((s, i) => { G.fillStyle = s.szin; G.fillRect(p - fel + i * w - .5, q - r, w + 1, 2 * r); }); if (tobbi) { G.fillStyle = '#d5dcda'; G.fillRect(p + fel - w, q - r, w, 2 * r); }
-  G.fillStyle = 'rgba(255,255,255,.16)'; G.fillRect(p - fel, q - r, 2 * fel, r * .7); G.restore();
+  G.restore();
   if (k) { alak(p, q, 4); G.lineWidth = 2; G.strokeStyle = '#e6ebe9'; G.stroke(); }
   // A szélső szeletek kerekek, ezért az ikonjuk kicsit beljebb kerül.
   l.forEach((s, i) => { const x = p - fel + (i + .5) * w + (n > 1 ? r * (i === 0 ? .1 : i === n - 1 ? -.1 : 0) : 0), m = r / (n > 1 ? 21 : 18); G.save(); G.translate(x, q); G.scale(m, m); G.translate(-12, -12); G.strokeStyle = '#12181b'; G.lineWidth = 1.9; G.lineCap = G.lineJoin = 'round'; if (s.kep && foto(s.kep)) { const h = n > 1 ? 11 : 16.5; G.beginPath(); G.arc(12, 12, h, 0, 7); G.clip(); G.drawImage(foto(s.kep), 12 - h, 12 - h, 2 * h, 2 * h); } else G.stroke(jel(s.ikon)); G.restore(); });
@@ -370,9 +371,11 @@ const rajzol = () => {
 };
 
 // ---- Húzás, koppintás, festés a korongon
-const ujj = e => { const r = V.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const ujj = e => { const r = KEPERNYO.doboz(V), [x, y] = KEPERNYO.ujjhegy(e); return [x - r.left, y - r.top]; };
 const benn = (x, y, h = 1) => { const r = Math.hypot(x, y); return r > h ? [x / r * h, y / r * h] : [x, y]; };
 let huz = null;
+// A korongon kívül az ujj nem mozgat semmit, és nem is rak le semmit.
+const kintvan = (x, y) => Math.hypot(x, y) > 1.03;
 V.onpointerdown = e => {
   if (huz || GOMB.h) return; V.setPointerCapture(e.pointerId); const [p, q] = ujj(e), [x, y] = terbe(p, q), s = elso();
   if (GOMB.be()) return GOMB.le(e, p, q);
@@ -395,7 +398,7 @@ V.onpointerdown = e => {
     if (!jeloles.tagok.some(o => kiv.has(o.id))) { kiv.clear(); jeloles.tagok.forEach(o => kiv.add(o.id)); frissit(); }
     return huz = { id: e.pointerId, fajta: 'hang', x, y, p, q };
   }
-  if (!s) return;
+  if (!s || kintvan(x, y)) return;
   const m = resze(s).m;
   if (m.mod === 'rajz') { R.rajz = [benn(x, y)]; return huz = { id: e.pointerId, fajta: 'rajz' }; }
   if (pontos(m)) {
@@ -417,6 +420,7 @@ V.onpointermove = e => {
   R.ecset = N.eszkoz !== 'kez' ? [p, q] : null; R.kell = true;
   if (!huz || huz.id !== e.pointerId) return;
   if (huz.fajta === 'fest') return fest(x0, y0);
+  if (kintvan(x0, y0)) return;
   if (huz.fajta === 'rajz') { const u = R.rajz[R.rajz.length - 1]; if (Math.hypot(u[0] - x, u[1] - y) > .02) R.rajz.push([x, y]); return; }
   if (!huz.mar && huz.p !== undefined && Math.hypot(p - huz.p, q - huz.q) < 6) return; huz.mar = true;
   if (huz.fajta === 'pont') alk('phuz', m => { const b = pontos(m); if (b?.p[huz.i]) b.p = b.p.map((a, j) => j === huz.i ? [x, y, ...a.slice(2)] : a); });
@@ -452,7 +456,7 @@ V.onpointerleave = () => { R.ecset = null; R.kell = true; };
 
 // ---- Idővonal: hullámforma, mozgásszakaszok, némítás ütemenként
 const I = $('#vonal'), J = I.getContext('2d');
-const vonalMeret = () => { const r = I.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; I.width = r.width * d; I.height = r.height * d; R.iw = r.width; R.ih = r.height; R.id = d; };
+const vonalMeret = () => { const r = KEPERNYO.doboz(I), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return; I.width = r.width * d; I.height = r.height * d; R.iw = r.width; R.ih = r.height; R.id = d; };
 const idx = t => (t - N.tol) / (N.ig - N.tol) * R.iw, idt = x => N.tol + x / R.iw * (N.ig - N.tol);
 const savjai = () => N.minden ? A.savok : (kivalok().length ? kivalok().slice(0, 2) : A.savok.slice(0, 1));
 // Fent az idő, alatta a zene részei, aztán a sávok: a klipek ott vannak, ahol a hangszer tényleg szól.
@@ -485,7 +489,7 @@ const idovonal = () => {
 const utemre = t => { const u = A.dal.utemek; if (u.length < 3) return [Math.floor(t / 2) * 2, Math.floor(t / 2) * 2 + 2]; let i = 0; while (i < u.length - 1 && u[i + 1] <= t + 1e-3) i++; return i === 0 && t < u[0] ? [0, u[0]] : [u[i], u[i + 1] ?? A.hossz]; };
 const mutatok = new Map(); let vh = null;
 I.onpointerdown = e => {
-  I.setPointerCapture(e.pointerId); const r = I.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; mutatok.set(e.pointerId, x);
+  I.setPointerCapture(e.pointerId); const r = KEPERNYO.doboz(I), [ux, uy] = KEPERNYO.ujjhegy(e), x = ux - r.left, y = uy - r.top; mutatok.set(e.pointerId, x);
   if (mutatok.size === 2) { const [a, b] = [...mutatok.values()]; vh = { csip: Math.abs(a - b), kozep: idt((a + b) / 2), sz: N.ig - N.tol, o: (a + b) / 2 }; return; }
   const l = savjai(), s = l[Math.floor((y - FEJ) / ((R.ih - FEJ) / l.length))], t = KH.fog(idt(x), 0, A.hossz);
   if (y < FEJ && A.dal.reszek.length && M.hurok) { const z = A.dal.reszek, i = z.findLastIndex(([a]) => a <= t); M.hurok = [z[i][0], z[i + 1]?.[0] ?? A.hossz]; M.ugrik(M.hurok[0]); R.kell = true; return; }
@@ -495,13 +499,13 @@ I.onpointerdown = e => {
 const nemit = t => { const [a, b] = utemre(t); if (vh.volt === a) return; vh.volt = a; const cel = kiv.has(vh.s.id) && !N.minden ? kivalok() : [vh.s]; valt('nemit', () => { for (const s of cel) s.ki = KH.kiBe(s.ki, a, b, vh.nema); }, cel); };
 let lepOra = 0; const lepj = t => { if (M.halad) { M.itt = t; const n = performance.now(); if (n - lepOra < 120) return; lepOra = n; } M.ugrik(t); R.kell = true; };
 I.onpointermove = e => {
-  if (!mutatok.has(e.pointerId)) return; const x = e.clientX - I.getBoundingClientRect().left; mutatok.set(e.pointerId, x); if (!vh) return;
+  if (!mutatok.has(e.pointerId)) return; const x = KEPERNYO.ujjhegy(e)[0] - KEPERNYO.doboz(I).left; mutatok.set(e.pointerId, x); if (!vh) return;
   if (vh.csip) { const [a, b] = [...mutatok.values()]; if (b === undefined) return; const sz = KH.fog(vh.sz * vh.csip / Math.max(20, Math.abs(a - b)), 6, A.hossz), k = (a + b) / 2 / R.iw; N.tol = KH.fog(vh.kozep - k * sz, 0, A.hossz - sz); N.ig = N.tol + sz; R.kell = true; return; }
   const t = KH.fog(idt(x), 0, A.hossz); if (vh.lep) lepj(t); else if (vh.s) nemit(t);
 };
 I.onpointerup = I.onpointercancel = e => { mutatok.delete(e.pointerId); if (!mutatok.size) { if (vh?.lep) panel(); vh = null; } };
 const nagyit = (f, kozep = most()) => { const sz = KH.fog((N.ig - N.tol) * f, 6, A.hossz), k = (kozep - N.tol) / (N.ig - N.tol); N.tol = KH.fog(kozep - KH.fog(k, 0, 1) * sz, 0, A.hossz - sz); N.ig = N.tol + sz; R.kell = true; };
-I.addEventListener('wheel', e => { e.preventDefault(); const r = I.getBoundingClientRect(); if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const d = (e.deltaX || e.deltaY) / R.iw * (N.ig - N.tol), sz = N.ig - N.tol; N.tol = KH.fog(N.tol + d, 0, A.hossz - sz); N.ig = N.tol + sz; } else nagyit(e.deltaY > 0 ? 1.18 : .85, idt(e.clientX - r.left)); R.kell = true; }, { passive: false });
+I.addEventListener('wheel', e => { e.preventDefault(); const r = KEPERNYO.doboz(I); if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const d = (e.deltaX || e.deltaY) / R.iw * (N.ig - N.tol), sz = N.ig - N.tol; N.tol = KH.fog(N.tol + d, 0, A.hossz - sz); N.ig = N.tol + sz; } else nagyit(e.deltaY > 0 ? 1.18 : .85, idt(KEPERNYO.ujjhegy(e)[0] - r.left)); R.kell = true; }, { passive: false });
 const idogombok = () => { $('#idogombok').innerHTML = `<button class="kis" data-i="lep" aria-pressed="${N.vonal === 'lep'}">${ikon('elore', 17)}Léptetés</button><button class="kis" data-i="nema" aria-pressed="${N.vonal === 'nema'}">${ikon('nema', 17)}Hol hallgasson</button><button class="kis" data-i="mas" ${kiv.size ? '' : 'disabled'}>${ikon('ollo', 17)}Innentől másképp mozogjon</button><span class="ter"></span><button class="kis" data-i="ki" aria-label="Kicsinyítés">−</button><button class="kis" data-i="be" aria-label="Nagyítás">+</button><button class="kis" data-i="minden" aria-pressed="${N.minden}">${ikon('sorok', 17)}Minden sáv</button>`; };
 $('#idogombok').onclick = e => {
   const k = e.target.closest('button')?.dataset.i; if (!k) return;
@@ -520,7 +524,7 @@ const gombok = () => { $('#vissza').disabled = !T.elo.length; $('#ujra').disable
 const playGomb = () => { $('#play').innerHTML = ikon(M.halad ? 'szunet' : 'play', 26); $('#play').setAttribute('aria-pressed', M.halad); $('#play').setAttribute('aria-label', M.halad ? 'Megállítás' : 'Lejátszás'); };
 const jatszik = () => { M.halad ? M.all() : M.jatszik(); playGomb(); R.kell = true; };
 $('#eleje').innerHTML = ikon('elore'); $('#hurok').innerHTML = ikon('hurok'); $('#vissza').innerHTML = ikon('vissza'); $('#ujra').innerHTML = ikon('ujra');
-$('#otletek').innerHTML = ikon('otlet') + '<span>Ötletek</span>'; $('#segit').innerHTML = ikon('claude') + '<span>Claude</span>'; $('#menu').innerHTML = ikon('menu') + '<span>Menü</span>'; $('#ment').innerHTML = ikon('ment') + '<span>Exportálás</span>'; $('#hozzaad').innerHTML = ikon('plusz') + 'Új hang'; $('#gyur').innerHTML = ikon('gyur') + 'Összegyúrás';
+$('#otletek').innerHTML = ikon('otlet') + '<span>Ötletek</span>'; $('#segit').innerHTML = ikon('claude') + '<span>Claude</span>'; $('#menu').innerHTML = ikon('menu') + '<span>Menü</span>'; $('#ment').innerHTML = ikon('ment') + '<span>Exportálás</span>'; $('#hozzaad').innerHTML = ikon('plusz') + 'Új hang'; $('#gyur').innerHTML = ikon('gyur') + 'Összegyúrás'; $('#szed').innerHTML = ikon('szed') + 'Szétszedés';
 $('#play').onclick = jatszik; $('#eleje').onclick = () => { M.ugrik(M.hurok ? M.hurok[0] : 0); R.kell = true; };
 $('#vissza').onclick = () => lepked(T.elo, T.uto); $('#ujra').onclick = () => lepked(T.uto, T.elo);
 $('#hurok').onclick = () => {
@@ -567,7 +571,7 @@ AB.addEventListener('click', async e => {
   if (d.v === 'terem') { VAL.terem(d.k); menu(); }
   if (d.kapcs === 'fej') { valt('', () => A.fej = !A.fej, []); M.asztalValt(); menu(); }
   if (d.kapcs === 'terhat') { valt('', () => A.terhat = !A.terhat); menu(); }
-  if (d.m === 'projektek') PROJ.rajz(); if (d.m === 'gyuras') GYURO.nyit(); if (d.m === 'kulcs') SEGITO.kulcsLap();
+  if (d.m === 'projektek') PROJ.rajz(); if (d.m === 'gyuras') GYURO.nyit(); if (d.m === 'szedes') SZEDO.nyit(kivalok().find(s => s.sajat)); if (d.m === 'kulcs') SEGITO.kulcsLap(); if (d.m === 'adat') ablak('Adatvédelem', `<p style="margin-bottom:10px">A Térfaragó nem gyűjt rólad semmit. Nincs benne reklám, mérés vagy fiók.</p><p style="margin-bottom:10px">A zenéid, a projektjeid és a beállításaid csak ezen a gépen vannak. A zene szétszedése is itt történik, a hang nem megy ki a netre.</p><p style="margin-bottom:10px">Egyetlen kivétel van: ha Claude-ot kérdezed, a kérdésed, a sávok neve és helye elmegy az Anthropicnak, hogy válaszolni tudjon. A zene maga ilyenkor sem.</p><p><a href="https://github.com/PreasePow/lamby-godot4/blob/main/tools/terfarago/ADATVEDELEM.md" target="_blank" rel="noopener">A teljes adatvédelmi tájékoztató</a></p>`);
   if (d.m === 'alaphelyzet') { T.elo.push(pillanatkep()); AB.close(); alapra(); frissit(); uzen('Minden az eredeti helyén van.'); }
   if (d.f) { $$('#ablak [data-f]').forEach(q => q.setAttribute('aria-pressed', q === b)); } if (d.l) { $$('#ablak [data-l]').forEach(q => q.setAttribute('aria-pressed', q === b)); } if (d.r) { $$('#ablak [data-r]').forEach(q => q.setAttribute('aria-pressed', q === b)); }
   if (d.m === 'keszit') keszit();
@@ -596,8 +600,8 @@ const kicsinyit = async f => {
 const TERMEK = [['szabad', 'Nincs'], ['szoba', 'Kis szoba'], ['terem', 'Koncertterem'], ['templom', 'Templom'], ['barlang', 'Barlang']];
 const menu = () => {
   ablak('Menü', kapcsolo('fej', 'Fejhallgatóval hallgatom', A.fej) + `<p class="magy">${A.fej ? 'Így hallani, mi szól előtted, mögötted és fölötted.' : 'Hangszóróhoz: csak a bal és a jobb oldal különül el.'}</p>` + kapcsolo('terhat', 'Térhatás', A.terhat) + `<p class="magy">Kikapcsolva a sima, eredeti keverést hallod, össze tudod hasonlítani.</p>` + valaszto('terem', 'Hol szóljon a zenekar', TERMEK, A.terem)
-    + `<div class="sor" style="flex-wrap:wrap;margin-top:6px"><button class="szoveges" data-m="projektek">${ikon('nyit')}Projektek</button><button class="szoveges" data-m="gyuras">${ikon('gyur')}Összegyúrás</button><button class="szoveges" data-m="alaphelyzet">Minden az elejéről</button><button class="szoveges" data-m="kulcs">${ikon('claude')}Claude és API-kulcs</button></div>`
-    + `<details><summary>A hangok forrása</summary><p>A bolt zenéje saját szerzemény. Szaxofonhangok: MTG, CC BY 4.0. A többi hangszer felvétele CC0: VSCO 2 Community Edition, Karoryfer War Tuba és Swirly Drums. Betű: Sofia Sans és Sofia Sans Condensed, OFL. MP3- és OGG-kódoló: wasm-media-encoders, LAME, libvorbis.</p></details>`);
+    + `<div class="sor" style="flex-wrap:wrap;margin-top:6px"><button class="szoveges" data-m="projektek">${ikon('nyit')}Projektek</button><button class="szoveges" data-m="gyuras">${ikon('gyur')}Összegyúrás</button><button class="szoveges" data-m="szedes">${ikon('szed')}Szétszedés</button><button class="szoveges" data-m="alaphelyzet">Minden az elejéről</button><button class="szoveges" data-m="kulcs">${ikon('claude')}Claude és API-kulcs</button><button class="szoveges" data-m="adat">Adatvédelem</button></div>`
+    + `<details><summary>A hangok forrása</summary><p>A bolt zenéje saját szerzemény. Szaxofonhangok: MTG, CC BY 4.0. A többi hangszer felvétele CC0: VSCO 2 Community Edition, Karoryfer War Tuba és Swirly Drums. Zeneszétszedő: Spleeter 2stems modell, Deezer, MIT. Betű: Sofia Sans és Sofia Sans Condensed, OFL. MP3- és OGG-kódoló: wasm-media-encoders, LAME, libvorbis.</p></details>`);
 };
 $('#menu').onclick = menu;
 
@@ -655,8 +659,10 @@ const betolt = async fajlok => {
       A.savok.push(s); kiv.add(id); await tar('put', id, new Blob([f]));
     } catch { uzen(`Ezt nem tudom lejátszani: ${f.name}`); }
   }
-  hosszat(); if (M.halad) M.jatszik(most()); frissit(); mentKesobb();
+  hosszat(); if (M.halad) M.jatszik(most()); frissit(); mentKesobb(); $('#lista .kiv')?.scrollIntoView({ block: 'nearest' });
   const rejtely = kivalok().filter(s => s.ikon === 'ismeretlen'); if (rejtely.length) setTimeout(uzen, 600, rejtely.length > 1 ? `${rejtely.length} hangot nem ismertem fel. A képükre koppintva megadhatod, mik.` : `Nem ismertem fel, mi ez: ${rejtely[0].nev}. A képére koppintva megadhatod.`);
+  const egesz = kivalok().find(SZEDO.egesz);
+  if (egesz) { ablak('Betöltöttem', `<p style="margin-bottom:14px">Ez egész zenének tűnik: ${esc(egesz.nev)}. Szétszedjem külön sávokra, hogy az éneket, a dobot és a basszust máshova tehesd?</p><div class="sor" style="flex-wrap:wrap"><button class="szoveges fo" data-n="szed">Igen, szedd szét</button><button class="szoveges" data-n="nem">Nem, maradjon egyben</button></div>`); const v = await new Promise(ok => { AB.querySelector('[data-n=szed]').onclick = () => ok(true); AB.querySelector('[data-n=nem]').onclick = () => ok(false); AB.addEventListener('close', () => ok(null), { once: true }); }); if (v) return SZEDO.nyit(egesz); AB.close(); }
   const gyari = A.savok.filter(s => !s.sajat && !s.nema);
   if (gyari.length) ablak('Betöltöttem', `<p style="margin-bottom:14px">A boltzene ${gyari.length} hangszere is szól még. Elnémítsam őket, hogy csak a saját zenéd szóljon?</p><div class="sor"><button class="szoveges fo" data-n="igen">Igen, némítsd el</button><button class="szoveges" data-zar>Nem, szóljanak együtt</button></div>`), AB.querySelector('[data-n]').onclick = () => { valt('', () => gyari.forEach(s => s.nema = true), []); AB.close(); frissit(); };
 };
@@ -668,11 +674,10 @@ let kesz = false; window.kapottak = async indul => {
   for (const f of p) try { await PROJ.behoz(f); } catch (e) { uzen(e.message || 'Nem sikerült importálni.'); } if (h.length) await betolt(h);
 };
 $('#hozzaad').onclick = () => $('#fajl').click(); $('#fajl').onchange = e => { betolt(e.target.files); e.target.value = ''; };
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (!e.dataTransfer.files.length) return; if (GYURO.nyitva()) { GYURO.hozza(e.dataTransfer.files); GYURO.rajz(); } else betolt(e.dataTransfer.files); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (!e.dataTransfer.files.length) return; if (SZEDO.nyitva()) SZEDO.hozza(e.dataTransfer.files); else if (GYURO.nyitva()) { GYURO.hozza(e.dataTransfer.files); GYURO.rajz(); } else betolt(e.dataTransfer.files); });
 
-// ---- Telefon: fülek
-const fulek = () => { $('#fulek').innerHTML = [['savok', 'Sávok'], ['panel', 'Beállítás'], ['ido', 'Idővonal']].map(([k, n]) => `<button data-f="${k}" aria-pressed="${document.body.dataset.lap === k}">${n}</button>`).join(''); };
-$('#fulek').onclick = e => { const k = e.target.dataset.f; if (k) { document.body.dataset.lap = k; fulek(); requestAnimationFrame(meret); } };
+// ---- Fülek: a sávok, a beállítás és az idővonal kihúzható, így a középső rész mindig a lehető legnagyobb
+const fulek = () => { for (const b of $$('#fulek button')) b.setAttribute('aria-pressed', !!KEPERNYO.nyitva[b.dataset.f]); requestAnimationFrame(meret); };
 
 const frissit = () => { lista(); panel(); eszkozok(); idogombok(); gombok(); playGomb(); R.kell = true; };
 let utolso = '';
@@ -700,14 +705,14 @@ const alapra = ujra => {
   Object.assign(A.zona, { zold: null, piros: null }); Object.assign(A, { terem: 'terem', fej: true, terhat: true }); M.asztalValt(); M.valtozott(); if (!ujra) mentKesobb();
 };
 const kezd = async () => {
-  document.body.dataset.lap = 'panel'; fulek();
+  KEPERNYO.indul(fulek);
   await KH.elokeszit(await (await fetch('terfarago.wasm')).arrayBuffer()); BOLT = await (await fetch('zene/bolt.json')).json();
   if (LS.get('korhang-nezet') === 'bubor') GOMB.valt(true);
   await PROJ.kezd(); requestAnimationFrame(kocka); kapottak(true); document.fonts?.ready.then(() => R.kell = true);
 };
-new ResizeObserver(() => meret()).observe($('#szinpad')); new ResizeObserver(() => { vonalMeret(); R.kell = true; }).observe($('#ido')); addEventListener('resize', meret);
+new ResizeObserver(() => meret()).observe($('#szinpad')); new ResizeObserver(() => { vonalMeret(); R.kell = true; }).observe($('#ido'));
 // A windowsos program ebből tudja, hogy az ablak még nyitva van.
 if (location.port === '47815') setInterval(() => fetch('el').catch(() => {}), 5000);
 document.addEventListener('visibilitychange', () => { if (M.halad) M.lep(); }); document.addEventListener('contextmenu', e => { if (!e.target.matches('input')) e.preventDefault(); });
-GOMB.indul(); SEGITO.indul(); GYURO.indul(); PROJ.indul();
+GOMB.indul(); SEGITO.indul(); GYURO.indul(); SZEDO.indul(); PROJ.indul();
 kezd().catch(h => { console.error(h); $('#toltszoveg').textContent = 'Nem sikerült betölteni: ' + h.message; });

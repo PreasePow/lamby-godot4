@@ -286,14 +286,14 @@ KH.lufs = (l, r) => KH.tombbel('kh_hangossag', [l, r, new Float64Array(l.length 
 KH.hangosit = (l, r, szoroz, plafon = .89) => { KH.tombbel('kh_hangosit', [l, r, new Float32Array(l.length)], szoroz, plafon); };
 KH.wav = (l, r) => { const ki = new Uint8Array(44 + l.length * 6); KH.tombbel('kh_wav', [l, r, ki]); return new Blob([ki], { type: 'audio/wav' }); };
 // Darabonként ír fájlba, így a nagyon hosszú zene sem foglalja el a memóriát. fajta: mp3, ogg vagy wav.
-KH.fajliro = async fajta => {
+KH.fajliro = async (fajta, mv = SR) => {
   const ki = []; let db = 0;
   if (fajta === 'wav') return {
     async ir(l, r) { ki.push(new Blob([await KH.wav(l, r).slice(44).arrayBuffer()])); db += l.length; },
     async vege() { const f = new DataView(await KH.wav(new Float32Array(1), new Float32Array(1)).slice(0, 44).arrayBuffer()); f.setUint32(4, 36 + db * 6, true); f.setUint32(40, db * 6, true); return new Blob([f, ...ki], { type: 'audio/wav' }); }
   };
   const k = await WasmMediaEncoder.createEncoder(fajta === 'mp3' ? 'audio/mpeg' : 'audio/ogg', await (await fetch(`kodolo/${fajta}.wasm`)).arrayBuffer());
-  k.configure(fajta === 'mp3' ? { sampleRate: SR, channels: 2, bitrate: 320 } : { sampleRate: SR, channels: 2, vbrQuality: 7 });
+  k.configure(fajta === 'mp3' ? { sampleRate: mv, channels: 2, bitrate: 320 } : { sampleRate: mv, channels: 2, vbrQuality: mv === SR ? 7 : 9 });
   return {
     async ir(l, r, jelez) { for (let i = 0; i < l.length; i += SR) { ki.push(k.encode([l.subarray(i, i + SR), r.subarray(i, i + SR)]).slice()); if (i % (SR * 8) === 0) { jelez?.(i / l.length); await new Promise(e => setTimeout(e)); } } },
     async vege() { ki.push(k.finalize().slice()); return new Blob(ki, { type: fajta === 'mp3' ? 'audio/mpeg' : 'audio/ogg' }); }

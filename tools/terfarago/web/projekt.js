@@ -60,7 +60,7 @@ const PROJ = (() => {
       for (const id of [...M.hangok.keys()]) if (!A.savok.some(s => s.id === id)) { M.elt(id); M.hangok.delete(id); }
       if (A.savok.length) kiv.add((A.savok.find(s => s.id === 'szax') || A.savok[0]).id);
     } finally { $('#tolt').hidden = true; tolt = false; }
-    cimke(); meret(); frissit(); await ment();
+    cimke(); meret(); frissit(); if (!A.savok.length && !KEPERNYO.nyitva.savok) KEPERNYO.nyit('savok', true); await ment();
   };
   const letrehoz = async (nev, dal, be) => { if (most) await ment(); const p = { id: uj(), nev: nev.trim().slice(0, 40) || 'Névtelen projekt', ido: Date.now(), dal, irat: be || null }; await tar('put', p.id, p, 'projekt'); await nyit(p); return p; };
   const torol = async id => {

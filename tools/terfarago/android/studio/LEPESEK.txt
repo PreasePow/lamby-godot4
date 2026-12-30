@@ -1,0 +1,57 @@
+TÉRFARAGÓ A PLAY ÁRUHÁZBA, LÉPÉSRŐL LÉPÉSRE
+
+Ami kell hozzá: egy számítógép az Android Studióval (developer.android.com/studio), és egy Play Console-fiók (play.google.com/console), aminek egyszeri díja van. Magánszemélyként és cégként is nyithatsz fiókot.
+
+
+1. MEGNYITÁS
+Csomagold ki a zipet egy rövid, ékezet nélküli útvonalra, például C:\Terfarago.
+Android Studio: File, Open, és válaszd ki a kicsomagolt mappát. Első alkalommal percekig tölt, várd meg, amíg lent eltűnik a csík.
+Próba: dugd rá a telefont USB-n, és nyomd meg a zöld háromszöget.
+
+
+2. ALÁÍRT CSOMAG
+Build, Generate Signed App Bundle or APK, Android App Bundle, Next.
+Key store path: Create new. Válassz neki helyet a projekt mappáján KÍVÜL, adj meg két jelszót, és legalább a nevedet.
+Next, release, Create. A kész fájl itt lesz: app/release/app-release.aab
+
+FONTOS: a kulcsfájlt (.jks) és a jelszavakat tedd el két helyre, és ne add oda senkinek. Minden későbbi frissítést ezzel kell aláírni.
+
+
+3. PLAY CONSOLE
+Create app. Név: Térfaragó. Nyelv: magyar. App, Free.
+Ezt a program nevét használja a Google belül: hu.preasepow.terfarago. Az első feltöltés után soha többé nem lehet megváltoztatni. Ha mást szeretnél, most írd át az app/build.gradle fájlban az applicationId sorát.
+
+Kérdések, amiket fel fog tenni, és a válasz:
+- Adatvédelmi tájékoztató: https://github.com/PreasePow/lamby-godot4/blob/main/tools/terfarago/ADATVEDELEM.md
+- Hozzáférés: minden működik bejelentkezés nélkül. Egyedül a Claude-segítőhöz kell a felhasználó saját API-kulcsa, enélkül is teljes a program.
+- Hirdetés: nincs.
+- Célközönség: 13 éves kortól. Ha kisebbeket is bejelölsz, szigorúbb szabályok jönnek.
+- Adatbiztonság (Data safety): gyűjt adatot, de csak egyfélét. App activity, Other user-generated content: a Claude-nak írt kérdés és a sávok adatai. Nem kötelező, a program működéséhez kell, titkosítva megy. Minden másra nem.
+- Mesterséges intelligencia: a Claude-segítő szöveggel válaszol és a sávokat állítja be. Csak saját kulccsal működik. A zeneszétszedő a készüléken fut, nem készít új tartalmat.
+- Kategória: Music & Audio. A kapcsolattartó e-mail-cím nyilvános lesz, ezért érdemes külön címet nyitni neki.
+
+
+4. A BOLTI OLDAL
+A bolt mappában minden ott van:
+  ikon_512.png              App icon
+  borito_1024x500.png       Feature graphic
+  telefon_1 … telefon_4     Phone screenshots
+  tablet_1 … tablet_3       7-inch és 10-inch tablet screenshots, mindkettőhöz ugyanezek
+  leiras.txt                a rövid és a hosszú leírás
+
+
+5. PRÓBAIDŐ
+Új magánszemélyes fióknál a Google előbb zárt tesztet kér: legalább 12 embernek kell folyamatosan, 14 napig benne lennie.
+Testing, Closed testing, Create track. Töltsd fel az app-release.aab fájlt, add meg a 12 ember Gmail-címét, és küldd el nekik a linket. Mindenkinek rá kell nyomnia, hogy részt vesz, és a Play Áruházból kell telepítenie.
+Vegyél fel inkább 15-20 embert, mert ha valaki kilép és 12 alá esel, baj lesz a 14 nappal.
+A két hét után a Dashboardon kérheted az éles megjelenést. Kérdezni fogják, mit mondtak a tesztelők, és mit javítottál. Írj fel mindent, amit mondanak.
+
+
+6. FRISSÍTÉS KÉSŐBB
+Az app/build.gradle fájlban a versionCode legyen minden feltöltésnél nagyobb, a versionName pedig az, amit az emberek látnak. Aztán megint a 2. lépés, UGYANAZZAL a kulccsal.
+
+
+JÓ TUDNI
+- A Play Áruházból telepített program külön program lesz az eddig küldött APK mellett, mert más a belső neve. A projektjeidet a régiben mentsd ki (Exportálás, az egész projekt), és a Playesben nyisd meg.
+- A program a web mappában van: app/src/main/assets/web. Az androidos rész két fájl: Foablak.java és Kiado.java.
+- Parancssorból: gradlew bundleRelease

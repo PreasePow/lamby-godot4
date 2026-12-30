@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="stilus.css">
 </head>
 <body>
+<div id="app">
 <header id="fej">
   <button class="cim" id="proj" aria-label="Projektek"><svg viewBox="70 85 372 345" width="36" height="36" aria-hidden="true"><path d="M112 306V252a144 144 0 0 1 288 0v54" fill="none" stroke="#15181a" stroke-width="34"/><rect x="82" y="274" width="62" height="116" rx="20" fill="#15181a"/><rect x="368" y="274" width="62" height="116" rx="20" fill="#15181a"/><path d="M226 91h60v143a10 10 0 0 1-10 10h-40a10 10 0 0 1-10-10zM233 258h46v110l-46 58z" fill="#d5331f"/></svg><span><h1>Térfaragó</h1><small><b id="projnev"></b><svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></small></span></button>
   <div class="jatek">
@@ -32,7 +33,7 @@
   <section id="savok" aria-label="Sávok">
     <div class="sor fejlec"><h2>Sávok</h2><button id="mind" class="kis">Mind</button><button id="egysem" class="kis">Egyik se</button></div>
     <ul id="lista"></ul>
-    <div id="savalja"><button id="hozzaad" class="szoveges"></button><button id="gyur" class="szoveges"></button></div>
+    <div id="savalja"><button id="hozzaad" class="szoveges"></button><button id="gyur" class="szoveges"></button><button id="szed" class="szoveges"></button></div>
     <input id="fajl" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.opus" multiple hidden>
   </section>
   <section id="szinpad" aria-label="A figura és a hangok">
@@ -41,17 +42,19 @@
     <div id="sugo" role="status"></div>
     <div id="ecset"></div>
     <div id="forgat"></div>
+    <nav id="fulek" aria-label="Mi legyen kinyitva"><button data-f="savok">Sávok</button><button data-f="panel">Beállítás</button><button data-f="ido">Idővonal</button></nav>
   </section>
   <section id="panel" aria-label="Beállítások"></section>
 </main>
-<nav id="fulek" aria-label="Nézet"></nav>
 <footer id="ido" aria-label="Idővonal">
   <div class="sor" id="idogombok"></div>
   <canvas id="vonal"></canvas>
 </footer>
+</div>
 <div id="tolt"><div><svg viewBox="70 85 372 345" width="72" height="72" aria-hidden="true"><path d="M112 306V252a144 144 0 0 1 288 0v54" fill="none" stroke="#15181a" stroke-width="34"/><rect x="82" y="274" width="62" height="116" rx="20" fill="#15181a"/><rect x="368" y="274" width="62" height="116" rx="20" fill="#15181a"/><path d="M226 91h60v143a10 10 0 0 1-10 10h-40a10 10 0 0 1-10-10zM233 258h46v110l-46 58z" fill="#d5331f"/></svg><p id="toltszoveg">Betöltöm a hangszereket…</p><progress id="toltes" max="1" value="0"></progress></div></div>
 <dialog id="ablak"></dialog>
 <div id="uzenet" role="status" popover="manual"></div>
+<script src="kepernyo.js"></script>
 <script src="mozgas.js"></script>
 <script src="ikonok.js"></script>
 <script src="kodolo/WasmMediaEncoder.min.js"></script>
@@ -60,6 +63,7 @@
 <script src="projekt.js"></script>
 <script src="gyuro.js"></script>
 <script src="figura.js"></script>
+<script src="szedo.js"></script>
 <script src="buborek.js"></script>
 <script src="app.js"></script>
 </body>

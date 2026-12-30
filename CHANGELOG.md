@@ -5,6 +5,16 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## Térfaragó 1.2 – szétszedés, fülek, Play Áruház
+
+- **Szétszedés:** egy kész zenét énekre és zenére, vagy énekre, dobra, basszusra és a többi hangszerre bont. A gépen fut, net nélkül. Az ének tiszta, a dob és a basszus közelítés.
+- **Nagyobb középső rész:** a sávok, a beállítások és az idővonal füleken húzhatók ki és be. Telefonon a korong több mint kétszer akkora, mint eddig.
+- **Mindig fekve fut,** akkor is, ha a telefont állva tartod.
+- **Buborék:** az ujjaddal együtt fordul (eddig fordítva ment), és nincs rajta ablaktükröződés.
+- **A korongon** csak akkor mozdul a hangszer, ha az ujjad a körön van.
+- **Android:** a gombok kikerülik a kamera kivágását, és a billentyűzet nem takarja el, amit írsz. A felhőbe készülő mentésből kimaradnak a program adatai, így az API-kulcs is.
+- **Android Studio-projekt** a Play Áruházhoz ([lépések](tools/terfarago/android/studio/LEPESEK.txt), [bolti képek](tools/terfarago/bolt), [adatvédelem](tools/terfarago/ADATVEDELEM.md)).
+
 ## Térfaragó 1.1 – buborék, projektek, összegyúrás
 
 - **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.

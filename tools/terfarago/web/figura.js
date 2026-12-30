@@ -26,8 +26,6 @@ vec2 alak(vec3 p) {
   haj = smin(haj, rud(p, vec3(.04, .076, .113), vec3(.099, .088, .052), .034, .011), .016);
   haj = smin(haj, rud(p, vec3(-.07, .06, .1), vec3(-.108, .075, .03), .03, .01), .018);
   haj = smin(haj, rud(p, vec3(-.01, -.045, .138), vec3(.045, -.07, .186), .03, .004), .02);
-  haj = smin(haj, rud(p, vec3(-.03, -.075, .12), vec3(-.052, -.125, .152), .028, .004), .02);
-  haj = smin(haj, rud(p, vec3(.03, -.1, .06), vec3(.05, -.158, .048), .034, .005), .025);
   haj += sin(atan(p.x, p.y + .03) * 22. + p.z * 40.) * .0017 * smoothstep(.0, .07, length(p.xy + vec2(0., .03)));
   r = unio(r, vec2(haj, 3.));
   // fejhallgató

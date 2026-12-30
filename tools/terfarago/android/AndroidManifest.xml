@@ -3,8 +3,8 @@
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
     <!-- Csak a Claude-segítőhöz kell net, minden más enélkül megy. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="Térfaragó" android:icon="@mipmap/ikon" android:theme="@style/Tema" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="true" android:usesCleartextTraffic="false">
-        <activity android:name=".Foablak" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+    <application android:label="Térfaragó" android:icon="@mipmap/ikon" android:theme="@style/Tema" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <activity android:name=".Foablak" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
             <!-- Más alkalmazás Megosztás listájából is lehet ide hangot vagy projektet küldeni. -->

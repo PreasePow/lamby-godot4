@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    // A forráskód csomagja a régi maradt, ez belső név, az áruházban nem látszik.
+    namespace 'hu.preasepow.korhang'
+    compileSdk 36
+
+    defaultConfig {
+        // Ez a program neve a Play Áruházban. Az első feltöltés után SOHA nem változtatható meg.
+        applicationId 'hu.preasepow.terfarago'
+        minSdk 26
+        targetSdk 36
+        // Minden feltöltésnél nagyobb szám kell.
+        versionCode @SORSZAM@
+        versionName '@VERZIO@'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // A hangokat és a hálózatot nem tömöríti újra, mert azok már tömörek.
+    androidResources { noCompress 'ogg', 'wasm', 'woff2', 'bin' }
+    lint { abortOnError false }
+}

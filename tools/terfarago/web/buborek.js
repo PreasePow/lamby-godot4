@@ -1,8 +1,9 @@
 // Térfaragó: a buborék. Térben mutatja ugyanazt, amit a korong felülről: a figura középen áll, a hangok a buborék falán ülnek.
 // A buborék sugara 1, a figura feje a közepe. x = jobbra, y = előre, z = fölfelé. Alaphelyzetben a figura mögül nézünk előre.
 const GOMB = (() => {
-  const K = { fordul: -24, billen: 16 }, C = 4.2, PADLO = -.8;
-  const cf = () => { const f = K.fordul * FOK, b = K.billen * FOK; return [Math.cos(f), Math.sin(f), Math.cos(b), Math.sin(b)]; };
+  const K = { fordul: 24, billen: 16 }, C = 4.2, PADLO = -.8;
+  // Jobbra húzva a buborék felénk eső fala is jobbra megy, ezért itt a fordulás előjele fordított.
+  const cf = () => { const f = -K.fordul * FOK, b = K.billen * FOK; return [Math.cos(f), Math.sin(f), Math.cos(b), Math.sin(b)]; };
   let F = cf(), ox = 0, oy = 0, RB = 100;
   // Térből képre: [x, y, mélység (minél nagyobb, annál hátrébb), nagyítás]
   const kep = ([X, Y, Z]) => { const [c, s, cb, sb] = F, x = X * c + Y * s, y = -X * s + Y * c, f = y * sb + Z * cb, d = y * cb - Z * sb, k = C / (C + d); return [ox + x * k * RB, oy - f * k * RB, d, k]; };
@@ -15,7 +16,7 @@ const GOMB = (() => {
   const hossz = v => Math.hypot(...v), egys = v => { const h = hossz(v) || 1; return v.map(q => q / h); };
   // Egy térképi hely iránya a buborék falán. A fejben szóló hang beljebb látszik.
   const iranya = (x, y, z) => { const p = KH.terben(x, y, z), h = hossz(p); return h < .01 ? [0, 0, 0] : p.map(v => v / Math.max(h, .3)); };
-  const ures = () => { const w = R.w, h = R.h; ox = w / 2; const fent = innerHeight < 560 ? 8 : 22, lent = innerHeight < 560 ? 6 : 40; oy = fent + (h - fent - lent) / 2; RB = Math.max(56, Math.min(w / 2 - 34, (h - fent - lent) / 2 - 12) / 1.05); F = cf(); };
+  const ures = () => { const k = R.szabad; ox = k.x; oy = k.y + 5; RB = Math.max(46, k.r / 1.12); F = cf(); };
 
   // Forgatás közben kisebb felbontású a figura, megállva éles.
   let gyors = false, gyorsOra; const forogva = () => { gyors = true; clearTimeout(gyorsOra); gyorsOra = setTimeout(() => { gyors = false; R.kell = true; }, 140); };
@@ -42,7 +43,7 @@ const GOMB = (() => {
   const figura = () => {
     const l = RESZ.map(r => [r, kep(r[0].map((v, i) => (v + r[1][i]) / 2))[2]]).sort((a, b) => b[1] - a[1]), pant = Array.from({ length: 19 }, (_, i) => { const f = (i * 10 - 90) * FOK; return kep([Math.sin(f) * .112, 0, Math.cos(f) * .112]); }), sav = () => { G.beginPath(); pant.forEach(([x, y], i) => G[i ? 'lineTo' : 'moveTo'](x, y)); G.lineCap = 'round'; G.strokeStyle = '#e6ebe9'; G.lineWidth = .024 * RB; G.stroke(); };
     const [ax, ay, , ak] = kep([0, 0, PADLO]); G.save(); G.translate(ax, ay); G.scale(1, Math.max(.06, Math.abs(F[3]))); const g = G.createRadialGradient(0, 0, 0, 0, 0, .2 * RB * ak); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); G.fillStyle = g; G.beginPath(); G.arc(0, 0, .2 * RB * ak, 0, 7); G.fill(); G.restore();
-    const m = 1.8 * RB, c = FIGURA.kep('buborek', K.fordul, K.billen, m * R.d * (gyors ? .5 : 1), { lat: .9, gyors }); if (c) return G.drawImage(c, ox - m / 2, oy - m / 2, m, m);
+    const m = 1.8 * RB, c = FIGURA.kep('buborek', -K.fordul, K.billen, m * R.d * (gyors ? .5 : 1), { lat: .9, gyors }); if (c) return G.drawImage(c, ox - m / 2, oy - m / 2, m, m);
     if (F[3] < 0) sav();
     for (const [r] of l) { henger(r); if (r === RESZ[0] && F[2] * F[0] < .25) for (const o of [-1, 1]) { const [x, y, d, k] = kep([o * .034, .087, .008]); if (d < kep([0, 0, 0])[2] - .02) { G.fillStyle = '#12181b'; G.beginPath(); G.ellipse(x, y, .009 * RB * k, .015 * RB * k, 0, 0, 7); G.fill(); } } }
     if (F[3] >= 0) sav();
@@ -75,9 +76,6 @@ const GOMB = (() => {
     }
     for (const [e, p] of vonalak) huzal(p, `rgba(200,222,228,${e > 1 ? .42 : .1})`, null, e > 1 ? 1.4 : 1);
     G.strokeStyle = 'rgba(214,232,238,.5)'; G.lineWidth = 1.2; G.beginPath(); G.arc(ox, oy, r, 0, 7); G.stroke();
-    // Egy négyosztatú ablak tükröződik benne, lent halványan fejjel lefelé is.
-    const ablakot = (a0, a1, r0, r1, ero) => { G.fillStyle = `rgba(255,255,255,${ero})`; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const p = a0 + (a1 - a0) * (i * .53), q = p + (a1 - a0) * .47, b = r0 + (r1 - r0) * (j * .54), k = b + (r1 - r0) * .46; G.beginPath(); G.arc(ox, oy, r * k, p, q); G.arc(ox, oy, r * b, q, p, true); G.closePath(); G.fill(); } };
-    ablakot(3.72, 4.2, .74, .92, .3); ablakot(.72, .98, .82, .92, .13);
   };
   const feliratok = elol => { G.font = '600 13.5px SofiaC'; G.textAlign = 'center'; G.textBaseline = 'middle'; for (const [n, v] of [['elöl', [0, 1.1, 0]], ['hátul', [0, -1.1, 0]], ['jobb', [1.1, 0, 0]], ['bal', [-1.1, 0, 0]], ['fent', [0, 0, 1.08]], ['lent', [0, 0, -1.08]]]) { const [x, y, d] = kep(v); if (d < 0 !== elol) continue; const w = G.measureText(n).width + 10; G.globalAlpha = elol ? 1 : .5; G.fillStyle = 'rgba(27,31,33,.72)'; G.beginPath(); G.roundRect(x - w / 2, y - 9, w, 18, 4); G.fill(); G.fillStyle = '#d3dad6'; G.fillText(n, x, y + .5); } G.globalAlpha = 1; G.textBaseline = 'alphabetic'; };
 
@@ -139,7 +137,7 @@ const GOMB = (() => {
   const falon2 = (p, q) => { const f = falra(p, q, h.hatul); if (h.kint && !f.kint) { h.hatul = !h.hatul; h.kint = false; return falra(p, q, h.hatul).n; } h.kint = f.kint; return f.n; };
   const mozdul = (e, p, q) => {
     if (!h || h.id !== e.pointerId) return; if (!h.mar && Math.hypot(p - h.p0, q - h.q0) < 6) return; h.mar = true; R.kell = true;
-    if (h.fajta === 'forog') { K.fordul = (K.fordul + (p - h.p) / RB * 57 + 540) % 360 - 180; K.billen = KH.fog(K.billen + (q - h.q) / RB * 57, -80, 80); h.p = p; h.q = q; return forgatok(); }
+    if (h.fajta === 'forog') { K.fordul = (K.fordul + (p - h.p) / RB * 46 + 540) % 360 - 180; K.billen = KH.fog(K.billen + (q - h.q) / RB * 46, -80, 80); h.p = p; h.q = q; return forgatok(); }
     const n = falon2(p, q);
     if (h.fajta === 'rajz') { const f = falon(n, tavja(resze(elso()).m)), u = R.rajz.at(-1); if (hossz(KH.terben(...f).map((v, i) => v - KH.terben(...u)[i])) > .05) R.rajz.push(f); return; }
     if (h.fajta === 'pont') return alk('phuz', m => { const b = pontos(m); if (b?.p[h.i]) b.p = b.p.map((a, j) => { if (j !== h.i) return a; const D = KH.fog(hossz(KH.terben(a[0], a[1], a[2] ?? m.mag)), .3, KH.SZEL); return falon(n, D); }); });
@@ -174,7 +172,7 @@ const GOMB = (() => {
   const valt2 = be => { N.nezet = be ? 'bubor' : 'felul'; LS.set('korhang-nezet', N.nezet); if (be) N.eszkoz = 'kez'; document.body.classList.toggle('bubor', be); eszkozok(); if (elso()) panel(); requestAnimationFrame(meret); };
   const indul = () => {
     $('#forgat').innerHTML = `<label class="csuszka"><span>Forgatás</span><output></output><input type="range" id="gfordul" min="-180" max="180" step="1" aria-label="A buborék forgatása"></label><label class="csuszka"><span>Fentről, lentről</span><output></output><input type="range" id="gbillen" min="-80" max="80" step="1" aria-label="Fentről vagy lentről nézed"></label><button class="kerek" id="galap" aria-label="Alaphelyzet">${ikon('vissza', 20)}</button>`;
-    $('#forgat').addEventListener('input', e => { K[e.target.id === 'gfordul' ? 'fordul' : 'billen'] = +e.target.value; forgatok(); R.kell = true; }); $('#galap').onclick = () => { K.fordul = -24; K.billen = 16; forgatok(); R.kell = true; };
+    $('#forgat').addEventListener('input', e => { K[e.target.id === 'gfordul' ? 'fordul' : 'billen'] = +e.target.value; forgatok(); R.kell = true; }); $('#galap').onclick = () => { K.fordul = 24; K.billen = 16; forgatok(); R.kell = true; };
     forgatok();
   };
   return { K, rajzol, le, mozdul, fel, forgatok, indul, valt: valt2, be: () => N.nezet === 'bubor', tavja, get h() { return h; }, kep, iranya, falra };

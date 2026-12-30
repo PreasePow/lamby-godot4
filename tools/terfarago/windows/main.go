@@ -20,7 +20,7 @@ import (
 var tartalom embed.FS
 
 var tipus = map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-	".json": "application/json", ".wasm": "application/wasm", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8"}
+	".json": "application/json", ".wasm": "application/wasm", ".bin": "application/octet-stream", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8"}
 
 // A böngésző, ami címsor nélküli ablakot tud nyitni.
 func bongeszo() string {

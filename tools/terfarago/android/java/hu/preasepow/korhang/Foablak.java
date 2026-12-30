@@ -12,6 +12,7 @@ import android.os.Parcelable;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -21,6 +22,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -57,7 +59,11 @@ public class Foablak extends Activity {
         super.onCreate(elozo);
         lap = new WebView(this);
         lap.setBackgroundColor(0xffc6cac3);
-        setContentView(lap);
+        final FrameLayout keret = new FrameLayout(this);
+        keret.setBackgroundColor(0xffc6cac3); keret.addView(lap); setContentView(keret);
+        keret.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets i) { szelek(v, i); return i; }
+        });
         WebSettings b = lap.getSettings();
         b.setJavaScriptEnabled(true); b.setDomStorageEnabled(true); b.setMediaPlaybackRequiresUserGesture(false);
         b.setAllowFileAccess(false); b.setTextZoom(100);
@@ -129,6 +135,17 @@ public class Foablak extends Activity {
         }
     }
 
+    // A gombok ne kerüljenek a kamera kivágása alá, és a billentyűzet se takarja el, amit éppen írsz.
+    private void szelek(View v, WindowInsets i) {
+        int bal = 0, jobb = 0, lent = i.getSystemWindowInsetBottom();
+        if (Build.VERSION.SDK_INT >= 28) try {
+            Object k = WindowInsets.class.getMethod("getDisplayCutout").invoke(i);
+            if (k != null) { bal = (Integer) k.getClass().getMethod("getSafeInsetLeft").invoke(k); jobb = (Integer) k.getClass().getMethod("getSafeInsetRight").invoke(k); }
+        } catch (Exception ignored) { }
+        // Ami ennél alacsonyabb, az nem billentyűzet, hanem a rendszer sávja.
+        v.setPadding(bal, 0, jobb, lent > 100 * getResources().getDisplayMetrics().density ? lent : 0);
+    }
+
     // Teljes képernyő: a rendszer sávjai csak húzásra jönnek elő.
     private void teljes() {
         if (Build.VERSION.SDK_INT >= 28) {
@@ -191,7 +208,7 @@ public class Foablak extends Activity {
             File m = Kiado.mappa(Foablak.this); File[] regi = m.listFiles(); if (regi != null) for (File f : regi) f.delete();
             final File f = new File(m, nev); if (!keszul.renameTo(f)) throw new IOException("Nem fér el a telefonon.");
             runOnUiThread(new Runnable() { @Override public void run() {
-                Uri u = Kiado.cim(f);
+                Uri u = Kiado.cim(Foablak.this, f);
                 Intent i = new Intent(Intent.ACTION_SEND).setType(Kiado.tipus(nev)).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newUri(getContentResolver(), nev, u));
                 try { startActivity(Intent.createChooser(i, "Küldés")); } catch (Exception e) { uzen("Nincs alkalmazás, amivel el lehetne küldeni."); }
