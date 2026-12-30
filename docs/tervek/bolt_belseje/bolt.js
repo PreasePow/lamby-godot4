@@ -141,7 +141,7 @@ function menj(x, z, utana = null) {
   utvonal.push([x, z]); terve = utana;
 }
 function szolit(k) { const e = EMBEREK[k]; menj(...e.hely, () => { beszel = k; mondat = 0; L1.ir = Math.atan2(e.n.position.x - L1.x, e.n.position.z - L1.z); kiirja(); }); }
-function kiirja() { const b = $('buborek'); if (!beszel) { b.hidden = true; return; } b.hidden = false; $('b-szoveg').textContent = EMBEREK[beszel].szoveg[mondat]; $('b-tovabb').textContent = mondat < EMBEREK[beszel].szoveg.length - 1 ? 'Tovább' : 'Viszlát'; }
+function kiirja() { zeneSzint(); const b = $('buborek'); if (!beszel) { b.hidden = true; return; } b.hidden = false; $('b-szoveg').textContent = EMBEREK[beszel].szoveg[mondat]; $('b-tovabb').textContent = mondat < EMBEREK[beszel].szoveg.length - 1 ? 'Tovább' : 'Viszlát'; }
 function tovabb() { if (!beszel) return; if (++mondat >= EMBEREK[beszel].szoveg.length) beszel = null; kiirja(); }
 const szelid = (a, b, dt, q) => a + (b - a) * (1 - Math.exp(-q * dt)), szogben = a => Math.atan2(Math.sin(a), Math.cos(a));
 const nezo1 = V(L1.x, .6, L1.z); let kovacsIdo = 0, tavMost = TAVOK[tav - 1];
@@ -193,6 +193,15 @@ let kozel = null; $('szolit').onclick = () => kozel && szolit(kozel); $('b-tovab
 function allit() { $('tav').textContent = `${tav}. fokozat`; $('kozelebb').disabled = tav === 1; $('tavolabb').disabled = tav === 5; try { localStorage.setItem('bolt-kamera', tav); } catch {} }
 $('kozelebb').onclick = () => { tav = Math.max(1, tav - 1); allit(); }; $('tavolabb').onclick = () => { tav = Math.min(5, tav + 1); allit(); }; allit();
 const teljes = $('teljes'); if (!document.fullscreenEnabled) teljes.hidden = true; teljes.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('ter').requestFullscreen().catch(() => { teljes.hidden = true; });
+// ---- zene: a fájl -12,2 LUFS, ehhez képest halkítunk; beszélgetés alatt még 6 dB-lel lejjebb megy
+const HALKIT = { halk: -12, kozepes: -9, hangos: -5 }; let hangero = 'kozepes', AC = null, SZOL = null, zeneBe = false;
+const zeneSzint = () => { if (SZOL) SZOL.gain.setTargetAtTime(zeneBe ? 10 ** ((HALKIT[hangero] - (beszel ? 6 : 0)) / 20) : 0, AC.currentTime, beszel ? .12 : .35); };
+$('zene').onclick = async e => {
+  const b = e.currentTarget; if (!AC) { AC = new (window.AudioContext || webkitAudioContext)(); b.disabled = true; b.textContent = 'Töltöm…'; try { const h = await AC.decodeAudioData(await (await fetch('bolt.mp3')).arrayBuffer()), f = AC.createBufferSource(); f.buffer = h; f.loop = true; SZOL = AC.createGain(); SZOL.gain.value = 0; f.connect(SZOL).connect(AC.destination); f.start(); } catch { b.textContent = 'A zene nem töltődött be'; return; } b.disabled = false; }
+  zeneBe = !zeneBe; AC.resume(); b.textContent = zeneBe ? 'Zene ki' : 'Zene be'; b.setAttribute('aria-pressed', zeneBe); zeneSzint();
+};
+for (const b of document.querySelectorAll('[data-h]')) b.onclick = () => { hangero = b.dataset.h; document.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); zeneSzint(); };
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : zeneBe && AC.resume(); });
 const jelol = () => { document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nezet)); N1.o.enabled = nezet !== 'seta'; N1.k.fov = 26; if (nezet !== 'seta') { beszel = null; kiirja(); kamera1(); } $('kamerasor').hidden = nezet !== 'seta'; };
 for (const b of document.querySelectorAll('[data-n]')) b.onclick = () => { nezet = b.dataset.n; jelol(); };
 $('n-cimke').onclick = e => { felirat = !felirat; e.currentTarget.setAttribute('aria-pressed', felirat); $('cimkek').style.display = felirat ? '' : 'none'; };
@@ -223,4 +232,4 @@ function kocka(ms) {
   if (lat.get(N2)) { MOZOG2.forEach(f => f(t)); N2.o.update(); N2.r.render(N2.s, N2.k); }
 }
 jelol(); $('cimkek').style.display = 'none'; racs('muhely'); $('tolt').remove(); requestAnimationFrame(kocka);
-window.__kesz = true; window.__bolt = { L1, menj, szolit, EMBEREK, allj: (x, z, ir) => { L1.x = x; L1.z = z; L1.ir = ir; utvonal = []; nezo1.set(x, .6, z); }, nez: n => { nezet = n; jelol(); }, tav: n => { tav = n; allit(); } };
+window.__kesz = true; window.__bolt = { szint: () => SZOL && SZOL.gain.value, L1, menj, szolit, EMBEREK, allj: (x, z, ir) => { L1.x = x; L1.z = z; L1.ir = ir; utvonal = []; nezo1.set(x, .6, z); }, nez: n => { nezet = n; jelol(); }, tav: n => { tav = n; allit(); } };

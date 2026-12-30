@@ -13,7 +13,20 @@
 
 ### Ami nyitott
 - Melyik kameratávolság a végleges.
+- Milyen hangos legyen a zene (lásd lent).
 - A párbeszédek: a tervben csak próbaszövegek vannak.
+
+### A zene hangereje
+A `bolt.ogg` magában -12,2 LUFS, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing: New Horizons főcíme -25,3 LUFS.
+
+| Fokozat | Halkítás | Végeredmény |
+| --- | --- | --- |
+| Halk | -12 dB | kb. -24 LUFS |
+| **Közepes (javaslat)** | -9 dB | kb. -21 LUFS |
+| Hangos | -5 dB | kb. -17 LUFS |
+
+Beszélgetés alatt még 6 dB-lel lejjebb megy, utána lassan visszajön. A tervben mindhárom meghallgatható.
+Források: [Wwise, PlayStation-ajánlás](https://audiokinetic.com/ko/blog/mastering-a-game-with-wwise-part1), [GANG](https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf), [Geek Native](https://www.geeknative.com/241447/minecraft-and-animal-crossing-sound-design-ranked-top-for-concentration/). A zene szaxofonhangjai: MTG, CC BY 4.0.
 
 ### Amit a próba megmutatott
 - Lamby 3D-s figurája minden irányból jól néz ki, ezért a ferde nézethez nem kell új modell. A képeit a [`tools/kepek/lamby_nyolc_irany.gd`](../../tools/kepek/lamby_nyolc_irany.gd) készítette.
