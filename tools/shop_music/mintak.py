@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A bolt zenéjéhez használt, felvett hangok előkészítése a mintak/ mappába.
 
-Honnan: https://github.com/sgossner/VSCO-2-CE (zongora, nagybőgő, cintányér) és https://github.com/sfzinstruments/karoryfer.swirly-drums
+Honnan: https://github.com/sgossner/VSCO-2-CE (zongora, nagybőgő, cintányér, fagott, klarinét, hegedű, harsona, marimba, üllő, nagydob) és https://github.com/sfzinstruments/karoryfer.swirly-drums
 (seprűs dob), https://github.com/sfzinstruments/karoryfer.war-tuba (tuba),
 https://github.com/sgossner/VCSL (tapsok), mind CC0. A részletek: mintak/README.md. A trombita és a szaxofon a ../boss_music/mintak mappából jön.
 Futtatás: python3 mintak.py VSCO_MAPPA SWIRLY_MAPPA TUBA_MAPPA VCSL_MAPPA   (numpy, scipy, soundfile kell hozzá)
@@ -66,6 +66,22 @@ for n, m in [('f0', 29), ('g0', 31), ('a0', 33), ('b0', 35), ('c1', 36), ('d1', 
     fuvos('tuba', f'{W}{n}_sus_cnd.wav', m)
 for n, m in [('A#0', 34), ('C#1', 37), ('F1', 41), ('A1', 45), ('C2', 48), ('G2', 55)]:
     fuvos('kfagott', f'{V}Woodwinds/Bassoon/sus/PSBassoon_{n}_v2_1.wav', m - 12, 1)
+for n, h in [('A#3', 70), ('D4', 74), ('F4', 77), ('A#4', 82), ('D5', 86), ('F#5', 89), ('F3', 65), ('D3', 62), ('A#2', 58), ('F2', 53)]:
+    for v in (2, 3):
+        fuvos(f'klar{v}', f'{V}Woodwinds/Clarinet/susLong/DCClar_susLong_{n}_v{v}_rr1_sum.wav', h)
+for n, h in [('G4', 67), ('C5', 72), ('E5', 76), ('G5', 79), ('A5', 81), ('E6', 88)]:
+    for r in (1, 2):
+        ment(f'hegpizz_{h}_{r}', f'{V}Strings/Solo Violin/Pizz/LLVln_Pizz_{n}_f_RR{r}.wav', 1.6, False, 'PCM_16', True, True)
+for n, h in [('F1', 41), ('C2', 48), ('G2', 55), ('B2', 59), ('F3', 65), ('C4', 72), ('G4', 79), ('B4', 83), ('F5', 89)]:
+    ment(f'marimba_{h}', f'{V}Percussion/Marimba/Marimba_hit_Outrigger_{n}_loud_01.wav', 1.8, True, 'PCM_16', True, True)
+for n, h, vk in [('A#0', 34, (2,)), ('D#1', 39, (2, 3)), ('F1', 41, (2, 3)), ('A#1', 46, (2, 3)), ('D2', 50, (2, 3)), ('F2', 53, (2, 3)), ('C3', 60, (2, 3)), ('D#3', 63, (2, 3)), ('F3', 65, (2, 3))]:
+    for v in vk:
+        fuvos(f'harsona{v}', f'{V}Brass/Tenor Trombone/sus/tenortbn_sus_{n}_v{v}_1.wav', h)
+for r in (1, 2):
+    ment(f'ullo_{r}', f'{V}Percussion/Anvil_Hit1_v{r + 1}_Sum.wav', 1.6, True, 'PCM_16', True, True)
+    ment(f'vasdob_{r}', f'{V}Percussion/BrakeDrum1_Hammer_v{r}_Sum.wav', 1.2, True, 'PCM_16', True, True)
+    ment(f'fadob_{r}', f'{V}Percussion/LogDrumLo_MedM_v3_rr{r}_Sum.wav', 1.2, True, 'PCM_16', True, True)
+    ment(f'nagydob_{r}', f'{V}Percussion/BDrumNewhit_v5_rr{r}_Sum.wav', 1.8, True, 'PCM_16', True, True)
 for r in range(1, 5):
     ment(f'taps_{r}', f'{sys.argv[4]}/Idiophones/Struck Idiophones/Claps/SoloClap_vl{r}.wav', .5, False, 'PCM_16', True, True)
 for r in range(1, 7):
