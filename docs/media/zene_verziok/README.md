@@ -10,4 +10,5 @@
 | `bolt_v03.mp3`, `bolt_v03_lepcso.mp3` | a harmadik: lépcsős belépés tubával és kontrafagottal, koncertként; külön csak a lépcső |
 | `bolt_v04.mp3` | a negyedik: gyors, dörmögős, minden lépcsőfokon új hangszer új dallammal |
 | `bolt_v05.mp3` | az ötödik: ugyanez szaxofonszólóval 1:22-től |
+| `bolt_v06.mp3` | a hatodik: az 1:06-os szaxofondallam megy végig a zene végéig, játékosan |
 | `bolt_v01_csak_cintanyer.mp3` | ugyanebből csak a megnyújtott cintányér |

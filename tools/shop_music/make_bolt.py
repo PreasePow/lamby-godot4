@@ -1,5 +1,5 @@
 # A bolt zenéje: gyors, dörmögős szving. Mindig valaki más mászik fel a lépcsőn a saját dallamával, aztán leesik, és jön a következő.
-# A végén kiderül, hogy a dallamok egyszerre is összeillenek. Futtatás: python3 make_bolt.py KIMENETI_MAPPA, aztán ugyanott python3 keveres.py
+# A 32. ütemben megszólaló szaxofondallam onnantól a zene végéig játszik tovább, egyre játékosabban (MÁSODIK RÉSZ). Futtatás: python3 make_bolt.py KIMENETI_MAPPA, aztán ugyanott python3 keveres.py
 import numpy as np,soundfile as sf,glob,os,sys,json
 from scipy.signal import resample_poly,butter,sosfilt,fftconvolve
 SR=44100; BPM=124; Q=60/BPM; UTEM=66; ELO=2; VEGE=5
@@ -12,22 +12,24 @@ def env(n,a,r):
     e=np.ones(n); i=max(1,int(a*SR)); j=max(1,int(r*SR)); e[:i]*=np.linspace(0,1,i)[:n]; e[-j:]*=np.linspace(1,0,j)[-n:]; return e
 os.chdir(B); exec(open('mintas.py').read().replace('np.tanh(y*(.75+.5*morog))/.75','np.tanh(y*.28)/.28'))
 # ---- emberi tempó: lassan ingadozik (1/f), a csúcs felé siet, a legvégén lelassul
-# A szaxofonszóló 16 üteme utólag került be: a kottában 100–115 a számuk, és a 39. ütem után szólnak.
-SZOLO=16; val=lambda b: b-60 if b>=100 else b+SZOLO if b>=40 else b; hely=lambda r: r+60 if 40<=r<40+SZOLO else r-SZOLO if r>=40+SZOLO else r; kov=lambda b: {39:100,115:40}.get(b,b+1)
 _n=(ELO+UTEM+VEGE)*4; _r=np.random.default_rng(21); _s=np.fft.rfft(_r.standard_normal(_n)); _f=np.arange(len(_s)); _f[0]=1; _z=np.fft.irfft(_s/np.sqrt(_f),_n); _z=_z/_z.std()*.005
 _iv=np.interp(np.arange(_n)/4-ELO,[-2,0,7,8,15,24,31,33,39,48,56,61,62,63.9,64,67],[1.0,1.0,1.012,1.0,1.01,1.0,.995,.985,1.01,1.012,1.0,1.015,1.03,1.05,1.0,1.0])
-_be=(ELO+40)*4; _iv=np.concatenate([_iv[:_be],np.interp(np.arange(SZOLO*4)/4,[0,1,8,10.5,14,16],[.99,.995,1.0,1.016,1.012,1.01]),_iv[_be:]]); _z=np.concatenate([_z[:_be],_z[:SZOLO*4][::-1],_z[_be:]]); _n+=SZOLO*4
 CSEND=.9; IDO=CSEND+np.concatenate([[0],np.cumsum(Q/_iv*(1+_z))]); _neg=np.arange(_n+1)
 def ido(x): return np.interp(x,_neg,IDO)+np.maximum(0,x-_n)*Q
 def T(bar,b):
-    f=b-np.floor(b); return float(ido((val(bar)+ELO)*4+np.floor(b)+(SW if abs(f-.5)<1e-6 else f)))
+    f=b-np.floor(b); return float(ido((bar+ELO)*4+np.floor(b)+(SW if abs(f-.5)<1e-6 else f)))
 def Ts(bar,b,k=1.0):
     f=b-np.floor(b); return T(bar,b)+k*(KESES if f<1e-6 else 0 if abs(f-.5)<1e-6 else .008)
-N=int((IDO[-1]+5)*SR)
+N=int((IDO[-1]+30)*SR)
 SZ=['bogo','tuba','kfag','harsona','marimba','utos','zongora','sepru','ora','cint','enek','hegedu','klarinet','trombita','szax','taps']; RESZ='EHVK'
 bus={(r,k):np.zeros((N,2),'f4') for r in RESZ for k in SZ}
+kov=lambda b: b+1
 def resz(t): return 'E' if t<T(0,0)-.08 else 'H' if t<T(UTEM,0)-.08 else 'V'
+# ==== ELSŐ RÉSZ: a 39. ütemig szól. A 40. ütemtől a korábbi befejezés kottája áll itt: már nem hallatszik, de a helyén kell maradnia,
+# mert a véletlenek (melyik felvétel, hány ezredmásodperc) sorrendje csak így marad ugyanaz, és az eleje csak így szól hajszálra úgy, mint eddig.
+MASODIK=False
 def put(k,y,t,g=1.0,pan=0.0,r=None):
+    if not MASODIK and (t>=T(40,0)-.02 or k=='trombita'): return
     i=int(t*SR)
     if y.ndim==1: a=(pan+1)*np.pi/4; y=np.stack([y*np.cos(a),y*np.sin(a)],1)*1.41
     if i<0: y=y[-i:]; i=0
@@ -46,10 +48,10 @@ def P(k): t=lambda x:(x+k)%12; return [[(0,t(F_),'6')],[(0,t(FI),'o')],[(0,t(G_)
 BLUES=[[(0,G_,'7')],[(0,C_,'7')],[(0,G_,'7')],[(0,G_,'7')],[(0,C_,'7')],[(0,CI,'o')],[(0,G_,'7'),(2,E_,'7')],[(0,FI,'ho'),(1,H_,'7b9')]]
 MOLL=[[(0,E_,'m6')],[(0,C_,'7')],[(0,FI,'ho'),(2,H_,'7b9')],[(0,E_,'m7')],[(0,A_,'m7')],[(0,D_,'7')],[(0,H_,'m7')],[(0,E_,'7')]]
 ZARO=[[(0,A_,'6')],[(0,A_,'7')],[(0,D_,'6')],[(0,DI,'o')],[(0,A_,'6'),(2,FI,'7')],[(0,H_,'7'),(2,E_,'7')],[(0,A_,'6')],[(0,A_,'6')],[(0,A_,'6')],[(0,C_,'7b9')]]
-AKK=P(0)+P(0)+P(2)+BLUES+MOLL+P(4)+P(4)+ZARO; assert len(AKK)==UTEM; AKK=dict(enumerate(AKK)); AKK.update({100+i:x for i,x in enumerate(MOLL[:6]+[[(0,FI,'ho')],[(0,H_,'7b9')]]+MOLL)}); AKK.update({-1:[(0,F_,'6')],-2:[(0,F_,'6')],66:[(0,F_,'6')],67:[(0,F_,'6')]})
+AKK=P(0)+P(0)+P(2)+BLUES+MOLL+P(4)+P(4)+ZARO; assert len(AKK)==UTEM; AKK=dict(enumerate(AKK)); AKK.update({-1:[(0,F_,'6')],-2:[(0,F_,'6')],66:[(0,F_,'6')],67:[(0,F_,'6')]})
 KEP={'6':(0,4,7,9),'o':(0,3,6,9),'m7':(0,3,7,10),'7':(0,4,7,10),'7b9':(1,4,7,10),'m6':(0,3,7,9),'ho':(0,3,6,10)}; FEKV={'6':(4,7,9,14),'o':(0,3,6,9),'m7':(3,7,10,14),'7':(4,9,10,14),'7b9':(4,7,10,13),'m6':(3,7,9,14),'ho':(3,6,10,12)}
 def akkord(b,q=0): return [a for a in AKK[b] if a[0]<=q][-1][1:]
-DOB={-1:.8,0:.86,1:.94,2:1.0,3:.84,4:.86,5:1.02,6:1.14,7:1.2,8:1.0}; ERO=lambda b: (.88 if b<108 else 1.08) if b>=100 else DOB[int(np.floor(b/8))]
+DOB={-1:.8,0:.86,1:.94,2:1.0,3:.84,4:.86,5:1.02,6:1.14,7:1.2,8:1.0}; ERO=lambda b: DOB[int(np.floor(b/8))]
 
 # ---- fúvósok
 bankm=lambda nev: [(float(f[:-5].split('_')[-1]),sf.read(f)[0]) for f in sorted(glob.glob(M+nev+'_*.flac'))]
@@ -58,8 +60,8 @@ TRH,TRV=bank('tr_h'),bank('tr_v'); TEN_F,TEN_P=bank('ten_f'),bank('ten_p'); KOTT
 def dallam(k,kotta,lagy,eros,g,pan,lazan=1.0,**kw):
     """Egy szólam: a közeli hangokat egy lélegzetre fújja, a leütéseket hátrahúzza, a szvingelt nyolcadokat hangsúlyozza."""
     csop=[]
-    for b,q,d,m,v,fx,gl in sorted(kotta,key=lambda x:(val(x[0]),)+tuple(x[1:])):
-        z=q+d; e=[Ts(b,q,lazan),0,m,v*(1.08 if abs(q%1-.5)<1e-6 else 1.0),fx,gl]; e[1]=T(b,z)-e[0]+(KESES*lazan if z%1<1e-6 else 0); KOTTA.setdefault(k,[]).append([e[0],e[1],m])
+    for b,q,d,m,v,fx,gl in sorted(kotta):
+        z=q+d; e=[Ts(b,q,lazan),0,m,v*(1.08 if abs(q%1-.5)<1e-6 else 1.0),fx,gl]; e[1]=T(b,z)-e[0]+(KESES*lazan if z%1<1e-6 else 0); (MASODIK or (e[0]<T(40,0)-.02 and k!='trombita')) and KOTTA.setdefault(k,[]).append([e[0],e[1],m])
         if csop and e[0]-(csop[-1][-1][0]+csop[-1][-1][1])<.14: csop[-1].append(e)
         else: csop.append([e])
     for c in csop:
@@ -118,7 +120,7 @@ tu(er(M_TUBA+ESIK_T,0,.72,.045)); ha(X((4,1.5,.4,52,.7),(4,2,.4,55,.74,'ny'),(4,
 kf(er(el(M_FAG,8)+ESIK_F,8,.8,.045),1.1); ha(X((8,3.5,.35,48,.62),(9,3.5,.35,51,.64),(10,3.5,.35,53,.66),(12,0,.35,55,.7),(12,2,.35,57,.72),(13,0,.35,56,.74),(13,2,.35,59,.76)),.6); tu(X((8,0,.4,29,.7),(9,0,.4,30,.7),(10,0,.4,31,.72),(11,0,.4,36,.74),(12,0,.4,33,.76),(13,0,.4,32,.78),(14,0,.4,31,.84)),.8)
 kl(FEL_K+er(el(M_KLAR,16,2)+ESIK_K,16,.8,.035),1.25)
 sx(M_SZAX); tu(X((32,0,3.6,28,.5,'ki'),(33,0,3.6,36,.5,'ki'),(34,0,1.8,30,.52),(34,2,1.7,35,.54,'ki'),(35,0,3.6,28,.52,'ki'),(36,0,3.6,33,.6,'ki'),(37,0,3.6,38,.66,'ki'),(38,0,1.8,35,.74),(38,2,1.8,35,.8),(39,0,.45,40,.9),(39,.5,.45,38,.88),(39,1,.45,35,.9),(39,1.5,.5,28,1.05)),.9)
-tr(er(el(TEMA,40,4),40,.9,.03),TRH,2.1); b_=el(BESZOL,40,4); ha(b_,1.35); tu(el(b_,0,-12),1.1)
+tr(er(el(FELUT,40,4)+el(TEMA,40,4),40,.9,.03),TRH,2.1); b_=el(BESZOL,40,4); ha(b_,1.35); tu(el(b_,0,-12),1.1)
 kl(X((41,0,.334,85,.6),(41,.334,.333,82,.56),(41,.667,.333,79,.56),(41,1,.9,76,.62,'ki'),(43,0,.334,87,.6),(43,.334,.333,83,.56),(43,.667,.333,80,.58),(45,0,.334,87,.64),(45,.334,.333,84,.6),(45,.667,.333,81,.6),(45,1,.9,78,.66,'ki')),.75)
 tr(el(M_CSUCS,48,4),TRV,1.35,.8,vibmely=.1); kl(el(M_KLAR,48,4)+X((54,0,.5,85,.9),(54,.5,.5,87,.9),(54,1,.5,88,.94),(54,1.5,2.4,90,1.0,'bend'),(55,0,1.9,88,.96)),.9); sx(el(M_FAG,48,16,1.05)+X((54,0,.9,66,.92),(54,1,.45,66,.84,'ny'),(54,1.5,2.4,69,1.0,'bend'),(55,0,1.9,68,.96)),.85,.7,vibmely=.12)
 tu(el(M_TUBA,48,4)+X((54,0,.9,35,.92),(54,1,.9,38,.88),(54,2,.9,42,.9),(54,3,.9,41,.9),(55,0,.9,40,.94),(55,1,.9,38,.9),(55,2,.9,35,.92),(55,3,.9,28,1.0)),1.0); ha(el(M_HARS,48,4),.85); kf(el([x for x in M_TUBA if x[0]<4],48,4,.85),.8)
@@ -264,7 +266,7 @@ CY=be(M+'cintanyer_hullam.flac',True); W=8192; H=W//8; ab=np.hanning(W+1)[:W]
 FR=np.stack([np.abs(np.fft.rfft(CY[i:i+W]*ab[:,None],axis=0)) for i in range(0,len(CY)-W,H)]); CSUCS=12.4*SR/H; UTOLSO=FR.shape[0]-2; fq=np.fft.rfftfreq(W,1/SR)
 def szolamvezet(kezd,lo,hi):
     m=kezd; ki={}
-    for b in range(-2,UTEM+SZOLO+2): r,f=akkord(hely(b)); h=[(r+i)%12 for i in KEP[f]]; m=min((x for x in range(lo,hi+1) if x%12 in h),key=lambda x:abs(x-m)); ki[b]=m
+    for b in range(-2,UTEM+2): r,f=akkord(b); h=[(r+i)%12 for i in KEP[f]]; m=min((x for x in range(lo,hi+1) if x%12 in h),key=lambda x:abs(x-m)); ki[b]=m
     return ki
 FELSO,ALSO=szolamvezet(84,79,88),szolamvezet(77,71,80)
 def vonal(l,t): x=np.interp(t,IDO,_neg)/4-ELO; k=int(np.floor(x)); s=np.clip((x-k)/.28,0,1); s=s*s*(3-2*s); a,b=l.get(k-1,l[0]),l.get(k,l[0]); return a+(b-a)*s
@@ -291,54 +293,108 @@ def taps(t0,hossz,ember,g,fel=.5):
         x=TAPS[int(rng.integers(len(TAPS)))]; r=rng.uniform(.82,1.2); p=np.arange(0,len(x)-2,r); x=np.interp(p,np.arange(len(x)),x); tav=rng.uniform(.25,1); x=sosfilt(butter(1,2200+6000*tav,fs=SR,output='sos'),x)
         t=t0+rng.exponential(fel); vegt=t0+hossz*rng.uniform(.55,1.0); per=1/rng.uniform(3.2,5.0); ero=rng.uniform(.4,1)*tav; pan=rng.uniform(-.95,.95)
         while t<vegt: h=np.clip((vegt-t)/1.5,.25,1); put('taps',x*rng.uniform(.75,1.1)*h,t,g*ero,pan,'K'); t+=per*(1+rng.normal(0,.06))
-taps(T(66,2),5.6,64,.12,.35)
-# ==== A SZÓLÓ (100–115. ütem) ====================================================================================
-# A 39. ütemnél megáll a zenekar, és a szaxofon onnan egyedül megy tovább. A kódban azért van a végén, hogy a korábbi részek pontosan ugyanúgy szóljanak, mint előtte.
-rng=np.random.default_rng(77); rm=np.random.default_rng(78)
-FELUT_SZ=X((39,3.5,.95,59,.66,'bend'))
-# A szóló. Első kör: egy háromhangos ötletből indul (mi–szó–ti), sok levegővel. Második kör: ugyanaz feljebb és sűrűbben, közte egy magányos futam, a végén a csúcs.
-SZOLO1=X((100,.5,.5,64,.7),(100,1,.5,67,.74),(100,1.5,1.9,71,.88,'bend'),(101,.5,.5,64,.7),(101,1,.5,67,.74),(101,1.5,1.4,70,.9,'bend'),(101,3,.5,69,.74),(101,3.5,.5,67,.74),
-  (102,0,.5,69,.8),(102,.5,.5,72,.82),(102,1,.9,69,.8),(102,2,.5,66,.76),(102,2.5,.5,63,.74),(102,3,.5,60,.72),(102,3.5,.5,59,.74),(103,0,2.2,64,.84,'ki',.05),(103,3.5,.5,66,.72),
-  (104,0,.5,67,.8),(104,.5,.5,69,.8),(104,1,.334,72,.84),(104,1.334,.333,71,.78),(104,1.667,.333,69,.78),(104,2,1.4,76,.98,'bend'),(104,3.5,.5,74,.82),(105,0,.5,72,.82),(105,.5,.5,69,.8),(105,1,.5,66,.78),(105,1.5,.5,69,.82),(105,2,1.4,74,.96,'bend'),(105,3.5,.5,71,.8),
-  (106,0,.5,72,.86),(106,.5,.5,69,.82),(106,1,.5,66,.82),(106,1.5,.5,64,.82),(106,2,.5,66,.84),(106,2.5,.5,69,.88),(106,3,.5,72,.9),(106,3.5,.5,76,.96),(107,0,1.4,75,1.0,'bend morog'),(107,1.5,.5,72,.86),(107,2,.5,69,.84),(107,2.5,.5,66,.84),(107,3,.9,63,.86,'ki'))
+taps(T(66,2),7.0,64,.12,.4)
+# ==== MÁSODIK RÉSZ (a kottában 100–135. ütem, a zenében a 40–75.): a szaxofon dallama, a „ti – mi – szó”, négy játékos alakban, aztán a nagy gurulás ====
+MASODIK=True; rng=np.random.default_rng(77); rm=np.random.default_rng(78); kov=lambda b: 100 if b==39 else b+1; UJ=36
+_be=(ELO+40)*4; _k=np.random.default_rng(31); _s=np.fft.rfft(_k.standard_normal(256)); _f=np.arange(len(_s)); _f[0]=1; _zaj=np.fft.irfft(_s/np.sqrt(_f),256); _zaj=_zaj/_zaj.std()*.005
+_tb=(UJ+6)*4; _iv=np.interp(np.arange(_tb)/4,[0,8,16,18.5,24,31,32,33.9,34,37],[1.0,.992,1.008,1.015,1.012,1.022,1.035,1.05,1.0,1.0]); IDO=np.concatenate([IDO[:_be+1],IDO[_be]+np.cumsum(Q/_iv*(1+_zaj[:_tb]))]); _neg=np.arange(len(IDO))
+def ido(x): return np.interp(x,_neg,IDO)+np.maximum(0,x-_neg[-1])*Q
+def T(bar,b):
+    f=b-np.floor(b); return float(ido((bar-(60 if bar>=100 else 0)+ELO)*4+np.floor(b)+(SW if abs(f-.5)<1e-6 else f)))
+VEGU=100+UJ
+def resz(t): return 'H' if t<T(VEGU,0)-.08 else 'V'
+ERO=lambda b: {12:.92,13:.92,14:1.0,15:1.18,16:1.1,17:1.0}[b//8] if b>=104 else .92 if b>=100 else DOB[int(np.floor(b/8))]
+# hangnemek: e-moll, g-moll, e-moll, fisz-moll; mindegyik kör vége átvezet a következőbe
+kor=lambda k,ii,v: [[(q,(a+k)%12,f) for q,a,f in x] for x in MOLL[:6]]+[[(0,ii,'ho')],[(0,v,'7b9')]]
+AKK.update({100+i:x for i,x in enumerate(kor(0,A_,D_)+kor(3,FI,H_)+kor(0,GI,CI)+kor(2,GI,CI)+[[(0,FI,'m7')]]*3+[[(0,C_,'7b9')],[(0,F_,'6')],[(0,F_,'6')]])}); AKK[39]=MOLL[7]
+# 1. kör – szaxofon: ugyanaz a dallam, de pattog, oktávot ugrik, kacsint; a tuba a pincéből szól vissza
+J1=X((39,2,.3,64,.84,'ny'),(39,2.5,.3,67,.88,'ny'),(39,3,.3,64,.84,'ny'),(39,3.5,.3,62,.84,'ny'),
+  (100,0,.3,59,.92,'ny'),(100,.5,.3,59,.84,'ny'),(100,1,.9,71,1.0,'bend'),(100,2.5,.3,64,.86,'ny'),(100,3,.45,67,.94,'ny'),(101,0,.3,70,.92,'ny'),(101,.5,.3,58,.84,'ny'),(101,1,.7,70,.98,'bend'),(101,2,.3,69,.86,'ny'),(101,2.5,.3,67,.84,'ny'),(101,3,.45,64,.9,'ny'),(101,3.5,.3,62,.82,'ny'),
+  (102,0,.3,60,.9,'ny'),(102,.5,.3,72,.92,'ny'),(102,1,.3,60,.84,'ny'),(102,1.5,.3,64,.86,'ny'),(102,2,.3,63,.9,'ny'),(102,2.5,.3,75,.94,'ny'),(102,3,.3,63,.84,'ny'),(102,3.5,.3,66,.88,'ny'),(103,0,.3,67,.92,'ny'),(103,.5,.3,67,.86,'ny'),(103,1,1.1,67,1.0,'bend'),
+  (104,0,.3,64,.88,'ny'),(104,.5,.3,64,.84,'ny'),(104,1,.3,67,.88,'ny'),(104,1.5,1.2,72,1.02,'bend'),(104,3,.3,71,.84,'ny'),(104,3.5,.3,72,.88,'ny'),(105,0,.3,66,.9,'ny'),(105,.5,.3,66,.86,'ny'),(105,1,.3,69,.9,'ny'),(105,1.5,1.2,74,1.04,'bend'),(105,3,.3,73,.86,'ny'),(105,3.5,.3,74,.9,'ny'),
+  (106,0,.45,63,.9),(106,.5,.45,67,.92),(106,1,.45,63,.88),(106,1.5,.45,60,.88),(106,2,.45,63,.92),(106,2.5,.45,67,.94),(106,3,.45,69,.98),(106,3.5,.45,67,.94),(107,0,.45,66,1.0),(107,.5,.45,63,.94),(107,1,.45,60,.96),(107,1.5,.45,57,1.04))
+# 2. kör – kézről kézre adják: egy ütem klarinét fent, egy ütem dörmögés lent
+J2K=X((107,2.6,.6,60,.66),(107,3.2,.7,74,.86,'',.32),(108,0,.3,74,.92,'ny'),(108,.5,.3,74,.86,'ny'),(108,1,.9,74,1.0,'bend'),(108,2.5,.3,79,.9,'ny'),(108,3,.3,82,.94,'ny'),(108,3.5,.3,86,.96,'ny'),(110,0,.3,75,.92,'ny'),(110,.5,.3,75,.86,'ny'),(110,1.5,.3,79,.9,'ny'),(110,2,.3,78,.92,'ny'),(110,2.5,.3,78,.88,'ny'),(110,3.5,.3,81,.94,'ny'),
+  (112,0,.3,79,.92,'ny'),(112,.5,.3,79,.88,'ny'),(112,1.5,.3,82,.92,'ny'),(112,2,.334,87,1.0),(112,2.334,.333,86,.9),(112,2.667,.333,87,.94),(112,3,.8,87,1.02,'bend'),(114,0,.45,72,.9),(114,.5,.45,76,.92),(114,1,.45,72,.88),(114,1.5,.45,69,.88),(114,2,.45,72,.92),(114,2.5,.45,76,.94),(114,3,.45,78,.98),(114,3.5,.45,76,.94),(115,0,.45,75,1.0),(115,.5,.45,72,.94),(115,1,.45,69,.96),(115,1.5,.45,66,1.04))
+J2F=X((109,0,.35,49,.96,'ny'),(109,.5,.35,49,.9,'ny'),(109,1,.6,49,1.0,'bend'),(109,2,.35,48,.92,'ny'),(109,2.5,.35,46,.9,'ny'),(109,3,.8,43,1.0,'ny'),(111,0,.35,34,.9,'ny'),(111,1,.35,34,.88,'ny'),(111,1.5,.8,34,.96),(111,3,.35,38,.92,'ny'),(111,3.5,.35,41,.94,'ny'),(113,0,.35,45,.96,'ny'),(113,.5,.35,45,.9,'ny'),(113,1.5,.35,48,.94,'ny'),(113,2,1.4,53,1.06,'bend morog'),
+  (114,0,.45,36,.94),(114,.5,.45,40,.94),(114,1,.45,36,.9),(114,1.5,.45,33,.9),(114,2,.45,36,.94),(114,2.5,.45,40,.96),(114,3,.45,42,1.0),(114,3.5,.45,40,.96),(115,0,.45,39,1.02),(115,.5,.45,36,.96),(115,1,.45,33,.98),(115,1.5,.45,30,1.06))
+# 3. kör – szaxofonszóló: a dallam három hangja felfut, kacag, egyszer mindenki megáll alatta
 _3=lambda b,q,l,v: [(b,q+(0,.334,.667)[i%3]+i//3,.333,m,v+.02*i,'',0) for i,m in enumerate(l)]
-SZOLO2=_3(108,0,(67,71,76,67,71,76),.86)+_3(109,0,(67,70,76,67,70,76),.88)+[(110,.25*i+(.0001 if i%2==0 and i%4 else 0),.25,m,.84+.012*i,'',0) for i,m in enumerate((76,74,72,71,69,67,66,64,63,66,69,72,75,72,69,66))]+X((108,2,1.4,79,1.04,'bend morog'),(108,3.5,.5,76,.88),(109,2,1.4,78,1.05,'bend morog'),(109,3.5,.5,76,.88),
-  (111,0,1.9,71,1.0,'bend'),(111,2.5,.5,74,.88),(111,3,.5,76,.92),(111,3.5,.5,79,.98),(112,0,.9,79,1.06,'morog'),(112,1,.5,76,.9),(112,1.5,.5,72,.9),(112,2,.5,76,.94),(112,2.5,.5,72,.9),(112,3,.5,69,.88),(112,3.5,.5,72,.9),
-  (113,0,.9,78,1.06,'morog'),(113,1,.5,74,.9),(113,1.5,.5,69,.9),(113,2,.5,74,.94),(113,2.5,.5,69,.9),(113,3,.5,66,.88),(113,3.5,.5,69,.92),
-  (114,0,.5,71,.94),(114,.5,.5,74,.96),(114,1,.5,71,.92),(114,1.5,.5,69,.92),(114,2,.5,71,.96),(114,2.5,.5,74,1.0),(114,3,.5,76,1.02),(114,3.5,.5,78,1.04),(115,0,.5,79,1.1,'morog'),(115,.5,.5,76,1.02),(115,1,.5,74,1.02),(115,1.5,.5,68,1.12))
-sx(FELUT_SZ+SZOLO1,1.05,1.15,vibmely=.32,vibseb=5.1); sx(SZOLO2,1.2,1.0,vibmely=.34,vibseb=5.4); tr(el(FELUT,116,4,.95),TRH,2.1)
-for b,q in ((103,2.0),(107,3.7)):                                                                                       # a hosszú hangok vége leheletté halkul
-    l=LEVEGO[int(rng.integers(len(LEVEGO)))][:int(.45*SR)]; put('szax',l*env(len(l),.12,.3)*.9,T(b,q),1.0,.2)
-HATTER=X((108,2,.4,52,.8),(108,2.5,.4,55,.8,'ny'),(108,3,.8,59,.95,'bend'),(109,2,.4,52,.8),(109,2.5,.4,55,.8,'ny'),(109,3,.8,58,.95,'bend'),(110,0,.4,54,1.0),(111,0,1.9,55,.8,'',.1),(111,2,1.9,59,.9,'',.18),(112,0,.4,57,.95),(112,1.5,.4,60,.95,'ny'),(112,3,.7,57,.9),(113,0,.4,57,.95),(113,1.5,.4,60,.95,'ny'),(113,3,.7,62,.95,'bend'),(114,0,1.9,62,.85,'',.1),(114,2,1.9,59,.95,'',.15))   # a többiek csak a második körben szállnak be mögé
-ha(HATTER,.95); tu(el(HATTER,0,-24,.9,lambda x: x[3]>54)+el(HATTER,0,-12,.9,lambda x: x[3]<=54),.8)
-tu(X((115,0,.45,40,.95),(115,.5,.45,38,.92),(115,1,.45,35,.95),(115,1.5,.5,28,1.1)),.9)
-for b in range(101,108): seta(b,.92)
-for b in (108,109): seta(b,1.05)
-bogo(T(110,0),42,Q*.6,1.25)
-for b in range(111,115): seta(b,1.08)
-for q,m in ((0,40),(.5,38),(1,35),(1.5,28)): bogo(T(115,q),m,Q*.5,1.15)
-for b in range(101,108): kis(b,.58,((3.5,),(3.5,),(.5,2.5),(1,1.5))[b%4])
-for b in (108,109,111,112,113): kis(b,.82)
-for b,q in ((110,0),(114,1.5),(114,3.5),(115,1.5)): akk(T(b,q),akkord(b,0) if (b,q)!=(114,3.5) else akkord(115),.4*Q,1.0,2)
-for q,m in ((2.5,83),(3,86)): zong(Ts(103,q,.4),m,.5*Q,.5,2,.4)
-for b in range(100,115):
-    e=ERO(b)
+J3=_3(116,0,(59,64,67,71,76,79),.86)+_3(117,0,(70,69,67,64,67,70),.88)+[(118,.25*i+(.0001 if i%2==0 and i%4 else 0),.25,m,.86+.012*i,'',0) for i,m in enumerate((76,74,72,71,69,67,66,64,63,66,69,72,75,72,69,66))]+X((116,2,1.4,79,1.05,'bend morog'),(116,3.5,.3,76,.9,'ny'),(117,2,1.4,76,1.05,'bend morog'),(117,3.5,.3,74,.9,'ny'),
+  (119,0,.3,79,1.04,'ny'),(119,.5,.3,76,.92,'ny'),(119,1,.3,79,1.02,'ny'),(119,1.5,.3,76,.92,'ny'),(119,2,.3,71,.92,'ny'),(119,2.5,.3,74,.94,'ny'),(119,3,.3,71,.92,'ny'),(119,3.5,.4,67,.96,'ny'),
+  (120,0,.3,64,.9,'ny'),(120,.5,.3,67,.92,'ny'),(120,1,.8,72,1.0,'bend'),(120,2,.3,64,.9,'ny'),(120,2.5,.3,67,.94,'ny'),(120,3,.9,76,1.06,'bend morog'),(121,0,.3,66,.92,'ny'),(121,.5,.3,69,.94,'ny'),(121,1,.8,74,1.02,'bend'),(121,2,.3,66,.92,'ny'),(121,2.5,.3,69,.96,'ny'),(121,3,.9,78,1.08,'bend morog'),
+  (122,0,.5,74,.98),(122,.5,.5,78,1.0),(122,1,.5,74,.96),(122,1.5,.5,71,.96),(122,2,.5,74,1.0),(122,2.5,.5,78,1.04),(122,3,.5,80,1.06),(122,3.5,.5,78,1.02),(123,0,.45,77,1.08,'morog'),(123,.5,.45,74,1.0),(123,1,.45,71,1.02),(123,1.5,.45,68,1.1))
+# 4. kör – mindenki: az eredeti, kiénekelt dallam egy hanggal feljebb, fölötte trombita, körülötte klarinétkacagás, alatta dübörgés
+ENEK=[x for x in M_SZAX if x[0]<38]; J4S=el(ENEK,92,2,1.12)+X((130,0,.5,74,.98),(130,.5,.5,78,1.0),(130,1,.5,74,.96),(130,1.5,.5,71,.96),(130,2,.5,74,1.0),(130,2.5,.5,78,1.04),(130,3,.5,74,1.0),(130,3.5,.5,71,1.0),(131,0,.45,77,1.08),(131,.5,.45,74,1.02),(131,1,.45,71,1.04),(131,1.5,.6,68,1.12))
+HARM=(67,71,76, 76,74,72,70, 69,72,69,75, 76,67,71, 72,76,79, 74,78,81); assert len(HARM)==len(ENEK)
+J4T=[(x[0]+92,)+x[1:3]+(h+2,x[4]*1.1)+x[5:] for x,h in zip(ENEK,HARM)]+X((130,0,.5,78,1.0),(130,.5,.5,80,1.02),(130,1,.5,78,.98),(130,1.5,.5,74,.98),(130,2,.5,78,1.02),(130,2.5,.5,80,1.06),(130,3,.5,78,1.02),(130,3.5,.5,74,1.02),(131,0,.45,80,1.1),(131,.5,.45,77,1.04),(131,1,.45,74,1.06),(131,1.5,.6,71,1.14))
+J4K=[]
+for b in range(124,130):                                               # a klarinét a hosszú hangok alatt nevet
+    rr_,ff=akkord(b); t=[x for x in range(76,90) if x%12 in [(rr_+i)%12 for i in KEP[ff]]][-4:]; kz=.5 if b<128 else 2.5
+    J4K+=[(b,kz,.3,t[-1],.86,'ny',0),(b,kz+.5,.334,t[-2],.8,'',0),(b,kz+.834,.333,t[-1],.84,'',0),(b,kz+1.167-(.0 if b<128 else .0),.333,t[-2],.8,'',0)]+([(b,kz+1.5,.4,t[-3],.86,'ny',0)] if b<128 else [])
+J4K+=X((130,0,.5,86,.9),(130,.5,.5,83,.9),(130,1,.5,86,.9),(130,1.5,.5,83,.9),(130,2,.5,86,.94),(130,2.5,.5,90,.98),(130,3,.5,86,.94),(130,3.5,.5,83,.94),(131,0,.45,89,1.0),(131,.5,.45,86,.96),(131,1,.45,83,.98),(131,1.5,.6,80,1.04))
+J4H=X((116,2,.4,52,.8),(116,2.5,.4,55,.8,'ny'),(116,3,.8,59,.95,'bend'),(117,2,.4,52,.8),(117,2.5,.4,55,.8,'ny'),(117,3,.8,58,.95,'bend'),(118,0,.4,54,1.0),(119,0,.4,55,.9),(119,2,.4,52,.9),(120,0,.4,57,.95),(120,2,.4,60,.95),(121,0,.4,57,.95),(121,2,.4,60,.95),(122,0,1.9,59,.9,'',.1),(122,2,1.9,62,.98,'',.16),(123,0,.45,59,1.0),(123,.5,.45,56,.96),(123,1,.45,53,.98),(123,1.5,.45,49,1.06),
+  *[(b,q,1.9,m,.9+.02*(b-124),'',.14) for b,(m1,m2) in zip(range(124,131),((49,54),(50,54),(50,53),(52,57),(50,54),(52,56),(50,54))) for q,m in ((0,m1),(2,m2))],(131,0,.45,53,1.04),(131,.5,.45,50,1.0),(131,1,.45,47,1.02),(131,1.5,.6,44,1.1))
+# a tuba lemegy a pincébe
+PINCE=X((39,3,.4,23,.9),(39,3.5,.4,27,.94,'ny'),(100,0,.8,28,1.02),(100,1.5,.35,28,.84,'ny'),(100,2.5,.35,23,.88,'ny'),(100,3.5,.35,23,.86,'ny'),(101,0,.8,24,1.02),(101,1.5,.35,24,.84,'ny'),(101,2.5,.35,31,.84,'ny'),(101,3,.7,24,.96,'ny'),(102,0,.8,30,1.0),(102,1.5,.35,24,.84,'ny'),(102,2,.8,23,1.02,'ny'),(102,3.5,.35,27,.86,'ny'),
+  (103,0,.45,28,.98),(103,1,.45,28,.92,'ny'),(103,2.5,.35,35,.96,'ny'),(103,3,.4,31,.98,'ny'),(103,3.5,.4,28,1.04,'ny'),(104,0,.8,21,1.04),(104,1.5,.35,28,.86,'ny'),(104,3,.4,33,.9,'ny'),(105,0,.8,26,1.02),(105,1.5,.35,26,.86,'ny'),(105,3,.4,33,.9,'ny'),(105,3.5,.4,35,.9,'ny'),(106,0,.8,33,.98),(106,1.5,.35,27,.86,'ny'),(106,2,.8,21,1.02,'ny'),
+  (107,0,.4,26,1.02),(107,.5,.4,26,.96,'ny'),(107,1,.4,26,.98,'ny'),(107,1.5,.45,26,1.06,'ny'),(107,2.5,.35,38,.86),(107,3,.35,33,.86,'ny'),(107,3.5,.35,30,.9,'ny'),
+  (108,0,.45,31,.94),(108,1,.35,26,.84,'ny'),(108,2,.45,31,.9,'ny'),(108,3,.35,26,.84,'ny'),(109,0,.45,27,.8),(109,2,.45,22,.82),(110,0,.45,33,.92),(110,1,.35,27,.84,'ny'),(110,2,.45,26,.94,'ny'),(110,3,.35,21,.9,'ny'),(111,0,.35,22,.98,'ny'),(111,1,.35,22,.94,'ny'),(111,1.5,.8,22,1.04),(111,3,.35,26,.96,'ny'),(111,3.5,.35,29,.98,'ny'),
+  (112,0,.45,24,.98),(112,1,.35,31,.84,'ny'),(112,2,.45,24,.94,'ny'),(112,3,.35,31,.84,'ny'),(113,0,.35,33,.98,'ny'),(113,.5,.35,33,.92,'ny'),(113,1.5,.35,36,.96,'ny'),(113,2,1.4,41,1.08,'bend'),(114,0,.8,30,.96),(114,2,.8,24,1.0),(115,0,.45,23,1.04),(115,.5,.45,23,.98,'ny'),(115,1,.45,23,1.0,'ny'),(115,1.5,.45,23,1.08,'ny'),(115,2.5,.35,35,.92),(115,3,.35,31,.94,'ny'),(115,3.5,.35,29,.98,'ny'))
+PINCE2=X((116,0,.8,28,1.04),(116,1.5,.35,28,.88,'ny'),(116,2,.4,28,.92,'ny'),(116,2.5,.4,28,.9,'ny'),(116,3,.8,23,1.06,'ny'),(117,0,.8,24,1.04),(117,1.5,.35,24,.88,'ny'),(117,2,.4,24,.92,'ny'),(117,2.5,.4,24,.9,'ny'),(117,3,.8,22,1.06,'ny'),(118,0,.5,30,1.1),(119,0,.85,28,1.02),(119,1,.85,26,.98,'ny'),(119,2,.85,24,1.0,'ny'),(119,3,.85,23,1.02,'ny'),
+  (120,0,.85,21,1.08),(120,1.5,.4,28,.92,'ny'),(120,3,.7,33,.94),(121,0,.85,26,1.06),(121,1.5,.4,33,.92,'ny'),(121,3,.7,26,1.0),(122,0,1.8,32,1.0),(122,2,1.8,26,1.04,'ny'),(123,0,.45,25,1.06),(123,.5,.45,25,1.0,'ny'),(123,1,.45,25,1.02,'ny'),(123,1.5,.45,25,1.1,'ny'),(123,3,.4,27,.98),(123,3.5,.4,29,1.0,'ny'),
+  *[(b,q,d,m,v,fx,0) for b,l in zip(range(124,131),((30,30,25,30),(26,26,33,26),(32,32,25,25),(30,30,25,30),(23,23,30,23),(28,28,35,28),(32,32,26,26))) for (q,d,v,fx),m in zip(((0,.9,1.08,''),(1,.45,.94,'ny'),(2,.9,1.04,'ny'),(3,.8,1.0,'ny')),l)],(131,0,.45,25,1.08),(131,.5,.45,25,1.02,'ny'),(131,1,.45,25,1.04,'ny'),(131,1.5,.6,25,1.14,'ny'))
+foj=lambda a,z: [(x[0]+70,)+x[1:] for x in fok(a,z)]                                                       # a gurulás a 132. ütemben indul
+sx(J1,1.55,1.0,vibmely=.28,vibseb=5.2); kl(J2K,1.75,.6); kf(J2F,1.35,.3); sx(J3,1.2,1.0,vibmely=.34,vibseb=5.4); sx(J4S,1.15,1.0,vibmely=.26); tr(J4T,TRV,1.35,.9,vibmely=.14); kl(J4K,.95,.6); ha(J4H,.95)
+tu(PINCE+PINCE2,1.1,.3); kf([x for x in PINCE2 if x[3]<=30],.6,.3)
+kl(foj(0,6),1.05,.2); tr(foj(6,10),TRV,1.2,.2); sx(foj(10,14),1.05,.2); ha(foj(14,17),1.1,.2); kf(foj(17,21),1.15,.2); tu(foj(21,24)+X((134,0,2.6,30,1.12,'ki')),1.1,.2); kf(X((134,0,2.4,30,1.0,'ki'),(135,1,.35,36,.8,'ny'),(135,1.5,.35,41,.84,'ny'),(135,2,.7,45,.92,'bend')))      # a végén a dallam első három hangja, most dúrban: ez visz vissza az elejére
+for b in list(range(100,107))+[116,117]+list(range(119,123))+list(range(124,131)): seta(b,.95 if b<108 else 1.05)
+for b in (108,110,112): seta(b,.9,True)
+for b in (109,111,113): [bogo(T(b,q),kozeli(akkord(b)[0]+p,43),Q*.3,.8) for q,p in ((1,7),(2.5,0),(3.5,7))]
+for b in (107,115,123,131):
+    v=akkord(b)[0]
+    for q,p in ((0,4),(.5,1),(1,10),(1.5,0)): bogo(T(b,q),kozeli(v+p,38),Q*.45,1.15)
+bogo(T(114,0),42,Q*.8,1.05); bogo(T(114,2),36,Q*.8,1.05); bogo(T(118,0),42,Q*.6,1.25); bogo(T(39,3),47,Q*.45,.95); bogo(T(39,3.5),41,Q*.4,.9); bogo(T(134,0),30,Q*3,1.3,cs=1.0)
+for b in (107,115,123): bogo(T(b,3),kozeli(akkord(b+1)[0]+7,40),Q*.45,1.0); bogo(T(b,3.5),kozeli(akkord(b+1)[0],40)-1,Q*.4,.95)
+for b,q,m,g in [(108,2.5,79,.8),(108,3,82,.85),(108,3.5,86,.95),(109,.5,75,.7),(109,1.5,79,.7),(109,3.5,82,.75),(110,0,75,.7),(110,1,72,.6),(110,1.5,79,.75),(110,3.5,81,.8),(111,.5,79,.7),(111,2,82,.7),(111,2.5,79,.7),(112,1.5,82,.75),(112,2,87,.95),(113,1,81,.7),(113,3.5,77,.75),(100,3.5,83,.6),(101,1.5,82,.55),(103,2,83,.6),(103,2.334,79,.55),(103,2.667,76,.55),(105,3.5,86,.6)]: heg(b,q,m,g)
+for i,m in enumerate(FOK): m>=66 and heg(132+i//12,(i%12)//3+(0,.334,.667)[i%3],m,.7); mar(T(132+i//12,(i%12)//3+(0,.334,.667)[i%3]),m,.85); pergo(132+i//12,(i%12)//3+(0,.334,.667)[i%3],.9+.03*i,9 if i<14 else 10)
+for b in list(range(100,107))+list(range(108,114))+list(range(124,131)): marimba(b,.55 if b<108 else .72 if b<114 else .62)
+[mar(T(134,0),m,.9) for m in (42,54)]
+for b in range(100,107): kis(b,.58,((3.5,),(1.5,),(.5,2.5),(1.5,3.5))[b%4])
+for b in (116,117,119,120,121,124,125,126,127,128,129): kis(b,.82)
+for b in (107,115,123,131): [akk(T(b,q),akkord(b),.35*Q,.85,2) for q in (0,1.5)]
+akk(T(118,0),akkord(118),.4*Q,1.0,2); akk(T(134,0),akkord(134),3*Q,.95,2)
+for b in list(range(108,115))+list(range(124,131)):                                                               # nagydob, fadob, üllő: ahogy a zene elején
+    e=.95 if b<124 else 1.0; u_('nagydob',b,0,.95*e); u_('nagydob',b,2,.68*e); b%2 and u_('nagydob',b,3.5,.5*e); u_('fadob',b,1.5,.5*e,-.3); u_('fadob',b,2.5 if b%2 else 3,.45*e,-.3); u_('ullo' if b%4==3 else 'vasdob',b,3 if b%2 else 1,(.34 if b%4==3 else .24)*e,.42)
+simit(39,2,1.0); simit(39,3,1.1); lab(39,3,.42)
+for b in range(100,132):
+    if b in (107,115,123,131):
+        for q,g in ((0,1.1),(.5,.9),(1,1.0),(1.5,1.6)): pergo(b,q,g*1.05,10 if q in (0,1.5) else 9)
+        dob(b,1.5,1.0); u_('nagydob',b,0,.8); u_('nagydob',b,1.5,1.1); u_('ullo',b,1.5,.35,.42)
+        if b<131: [pergo(b,q,g,v) for q,g,v in ((2.667,.6,8),(3,.9,9),(3.334,.75,8),(3.667,1.05,10))]; simit(b,2,.8); simit(b,3,1.0); lab(b,3,.4)
+        continue
+    e=ERO(b); s=(b-100)//8
     for q in range(4):
-        if b==110 and q==0: pergo(110,0,1.5,10); dob(110,0,1.0); ride(110,0,1.5); u_('nagydob',110,0,1.1); u_('ullo',110,0,.35,.42)
+        if b==118 and q==0: pergo(b,0,1.5,10); dob(b,0,1.0); ride(b,0,1.5); u_('nagydob',b,0,1.1); u_('ullo',b,0,.35,.42)
         q%2 and lab(b,q,.42*e)
-        if b==110: continue                                                                                               # megállás: csak a szaxofon fut, alatta az óra
-        simit(b,q,1.25 if b<108 else 1.1)
-        if b<108: b>100 and ride(b,q,(.85,1.05,.8,1.05)[q]); b>100 and q%2 and (ride(b,q+.5,.7),pergo(b,q,.6,8)); continue
-        pergo(b,q,(.7,1.3,.7,1.35)[q]*e,8 if q%2==0 else 9); q%2 and pergo(b,q+.5,.6*e,8); ride(b,q,(1.0,1.22,.95,1.22)[q]*1.4*e); q%2 and ride(b,q+.5,1.0*e); dob(b,q,.2*e)
-for b in (103,107,109,114): [pergo(b,q,g,v) for q,g,v in ((2.667,.6,8),(3,.9,9),(3.334,.75,8),(3.667,1.0,10))]
-for q,g in ((0,.8),(.334,.6),(.667,.7),(1,.9),(1.5,1.6)): pergo(115,q,g*1.15,10 if q>1 else 9)
-dob(115,1.5,1.0); u_('nagydob',115,1.5,1.2); u_('ullo',115,1.5,.4,.42)
-for b in range(100,116):
-    for q in range(4): ora(b,q,1.0 if (b==110 and q) or (b==115 and q>1) else .36 if q%2 else .2)
-for b,q,fel,tart,le,g,e in [(101,0,2.8,1.4,4.4,.8,1.3),(105,0,3.0,.8,3.4,.7,1.3),(108,0,3.6,.4,2.6,1.1,1.1),(112,0,3.0,.6,2.6,.8,1.0),(115,1.5,3.4,.1,1.1,1.1,1.0)]: cintanyer(b,q,fel,tart,le,g,e)
+        if b==118: continue                                                                                        # megállás: csak a szaxofon fut, alatta az óra
+        simit(b,q,(1.2,1.1,1.05,.9)[s])
+        if s==0: ride(b,q,(.85,1.05,.8,1.05)[q]); q%2 and (ride(b,q+.5,.7),pergo(b,q,.75,9)); continue
+        if s==1: q%2 and pergo(b,q,.6,8); continue
+        pergo(b,q,(.7,1.3,.7,1.35)[q]*e,8 if q%2==0 else 10 if s==3 else 9); q%2 and pergo(b,q+.5,.6*e,8); ride(b,q,(1.0,1.22,.95,1.22)[q]*1.4*e); q%2 and ride(b,q+.5,1.0*e); dob(b,q,.2*e)
+pergo(134,0,1.9,10); dob(134,0,1.5); u_('nagydob',134,0,1.7); u_('ullo',134,0,.6,.42); [put('sepru',rr('csattan'),T(b,0),g,.3) for b,g in ((116,.4),(124,.75),(134,.75))]
+for b in range(100,138):
+    for q in range(4): (b==137 and q>1) or ora(b,q,1.0 if (b==118 and q) or b>=134 else .5 if 108<=b<116 else .36 if q%2 else .2)
+def szolamvezet2(kezd,lo,hi):
+    m=kezd; ki={}
+    for b in range(-2,40+UJ+2): r_,f_=akkord(b if b<40 else b+60); h=[(r_+i)%12 for i in KEP[f_]]; m=min((x for x in range(lo,hi+1) if x%12 in h),key=lambda x:abs(x-m)); ki[b]=m
+    return ki
+FELSO,ALSO=szolamvezet2(84,79,88),szolamvezet2(77,71,80)
+for b,q,fel,tart,le,g,e in [(100,0,1.5,1.2,4.2,.85,1.3),(104,0,3.0,.8,3.4,.7,1.3),(107,1.5,2.6,.2,1.6,.8,1.0),(112,0,3.0,.6,3.0,.55,1.2),(116,0,2.6,.4,2.6,.95,1.0),(120,0,3.0,.6,3.0,.75,1.2),(124,0,3.4,.8,4.4,1.15,1.3),(128,0,3.4,.8,3.4,.9,1.3),(131,1.5,3.0,.2,1.4,1.05,1.0),(135,3.9,2.6,.3,2.6,.55,.9)]: cintanyer(b,q,fel,tart,le,g,e)
+taps(T(136,2),5.6,64,.12,.35)
 csucs={}
 for f in glob.glob(KI+'/sav_*.npy'): os.remove(f)
 for (r,k),v in bus.items():                                           # csak azt a részt menti, ahol szól valami
     h=np.where(np.abs(v[::441]).max(1)>0)[0]
     if len(h): i=max(0,(h[0]-1)*441); j=min(len(v),(h[-1]+2)*441); np.save(f'{KI}/sav_{r}_{k}.npy',v[i:j]); csucs[f'{r}_{k}']=[int(i),round(float(np.abs(v).max()),3)]
-json.dump({'N':N,'savok':csucs,'kotta':KOTTA,'ELO':ELO,'UTEM':UTEM+SZOLO,'szolo':[40,40+SZOLO],'utem':[float(ido(b*4)) for b in range(ELO+UTEM+SZOLO+VEGE)]},open(KI+'/kotta.json','w')); print(csucs)
+json.dump({'N':N,'savok':csucs,'kotta':KOTTA,'ELO':ELO,'UTEM':40+UJ,'mer':[-ELO,40],'utem':[float(ido(b*4)) for b in range(ELO+40+UJ+6)]},open(KI+'/kotta.json','w')); print(csucs)

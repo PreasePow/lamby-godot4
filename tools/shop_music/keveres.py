@@ -22,11 +22,7 @@ def sav(r,k):
             if (e>1e-4).any(): x=x*(1-.32*np.clip(e/np.percentile(e[e>1e-4],90),0,1))[:,None]
     return x.astype('f4')
 rms=lambda x: float(20*np.log10(np.sqrt((x**2).mean())+1e-9))
-def akt(x):                                                           # a sáv szintje ott, ahol tényleg szól
-    e=np.sqrt(np.convolve((x**2).mean(1),np.ones(8820)/8820,'same')[::882])
-    if 'szolo' in K: a,b=(int(t_(q)*SR/882) for q in K['szolo']); e=np.concatenate([e[:a],e[b:]])     # a szóló nélkül mér, hogy a többi rész aránya ne változzon
-    e=e[e>e.max()*.03]; return float(20*np.log10(np.percentile(e,75)+1e-9))
-CEL=dict(bogo=-19.5,tuba=-18.5,kfag=-18.5,harsona=-20.5,marimba=-23.5,utos=-19.5,zongora=-25.5,sepru=-24.5,ora=-32,cint=-24,enek=-28.5,hegedu=-21,klarinet=-19.5,trombita=-18,szax=-18.5,taps=-20)
+G=dict(bogo=1.0819,tuba=0.1461,kfag=0.1267,harsona=0.1453,marimba=0.357,utos=0.9341,zongora=0.9258,sepru=1.1947,ora=1.1008,cint=5.6777,enek=1.3089,hegedu=0.5486,klarinet=0.1284,trombita=0.1019,szax=0.1491,taps=4.6191)     # sávhangerők, füllel jóváhagyott arányok; ne számolja újra, mert akkor az eleje is elmozdulna
 # ---- a terem: 13 x 9 x 4,5 méter, két mikrofon középen elöl, mindenki a maga helyéről szól
 TER=np.array([13.,9.,4.5]); MIK=np.array([[6.3,2.6,1.9],[6.7,2.6,1.9]])
 HELY=dict(tuba=(4.0,7.6,1.4),kfag=(9.2,7.4,1.2),bogo=(7.0,7.9,1.0),zongora=(2.9,6.2,1.1),harsona=(6.3,7.2,1.5),marimba=(10.4,6.6,1.0),utos=(9.6,8.3,1.0),hegedu=(4.6,5.7,1.4),klarinet=(8.4,5.7,1.4),sepru=(8.2,8.2,.9),ora=(1.0,8.6,2.8),cint=(8.4,8.3,1.3),enek=(8.0,8.4,1.6),trombita=(5.6,5.6,1.6),szax=(7.4,5.5,1.4),taps=(6.5,1.0,1.3))
@@ -45,10 +41,10 @@ def terem(k,rend=3,elnyel=.36):
     return h/np.sqrt((h**2).sum()/2)
 rng=np.random.default_rng(5); n=int(1.7*SR); u=np.arange(n)/SR; ir=np.stack([sosfilt(f(1,[180,900],'band'),rng.standard_normal(n))*np.exp(-u*4.6)+.8*sosfilt(f(1,[900,5200],'band'),rng.standard_normal(n))*np.exp(-u*6.2) for _ in (0,1)],1); ir/=np.sqrt((ir**2).sum(0)); ir=np.concatenate([np.zeros((int(.024*SR),2)),ir])
 KOZEL=dict(taps=.35,ora=.7,sepru=.85,cint=.8,enek=.7); FIR={k:terem(k) for k in SZ}
-KIM={n:[np.zeros((N,2),'f4'),np.zeros((N,2),'f4')] for n in ('EHVK','H')}; G={}; SZINT={}; VISSZ=lambda w: np.stack([fftconvolve(w[:,c],ir[:,c].astype('f4'))[:N] for c in (0,1)],1)
+KIM={n:[np.zeros((N,2),'f4'),np.zeros((N,2),'f4')] for n in ('EHVK','H')}; SZINT={}; VISSZ=lambda w: np.stack([fftconvolve(w[:,c],ir[:,c].astype('f4'))[:N] for c in (0,1)],1)
 BE=[-2]+list(range(0,UTEM,2))
 for k in SZ:                                                          # sávonként halad, hogy elférjen a memóriában
-    x={r:sav(r,k) for r in RESZ if f'{r}_{k}' in K['savok']}; G[k]=10**((CEL[k]-akt(sum(x.values())))/20)
+    x={r:sav(r,k) for r in RESZ if f'{r}_{k}' in K['savok']}
     for r in x: x[r]*=G[k]
     y=sum(x.values()); SZINT[k]=[rms(y[int(t_(b)*SR):int(t_(b+2)*SR)]) for b in BE]
     for r in x:
