@@ -6,16 +6,18 @@ extends Node
 const HELP := {
 	"A / D vagy ← →": "futás, kétszer gyorsan: Dash",
 	"S vagy ↓": "guggolás, platformon leugrás",
+	"W / S vagy ↑ ↓": "a boltban befelé és kifelé",
 	"Szóköz": "ugrás",
 	"Shift": "Dash",
 	"Bal egérgomb": "támadás az egér felé, mágiánál nyomva tartva tölt",
 	"Q": "fegyverváltás",
-	"E": "tábla olvasása, ha előtte állsz",
+	"E": "olvasás, belépés, beszélgetés",
 	"Esc": "beállítások",
 }
 const LEFT: Array[Key] = [KEY_A, KEY_LEFT]
 const RIGHT: Array[Key] = [KEY_D, KEY_RIGHT]
 const DOWN: Array[Key] = [KEY_S, KEY_DOWN]
+const UP: Array[Key] = [KEY_W, KEY_UP]
 # Ennyi ideig látszik induláskor a súgósor.
 const HINT_SECONDS := 12.0
 
@@ -55,7 +57,8 @@ func _ready() -> void:
 
 
 func _show_touch(on: bool) -> void:
-	for path: String in ["%MoveStick", "%AttackStick", "%JumpButton"]:
+	# A beállítások gépen az Esc billentyűvel nyílnak, nem kell hozzá gomb.
+	for path: String in ["%MoveStick", "%AttackStick", "%JumpButton", "%SettingsButton"]:
 		(_hud.get_node(path) as Control).visible = on
 	var weapon: Button = _hud.get_node("%WeaponButton")
 	# Joystick nélkül a sarokba kerül, ahol nincs útban.
@@ -115,7 +118,7 @@ func _key(event: InputEventKey) -> void:
 		elif key == KEY_Q:
 			_hud.next_weapon()
 		elif key == KEY_E:
-			_hud.read_requested.emit()
+			_hud.act_requested.emit()
 	else:
 		_held.erase(key)
 	_update_move(key if event.pressed else KEY_NONE)
@@ -129,6 +132,7 @@ func _update_move(pressed: Key) -> void:
 	if left and right:
 		side = -1.0 if pressed in LEFT else 1.0 if pressed in RIGHT else _side
 	var down := _any_held(DOWN)
+	_hud.move_changed.emit(Vector2(side, float(down) - float(_any_held(UP))).limit_length(1.0))
 	if down != _down:
 		_down = down
 		_hud.move_down_changed.emit(down)

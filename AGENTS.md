@@ -14,8 +14,9 @@ controls, HUD, and unresolved balance decisions.
 ## HUD and touch input
 
 - Place HUD regions with Android safe margins: `TopLeft`, `TopRight`,
-  `BottomLeft`, `BottomRight`, `TopCenter` (settings button), and `BottomCenter`
-  (read button).
+  `BottomLeft`, `BottomRight`, and `TopCenter` (settings button, touch only).
+- What Lamby can do right now (read, enter, talk) is offered by one floating button (`ActPrompt`) at the
+  person, sign or door itself, not in a corner.
 - Decorative and overlay HUD elements must not intercept touch input; set
   `mouse_filter = 2`. Interactive buttons must continue to receive input.
 

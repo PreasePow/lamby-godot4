@@ -1,7 +1,7 @@
 class_name FpsMeter
 extends Control
 ## Képkockaszámláló a HUD-on. Egyszerű módban csak az FPS-t írja ki, részletesben a képidőt,
-## a leglassabb képkockákat, a videókártya idejét és a képidő grafikonját is.
+## a leglassabb képkockákat, a videókártya idejét, a processzor és a videókártya nevét, és a képidő grafikonját is.
 ## A SettingsMenu kapcsolja a show_level() hívásával (az "fps_meter" csoporton át).
 
 enum Level { OFF, SIMPLE, DETAILED }
@@ -19,6 +19,9 @@ const ROW := 20.0
 const PAD := 8.0
 const GRAPH_HEIGHT := 34.0
 const FONT_SIZE := 16
+# A gép nevei hosszúak, kisebb betűvel férnek ki.
+const NAME_SIZE := 13
+const NAME_ROW := 17.0
 const BACK := Color(0.03, 0.03, 0.05, 0.62)
 const LABEL := Color(1.0, 0.62, 0.25)
 const VALUE := Color(0.96, 0.96, 0.94)
@@ -37,6 +40,8 @@ var _frames := 0
 var _gpu := 0.0
 # Soronként: felirat, érték, szín.
 var _rows: Array[Array] = []
+# A processzor és a videókártya: felirat, név.
+var _machine: Array[Array] = []
 var _graph := Control.new()
 
 
@@ -51,7 +56,21 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_machine = [["CPU", neat(OS.get_processor_name())], ["GPU", neat(RenderingServer.get_video_adapter_name())]]
+	_machine = _machine.filter(func(part: Array) -> bool: return part[1] != "")
 	show_level(level)
+
+
+## A gyári nevekből kihagyja a jelölések, órajel és meghajtó zaját.
+static func neat(name_: String) -> String:
+	# Az "AMD … w/ Radeon" alakot a perjel előtt kell elvágni.
+	name_ = name_.split(" w/")[0]
+	for noise: String in ["(R)", "(r)", "(TM)", "(tm)", "®", "™", " CPU", " Processor", " Graphics"]:
+		name_ = name_.replace(noise, "")
+	name_ = name_.split(" @ ")[0].split("/")[0].split(" with ")[0]
+	name_ = name_.trim_prefix("Qualcomm Technologies, Inc ").replace("  ", " ")
+	var cores := RegEx.create_from_string(" (\\d+|Quad|Six|Eight|Twelve|Sixteen)-Core$")
+	return cores.sub(name_.strip_edges(), "").strip_edges()
 
 
 func _notification(what: int) -> void:
@@ -128,7 +147,7 @@ func _write() -> void:
 		_rows.append(["1% low", str(roundi(slowest)) if slowest > 0.0 else "–", _tone(slowest) if slowest > 0.0 else VALUE])
 		# Ahol a meghajtó nem méri (OpenGL ES), ott ez a sor kimarad.
 		if _gpu > 0.0:
-			_rows.append(["GPU", "%.1f ms" % (_gpu / _frames), VALUE])
+			_rows.append([tr("GPU-idő"), "%.1f ms" % (_gpu / _frames), VALUE])
 	_fit()
 
 
@@ -138,11 +157,17 @@ func _tone(fps: float) -> Color:
 
 func _fit() -> void:
 	var high := PAD + ROW * _rows.size()
+	var wide := 88.0
+	if level == Level.DETAILED:
+		wide = WIDTH
+		for part in _machine:
+			wide = maxf(wide, PAD * 2.0 + 34.0 + ThemeDB.fallback_font.get_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x)
+		high += NAME_ROW * _machine.size() + 2.0
 	_graph.position = Vector2(PAD, high + 2.0)
-	_graph.size = Vector2(WIDTH - PAD * 2.0, GRAPH_HEIGHT)
+	_graph.size = Vector2(wide - PAD * 2.0, GRAPH_HEIGHT)
 	if level == Level.DETAILED:
 		high += GRAPH_HEIGHT + 4.0
-	size = Vector2(WIDTH if level == Level.DETAILED else 88.0, high + PAD * 0.6)
+	size = Vector2(wide, high + PAD * 0.6)
 	queue_redraw()
 
 
@@ -153,6 +178,12 @@ func _draw() -> void:
 		var base := Vector2(PAD, PAD + ROW * i + FONT_SIZE - 1.0)
 		draw_string(font, base, _rows[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, LABEL)
 		draw_string(font, base, _rows[i][1], HORIZONTAL_ALIGNMENT_RIGHT, size.x - PAD * 2.0, FONT_SIZE, _rows[i][2])
+	if level != Level.DETAILED:
+		return
+	for i in _machine.size():
+		var base := Vector2(PAD, PAD + ROW * _rows.size() + NAME_ROW * i + NAME_SIZE)
+		draw_string(font, base, _machine[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, LABEL)
+		draw_string(font, base + Vector2(34, 0), _machine[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, VALUE)
 
 
 func _draw_graph() -> void:

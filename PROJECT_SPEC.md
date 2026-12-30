@@ -38,14 +38,19 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - Napszakok: nappal, alkonyat, éjszaka, hajnal. Az ablakok csak este világítanak, a bolté késő este már nem.
 - Időjárás: magától váltakozó eső. A szél esőben a legerősebb, este gyengébb, nappal a leggyengébb. Az idők **TODO** próbaértékek.
 - Lamby esőben és vízben átázik, aztán megszárad. Ennek nincs hatása a játékmenetre.
-- A táblák közelében gomb jelenik meg, amellyel a kamera rájuk közelít és elolvashatók.
+- A táblák, ajtók és szereplők fölött lebegő gomb mondja meg, mit lehet ott tenni (olvasás, belépés, beszélgetés).
+  Számítógépen egy E billentyű is látszik rajta.
+- A boltba be lehet menni. Bent ferdén, fölülről látszik a szoba, a kamera közelről követi Lambyt, és ő a padlón
+  minden irányba járhat. Nem támad, a szablyát elteszi, a két füle csak kicsit emelkedik meg járás közben.
+- Akivel Lamby beszél, az ránéz. A kovács addig leteszi a kalapácsot.
+- A bolt zenéje -16 LUFS hangos, beszélgetés alatt 6 dB-lel halkabb.
 - Nyelv: magyar és angol, a beállításokban váltható. A világ feliratai is váltanak.
 - Pályaváltás: Lamby magától kifut a képből, fekete kör szűkül be, majd a következő pálya széléről befut.
 
 ## HUD és visszajelzés
 
 - Android biztonsági margóval elhelyezett HUD-régiók: `TopLeft`, `TopRight`,
-  `BottomLeft`, `BottomRight`, `TopCenter` a beállítás gombbal és `BottomCenter` a tábla gombjával.
+  `BottomLeft`, `BottomRight` és `TopCenter` a beállítás gombbal. Számítógépen nincs beállítás gomb, ott az Esc nyitja.
 - Bal felül HP-sáv és kisebb erőforrás-/kuprit-sáv.
 - Jobb felül 3x töltetjelző és kattintható gyógyításgomb.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader

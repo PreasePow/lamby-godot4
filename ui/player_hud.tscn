@@ -160,25 +160,6 @@ offset_bottom = 72.0
 focus_mode = 0
 text = "BEÁLLÍTÁS"
 
-[node name="BottomCenter" type="Control" parent="."]
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -140.0
-offset_right = 110.0
-offset_bottom = -60.0
-mouse_filter = 2
-
-[node name="ReadButton" type="Button" parent="BottomCenter"]
-unique_name_in_owner = true
-offset_right = 220.0
-offset_bottom = 80.0
-focus_mode = 0
-text = "OLVASÁS"
-tooltip_text = "Ráközelít a táblára"
-
 [node name="SettingsMenu" type="Control" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3_settings")

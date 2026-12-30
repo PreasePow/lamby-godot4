@@ -159,6 +159,8 @@ var _swap_from := Vector3.ZERO
 var _swap_t := 1.0
 var _trail := Node2D.new()
 var _camera: Camera3D
+# Bent, békés helyen: nem támad, elteszi a szablyát, és egyenesen arra néz, amerre megy.
+var at_ease := false
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
 var _pixels := 480
@@ -295,6 +297,8 @@ func select_slot(slot_index: int) -> void:
 
 # Közös akcióváz: a szablya és a varázslat ugyanazt az időzítőt használja.
 func preview_aim(direction: Vector2) -> void:
+	if at_ease:
+		direction = Vector2.ZERO
 	_aim_preview = direction
 	_trail.queue_redraw()
 
@@ -311,9 +315,9 @@ func hold_attack(pressed: bool) -> void:
 		_action = -1
 
 
-# Pályaváltás közben nem támad.
+# Pályaváltás közben és bent nem támad.
 func _led() -> bool:
-	return _body is PlayerController and (_body as PlayerController).is_led()
+	return at_ease or _body is PlayerController and (_body as PlayerController).is_led()
 
 
 func _charging() -> bool:
@@ -432,6 +436,26 @@ func picture() -> ViewportTexture:
 	return _view.get_texture()
 
 
+## Bent nem a képe, hanem maga a modell áll a szobában, a stand alatt; null = vissza a saját nézetébe.
+## A modell közepe 32 képponttal van a talpa fölött, és a stand +x tengelye felé néz.
+func stand_in(stand: Node3D) -> void:
+	_model.get_parent().remove_child(_model)
+	_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	(_view if stand == null else stand).add_child(_model)
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if stand == null else SubViewport.UPDATE_DISABLED
+	for skin in _skins:
+		skin.set_shader_parameter("unit", 1.0 if stand == null else LevelStage.UNIT)
+		skin.set_shader_parameter("indoors", stand != null)
+
+
+## Bent a szoba fénye: merről jön (a térben), a színe, és az árnyékos oldal színe.
+func light_inside(way: Vector3, key: Color, fill: Color) -> void:
+	for skin in _skins:
+		skin.set_shader_parameter("key_way", way)
+		skin.set_shader_parameter("key_tone", Vector3(key.r, key.g, key.b))
+		skin.set_shader_parameter("fill_tone", Vector3(fill.r, fill.g, fill.b))
+
+
 ## Hol látszik most a teste közepe, két lépés között simítva.
 func shown_at() -> Vector2:
 	return _place_from.lerp(_place_to, Engine.get_physics_interpolation_fraction())
@@ -463,7 +487,9 @@ func _physics_process(delta: float) -> void:
 	var on_floor := _body.is_on_floor()
 	_touch_wall(delta)
 	# Amíg a faltól löki el magát, a fal felé néz.
-	if _action == -1 and absf(velocity.x) > 5.0 and _push_t >= PUSH_HOLD:
+	if at_ease:
+		_facing = 1.0
+	elif _action == -1 and absf(velocity.x) > 5.0 and _push_t >= PUSH_HOLD:
 		_facing = signf(velocity.x)
 	# A lépés hossza a megtett úthoz igazodik, ezért a pata nem csúszkál a talajon.
 	if on_floor:
@@ -501,7 +527,7 @@ func _physics_process(delta: float) -> void:
 	turn = lerpf(turn, 76.0, _swim)
 	var bent := sin(PI * clampf(_push_t / 0.1, 0.0, 1.0))
 	_model.position.x = -2.0 * _wall_side * _wall_hold * (1.0 - bent)
-	_model.rotation.y = rotate_toward(
+	_model.rotation.y = PI * 0.5 if at_ease else rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
 	_model.rotation.x = _pitch
@@ -745,6 +771,9 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 	)
 	# Futás közben a lépések ütemére alig láthatóan rugóznak.
 	wind.x += 0.05 * sin(2.0 * _phase) * run
+	# Bent minden oldalról látszik: mindkét füle ugyanabból az alaphelyzetből mozdul, és csak annyi
+	# történik velük, hogy járás közben kicsit megemelkednek.
+	var calm := 0.0 if at_ease else 1.0
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
 		# A kamera felőli és a túlsó füle nem egyszerre leng, de jobbra és balra nézve ugyanúgy.
@@ -754,7 +783,9 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 		var droop := -0.34
 		if side == _facing and _fidgets.weight(IdleFidgets.Kind.EAR) > 0.0:
 			droop = -1.0
-		if side == signf(facing):
+		if at_ease:
+			goal = Vector2(-0.12 + 0.32 * run, 0.0)
+		elif side == signf(facing):
 			# A túlsó fül: éppen annyira kerül előre, hogy a hegye kilátsszon a feje mögül.
 			goal.y = _peek_angle(absf(facing)) + wind.y * 0.3
 			low = -1.15
@@ -763,17 +794,17 @@ func _swing_ears(velocity: Vector2, run: float, delta: float) -> void:
 			var squeeze := smoothstep(30.0, 21.0, _space.ahead(side))
 			goal.x = lerpf(goal.x, -0.85, squeeze)
 			droop = minf(droop, lerpf(-0.34, -1.0, squeeze))
-		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.0045, jerk.z * 0.004)
+		var speed := _ear_speed[i] + Vector2(-jerk.y * 0.0045, jerk.z * 0.004) * calm
 		speed.y -= turned * side * 2.0
 		speed += ((goal - _ear_angle[i]) * stiff - speed * 12.0) * delta
 		_ear_angle[i] += speed * delta
-		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(droop, low), Vector2(0.42, 0.32))
+		_ear_speed[i] = _limit_swing(_ear_angle, i, speed, Vector2(droop, low), Vector2(0.42, 0.32) if not at_ease else Vector2(0.12, 0.05))
 
 		var tip := _ear_tip_speed[i]
 		tip += ((_ear_angle[i] - _ear_tip[i]) * 70.0 - (tip - speed) * 9.0) * delta
 		_ear_tip[i] += tip * delta
 		var home := _ear_angle[i]
-		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1), home + Vector2(0.24, 0.14))
+		_ear_tip_speed[i] = _limit_swing(_ear_tip, i, tip, home - Vector2(0.24, 0.1) * maxf(calm, 0.25), home + Vector2(0.24, 0.14) * maxf(calm, 0.25))
 		if side == _facing and _fidgets.kind == IdleFidgets.Kind.EAR:
 			# A kezében tartja: lehúzza, elengedéskor pedig a rugó visszalendíti.
 			var held := Vector2(-0.5 - 0.26 * _fidgets.ear_pull(), 0.02)
@@ -862,7 +893,7 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 	if _twitch_timer <= 0.0:
 		_twitch_timer = randf_range(1.0, 3.0)
 		# Fülrándítás: egy kis lökés, a többit a rugó intézi.
-		_ear_speed[randi() % 2].x += 3.0
+		_ear_speed[randi() % 2].x += 3.0 if not at_ease else 1.0
 
 	var change := velocity - _prev_velocity
 	var push := Vector3(change.x, -change.y, 0) * 0.35
@@ -916,7 +947,7 @@ func _carry_sabre(delta: float) -> void:
 		_drawn = 1.0 if _action == SABRE else 0.0
 	else:
 		# Úszáshoz elteszi a szablyát, hogy mindkét keze szabad legyen.
-		_drawn = move_toward(_drawn, float(_slot == SABRE and _swim < 0.5), delta / DRAW_TIME)
+		_drawn = move_toward(_drawn, float(_slot == SABRE and _swim < 0.5 and not at_ease), delta / DRAW_TIME)
 	_sling = lerpf(_sling, _facing, 1.0 - exp(-16.0 * delta))
 	var grip := "hand_l" if _facing > 0.0 else "hand_r"
 	if grip != _grip:
@@ -928,8 +959,8 @@ func _carry_sabre(delta: float) -> void:
 
 # A hüvely a törzshöz képest: a markolat a kamera felőli válla mögött, a vége a másik csípőjénél.
 func _scabbard_place() -> Transform3D:
-	# Guggolva laposabban és lejjebb lóg, hogy a markolata ne a fülénél legyen.
-	var low := minf(1.0, _crouch)
+	# Guggolva (és bent is, ahol minden oldalról látszik) laposabban és lejjebb lóg, hogy a markolata ne a fülénél legyen.
+	var low := minf(1.0, _crouch) if not at_ease else 1.0
 	var angle := deg_to_rad(-90.0 + (54.0 + 14.0 * low) * _sling)
 	var along := Vector3(cos(angle), sin(angle), 0)
 	var roll := deg_to_rad(90.0 * (1.0 - _sling))

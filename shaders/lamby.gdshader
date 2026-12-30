@@ -23,6 +23,14 @@ uniform vec3 cloth : source_color = vec3(0.15, 0.15, 0.17);
 uniform vec3 trim : source_color = vec3(0.47, 0.48, 0.52);
 uniform vec3 hoof : source_color = vec3(0.36, 0.26, 0.27);
 
+// Mekkora egy képpont abban a térben, ahol áll: a saját nézetében 1, a szobában 0,01.
+uniform float unit = 1.0;
+// Bent maga a modell áll a szobában, ezért a szoba fényét kapja: honnan jön, milyen színű, és mennyi az árnyékos oldalon.
+uniform bool indoors = false;
+uniform vec3 key_way = vec3(0.3, 0.7, 0.6);
+uniform vec3 key_tone = vec3(0.9);
+uniform vec3 fill_tone = vec3(0.45);
+
 varying vec3 at;
 varying vec4 mask;
 
@@ -39,7 +47,7 @@ void vertex() {
 	if (part == 0) {
 		flatten_wool(VERTEX, NORMAL, at, mask.r, hair);
 	}
-	vec3 view = fit_space((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, hair, 1.2);
+	vec3 view = fit_space((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz / unit, hair, 1.2) * unit;
 	POSITION = PROJECTION_MATRIX * vec4(view, 1.0);
 }
 
@@ -229,4 +237,10 @@ void fragment() {
 	ALBEDO = color.rgb * (1.0 - color.a);
 	EMISSION = color.rgb * color.a + vec3(0.92, 0.97, 1.0) * gleam;
 	ROUGHNESS = 1.0;
+	if (indoors) {
+		// Ugyanaz a lágy, rajzos árnyékolás, mint a saját nézetében, de a szoba színeivel.
+		vec3 way = normalize((VIEW_MATRIX * vec4(key_way, 0.0)).xyz);
+		EMISSION += ALBEDO * (fill_tone + key_tone * smoothstep(-1.0, 1.0, dot(NORMAL, way)));
+		ALBEDO = vec3(0.0);
+	}
 }

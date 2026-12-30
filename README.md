@@ -4,9 +4,9 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.94, 43 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.94, 35 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.94, 26 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.114, 47 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.114, 38 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.114, 30 MB)"></a>
 </p>
 
 Linuxon terminálból is letöltheted és elindíthatod:
@@ -28,11 +28,12 @@ sudo apt install ./lamby.deb
 
 ## Mi van már meg?
 - Három 3D-s pálya oldalnézetből: a város, a fenyves és a tó a hatalmas heggyel, átjárókkal összekötve.
+- A város boltjába be is lehet menni: bent ferde nézetben lehet járkálni, és beszélgetni az eladónővel meg a kovács férjével.
 - Napszakok és időjárás: este kigyulladnak az ablakok és a lámpák, éjjel csillagos az ég, néha pedig esik az eső.
 - Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
 - Várakozó animációk, beállítások (Full HD / 4K, raytracing, FPS-limit, FPS-mérő), magyar és angol nyelv, érintős és billentyűs irányítás.
-- Az első boss (durbincs) zenéje és 3D modellje, és a bolt zenéje. A játékba még nincsenek bekötve.
+- Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincsenek bekötve.
 
 ## Kipróbálás
 - **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).

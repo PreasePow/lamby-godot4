@@ -38,6 +38,18 @@ var _figure := MeshInstance3D.new()
 var _shadow := MeshInstance3D.new()
 # Milyen közel van a nézőhöz: úszás közben a rönkök előtt halad el.
 var _depth := 0.14
+# Bent ezen áll Lamby modellje; kint a képe (_figure) látszik.
+var _stand := Node3D.new()
+# Ha bent van egy szobában, azt ferdén fölülről mutatja; különben null.
+var inside: ShopRoom:
+	set(value):
+		inside = value
+		var out := inside == null
+		for node: Node3D in [_sky, _flecks, rain, _figure, _shadow]:
+			node.visible = out
+		_camera.basis = Basis.IDENTITY
+		_environment.background_color = Color.BLACK if out else Color(0.085, 0.07, 0.1)
+		rig.stand_in(null if out else _stand)
 # Mennyire halványul el Lamby (0..1), hogy tábla olvasásakor ne takarja el a feliratot.
 var fade := 0.0
 
@@ -87,6 +99,8 @@ func _ready() -> void:
 	_flecks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flecks)
 	add_child(rain)
+	_stand.scale = Vector3.ONE * UNIT
+	add_child(_stand)
 
 	for node: MeshInstance3D in [_figure, _shadow]:
 		node.mesh = QuadMesh.new()
@@ -116,7 +130,8 @@ func set_mood(mood: Dictionary) -> void:
 
 # A napszaknak megfelelő fények.
 func _light_up() -> void:
-	var mood := clock.mood_now(_mood, weather.rain if weather != null else 0.0)
+	# Bent nem süt be a nap és nincs pára; a szoba maga világít.
+	var mood := _mood if inside != null else clock.mood_now(_mood, weather.rain if weather != null else 0.0)
 	_sun.rotation_degrees = mood.sun_angle
 	RenderingServer.global_shader_parameter_set("shade_tone", mood.shade)
 	RenderingServer.global_shader_parameter_set("sun_tone", mood.sun)
@@ -153,6 +168,9 @@ func set_quality(level: int) -> void:
 func _process(delta: float) -> void:
 	if not _mood.is_empty():
 		_light_up()
+	if inside != null:
+		_show_inside()
+		return
 	var view := get_viewport().get_visible_rect().size
 	var canvas := get_viewport().get_canvas_transform().affine_inverse()
 	var middle := canvas * (view * 0.5)
@@ -202,3 +220,22 @@ func _process(delta: float) -> void:
 	look.set_shader_parameter("sun_side", Vector2(light.x, light.y).normalized())
 	look.set_shader_parameter("rim", Color(1.0, 0.94, 0.8, 0.75).lerp(Color(0.72, 0.84, 1.0, 0.9), clock.night()))
 	_shadow.visible = fade < 0.5
+
+
+# A szoba képe: ferde, fölülről néző kamera, és benne Lamby modellje, amerre épp fordul.
+func _show_inside() -> void:
+	var seen := inside.view()
+	var middle: Vector3 = seen.middle
+	var back := Vector3(sin(ShopRoom.TURN) * cos(ShopRoom.LIFT), sin(ShopRoom.LIFT), cos(ShopRoom.TURN) * cos(ShopRoom.LIFT))
+	_camera.set_perspective(ShopRoom.FOV, 0.5, 60.0)
+	_camera.look_at_from_position((middle + back * float(seen.away)) * UNIT, middle * UNIT)
+	rain.muffle(weather.rain if weather != null else 0.0)
+	rig.rained_on = 0.0
+	_stand.transform = Transform3D(Basis(Vector3.UP, inside.shown_heading() - PI * 0.5).scaled(Vector3.ONE * UNIT), (inside.foot() + Vector3(0, 32, 0)) * UNIT)
+	var light := inside.light_on_figure()
+	rig.light_inside(light.way, light.key, light.fill)
+
+
+## A tér egy pontja (képpont) hol látszik a képernyőn.
+func on_screen(point: Vector3) -> Vector2:
+	return _camera.unproject_position(point * UNIT)

@@ -1,11 +1,11 @@
 # Tervek
 
 ## A bolt belseje
-**Az A terv lett a nyertes**, és már be lehet járni: [`bolt_belseje/`](bolt_belseje/) ([kép](bolt_belseje_bejarhato.jpg)). Helyben nézni: a mappában `python3 -m http.server`, aztán böngészőben a kiírt cím (internet kell hozzá).
+**Az A terv lett a nyertes, és a 0.114-ben be is került a játékba.** A bejárható terv: [`bolt_belseje/`](bolt_belseje/) ([kép](bolt_belseje_bejarhato.jpg)). Helyben nézni: a mappában `python3 -m http.server`, aztán böngészőben a kiírt cím (internet kell hozzá).
 
 ### Amit eldöntöttünk
 - Egy szoba. Elöl egy nő árul, a pult mögött boltíven át nyílik a műhely, ott dolgozik a férje, egy dagi, hordószerű kovács. Lamby be tud menni hozzá.
-- Ferde nézet, a kamera közelről követi Lambyt, de nem túl közelről. A tervben 16 fokkal balról és 42 fokkal föntről néz, öt távolság közül lehet választani.
+- Ferde nézet, a kamera közelről követi Lambyt, de nem túl közelről. 16 fokkal balról és 42 fokkal föntről néz, a távolsága a 4. fokozat.
 - Beszélgetéskor Lamby az üllő bal oldalához áll, az eladónőnél a pult előtti lépcsőre.
 - Akivel beszél, az ránéz. A kovács addig a vason hagyja a kalapácsot, utána ütemre folytatja.
 - A várakozók padja a bal oldali falnál áll. A kovács elé, a boltív elé nagy szőttes szőnyeg kerül, az ajtónál csak lábtörlő van.
@@ -13,7 +13,6 @@
 - A kémény kívülről bal oldalt van, ezért a kohó is balra, hátra kerül.
 
 ### Ami nyitott
-- Melyik kameratávolság a végleges.
 - A párbeszédek: a tervben csak próbaszövegek vannak.
 
 ### A zene hangereje

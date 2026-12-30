@@ -5,6 +5,16 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.114 – Be lehet menni a boltba
+- **A bolt belseje** ([kép](docs/media/v0.114_bolt.jpg), [videó](docs/media/v0.114_bolt.mp4)): elöl az eladónő a pultnál, a fiókos fal előtt, a boltív mögött a férje, a dagi kovács, aki a bolt zenéjének ütemére kalapál. Beljebb szőttes szőnyeg, pad a falnál, zöldséges ládák, kohó lobogó tűzzel.
+- **Bent más a nézet:** ferdén, fölülről látszik a szoba, a kamera közelről követi Lambyt, és a padlón minden irányba járhat. Bent maga a 3D-s modell áll a szobában, nem a képe: rá is esik a tűz fénye, és valódi árnyéka van.
+- **Beszélgetés:** Lamby magától odamegy a szereplőhöz, az pedig ránéz. A kovács addig leteszi a kalapácsot. A mondatok még próbaszövegek.
+- **A bolt zenéje végre szól**, -16 LUFS hangosan, beszélgetés közben halkabban. Ha esik, bentről csak tompán hallatszik.
+- **A gomb ott van, ahol a dolga:** a tábla, az ajtó vagy a szereplő fölött lebeg, és rá van írva, mit lehet tenni. Számítógépen egy E billentyű látszik rajta.
+- **FPS-mérő:** a részletes változat kiírja a processzor és a videókártya nevét.
+- **Számítógépen** nincs többé Beállítás gomb a kép tetején, az Esc nyitja.
+- **Letölthető csomagok** Windowsra és Linuxra a 0.114-ből.
+
 ## 0.113 – Zenekar a bolt zenéjéhez, halkabb seprű
 - **Egy 13 tagú zenekar játssza el a bolt zenéjét** ([kép](docs/media/zenekar/zenekar_v01.jpg), [51 másodperces részlet](docs/media/zenekar/zenekar_v01_reszlet.mp4)). Minden mozdulat a zene valódi hangjaiból jön. Külön projekt (`tools/zenekar/`), a játékba nem kerül bele.
 - **A bolt zenéje:** a seprűs dob két lépésben halkabb lett ([11.](docs/media/zene_verziok/bolt_v11.mp3), [12. változat](docs/media/zene_verziok/bolt_v12.mp3)), minden más hang ugyanaz maradt. Az `assets/audio/music/bolt.ogg` is a 12. változat.

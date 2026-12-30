@@ -7,7 +7,8 @@
 
 ## A bolt belseje
 - Elöl egy nő árul. Hátul a férje dolgozik, egy dagi, hordószerű kovács.
-- Az A terv lesz: egy szoba, a pult mögött boltíven át a műhely, ferde nézetben, Lambyt követő kamerával. Bejárható terv: [`docs/tervek`](docs/tervek/README.md).
+- Kész, be lehet menni (0.114). A terve: [`docs/tervek`](docs/tervek/README.md).
+- Még kérdés: mit lehessen venni, mit mondjanak, és éjjel zárva legyen-e.
 - Akivel Lamby beszél, az ránéz.
 
 ## Tábor

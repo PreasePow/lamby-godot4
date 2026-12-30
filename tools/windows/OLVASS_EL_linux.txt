@@ -18,7 +18,8 @@ Szóköz                            ugrás, vízben karcsapás
 Shift                             Dash
 Bal egérgomb                      támadás az egér felé, mágiánál nyomva tartva tölt
 Q                                 fegyverváltás
-E                                 tábla olvasása, ha előtte állsz
+E                                 olvasás, belépés, beszélgetés
+W / S vagy fel, le nyíl           a boltban befelé és kifelé
 Esc                               beállítások, kilépés
 
 A kijelző módja a Beállítások Grafika fülén választható: teljes kijelző,

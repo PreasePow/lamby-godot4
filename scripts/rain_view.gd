@@ -126,6 +126,17 @@ func follow(middle: Vector3, weather: Weather, snow: float, deep: float, delta: 
 		_splash(Vector3(x, y + 2.0, z), _rng.randf_range(5.0, 9.0))
 
 
+## Bent csak tompán hallatszik, ahogy veri a tetőt.
+func muffle(amount: float) -> void:
+	_gurgle.stop()
+	if amount <= 0.01:
+		_patter.stop()
+		return
+	if not _patter.playing:
+		_patter.play(_rng.randf() * _patter.stream.get_length())
+	_patter.volume_db = linear_to_db(amount) - 27.0
+
+
 func _splash(at: Vector3, size: float) -> void:
 	_splashes.set_instance_transform(_next, Transform3D(Basis.IDENTITY, at * LevelStage.UNIT))
 	_splashes.set_instance_custom_data(_next, Color(_now, size * LevelStage.UNIT, _rng.randf(), 0))

@@ -22,7 +22,10 @@ const ENGLISH := {
 	"Életputtony: %d/%d töltet": "Life bag: %d/%d charges",
 	"Életputtony: 3/3 töltet": "Life bag: 3/3 charges",
 	"Fegyverváltás": "Switch weapon",
-	"Ráközelít a táblára": "Zoom in on the sign",
+	"BEMEGYEK": "GO IN",
+	"MEGSZÓLÍTOM": "TALK",
+	"TOVÁBB": "NEXT",
+	"VISZLÁT": "GOODBYE",
 	# Beállítások
 	"Hang": "Sound",
 	"Hangerő: %d%%": "Volume: %d%%",
@@ -41,6 +44,7 @@ const ENGLISH := {
 	"Egyszerű": "Simple",
 	"Részletes": "Detailed",
 	"Képidő": "Frame",
+	"GPU-idő": "GPU time",
 	"Nincs": "None",
 	"Nyelv": "Language",
 	"A játék nyelve": "Game language",
@@ -57,7 +61,9 @@ const ENGLISH := {
 	"Bal egérgomb": "Left mouse button",
 	"támadás az egér felé, mágiánál nyomva tartva tölt": "attack towards the mouse, hold to charge magic",
 	"fegyverváltás": "switch weapon",
-	"tábla olvasása, ha előtte állsz": "read a sign when standing in front of it",
+	"olvasás, belépés, beszélgetés": "read, enter, talk",
+	"W / S vagy ↑ ↓": "W / S or ↑ ↓",
+	"a boltban befelé és kifelé": "in the shop: further in and back out",
 	"beállítások": "settings",
 	"A/D futás    S guggolás    Szóköz ugrás    Shift Dash    Egér támadás    Q fegyver    Esc beállítások":
 		"A/D run    S crouch    Space jump    Shift Dash    Mouse attack    Q weapon    Esc settings",
@@ -65,6 +71,13 @@ const ENGLISH := {
 	"BOLT": "SHOP",
 	"MENEDÉKHÁZ": "MOUNTAIN HUT",
 	"Earon völgyéből\nkifele": "Earon's Valley\nway out",
+	# A bolt
+	"Szia! Állj csak fel a lépcsőre, úgy jobban látlak.": "Hello! Just hop up on the step, I can see you better that way.",
+	"Nézz körül nyugodtan.": "Take your time and look around.",
+	"A férjem hátul van, a boltív mögött. Menj be hozzá bátran!": "My husband is in the back, behind the arch. Go right in!",
+	"Hm? Várj, leteszem a kalapácsot.": "Hm? Wait, let me put down the hammer.",
+	"Na, most már rád nézek. Mondjad!": "There, now I'm looking at you. Go on!",
+	"Ha végeztünk, ütöm tovább, mert kihűl.": "When we're done I'll keep hammering, before it cools down.",
 }
 const BOOKS := {"en": ENGLISH}
 

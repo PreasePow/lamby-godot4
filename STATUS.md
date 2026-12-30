@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-30, a 0.113-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-30, a 0.114-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -17,11 +17,12 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
 - **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
+- **A bolt:** a városban be lehet menni. Bent ferde nézetben, minden irányba lehet járni, szól a zene, és meg lehet szólítani az eladónőt és a kovácsot. Venni még nem lehet, és a mondataik próbaszövegek.
 - **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:
 - az első boss, a durbincs zenéje és bevezetőjének zenéje ([`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md));
-- a bolt zenéje ([`docs/BOLT_ZENE.md`](docs/BOLT_ZENE.md)), és a videókhoz egy zenekar, ami eljátssza ([`tools/zenekar`](tools/zenekar/README.md));
+- a videókhoz egy zenekar, ami eljátssza a bolt zenéjét ([`tools/zenekar`](tools/zenekar/README.md));
 - a durbincs 3D modellje, mozgás nélkül ([`models/durbincs`](models/durbincs/README.md)).
 
 ## Hol futott már
@@ -35,8 +36,8 @@ Elkészült, de még nincs a játékban:
 ## Ismert hiányok
 - Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
-- Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a futás, az ütés és a varázslat még néma.
-- A városban még nincsenek lakók, a bolt és a menedékház nem nyitható, küldetések és tárgyak sincsenek.
+- Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a boltban pedig zene szól; a futás, az ütés és a varázslat még néma.
+- A városban az utcán még nincsenek lakók, a menedékház nem nyitható, küldetések és tárgyak sincsenek. A bolt éjjel is nyitva van, erről még nincs döntés.
 - A hegyre még nem lehet feljutni: ahhoz egy később megszerezhető eszköz kell. A tó aknájának az alja zsákutca.
 - A víz alatt nincs levegő-korlát, ez még nincs eldöntve.
 - A `scenes/main_game.tscn` a gyógyítás és a pajzs korai váza, a próbapálya nem használja.

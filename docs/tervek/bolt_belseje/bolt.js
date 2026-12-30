@@ -113,7 +113,7 @@ $('cimkek').append(...T.cimke.map(c => Object.assign(document.createElement('spa
 // ---- séta: Lamby a játék igazi figurája, nyolc irányból lefényképezve
 const IRANY = -16 * Math.PI / 180, MAGAS = 42 * Math.PI / 180, KEP = { szel: 1.366, mag: 1.3457, talp: .8554 }, FAZIS = 10, SEBESSEG = 2.35;
 const HATRA = V(Math.sin(IRANY) * Math.cos(MAGAS), Math.sin(MAGAS), Math.cos(IRANY) * Math.cos(MAGAS)), JOBBRA = V(Math.cos(IRANY), 0, -Math.sin(IRANY)), FELFELE = V(-Math.sin(IRANY), 0, -Math.cos(IRANY));
-const TAVOK = [3.6, 4.4, 5.3, 6.4, 7.8]; let tav = 3; try { tav = Math.min(5, Math.max(1, +localStorage.getItem('bolt-kamera') || 3)); } catch {}
+const TAVOK = [3.6, 4.4, 5.3, 6.4, 7.8]; let tav = 4;
 const LAPKA = await tl.loadAsync('lamby.webp'); LAPKA.colorSpace = THREE.SRGBColorSpace; LAPKA.repeat.set(1 / 11, 1 / 8); LAPKA.anisotropy = 4;
 // Álló lap, ami csak vízszintesen fordul a kamera felé: így a pult és az üllő jól takarja. A magassága a ferde nézet rövidülését pótolja.
 const alak = new THREE.Mesh(new THREE.PlaneGeometry(KEP.szel, KEP.mag / Math.cos(MAGAS)).translate(0, (KEP.talp - .5) * KEP.mag / Math.cos(MAGAS), 0), new THREE.MeshBasicMaterial({ map: LAPKA, transparent: true, alphaTest: .35, toneMapped: false })); alak.rotation.y = IRANY; N1.s.add(alak);
@@ -190,7 +190,7 @@ v1.addEventListener('pointerup', enged); v1.addEventListener('pointercancel', en
 const lat1 = () => lat.get(N1) && nezet === 'seta' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
 addEventListener('keydown', e => { if (!lat1() || e.metaKey || e.ctrlKey) return; if (/^Arrow|^Key[WASD]$/.test(e.code)) { bill[e.code] = true; e.preventDefault(); } if (e.code === 'KeyE') beszel ? tovabb() : kozel && szolit(kozel); }); addEventListener('keyup', e => { bill[e.code] = false; }); addEventListener('blur', () => { for (const k in bill) bill[k] = false; });
 let kozel = null; $('szolit').onclick = () => kozel && szolit(kozel); $('b-tovabb').onclick = tovabb;
-function allit() { $('tav').textContent = `${tav}. fokozat`; $('kozelebb').disabled = tav === 1; $('tavolabb').disabled = tav === 5; try { localStorage.setItem('bolt-kamera', tav); } catch {} }
+function allit() { $('tav').textContent = `${tav}. fokozat`; $('kozelebb').disabled = tav === 1; $('tavolabb').disabled = tav === 5; }
 $('kozelebb').onclick = () => { tav = Math.max(1, tav - 1); allit(); }; $('tavolabb').onclick = () => { tav = Math.min(5, tav + 1); allit(); }; allit();
 const teljes = $('teljes'); if (!document.fullscreenEnabled) teljes.hidden = true; teljes.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('ter').requestFullscreen().catch(() => { teljes.hidden = true; });
 // ---- zene: ez az mp3 -12,7 LUFS, 3,3 dB-lel halkítva -16 (a játék bolt.ogg fájljának -3,8 dB kell); beszélgetés alatt még 6 dB-lel lejjebb megy

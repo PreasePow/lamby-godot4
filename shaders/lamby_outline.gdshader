@@ -10,6 +10,8 @@ render_mode unshaded, cull_front, shadows_disabled;
 uniform vec3 line_color : source_color = vec3(0.11, 0.055, 0.065);
 uniform float width = 0.9;
 uniform float push = 2.0;
+// Mekkora egy képpont abban a térben, ahol áll (lásd lamby.gdshader).
+uniform float unit = 1.0;
 uniform bool limb = false;
 uniform bool head = false;
 
@@ -24,9 +26,9 @@ void vertex() {
 		bend_limb(point, normal, UV);
 	}
 	vec4 view = MODELVIEW_MATRIX * vec4(point, 1.0);
-	view.xyz += normalize(MODELVIEW_NORMAL_MATRIX * normal) * width;
-	view.xyz = fit_space(view.xyz, head ? hair_weight(VERTEX, COLOR.r) : 0.0, 0.3);
-	view.z -= push;
+	view.xyz += normalize(MODELVIEW_NORMAL_MATRIX * normal) * width * unit;
+	view.xyz = fit_space(view.xyz / unit, head ? hair_weight(VERTEX, COLOR.r) : 0.0, 0.3) * unit;
+	view.z -= push * unit;
 	POSITION = PROJECTION_MATRIX * view;
 }
 

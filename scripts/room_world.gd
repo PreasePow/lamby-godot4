@@ -8,6 +8,7 @@ const ROOMS := {
 	"town": preload("res://scripts/rooms/town_room.gd"),
 	"forest": preload("res://scripts/rooms/forest_room.gd"),
 	"lake": preload("res://scripts/rooms/lake_room.gd"),
+	"shop": preload("res://scripts/rooms/shop_room.gd"),
 }
 # Ennyire a pálya szélétől veszi át a futást, és ennyivel a szélén túl tűnik el teljesen a képről.
 const REACH := 110.0
@@ -18,8 +19,10 @@ const OPEN_TIME := 0.6
 # Ilyen közel kell állni egy táblához, és ennyire nagyít rá.
 const READ_REACH := 74.0
 const READ_CLOSE := 6.2
+# Ilyen közel kell állni egy ajtóhoz.
+const DOOR_REACH := 44.0
 
-enum Stage { PLAY, LEAVING, CLOSING, ENTERING }
+enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE }
 
 @export var first_room := "town"
 
@@ -29,6 +32,9 @@ var _exit := {}
 # A közelben lévő tábla, és hogy épp olvassa-e.
 var _sign := {}
 var _reading := false
+# A közelben lévő ajtó, és az, amelyiken bement (ott jön majd ki).
+var _door := {}
+var _came_from := {}
 # A már megépített pályák: visszatéréskor azonnal megvannak.
 var _built := {}
 
@@ -84,8 +90,12 @@ func _place(feet: Vector2, side: float) -> void:
 	camera.snap(side)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_mind_signs()
+	if stage.inside != null:
+		stage.inside.step(delta)
+		# A figura a helyén marad, csak a lépései és a sála kapják meg a sebességet.
+		player.velocity = Vector2(stage.inside.pace, 0.0)
 	match _stage:
 		Stage.PLAY:
 			# Ha valahogy kiesne a pályáról, visszakerül az elejére.
@@ -101,7 +111,12 @@ func _physics_process(_delta: float) -> void:
 				_stage = Stage.CLOSING
 		Stage.CLOSING:
 			if iris.is_closed():
-				_cross()
+				if not _exit.has("inside"):
+					_cross()
+				elif _exit.inside:
+					_go_in()
+				else:
+					_go_out()
 		Stage.ENTERING:
 			# Akkor adja vissza az irányítást, amikor már beljebb van, és a kép is kinyílt.
 			if _outside(-_exit.side) < -REACH - 20.0:
@@ -110,10 +125,16 @@ func _physics_process(_delta: float) -> void:
 					_stage = Stage.PLAY
 
 
-# Tábla közelében felkínálja az olvasást. Ha közben elindul, magától visszanagyít.
+# Melyik tábla vagy ajtó van a közelben. Ha olvasás közben elindul, magától visszanagyít.
 func _mind_signs() -> void:
+	if stage.inside != null:
+		return
 	var near := {}
+	_door = {}
 	if _stage == Stage.PLAY and player.is_on_floor():
+		for door in room.doors:
+			if absf(player.global_position.x - door.x) < DOOR_REACH and absf(player.global_position.y - door.y) < 90.0:
+				_door = door
 		for post in room.signs:
 			if absf(player.global_position.x - post.x) < READ_REACH and absf(player.global_position.y - post.y) < 110.0:
 				near = post
@@ -121,12 +142,21 @@ func _mind_signs() -> void:
 	if _reading and (_sign.is_empty() or absf(player.velocity.x) > 40.0):
 		_reading = false
 		camera.let_go()
-	hud.offer_read(not _sign.is_empty(), _reading)
 
 
-## A HUD gombja: ráközelít a táblára, vagy vissza.
-func toggle_reading() -> void:
+## A lebegő gomb (vagy az E): bent beszélget, ajtónál bemegy, táblánál ráközelít vagy vissza.
+func act() -> void:
+	if _stage == Stage.INSIDE:
+		stage.inside.act()
+		return
 	if _sign.is_empty():
+		if not _door.is_empty():
+			_came_from = _door
+			_exit = {"to": _door.to, "inside": true}
+			player.set_physics_process(false)
+			player.velocity = Vector2.ZERO
+			iris.close(CLOSE_TIME)
+			_stage = Stage.CLOSING
 		return
 	_reading = not _reading
 	if _reading:
@@ -168,8 +198,91 @@ func _cross() -> void:
 	iris.open(OPEN_TIME)
 
 
+## A joystick állása; csak bent számít, kint a jobbra-balra jelek irányítanak.
+func steer(pull: Vector2) -> void:
+	if stage.inside != null:
+		stage.inside.steer(pull)
+
+
+# Belép a szobába: Lamby figurája egy láthatatlan talajon áll, a szoba mozgatja a képét.
+func _go_in() -> void:
+	_stage = Stage.ENTERING
+	set_physics_process(false)
+	enter(_exit.to)
+	await _settle()
+	var shop := room as ShopRoom
+	if not shop.left.is_connected(_on_left):
+		shop.left.connect(_on_left)
+	var rig: PlayerRig3D = $Player/Rig
+	rig.at_ease = true
+	rig.visible = false
+	hud.set_peaceful(true)
+	stage.inside = shop
+	shop.arrive()
+	_stage = Stage.INSIDE
+	set_physics_process(true)
+	await get_tree().create_timer(0.12).timeout
+	iris.open(OPEN_TIME)
+
+
+func _on_left() -> void:
+	_exit = {"to": "town", "inside": false}
+	iris.close(CLOSE_TIME)
+	_stage = Stage.CLOSING
+
+
+# Kilép az ajtó elé, ahol bement.
+func _go_out() -> void:
+	_stage = Stage.ENTERING
+	set_physics_process(false)
+	stage.inside = null
+	hud.say("")
+	hud.set_peaceful(false)
+	enter(_exit.to)
+	_place(Vector2(_came_from.x, _came_from.y), 1.0)
+	await _settle()
+	camera.snap(1.0)
+	var rig: PlayerRig3D = $Player/Rig
+	rig.at_ease = false
+	rig.visible = true
+	# Ami bent gyűlt fel (koppintás, ugrás), azt elfelejti.
+	player.lead(0.0)
+	player.set_physics_process(true)
+	_stage = Stage.PLAY
+	set_physics_process(true)
+	await get_tree().create_timer(0.12).timeout
+	iris.open(OPEN_TIME)
+
+
+# Az új pálya ütközői a következő lépéstől élnek; utána leteszi a talajra.
+func _settle() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	for i in 8:
+		player.velocity = Vector2(0, 60)
+		player.move_and_slide()
+	player.velocity = Vector2.ZERO
+	player.reset_physics_interpolation()
+
+
 func _process(_delta: float) -> void:
 	stage.fade = camera.closeness()
+	if stage.inside != null:
+		var speech := stage.inside.speech()
+		hud.say(speech.words if not speech.is_empty() else "", stage.on_screen(speech.at) if not speech.is_empty() else Vector2.ZERO)
+		var offer := stage.inside.offer() if _stage == Stage.INSIDE else {}
+		hud.offer(offer.get("words", ""), stage.on_screen(offer.at) if not offer.is_empty() else Vector2.ZERO)
+		if not iris.is_open():
+			iris.aim(stage.on_screen(stage.inside.foot() + Vector3(0, 34, 0)))
+		return
+	# Kint a tábla vagy az ajtó fölött lebeg a gomb; olvasás közben a kép alján, hogy ne takarja a betűket.
+	if not _sign.is_empty():
+		var size_ := get_viewport_rect().size
+		hud.offer("VISSZA" if _reading else "OLVASÁS", Vector2(size_.x * 0.5, size_.y - 40.0) if _reading else stage.on_screen(_sign.board + Vector3(0, 42, 0)))
+	elif not _door.is_empty():
+		hud.offer("BEMEGYEK", stage.on_screen(Vector3(_door.x, _door.high - _door.y, _door.deep)))
+	else:
+		hud.offer("")
 	if _stage == Stage.PLAY and iris.is_open():
 		return
 	# A kör Lambyt követi, de nem megy ki a képből.

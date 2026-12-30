@@ -6,6 +6,7 @@ extends TouchStick
 signal left_changed(pressed: bool)
 signal right_changed(pressed: bool)
 signal down_changed(pressed: bool)
+signal moved(pull: Vector2)
 
 # Mindenhol két határ van: az első a bekapcsoláshoz, a második a kikapcsoláshoz kell.
 # Így a határon remegő ujj nem kapcsolgatja az irányt.
@@ -18,6 +19,11 @@ const CREEP_SLOPE := Vector2(0.45, 0.32)
 
 var _side := 0.0
 var _down := false
+# Bent fölfelé is lehet menni.
+var all_ways := false:
+	set(value):
+		all_ways = value
+		queue_redraw()
 
 
 func _move(at: Vector2) -> void:
@@ -33,12 +39,14 @@ func _move(at: Vector2) -> void:
 	elif wide < _limit(SIDE, kept):
 		side = 0.0
 	_set_state(side, down)
+	moved.emit(pull)
 	queue_redraw()
 
 
 func _finish(completed: bool) -> void:
 	super(completed)
 	_set_state(0.0, false)
+	moved.emit(Vector2.ZERO)
 
 
 func _limit(pair: Vector2, active: bool) -> float:
@@ -66,8 +74,12 @@ func _emit_side(side: float, pressed: bool) -> void:
 
 
 func _draw_signs(center: Vector2) -> void:
-	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP]:
+		if way == Vector2.UP and not all_ways:
+			continue
 		var active := _down if way == Vector2.DOWN else way.x == _side
+		if all_ways:
+			active = _knob.dot(way) > _radius() * 0.35
 		var tip := center + way * _radius() * 0.86
 		var wing := way.orthogonal() * 11.0
 		draw_polyline(PackedVector2Array([tip - way * 10.0 + wing, tip, tip - way * 10.0 - wing]),

@@ -19,8 +19,9 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | TÁMADÁS stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
 | GYÓGYÍTÁS | még nem csinál semmit |
-| OLVASÁS (alul középen) | tábla közelében jelenik meg: ráközelít, majd VISSZA |
-| BEÁLLÍTÁS (felül középen) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű vagy részletes), nyelv (magyar, angol); nyitva a játék megáll |
+| OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
+| Mozgató stick a boltban | minden irányba jár |
+| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű vagy részletes; a részletes a processzor és a videókártya nevét is kiírja), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -31,7 +32,8 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | Shift | Dash |
 | Bal egérgomb | támadás az egér felé, mágiánál nyomva tartva tölt |
 | Q | fegyverváltás |
-| E | tábla olvasása, ha előtte állsz |
+| E | olvasás, belépés, beszélgetés |
+| W / S vagy fel, le nyíl | a boltban befelé és kifelé |
 | Esc | beállítások, kilépés |
 
 A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a tálca is megnyitható) vagy ablak.
@@ -58,6 +60,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | --- | --- |
 | `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, méhes, mögötte a falu tyúkóllal, pajtával, szélmalommal, ruhaszárítókkal, körben kőfal; jobbra a kapun túl az erdő |
 | `forest_room.gd` | fenyves: olvasható útjelző táblák, kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
+| `shop_room.gd` | a bolt belseje, a város boltjának ajtaján át: elöl az eladónő, a boltív mögött a kovács; ferde nézet |
 | `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
@@ -73,6 +76,12 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Ablakok és lámpák:** az `ink.lights = Vector2(18.6, 22.2)` a következő ablakokra szól: mikor gyulladnak ki és alszanak el (éjfél után 24 fölött folytatódik).
 - **Felületek:** az `ink.stuff` a következő formák anyaga: `PLASTER`, `WOOD`, `STONE` vagy `SMOOTH`.
 - **Ház:** `HouseKinds.design()` választ még nem használt összeállítást, `HouseKinds.build()` megépíti. Kézzel is megadható a `body`, `timber`, `panes`, `attic`, `extra`, `trim`, `base` kulcsokkal.
+- **Bemenni valahová:** a pálya `doors` listájába kerül az ajtó (`x`, `y`, `to`, és `high`, `deep`: hol lebegjen a gomb). A `RoomWorld` intézi a be- és kilépést, és kijövetelkor ugyanoda teszi Lambyt.
+- **A bolt:** a `ShopRoom` mozgatja Lambyt a padlón (`steer`, `step`), és ő adja a kamera helyét is. A kamera iránya `TURN` és `LIFT`, a távolsága `SEEN` (6,4 Lamby magas a kép, ez a 4. fokozat), beszélgetéskor `TALK_CLOSE`.
+- **Bútor a boltban:** ami útban van, annak a téglalapja a `FULL` listába kell; ebből készül az ütközés és az útkeresés rácsa is.
+- **Szereplők a boltban:** `ShopFolk`; a mondataik a `ShopRoom._people()` függvényben vannak, egyelőre próbaszövegek. A kovács a `BARS` ütemeire kalapál, a zene lejátszási helyéből számolva.
+- **Bent Lamby maga a 3D-s modell:** kint a képe kerül a térbe, bent a `PlayerRig3D.stand_in()` a szobába állítja a modellt. A fényét a `ShopRoom.light_on_figure()` adja.
+- **A szoba fénye:** `room.gdshaderinc`: a kintről jövő fény, és négy lámpa (a tűz is az). A csúcsszín alfája 0 = magától világít, 0,5 = ablaküveg. A boltíves fal áttűnik, ha Lamby mögötte van.
 - **Olvasható tábla:** `sign_post(ink, hely, "első sor\nmásodik sor")`. A gombot és a ráközelítést a `RoomWorld` intézi (`READ_REACH`, `READ_CLOSE`).
 - **Raytracing:** a `water_top_traced.gdshader` minden vízképpontból egy sugarat követ a képernyőn látszó térben. Hardveres (RTX) sugárkövetést a Godot 4.8 csak alacsony szinten ad, és a játék két megjelenítőjével nem használható.
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
@@ -95,6 +104,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/weather.gd`, `scripts/rain_view.gd`, `shaders/rain.gdshader`, `shaders/rain_splash.gdshader` | időjárás: eső, szél, nedvesség, és az eső látványa és hangja (`Weather`, `RainView`) |
 | `scripts/rain_gutter.gd`, `scripts/roof_water.gd`, `shaders/runoff.gdshader` | ereszcsatornák, és a tetőről lefolyó víz (`RainGutter`, `RoofWater`) |
 | `scripts/washing_line.gd`, `shaders/cloth.gdshader` | ruhaszárító fizikával mozgó ruhákkal és kötéllel (`WashingLine`) |
+| `scripts/rooms/shop_room.gd`, `scripts/shop_folk.gd`, `shaders/room.gdshaderinc` | a bolt belseje, a két embere és a lámpafény (`ShopRoom`, `ShopFolk`) |
 | `scripts/town_things.gd` | lámpa, hordó, kút, láda, muskátli, kaptárak (`TownThings`) |
 | `shaders/glass.gdshader`, `shaders/halo.gdshader`, `shaders/lights_on.gdshaderinc` | tükröződő ablaküveg, esti fényudvarok, a napszak közös számításai |
 | `scripts/town_house.gd`, `scripts/house_kinds.gd`, `scripts/mountain_hut.gd` | a házak részei, az egyedi összeállítások és a menedékház (`TownHouse`, `HouseKinds`, `MountainHut`) |
@@ -117,6 +127,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |
 | `scripts/rail_enemy.gd` | sínen mozgó próbacélpont (`RailEnemy`) |
+| `ui/act_prompt.gd`, `ui/speech_bubble.gd` | a helyszínen lebegő gomb és a szövegbuborék (`ActPrompt`, `SpeechBubble`) |
 | `ui/touch_stick.gd` | a két joystick közös alapja (`TouchStick`) |
 | `ui/move_stick.gd` | mozgató joystick (`MoveStick`) |
 | `ui/desktop_controls.gd` | billentyűzet és egér számítógépen (`DesktopControls`), csak a HUD jeleit küldi |
@@ -145,9 +156,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 
 ## HUD-jelek
 `move_left_changed(pressed)`, `move_right_changed(pressed)`,
-`move_down_changed(pressed)`, `jump_requested`,
+`move_down_changed(pressed)`, `move_changed(pull)` (a kar teljes állása, a boltban ez számít), `jump_requested`,
 `aim_changed(direction)`, `attack_held_changed(pressed)`, `attack_requested(direction)`, `slot_selected(index)`
-(0 = szablya, 1 = mágia), `heal_requested`, `read_requested` (tábla olvasása). A nulla irány azt jelenti: amerre a figura néz.
+(0 = szablya, 1 = mágia), `heal_requested`, `act_requested` (a lebegő gomb: olvasás, belépés, beszélgetés). A nulla irány azt jelenti: amerre a figura néz.
 
 ## Hangolható értékek
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.

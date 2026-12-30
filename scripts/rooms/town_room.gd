@@ -214,6 +214,7 @@ func _houses() -> void:
 	ink.lights = Vector2(18.9, 22.6)
 	TownHouse.window(ink, e + Vector3(-86, 174, 0), 40, 46, "arch")
 	_shop_front(ink, e)
+	doors.append({"x": e.x - 34.0, "y": -_floor(e.x - 34.0, 0.0), "to": "shop", "high": 150.0, "deep": e.z})
 	# 6. Az utolsó ház az erdő szélén: tornácos parasztház.
 	ink.lights = Vector2(18.8, 22.8)
 	var f := Vector3(2560, _floor(2560, z), z - 10)
