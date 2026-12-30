@@ -1,7 +1,10 @@
 # A bolt zenéje
 
-Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. A zene kész, a játékban használható fájl az [`assets/audio/music/bolt.ogg`](../assets/audio/music/bolt.ogg). A 0.114 óta szól a boltban, 3,8 dB-lel halkítva (-16 LUFS), beszélgetés közben még halkabban.
-[Meghallgatom](media/zene_verziok/bolt_v12.mp3) · korábbi változatok: [11.](media/zene_verziok/bolt_v11.mp3), [10.](media/zene_verziok/bolt_v10.mp3), [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
+Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. A zene kész, a játékban használható fájl az [`assets/audio/music/bolt.ogg`](../assets/audio/music/bolt.ogg). A 0.114 óta szól a boltban, -16 LUFS hangosan, beszélgetés közben még halkabban.
+
+A bolt zenéjének masterelése, vagyis a végső hangereje és a csúcsvédelme a [Térfaragó](https://github.com/PreasePow/terfarago) programban készült (a 0.116 óta). A hangszerek arányát és a hangszínét ez nem változtatta meg.
+
+[Meghallgatom](media/bolt_zene.mp3) · korábbi változatok: [11.](media/zene_verziok/bolt_v11.mp3), [10.](media/zene_verziok/bolt_v10.mp3), [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
 Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez vezet a zene végéig.
@@ -60,6 +63,8 @@ Tizenhárom 3D-s zenész el is játssza, a valódi hangokból mozgatva: [kép](m
 **Későbbre:** az ajtón kívülről tompán szűrődjön ki, éjjel csak néhány hangszer és az óra szóljon.
 
 Előállítás: `python3 tools/shop_music/make_bolt.py MAPPA`, aztán a `MAPPA`-ban `python3 …/tools/shop_music/keveres.py` (numpy, scipy, soundfile).
+Masterelés: `python3 tools/shop_music/master.py MAPPA/demo.wav assets/audio/music/bolt.ogg CÍM`, ahol a CÍM a böngészőben futó Térfaragó címe (playwright kell hozzá).
 Ellenőrzés: `python3 tools/shop_music/ellenorzes.py MAPPA [KORÁBBI_MAPPA]` megméri, mi változott, súrlódnak-e a hangszerek, hol csúszik túl sokáig a trombita, és mennyire hasonlít egy-egy rész az 1:06-osra.
+Videó erről: [így mérem a zenét](media/igy_merem_a_zenet.mp4).
 Hangpróbák és kivágott részletek: [`zene_verziok`](media/zene_verziok/README.md).
 A felvett hangok forrása és licence: [`tools/shop_music/mintak`](../tools/shop_music/mintak/README.md).

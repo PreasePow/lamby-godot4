@@ -16,9 +16,9 @@
 - A párbeszédek: a tervben csak próbaszövegek vannak.
 
 ### A zene hangereje
-A `bolt.ogg` magában -12,2 LUFS, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing „New Horizons” száma -25,3 LUFS.
+A zene első keverése magában -12,2 LUFS volt, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing „New Horizons” száma -25,3 LUFS.
 
-**A döntés: -16 LUFS**, vagyis a `bolt.ogg` 3,8 dB-lel halkítva szól. Beszélgetés alatt még 6 dB-lel lejjebb megy (-22 LUFS), utána lassan visszajön.
+**A döntés: -16 LUFS.** A 0.116 óta a `bolt.ogg` maga is ennyi (előtte 3,8 dB-lel halkítva szólt). Beszélgetés alatt még 6 dB-lel lejjebb megy (-22 LUFS), utána lassan visszajön.
 Ez már magában eléri a mobiljátékok teljes hangképére ajánlott szintet, ezért a boltban a többi hang (kalapács, léptek) ehhez igazodjon, és a végén együtt is meg kell mérni.
 Források: [Wwise, PlayStation-ajánlás](https://audiokinetic.com/ko/blog/mastering-a-game-with-wwise-part1), [GANG](https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf), [Geek Native](https://www.geeknative.com/241447/minecraft-and-animal-crossing-sound-design-ranked-top-for-concentration/). A zene szaxofonhangjai: MTG, CC BY 4.0.
 
@@ -30,10 +30,15 @@ Források: [Wwise, PlayStation-ajánlás](https://audiokinetic.com/ko/blog/maste
 A modellek csak a tervezéshez kellenek, a játékba a falu stílusában készülnek sajátok. A bútorok és áruk Kay Lousberg KayKit-csomagjaiból valók (CC0). A kovács, az eladónő, a kohó, az üllő, a pult és a fiókos fal saját vázlat.
 
 ### A három első terv
-[Kép mindháromról](bolt_belseje_tervek.jpg).
+[Kép mindháromról](bolt_belseje_tervek.jpg), és forgatható 3D-ben: [`bolt_belseje_harom_terv/`](bolt_belseje_harom_terv/). Helyben nézni: a mappában `python3 -m http.server`, aztán a kiírt cím a böngészőben (net kell hozzá, a 3D-s könyvtárt onnan tölti).
 
 | Terv | Lényege |
 | --- | --- |
 | **A** | egy szoba, a pult mögött boltíven át látszik a műhely |
 | B | két helyiség egymás mellett, félajtóval |
 | C | lent a műhely, fent karzat, ugrálható |
+
+## Üllő, a kalapálós ritmusjáték
+[`ullo_jatek/`](ullo_jatek/): a kovács a bolt zenéjére kalapál, és akkor kell koppintani, amikor a fénykarika ráér az izzó vasra. Patkó, kard, fejsze, kulcs és pajzs készül belőle. Külön kis játék böngészőbe, a nagy játékba nincs bekötve, erről még nincs döntés.
+Helyben játszani: a mappában `python3 -m http.server`, aztán a kiírt cím a böngészőben.
+A találatokat és a szikrákat Blood nyelvű kód számolja. Zene: a bolt zenéje, saját szerzemény, a szaxofonhangok: MTG, CC BY 4.0. Pár kellék Kay Lousberg KayKit-csomagjaiból való (CC0).

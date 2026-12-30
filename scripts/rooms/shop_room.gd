@@ -20,8 +20,8 @@ const SEEN := 6.4 * 64.0
 const TALK_CLOSE := 0.8
 const CAMERA_PACE := 6.0
 const RADIUS := 13.0
-# A zene hangereje: a bolt.ogg -12,2 LUFS, így -16 lesz belőle. Beszélgetés közben halkabb.
-const MUSIC_DB := -3.8
+# A zene hangereje: a bolt.ogg már -16 LUFS-ra van masterelve. Beszélgetés közben halkabb.
+const MUSIC_DB := 0.0
 const TALK_DB := -6.0
 # Az ütemek eleje a zenében (másodperc); a kovács minden ütem elején és közepén üt.
 const BARS: Array[float] = [

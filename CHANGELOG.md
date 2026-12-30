@@ -30,6 +30,14 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
 - A számolást végző magja **Blood** nyelven készült.
 
+## 0.116 – A bolt zenéjének masterelése, és ami még kimaradt
+- **A bolt zenéjének masterelése a [Térfaragóban](https://github.com/PreasePow/terfarago) készült:** a végső hangereje és a csúcsvédelme. A fájl most már magában is -16 LUFS, a játéknak nem kell halkítania. Ugyanúgy szól, mint eddig: a hossza és a hurokpontja azonos, a hangszíne legfeljebb 0,24 dB-lel tér el. Előállítása: [`tools/shop_music/master.py`](tools/shop_music/master.py).
+- **Üllő** ([játék](docs/tervek/ullo_jatek/)): egygombos ritmusjáték böngészőbe, a kovács a bolt zenéjére kalapál. A nagy játékba nincs bekötve.
+- **A bolt három első terve forgatható 3D-ben** ([oldal](docs/tervek/bolt_belseje_harom_terv/)). Eddig csak a képük volt fent.
+- **Feltöltve, ami kimaradt:** [a bolt zenéje MP3-ban](docs/media/bolt_zene.mp3), [videó arról, hogyan mérem a zenét](docs/media/igy_merem_a_zenet.mp4), [a plüss Lamby videója](docs/media/v0.48_pluss.mp4), a bolt kívülről [nappal](docs/media/bolt_kivulrol_nappal.jpg) és [este](docs/media/bolt_kivulrol_este.jpg), és a harci zenének [az a változata](docs/media/zene_verziok/boss_v12_jatekban.mp3), ami elsőként került a játék mappájába.
+- **Régi csomagok:** a 0.57 óta kiadott [összes letölthető változat](letoltes/regi/README.md) egy listában.
+- A letölthető csomagok a 0.115-ből valók, mert a játékban hallani nem lehet különbséget.
+
 ## 0.115 – Bent is fut, és nincs két egyforma lépés
 - **A boltban Lamby ugyanúgy fut, mint kint** ([videó](docs/media/v0.115_futas.mp4), [kép](docs/media/v0.115_futas.jpg)): ugyanaz a sebesség, ugyanaz a mozdulat. Eddig fele olyan gyorsan ment, ezért csak félig futott, és közben csúszott a lába: a megtett út felét. Most kint is, bent is csak a tizedét.
 - **Bent is lobog a sála:** eddig a szoba mozgatta, a sál viszont nem tudott róla, ezért csak lógott.
@@ -396,7 +404,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - A fekete csík helyett negyedik pánt fut a hajáig, ugyanolyan, mint a másik három.
 - Az alsó pánt a füle alatt megy hátra, nem a fülébe.
 - A kötés szövött géz, több rétegben, fekete cérnával összevarrva, a játékban és a plüssön is.
-- A plüss új képei: [elölről](docs/media/v0.48_pluss.png), [oldalról](docs/media/v0.48_pluss_oldalrol.png).
+- A plüss új képei: [elölről](docs/media/v0.48_pluss.png), [oldalról](docs/media/v0.48_pluss_oldalrol.png), [videón](docs/media/v0.48_pluss.mp4).
 
 ## 0.47 – Csak lenéz a lábára
 - Várakozás közben nem emeli fel a lábát, csak kicsit előrehajol és lenéz rá.

@@ -139,7 +139,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scenes/player_test.tscn` | régi próbapálya a három próbacélponttal |
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `music/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
-| `tools/shop_music/` | a bolt zenéjének előállítása, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
+| `tools/shop_music/` | a bolt zenéjének előállítása és masterelése, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
 | `tools/terfarago/` | Térfaragó: térhatású zenekeverő Windowsra, Androidra és böngészőbe, a magja Blood nyelven ([leírás](../tools/terfarago/README.md)) |
 | `tools/zenekar/` | a bolt zenéjét játszó 3D-s zenekar, külön Godot-projekt a videókhoz ([leírás](../tools/zenekar/README.md)) |
 | `tools/terkep.py` | a [kódtérképet](KODTERKEP.md) írja: melyik függvény hol van |

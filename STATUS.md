@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-30, a 0.115-ös változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-30, a 0.116-os változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -21,6 +21,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
 
 Elkészült, de még nincs a játékban:
+- egy egygombos kalapálós ritmusjáték a bolt zenéjére, böngészőben ([`docs/tervek/ullo_jatek`](docs/tervek/ullo_jatek/));
 - az első boss, a durbincs zenéje és bevezetőjének zenéje ([`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md));
 - a videókhoz egy zenekar, ami eljátssza a bolt zenéjét ([`tools/zenekar`](tools/zenekar/README.md));
 - a durbincs 3D modellje, mozgás nélkül ([`models/durbincs`](models/durbincs/README.md)).
