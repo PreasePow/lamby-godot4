@@ -1,6 +1,0 @@
-Package {
-    name: "korhang"
-    version: "0.1.0"
-    entry: "korhang.main"
-    ffi: Ffi { symbols: ["kh_*"] }
-}

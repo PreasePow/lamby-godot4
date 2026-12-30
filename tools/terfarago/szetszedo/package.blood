@@ -1,6 +1,0 @@
-Package {
-    name: "szetszedo"
-    version: "0.1.0"
-    entry: "szetszedo.main"
-    ffi: Ffi { symbols: ["sz_*"] }
-}

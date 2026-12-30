@@ -5,6 +5,18 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## Térfaragó 1.3 – saját repó, MIDI, auto balansz, festés a buborékon
+
+- **Saját repóba költözött:** [PreasePow/terfarago](https://github.com/PreasePow/terfarago), letöltőgombokkal. Az újabb változatok bejegyzései már oda kerülnek.
+- **MIDI betöltése:** minden hangszer külön sáv lesz, 35 beépített hangszerrel. Bármelyiket ki lehet cserélni másikra.
+- **MIDI kimentése:** ami MIDI-ből jött, és a bolt zenéje, pontos kotta. A többi felvételt hallás után írja le (Basic Pitch modell, a gépen fut). Egy hangszernél nagyjából jó, sűrű zenénél sokat téved, a tubát alig ismeri fel.
+- **Auto balansz:** megadod, hány legyen egy hangból (1–16), és a program egyensúlyban elrendezi. Csúszkával állítható a szélessége, a távolsága, a buborékban a magassága is.
+- **Festés a buborék falára:** zölddel, hol szóljon, pirossal, hol tűnjön el.
+- **Csapat szétszedése:** hosszan nyomva egy × jelenik meg mellette.
+- **Hangerő és Erősség** minden sávnál legfelül. Az Erősség teltebbé teszi a hangot, de nem hangosabbá.
+- **Akadozás javítva:** sok helyről szóló hangnál közös, virtuális hangfalak szólnak. 15 hangszer × 16 hely számolása ötöd annyi idő.
+- **Javítva:** az export ritkán elindult, de 0%-on megállt; most magától újrakezdi. Gyors rajzolás vagy húzás után a program néha nem vette észre a következő koppintást.
+
 ## Térfaragó 1.2 – szétszedés, fülek, Play Áruház
 
 - **Szétszedés:** egy kész zenét énekre és zenére, vagy énekre, dobra, basszusra és a többi hangszerre bont. A gépen fut, net nélkül. Az ének tiszta, a dob és a basszus közelítés.
@@ -13,11 +25,11 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Buborék:** az ujjaddal együtt fordul (eddig fordítva ment), és nincs rajta ablaktükröződés.
 - **A korongon** csak akkor mozdul a hangszer, ha az ujjad a körön van.
 - **Android:** a gombok kikerülik a kamera kivágását, és a billentyűzet nem takarja el, amit írsz. A felhőbe készülő mentésből kimaradnak a program adatai, így az API-kulcs is.
-- **Android Studio-projekt** a Play Áruházhoz ([lépések](tools/terfarago/android/studio/LEPESEK.txt), [bolti képek](tools/terfarago/bolt), [adatvédelem](tools/terfarago/ADATVEDELEM.md)).
+- **Android Studio-projekt** a Play Áruházhoz ([lépések](https://github.com/PreasePow/terfarago/blob/main/android/studio/LEPESEK.txt), [bolti képek](https://github.com/PreasePow/terfarago/tree/main/bolt), [adatvédelem](tools/terfarago/ADATVEDELEM.md)).
 
 ## Térfaragó 1.1 – buborék, projektek, összegyúrás
 
-- **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.
+- **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.
 - **Buborék:** forgatható 3D nézet. A hangszereket a buborék falán lehet húzni, így fölé és alá is kerülhetnek. A kör megdönthető, a pontok között és kóborolva is a buborék falán mehetnek.
 - **Több helyen egyszerre** (legfeljebb nyolc) és **csapatok:** a csapat tagjai egy helyről szólnak és együtt mozognak.
 - **Kép, név és szín** minden sávhoz, saját fotó is. A fájl nevéből felismeri a hangszert, és szól, ha nem sikerült.
@@ -27,7 +39,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Javítva:** az új hangok nem egymás tetejére kerülnek, és ha betöltés közben zárod be, nem vész el semmi.
 
 ## Körhang 1.0 – térhatású zenekeverő
-- **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](tools/terfarago/README.md)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
+- **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
 - A számolást végző magja **Blood** nyelven készült.
 
 ## 0.116 – A bolt zenéjének masterelése, és ami még kimaradt
