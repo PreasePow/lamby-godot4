@@ -57,7 +57,21 @@ DOB={-1:.8,0:.86,1:.94,2:1.0,3:.84,4:.86,5:1.02,6:1.14,7:1.2,8:1.0}; ERO=lambda 
 bankm=lambda nev: [(float(f[:-5].split('_')[-1]),sf.read(f)[0]) for f in sorted(glob.glob(M+nev+'_*.flac'))]
 TUBA,KFAG,KL2,KL3,HA2,HA3=[bankm(x) for x in ('tuba','kfagott','klar2','klar3','harsona2','harsona3')]; HA3=[HA2[0]]+HA3
 TRH,TRV=bank('tr_h'),bank('tr_v'); TEN_F,TEN_P=bank('ten_f'),bank('ten_p'); KOTTA={}
-def dallam(k,kotta,lagy,eros,g,pan,lazan=1.0,**kw):
+def huz(ev):
+    """Nyújtott megszólalás ugyanarra a dallamra: minden hang átcsúszik a következőbe. A csúszás kicsit a leütés előtt indul, hogy a ritmus feszes maradjon."""
+    ki=[list(e) for e in ev]; utem=[]
+    for i in range(1,len(ki)):
+        p,e=ki[i-1],ki[i]
+        if e[0]-(p[0]+p[1])<.03 and 'ny' not in e[4] and p[2]!=e[2]:
+            cs=.32 if e[1]>1.2 else .26 if e[1]>.8 else .2 if e[1]>.42 else .12 if e[1]>.22 else .08
+            utem.append(e[0]); h=min(cs*.45,p[1]*.22); e[5]=cs; e[0]-=h; e[1]+=h; p[1]=e[0]-p[0]
+    return [tuple(e) for e in ki],utem
+def lokes(y,elo,utem):
+    """A leütéseknél apró lökés, mint amikor a zenész a nyelvével épp csak megérinti a hangot: a csúszás ellenére pattog a ritmus."""
+    t=np.arange(len(y))/SR-elo; g=np.ones(len(y))
+    for u in utem: x=t-u; g*=1-.32*np.exp(-((x+.018)/.02)**2)+.16*(x>0)*np.clip(x/.012,0,1)*np.exp(-np.clip(x,0,None)/.07)
+    return y*g
+def dallam(k,kotta,lagy,eros,g,pan,lazan=1.0,huzott=False,**kw):
     """Egy szólam: a közeli hangokat egy lélegzetre fújja, a leütéseket hátrahúzza, a szvingelt nyolcadokat hangsúlyozza."""
     csop=[]
     for b,q,d,m,v,fx,gl in sorted(kotta):
@@ -70,7 +84,10 @@ def dallam(k,kotta,lagy,eros,g,pan,lazan=1.0,**kw):
             kov=c[i+1][0]-a if i+1<len(c) else None
             if kov and kov-d<.06: d=kov
             ev.append((a-a0,d,m,v,fx,gl))
-        y,elo=fujas(ev,lagy,eros,**kw); put(k,y,a0-elo,g,pan,resz(a0))
+        if huzott: ev,utem=huz(ev)
+        y,elo=fujas(ev,lagy,eros,**kw)
+        if huzott: y=lokes(y,elo,utem)
+        put(k,y,a0-elo,g,pan,resz(a0))
 X=lambda *l: [tuple(x)+(.75,'',0)[len(x)-4:] for x in l]
 el=lambda l,b=0,k=0,v=1.0,q=None: [(x[0]+b,x[1],x[2],x[3]+k,x[4]*v)+x[5:] for x in l if q is None or q(x)]
 MELY=dict(vibmely=.1,vibseb=4.6,csusz=.04)
@@ -315,7 +332,7 @@ J1=X((39,2,.3,64,.84,'ny'),(39,2.5,.3,67,.88,'ny'),(39,3,.3,64,.84,'ny'),(39,3.5
   (102,0,.3,60,.9,'ny'),(102,.5,.3,72,.92,'ny'),(102,1,.3,60,.84,'ny'),(102,1.5,.3,64,.86,'ny'),(102,2,.3,63,.9,'ny'),(102,2.5,.3,75,.94,'ny'),(102,3,.3,63,.84,'ny'),(102,3.5,.3,66,.88,'ny'),(103,0,.3,67,.92,'ny'),(103,.5,.3,67,.86,'ny'),(103,1,1.1,67,1.0,'bend'),
   (104,0,.3,64,.88,'ny'),(104,.5,.3,64,.84,'ny'),(104,1,.3,67,.88,'ny'),(104,1.5,1.2,72,1.02,'bend'),(104,3,.3,71,.84,'ny'),(104,3.5,.3,72,.88,'ny'),(105,0,.3,66,.9,'ny'),(105,.5,.3,66,.86,'ny'),(105,1,.3,69,.9,'ny'),(105,1.5,1.2,74,1.04,'bend'),(105,3,.3,73,.86,'ny'),(105,3.5,.3,74,.9,'ny'),
   (106,0,.45,63,.9),(106,.5,.45,67,.92),(106,1,.45,63,.88),(106,1.5,.45,60,.88),(106,2,.45,63,.92),(106,2.5,.45,67,.94),(106,3,.45,69,.98),(106,3.5,.45,67,.94),(107,0,.45,66,1.0),(107,.5,.45,63,.94),(107,1,.45,60,.96),(107,1.5,.45,57,1.04))
-# B – trombita: dúrban: ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, másodszorra feljebbről, aztán négy egyenletes lépéssel felmegy, és a vezetőhangon vár
+# B – nyújtott trombita, dúrban: ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, másodszorra feljebbről, aztán négy egyenletes lépéssel felmegy, és a vezetőhangon vár
 KOZ=X((107,3,.5,67,.8),(107,3.5,.5,71,.86),(108,0,2.4,74,.94,'bend'),(108,2.5,.5,72,.78),(108,3,.95,71,.84,'',.04),(109,0,1.9,71,.88),(109,2,.5,69,.76),(109,2.5,.5,67,.76),(109,3,.9,64,.8),(110,0,2.4,72,.92,'bend'),(110,2.5,.5,71,.78),(110,3,.95,69,.82,'',.04),(111,0,1.9,69,.88),(111,2,.5,67,.76),(111,2.5,.5,66,.76),(111,3,.9,62,.8),
   (112,0,2.4,74,.94,'bend'),(112,2.5,.5,72,.78),(112,3,.95,71,.84,'',.04),(113,0,1.9,76,.96,'bend'),(113,2,.5,74,.82),(113,2.5,.5,71,.8),(113,3,.9,67,.84),(114,0,.95,69,.88),(114,1,.95,72,.92),(114,2,.95,76,.98),(114,3,.95,78,1.02),(115,0,2.8,75,1.04,'ki',.06))
 # A – szaxofon, az eredeti dallam kiénekelve
@@ -324,7 +341,7 @@ ENEK=[x for x in M_SZAX if x[0]<38]; ATV=X((115,3,.5,62,.8),(115,3.5,.5,60,.82))
 A4=el(ENEK,92,2,1.14)+X((130,0,1.4,74,1.04,'bend'),(130,1.5,.5,71,.92),(130,2,1.9,68,1.0,'',.06),(131,0,.95,65,.98),(131,1,.95,68,1.0),(131,2,.95,71,1.04),(131,3,.95,74,1.08),(132,0,3.6,73,1.04,'ki',.04))
 HARM=(67,71,76, 76,74,72,70, 69,72,69,75, 76,67,71, 72,76,79, 74,78,81); assert len(HARM)==len(ENEK)
 A4T=[(x[0]+92,)+x[1:3]+(h+2,x[4]*1.08)+x[5:] for x,h in zip(ENEK,HARM)]+X((130,0,1.4,78,1.04,'bend'),(130,1.5,.5,74,.92),(130,2,1.9,71,1.0,'',.06),(131,0,.95,68,.98),(131,1,.95,71,1.0),(131,2,.95,74,1.04),(131,3,.95,77,1.08),(132,0,3.6,78,1.04,'ki',.04))
-sx(J1,1.55,1.0,vibmely=.28,vibseb=5.2); tr(KOZ,TRH,2.0,.8,vibmely=.2,vibseb=5.0); sx(A3,1.05,1.0,vibmely=.24); sx(A4,1.15,1.0,vibmely=.26); tr(A4T,TRV,1.2,.9,vibmely=.14)
+sx(J1,1.55,1.0,vibmely=.28,vibseb=5.2); tr(KOZ,TRH,2.0,.8,vibmely=.24,vibseb=4.6,huzott=True); sx(A3,1.05,1.0,vibmely=.24); sx(A4,1.15,1.0,vibmely=.26); tr(A4T,TRV,1.2,.9,vibmely=.16,vibseb=4.6,huzott=True)
 # lecsengés: a dallam első három hangja búcsúzik, fentről lefelé
 kl(X((133,0,1.4,73,.7),(133,1.5,.5,78,.68),(133,2,1.9,81,.72,'ki',.06)),1.0,.8,vibmely=.16); sx(X((134,0,1.4,61,.62),(134,1.5,.5,66,.6),(134,2,1.9,69,.62,'ki',.06)),1.0,1.0,vibmely=.24); kf(X((135,0,1.4,37,.7),(135,1.5,.5,42,.68),(135,2,2.6,45,.7,'ki',.08)),1.0,.4)
 # ---- a tuba végig ugyanazt a mély, ruganyos figurát játssza, és mindig egy félhanggal lép rá a következő alaphangra

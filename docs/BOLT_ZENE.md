@@ -1,7 +1,7 @@
 # A bolt zenéje
 
 Gyors, dörmögős szving, 124 BPM. 2:39 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. Egyelőre nincs bekötve, mert a bolt sincs kész.
-[Meghallgatom](media/zene_verziok/bolt_v07.mp3) · korábbi változatok: [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
+[Meghallgatom](media/zene_verziok/bolt_v08.mp3) · korábbi változatok: [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
 Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez vezet a zene végéig.
@@ -15,7 +15,7 @@ Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszko
 | 0:51 | **nagybőgő és pengetett hegedű**, kérdezz-felelek | lecsúszik a húron |
 | 1:06 | **szaxofon**, titokzatos moll dallam a cintányérral | az egész zenekar egyszerre lecsap, és a szaxofon rögtön továbblendít |
 | 1:22 | **ugyanaz a dallam pattogva:** a szaxofon oktávot ugrik és kacsint, a tuba a pincéből szól vissza | |
-| 1:37 | **középrész** tompított trombitán, dúrban: ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, aztán négy lépéssel felmegy, és várakozik | |
+| 1:37 | **középrész** nyújtott trombitán, dúrban: a hangok átcsúsznak egymásba, de a ritmus pattogós marad; ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, aztán négy lépéssel felmegy, és várakozik | |
 | 1:53 | **visszatér a dallam** a szaxofonon, kiénekelve, teljes szvinggel | |
 | 2:08 | **mindenki**, egy hanggal feljebb: a szaxofon viszi, a trombita fölötte | négy lépés fel, és megérkezünk |
 | 2:24 | lecsengés: a dallam első három hangja búcsúzik a klarinéton, a szaxofonon, végül a kontrafagotton; az óra még ketyeg egy kicsit, aztán csend | |
