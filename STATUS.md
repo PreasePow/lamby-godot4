@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-29, a 0.101-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-30, a 0.102-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -21,6 +21,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 
 Elkészült, de még nincs a játékban:
 - az első boss, a durbincs zenéje és bevezetőjének zenéje ([`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md));
+- a bolt zenéjének első próbája ([`docs/BOLT_ZENE.md`](docs/BOLT_ZENE.md));
 - a durbincs 3D modellje, mozgás nélkül ([`models/durbincs`](models/durbincs/README.md)).
 
 ## Hol futott már

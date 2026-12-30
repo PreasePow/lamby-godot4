@@ -1,0 +1,13 @@
+# Felvett hangok a bolt zenéjéhez
+
+A dallam és az összhangzatok sajátok, a hangszerek hangja ezekből a felvételekből jön. A fájlokat a `mintak.py` készíti elő.
+
+| Fájlok | Mi ez | Készítő | Licenc |
+| --- | --- | --- | --- |
+| `zongora*` | pianínó, halk billentés | Simon Dalzell (Ivy Audio), Versilian Studios, [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `bogo_*`, `cintanyer_hullam` | pengetett nagybőgő, puha verővel felhullámoztatott cintányér | Versilian Studios, [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | CC0 1.0 |
+| `simit*`, `pergo*`, `ride*`, `lab_*` | seprűs dob | Karoryfer Samples, [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | CC0 1.0 |
+| `../../boss_music/mintak/tr_h_*` | trombita Harmon-tompítóval | Versilian Studios, VSCO 2 CE | CC0 1.0 |
+| `../../boss_music/mintak/ten_*`, `levego_*` | tenorszaxofon | [Music Technology Group (MTG)](https://freesound.org/people/MTG/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), **kötelező feltüntetni** |
+
+Módosítás: rövidítve, a zongora, a nagybőgő és a cintányér azonos hangerőre hozva, 44,1 kHz-re alakítva.

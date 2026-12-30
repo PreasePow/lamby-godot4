@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.102 – A bolt zenéje, első próba
+- Lusta, meleg szving nagybőgővel, seprűs dobbal, puha zongorával, tompított trombitával és szaxofonnal. A játékban még nem szól, mert a bolt sincs kész.
+- A bolt saját hangja egy megnyújtott, felhullámzó cintányér, ami lassan csúszva az akkordokkal együtt énekel.
+- [Meghallgatom](docs/media/zene_verziok/bolt_v01.mp3), [csak a cintányér](docs/media/zene_verziok/bolt_v01_csak_cintanyer.mp3), [leírás](docs/BOLT_ZENE.md).
+
 ## 0.101 – Új szaxofonszóló, valódi szaxofon hangjával
 - A szaxofon és a háttértrombita már nem gépi hang, hanem valódi hangszer egyenként felvett hangjaiból szól. A készítők és a licencek: [`tools/boss_music/mintak`](tools/boss_music/mintak/README.md).
 - A szóló is új: énekelhető téma kevesebb hanggal, köztük levegővel. Négy kör, mindig egy kicsit másképp, és egyetlen nagy csúcs (1:04).

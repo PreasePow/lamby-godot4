@@ -125,6 +125,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scenes/player_test.tscn` | régi próbapálya a három próbacélponttal |
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
+| `tools/shop_music/` | a bolt zenéjének előállítása, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/fenyo_ag.py`, `tools/feluletek.py` | a fenyőágak és a házak felületeinek rajza (`assets/world/`) |

@@ -52,6 +52,7 @@ Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTA
 | [`LORE_DRAFT.md`](LORE_DRAFT.md) | a történet vázlata és a Kuprit |
 | [`OTLETEK.md`](OTLETEK.md) | tervek, amelyek még nincsenek a játékban |
 | [`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md) | az első boss zenéje és bevezető filmjének terve |
+| [`docs/BOLT_ZENE.md`](docs/BOLT_ZENE.md) | a bolt zenéje |
 | [`kellekek/`](kellekek/README.md) | régi elemek, például az első Lamby, hogy később is elővehetők legyenek |
 
 A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` kezdetű számok próbaértékek.
@@ -62,6 +63,8 @@ A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` k
 
 A durbincs zenéjében a tenorszaxofon hangjai a Music Technology Group (MTG) felvételei, CC BY 4.0 licenccel,
 a trombitáé a Versilian Studios VSCO 2 CE gyűjteménye (CC0). Részletek: [`tools/boss_music/mintak`](tools/boss_music/mintak/README.md).
+
+A bolt zenéjében ugyanez a szaxofon és trombita szól, a többi hangszer felvétele CC0. Részletek: [`tools/shop_music/mintak`](tools/shop_music/mintak/README.md).
 
 A táblák betűje (`assets/fonts/`) a szabad Milonga betűn alapul, a SIL Open Font License szerint használható.
 
