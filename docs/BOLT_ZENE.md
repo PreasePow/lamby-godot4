@@ -1,10 +1,10 @@
 # A bolt zenéje
 
-Gyors, dörmögős szving, 124 BPM. A próba 2:38, ebből a játékba egy 2:26-os hurok kerülhet. Egyelőre nincs bekötve, mert a bolt sincs kész.
-[Meghallgatom](media/zene_verziok/bolt_v06.mp3) · korábbi változatok: [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
+Gyors, dörmögős szving, 124 BPM. 2:39 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. Egyelőre nincs bekötve, mert a bolt sincs kész.
+[Meghallgatom](media/zene_verziok/bolt_v07.mp3) · korábbi változatok: [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
-Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez megy tovább a zene végéig, egyre játékosabban.
+Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez vezet a zene végéig.
 
 | Idő | Ki mászik | Hogyan esik le |
 | --- | --- | --- |
@@ -15,16 +15,30 @@ Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszko
 | 0:51 | **nagybőgő és pengetett hegedű**, kérdezz-felelek | lecsúszik a húron |
 | 1:06 | **szaxofon**, titokzatos moll dallam a cintányérral | az egész zenekar egyszerre lecsap, és a szaxofon rögtön továbblendít |
 | 1:22 | **ugyanaz a dallam pattogva:** a szaxofon oktávot ugrik és kacsint, a tuba a pincéből szól vissza | |
-| 1:37 | **kézről kézre:** egy ütem klarinét és pengetett hegedű fent, egy ütem kontrafagott és tuba lent | |
-| 1:53 | **szaxofonszóló** a dallam három hangjából; 1:57-nél egy ütemre mindenki megáll alatta | |
-| 2:08 | **mindenki:** a dallam kiénekelve, egy hanggal feljebb, trombitával, alatta dübörgés | a nagy gurulás (2:23): huszonnégy hang a klarinéttól a tubáig |
-| 2:27 | ketyeg az óra, a kontrafagott dúrban eldörmögi a dallam első három hangját, és kezdődik elölről; a próba végén taps | |
+| 1:37 | **középrész** tompított trombitán, dúrban: ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, aztán négy lépéssel felmegy, és várakozik | |
+| 1:53 | **visszatér a dallam** a szaxofonon, kiénekelve, teljes szvinggel | |
+| 2:08 | **mindenki**, egy hanggal feljebb: a szaxofon viszi, a trombita fölötte | négy lépés fel, és megérkezünk |
+| 2:24 | lecsengés: a dallam első három hangja búcsúzik a klarinéton, a szaxofonon, végül a kontrafagotton; az óra még ketyeg egy kicsit, aztán csend | |
+
+## Mi működik benne, és miért
+Kimértük, miben más az a rész, ami rögtön tetszett (1:06), és az, ahol egy korábbi változat elbicsaklott (6. változat, 1:37):
+
+| | 1:06 (jó) | 6. változat 1:37 (elbicsaklott) | most 1:37 |
+| --- | --- | --- | --- |
+| hányszor vált gazdát a dallam nyolc ütem alatt | 0 | 28 | 0 |
+| nagy ugrások aránya | 6% | 51% | 8% |
+| egy hang átlagos hossza | 0,37 mp | 0,16 mp | 0,52 mp |
+| az idő mekkora részében szól a dallam | 87% | 61% | 88% |
+| hányféle ritmus van nyolc ütemben | 6 | 8 | 4 |
+
+A szabály ebből: egyszerre egy hangszer vezet, kis lépésekkel, ismétlődő ritmussal, és minden új rész előtt felütés és dobátvezetés jelzi, mi jön.
+A forma a jól ismert [AABA](https://viva.pressbooks.pub/openmusictheory/chapter/aaba-and-strophic-form/): a dallam kétszer, egy eltérő középrész, aztán a dallam újra.
+Kutatások szerint a zene akkor a legélvezetesebb, ha a kiszámíthatóság és a meglepetés [egyensúlyban van](https://pmc.ncbi.nlm.nih.gov/articles/PMC6867811).
 
 ## Amit a profiktól tanultunk
 - **Minden részhez új dallam:** a régi jazz a ragtime-tól örökölte, hogy egy számban több külön dallamrész követi egymást.
 - **Tizenöt–húsz másodpercenként történjen valami új,** és a hirtelen csend erősebb lehet, mint egy újabb hangszer ([iZotope](https://www.izotope.com/en/learn/9-ways-to-make-sure-your-song-takes-us-on-a-journey)).
-- **A szóló íve:** kevés hanggal, halkan indul, és fokozatosan lesz hangosabb és sűrűbb a csúcsig ([Gary Burton, Berklee](https://online.berklee.edu/takenote/?p=13715)). Egyetlen háromhangos ötletből nő ki.
-  A háttérfúvósok csak a [második körben](https://www.evanrogersmusic.com/blog-contents/big-band-arranging/solos-and-backgrounds) szállnak be, és van egy ütem [megállás](https://nerd.wwnorton.com/ebooks/epub/jazz2/OPS/xhtml/Chapter1-5.xhtml), ahol csak a szaxofon fut.
+- **Az egész íve:** kevés hanggal, halkan indul, és fokozatosan lesz hangosabb és sűrűbb a csúcsig ([Gary Burton, Berklee](https://online.berklee.edu/takenote/?p=13715)).
 - **Időzítés:** a szólisták a leütéseken egy hajszállal a dob mögött játszanak, a szvingelt nyolcadon pontosan vele
   ([Nelias és mások, 2022](https://www.nature.com/articles/s42005-022-00995-z), [Friberg és Sundström, 2002](https://doi.org/10.1525/mp.2002.19.3.333)).
 

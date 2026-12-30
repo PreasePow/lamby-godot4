@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.108 – A bolt zenéje: követhető dallam, csendes vég
+- 1:37 után új folytatás: egyszerre mindig egy hangszer viszi a dallamot. Középrész trombitán, aztán visszatér a szaxofon dallama, végül az egész zenekar egy hanggal feljebb. 1:37-ig semmi nem változott.
+- A végén nincs taps: a zene elcsendesül, pár másodpercre elnémul, és elölről kezdhető.
+- [Meghallgatom](docs/media/zene_verziok/bolt_v07.mp3), [mi működik benne, és miért](docs/BOLT_ZENE.md#mi-működik-benne-és-miért).
+
 ## 0.107 – A bolt zenéje: a szaxofon dallama megy végig
 - Az 1:06-kor megszólaló szaxofondallam a zene végéig játszik tovább, négy játékos alakban: pattogva, kézről kézre adva, szólóban, végül az egész zenekarral.
 - A két rész között nincs többé szünet, és a tuba sokkal mélyebbre megy a szaxofon alatt. Az eleje változatlan.

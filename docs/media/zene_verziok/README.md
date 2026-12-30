@@ -11,4 +11,5 @@
 | `bolt_v04.mp3` | a negyedik: gyors, dörmögős, minden lépcsőfokon új hangszer új dallammal |
 | `bolt_v05.mp3` | az ötödik: ugyanez szaxofonszólóval 1:22-től |
 | `bolt_v06.mp3` | a hatodik: az 1:06-os szaxofondallam megy végig a zene végéig, játékosan |
+| `bolt_v07.mp3` | a hetedik: 1:37 után követhető dalforma, a végén elcsendesül |
 | `bolt_v01_csak_cintanyer.mp3` | ugyanebből csak a megnyújtott cintányér |

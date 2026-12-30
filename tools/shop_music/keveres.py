@@ -41,11 +41,12 @@ def terem(k,rend=3,elnyel=.36):
     return h/np.sqrt((h**2).sum()/2)
 rng=np.random.default_rng(5); n=int(1.7*SR); u=np.arange(n)/SR; ir=np.stack([sosfilt(f(1,[180,900],'band'),rng.standard_normal(n))*np.exp(-u*4.6)+.8*sosfilt(f(1,[900,5200],'band'),rng.standard_normal(n))*np.exp(-u*6.2) for _ in (0,1)],1); ir/=np.sqrt((ir**2).sum(0)); ir=np.concatenate([np.zeros((int(.024*SR),2)),ir])
 KOZEL=dict(taps=.35,ora=.7,sepru=.85,cint=.8,enek=.7); FIR={k:terem(k) for k in SZ}
-KIM={n:[np.zeros((N,2),'f4'),np.zeros((N,2),'f4')] for n in ('EHVK','H')}; SZINT={}; VISSZ=lambda w: np.stack([fftconvolve(w[:,c],ir[:,c].astype('f4'))[:N] for c in (0,1)],1)
+KIM={n:[np.zeros((N,2),'f4'),np.zeros((N,2),'f4')] for n in ('EHVK',)}; SZINT={}; VISSZ=lambda w: np.stack([fftconvolve(w[:,c],ir[:,c].astype('f4'))[:N] for c in (0,1)],1)
 BE=[-2]+list(range(0,UTEM,2))
 for k in SZ:                                                          # sávonként halad, hogy elférjen a memóriában
     x={r:sav(r,k) for r in RESZ if f'{r}_{k}' in K['savok']}
     for r in x: x[r]*=G[k]
+    if not x: SZINT[k]=[-99]*len(BE); continue
     y=sum(x.values()); SZINT[k]=[rms(y[int(t_(b)*SR):int(t_(b+2)*SR)]) for b in BE]
     for r in x:
         m=x[r].mean(1); szoba=np.stack([fftconvolve(m,FIR[k][:,c].astype('f4'))[:N] for c in (0,1)],1)
@@ -56,10 +57,9 @@ def ragaszt(x,k=.3):                                                  # enyhe bu
     e=np.sqrt(np.maximum(sosfilt(f(1,5,'low'),(x**2).mean(1)),1e-9)); th=np.percentile(e,78); return x*((np.maximum(e,th)/th)**-k)[:,None]
 mester=lambda x,g: (lambda y: np.where(np.abs(y)<.72,y,np.sign(y)*(.72+.24*np.tanh((np.abs(y)-.72)/.24))))(x*g)
 def csend(n): z=np.random.default_rng(9).standard_normal((n,2)); return sosfilt(f(1,[60,900],'band'),z,axis=0)*.0016      # a terem halk alapzaja
-demo=ragaszt(kever('EHVK')); g=.9/np.percentile(np.abs(demo).max(1),99.97); demo=mester(demo+csend(len(demo))/g*1.0,g); v=int((t_(UTEM+.5)+5.9)*SR); demo=demo[:v]; a=int(.8*SR); demo[:a]*=np.linspace(0,1,a)[:,None]; q=int(1.8*SR); demo[-q:]*=np.linspace(1,0,q)[:,None]**1.4
-E,L=int(t_(0)*SR),int((t_(UTEM)-t_(0))*SR); h=kever('H'); hur=h[E:E+L].copy(); m=min(len(h)-E-L,L); hur[:m]+=h[E+L:E+L+m]; k=min(E,L); hur[-k:]+=h[E-k:E]; hur=mester(ragaszt(hur),g)
-for nev,x in (('demo',demo),('hurok',hur)): sf.write(nev+'.wav',x,SR)
+demo=ragaszt(kever('EHVK')); g=.9/np.percentile(np.abs(demo).max(1),99.97); demo=mester(demo+csend(len(demo))/g*1.0,g); v=int((t_(UTEM)+2.4)*SR); demo=demo[:v]; a=int(.5*SR); demo[:a]*=np.linspace(0,1,a)[:,None]; q=int(1.6*SR); demo[-q:]*=np.linspace(1,0,q)[:,None]     # a végén elnémul, és onnan indulhat elölről az egész
+for nev,x in (('demo',demo),): sf.write(nev+'.wav',x,SR)
 if __name__=='__main__':
-    print('csúcs',round(float(np.abs(demo).max()),3),'rms',round(rms(demo),1),'hossz',round(len(demo)/SR,1),'hurok',round(len(hur)/SR,2),'varrat',round(float(np.abs(hur[0]-hur[-1]).max()),4))
+    print('csúcs',round(float(np.abs(demo).max()),3),'rms',round(rms(demo),1),'hossz',round(len(demo)/SR,1),'az utolsó másodperc',round(rms(demo[-SR:]),1),'dB')
     for n,b in enumerate(BE):
         i,j=int(t_(b)*SR),int(t_(b+2)*SR); t=i/SR; print(f'{b:4d} {int(t//60)}:{t%60:04.1f} össz',round(rms(demo[i:j]),1),{k:round(SZINT[k][n]) for k in SZ if SZINT[k][n]>-60})
