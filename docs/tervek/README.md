@@ -9,23 +9,18 @@
 - Beszélgetéskor Lamby az üllő bal oldalához áll, az eladónőnél a pult előtti lépcsőre.
 - Akivel beszél, az ránéz. A kovács addig a vason hagyja a kalapácsot, utána ütemre folytatja.
 - A várakozók padja a bal oldali falnál áll. A kovács elé, a boltív elé nagy szőttes szőnyeg kerül, az ajtónál csak lábtörlő van.
+- A zene -16 LUFS hangos, beszélgetés alatt 6 dB-lel halkabb.
 - A kémény kívülről bal oldalt van, ezért a kohó is balra, hátra kerül.
 
 ### Ami nyitott
 - Melyik kameratávolság a végleges.
-- Milyen hangos legyen a zene (lásd lent).
 - A párbeszédek: a tervben csak próbaszövegek vannak.
 
 ### A zene hangereje
 A `bolt.ogg` magában -12,2 LUFS, ez egy boltba túl hangos. Mobiljátékoknál az egész hangkép ajánlott hangossága -18 (Sony) és -16 LUFS (Game Audio Network Guild) körül van, konzolon -24. A nyugodt játékzenék ennél halkabbak: a Minecraft „Sweden” című száma -26,8, az Animal Crossing „New Horizons” száma -25,3 LUFS.
 
-| Fokozat | Halkítás | Végeredmény |
-| --- | --- | --- |
-| Halk | -12 dB | kb. -24 LUFS |
-| **Közepes (javaslat)** | -9 dB | kb. -21 LUFS |
-| Hangos | -5 dB | kb. -17 LUFS |
-
-Beszélgetés alatt még 6 dB-lel lejjebb megy, utána lassan visszajön. A tervben mindhárom meghallgatható.
+**A döntés: -16 LUFS**, vagyis a `bolt.ogg` 3,8 dB-lel halkítva szól. Beszélgetés alatt még 6 dB-lel lejjebb megy (-22 LUFS), utána lassan visszajön.
+Ez már magában eléri a mobiljátékok teljes hangképére ajánlott szintet, ezért a boltban a többi hang (kalapács, léptek) ehhez igazodjon, és a végén együtt is meg kell mérni.
 Források: [Wwise, PlayStation-ajánlás](https://audiokinetic.com/ko/blog/mastering-a-game-with-wwise-part1), [GANG](https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf), [Geek Native](https://www.geeknative.com/241447/minecraft-and-animal-crossing-sound-design-ranked-top-for-concentration/). A zene szaxofonhangjai: MTG, CC BY 4.0.
 
 ### Amit a próba megmutatott
