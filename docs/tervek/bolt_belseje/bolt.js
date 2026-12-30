@@ -1,4 +1,4 @@
-// A bolt belsejének három terve és a modellnézegető. 1 egység = Lamby magassága (a játékban 64 képpont).
+// A bolt belsejének bejárható terve és a modellnézegető. 1 egység = Lamby magassága (a játékban 64 képpont).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $ = i => document.getElementById(i), V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -33,7 +33,7 @@ function eladono(g, x, z, y = 0) {
   const n = new THREE.Group(); n.position.set(x, y, z); g.add(n); forg(n, [[0, 0], [.33, 0], [.34, .05], [.25, .45], [.17, .72], [0, .74]], '#5f7f73'); forg(n, [[0, .7], [.17, .7], [.2, .86], [.19, 1], [.08, 1.08], [0, 1.1]], '#f2e6d3'); tesz(n, new THREE.BoxGeometry(.3, .55, .02), '#fbf3e6', 0, .46, .285, -.2);
   const f = new THREE.Group(); f.position.y = 1.24; n.add(f); golyo(f, .17, '#eabf9f', 0, 0, 0); golyo(f, .18, '#7a4630', 0, .045, -.035, 1.03, 1, 1); golyo(f, .09, '#7a4630', 0, .2, -.07); for (const s of [-1, 1]) { golyo(f, .018, '#2c2028', s * .06, 0, .163); golyo(f, .03, '#e39a86', s * .1, -.05, .13, 1, .7, .4); }
   for (const s of [-1, 1]) { rud(n, V(s * .19, .96, 0), V(s * .27, .76, .14), .05, '#f2e6d3'); rud(n, V(s * .27, .76, .14), V(s * .13, .74, .32), .04, '#eabf9f'); golyo(n, .05, '#eabf9f', s * .12, .74, .33); }
-  MOZOG.push(t => { f.rotation.y = Math.sin(t * .7) * .25; f.rotation.x = Math.sin(t * 1.9) * .04; }); return n;
+  MOZOG.push(t => { f.rotation.y = Math.sin(t * .7) * .25; f.rotation.x = Math.sin(t * 1.9) * .04; }); n.userData = { f }; return n;
 }
 function kovacs(g, x, z, y = 0, ry = 0) {
   const n = new THREE.Group(); n.position.set(x, y, z); n.rotation.y = ry; g.add(n); for (const s of [-1, 1]) { henger(n, .13, .14, .3, '#4b4350', s * .19, 0, 0); golyo(n, .13, '#352b2b', s * .19, .06, .06, 1, .55, 1.35); }
@@ -44,8 +44,8 @@ function kovacs(g, x, z, y = 0, ry = 0) {
   const kar = new THREE.Group(); kar.position.set(-.42, .95, .05); n.add(kar); golyo(kar, .12, '#c9b29a', 0, 0, 0); rud(kar, V(0, 0, 0), V(0, -.02, .34), .095, '#d99a78'); const al = new THREE.Group(); al.position.set(0, -.02, .34); kar.add(al); rud(al, V(0, 0, 0), V(.1, 0, .3), .075, '#d99a78'); golyo(al, .08, '#d99a78', .1, 0, .32); rud(al, V(.1, -.1, .32), V(.1, .34, .36), .024, FA); tesz(al, new THREE.BoxGeometry(.12, .13, .3), szin(VAS, .4, .7), .1, .36, .38);
   const szikrak = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(42), 3)), new THREE.PointsMaterial({ color: '#ffc060', size: .05, transparent: true })); n.add(szikrak);
   // 124-es tempó, minden második ütésre csap le: ugyanaz, mint a bolt zenéjében
-  MOZOG.push(t => { const u = (t % .9677) / .9677, e = u < .62 ? Math.sin(u / .62 * Math.PI / 2) : Math.cos((u - .62) / .38 * Math.PI / 2) ** .7; kar.rotation.x = .42 - e * 1.5; al.rotation.x = .75 - e * .55; f.rotation.x = .12 - e * .1; const q = szikrak.geometry.attributes.position, s = u * .9677; for (let i = 0; i < 14; i++) { const a = i * 2.4, v = .5 + (i % 5) * .22; q.setXYZ(i, -.05 + Math.cos(a) * v * s, .74 + (1.1 + (i % 3) * .5) * s - 3.2 * s * s, .92 + Math.sin(a) * v * s); } q.needsUpdate = true; szikrak.material.opacity = Math.max(0, 1 - s / .5); });
-  return n;
+  const kalapal = t => { const u = (t % .9677) / .9677, e = u < .62 ? Math.sin(u / .62 * Math.PI / 2) : Math.cos((u - .62) / .38 * Math.PI / 2) ** .7; kar.rotation.x = .42 - e * 1.5; al.rotation.x = .75 - e * .55; f.rotation.x = .12 - e * .1; const q = szikrak.geometry.attributes.position, s = u * .9677; for (let i = 0; i < 14; i++) { const a = i * 2.4, v = .5 + (i % 5) * .22; q.setXYZ(i, -.05 + Math.cos(a) * v * s, .74 + (1.1 + (i % 3) * .5) * s - 3.2 * s * s, .92 + Math.sin(a) * v * s); } q.needsUpdate = true; szikrak.material.opacity = Math.max(0, 1 - s / .5); }; MOZOG.push(t => { if (!n.userData.kezi) kalapal(t); });
+  n.userData = { f, kalapal, szikrak }; return n;
 }
 function ullo(g, x, z, y = 0, ry = 0) { const n = new THREE.Group(); n.position.set(x, y, z); n.rotation.y = ry; g.add(n); henger(n, .24, .27, .38, SOTETFA, 0, 0, 0, 14); const v = szin('#5a5a64', .35, .75); doboz(n, .34, .07, .2, v, 0, .38, 0); doboz(n, .2, .09, .13, v, 0, .45, 0); doboz(n, .46, .13, .2, v, .02, .54, 0); const s = tesz(n, new THREE.ConeGeometry(.085, .3, 18), v, -.34, .615, 0, 0, 0, Math.PI / 2); s.scale.z = 1.1; tesz(n, new THREE.BoxGeometry(.34, .03, .05), IZZIK, .06, .69, 0); return n; }
 function koho(g, x, z, y, mag, ry = 0) {
@@ -70,57 +70,123 @@ function oszlop(g, x, z, y0, y1) { doboz(g, .2, y1 - y0, .2, SOTETFA, x, y0, z);
 function labtorlo(g, x, z, y = 0) { L('f:rug_rectangle_stripes_A', x, y, z, 0, .42); const a = [V(x - .44, y, z + .5), V(x - .44, y + 1.56, z + .5), V(x + .44, y + 1.56, z + .5), V(x + .44, y, z + .5)]; const v = new THREE.Line(new THREE.BufferGeometry().setFromPoints(a), new THREE.LineDashedMaterial({ color: '#fff3df', dashSize: .1, gapSize: .07 })); v.computeLineDistances(); g.add(v); }
 function lepcsofok(g, x, z) { doboz(g, .7, .18, .4, FA, x, 0, z); doboz(g, .62, .05, .34, '#b38462', x, .18, z); }
 const UVEG = ['d:bottle_A_green', 'r:jar_A_large', 'd:bottle_B_brown', 'r:jar_B_medium', 'd:bottle_C_green', 'r:jar_D_large', 'r:jar_C_small', 'd:bottle_A_labeled_brown'];
-let MOZOG = [];
+let MOZOG = [], TETO, ARNYEK; const EMBER = {}, FALAK = {};
 
-// ---- a három terv: mind ugyanazzal a két emberrel és ugyanazzal a pulttal
+// ---- a választott terv: egy szoba, a pult mögött boltíven át a műhely
 const TERV = {
-  a: { nev: 'A – Műhely a pult mögött', kozep: [0, 2.2, 0], fer: [13.4, 6.2], cimke: [['kohó', -4.6, 3.2, -2.6], ['kovács', -3.2, 1.75, -1.9], ['eladónő', 1.6, 1.75, .75], ['pult', 3.2, 1.25, 1.75], ['ajtó (felénk néz)', -1.1, .1, 4.5], ['pad a várakozóknak', -5.2, .85, 2.3], ['Lamby', 0, 1.3, 2.9]],
-    jo: ['Egy képben látszik mindkettő: elöl az asszony árul, mögötte az izzó műhelyben kalapál a férje.', 'A kémény kívülről is bal oldalt van, tehát a ház kívül-belül összeillik.', 'Egyetlen szoba, a kamera áll: ezt a legkönnyebb jól megcsinálni.'], rossz: ['A kovácshoz nem lehet odamenni, csak a boltíven át beszélni vele.'],
-    epit(g) { padlo(g, -6.5, 6.5, 0, 4); padlo(g, -6.3, -1, -3.8, -.2, 0, ['#8b8486', '#7d777a', '#978f8f']); fal(g, -6.5, 6.5, 0, 4.6, 0, [[-5.9, -1.5, 1.9, 1.35]]); fal(g, -6.3, -1, 0, 4.6, -3.8, [], '#9a7f72'); doboz(g, .2, 4.6, 4.2, '#d8bfa9', -6.6, 0, 1.9); doboz(g, .2, 4.6, 4.2, '#d8bfa9', 6.6, 0, 1.9); doboz(g, .2, 4.6, 3.6, '#8d7468', -6.4, 0, -2); doboz(g, .2, 4.6, 3.6, '#8d7468', -.9, 0, -2); for (const x of [-6.4, -1.2, 2.7, 6.4]) oszlop(g, x, .1, 0, 4.6); doboz(g, 13.2, .2, .22, SOTETFA, 0, 4.45, .1); gerendak(g, -6.5, 6.5, 0, 4, 4.45, 5);
-      koho(g, -4.9, -2.9, 0, 4.6); ullo(g, -3.2, -1.15, 0, .15); kovacs(g, -3.25, -2.05, 0); szerszamfal(g, -2.1, 2.5, -3.72, 1.7); L('d:barrel_small', -1.7, 0, -1.2, 0, .6); L('d:sword_shield', -1.05, 1.7, -2.6, -Math.PI / 2, .5);
+  a: { nev: 'A – Műhely a pult mögött', kozep: [0, 2.2, 0], fer: [13.4, 6.2], cimke: [['kohó', -4.6, 3.2, -2.6], ['kovács', -3.2, 1.75, -1.9], ['eladónő', 1.6, 1.75, .75], ['pult', 3.2, 1.25, 1.75], ['ajtó', -.9, .1, 4.4], ['pad a várakozóknak', -5.2, .85, 2.3]],
+    epit(g) { padlo(g, -6.5, 6.5, 0, 4); padlo(g, -6.3, -1, -3.8, -.2, 0, ['#8b8486', '#7d777a', '#978f8f']); FALAK.iv = fal(g, -6.5, -1.2, 0, 4.6, 0, [[-5.9, -1.5, 1.9, 1.35]]); fal(g, -1.2, 6.5, 0, 4.6, 0); fal(g, -6.3, -1, 0, 4.6, -3.8, [], '#9a7f72'); FALAK.bal = doboz(g, .2, 4.6, 4.2, '#d8bfa9', -6.6, 0, 1.9); doboz(g, .2, 4.6, 4.2, '#d8bfa9', 6.6, 0, 1.9); FALAK.balhat = doboz(g, .2, 4.6, 3.6, '#8d7468', -6.4, 0, -2); doboz(g, .2, 4.6, 3.6, '#8d7468', -.9, 0, -2); for (const x of [-6.4, -1.2, 2.7, 6.4]) oszlop(g, x, .1, 0, 4.6); doboz(g, 13.2, .2, .22, SOTETFA, 0, 4.45, .1); SZIN = TETO = new THREE.Group(); g.add(TETO); gerendak(TETO, -6.5, 6.5, 0, 4, 4.45, 5); for (const [n, x, s] of [['r:pan_A', 1.4, .5], ['d:keyring_hanging', 2.2, .42], ['r:pot_large', 3.1, .35]]) { const m = L(n, x, 3.95, 1.8, .4, s); if (n[0] === 'r') { m.rotation.x = Math.PI / 2; m.position.y = 3.6; } rud(TETO, V(x, 3.75, 1.8), V(x, 4.45, 1.8), .01, VAS); } SZIN = g;
+      doboz(g, 5.25, .2, .16, '#c9ad98', -3.97, 0, 4.1); doboz(g, 7.05, .2, .16, '#c9ad98', 3.07, 0, 4.1);
+      koho(g, -4.9, -2.9, 0, 4.6); ullo(g, -3.2, -1.15, 0, .15); EMBER.kovacs = kovacs(g, -3.25, -2.05, 0); szerszamfal(g, -2.1, 2.5, -3.72, 1.7); L('d:barrel_small', -1.7, 0, -1.2, 0, .6); L('d:sword_shield', -1.05, 1.7, -2.6, -Math.PI / 2, .5);
       const t = fiokos(g, 2.6, 0, .24, 13, 5, .33); polc(g, 2.6, 2.25, .22, 5.2, [...UVEG, 'd:bottle_B_brown', 'r:jar_A_large']); polc(g, 2.6, 3.05, .22, 5.2, ['f:book_set', 'r:jar_D_large', 'd:candle_triple', 'r:pot_large', 'r:jar_B_medium', 'd:plate_stack', 'd:bottle_A_green', 'f:cactus_small_A']);
-      pult(g, 2.6, 1.75, 5); eladono(g, 1.6, 1.05); L('d:coin_stack_small', 2.3, .73, 1.75, 0, .3); L('r:menu', 3.1, .73, 1.8, .2, .55); L('r:jar_A_large', 4.1, .73, 1.7, 0, .5); L('d:bottle_A_labeled_brown', 4.45, .73, 1.8, 0, .4); L('r:crate_cheese', .6, .73, 1.72, .1, .24); lepcsofok(g, 1.4, 2.35);
+      pult(g, 2.6, 1.75, 5); EMBER.eladono = eladono(g, 1.6, 1.05); L('d:coin_stack_small', 2.3, .73, 1.75, 0, .3); L('r:menu', 3.1, .73, 1.8, .2, .55); L('r:jar_A_large', 4.1, .73, 1.7, 0, .5); L('d:bottle_A_labeled_brown', 4.45, .73, 1.8, 0, .4); L('r:crate_cheese', .6, .73, 1.72, .1, .24); lepcsofok(g, 1.4, 2.35);
       L('r:crate_tomatoes', 5.6, .45, 1.2, 0, .42); L('d:box_small', 5.6, 0, 1.2, 0, .45); L('r:crate_potatoes', 5.6, 0, 2.2, 0, .45); L('r:crate_carrots', 5.55, 0, 3.2, .1, .45); L('h:pumpkin_orange', 4.6, 0, 3.4, .5, .6); L('h:pumpkin_yellow_small', 4.1, 0, 3.55, .2, .6); L('d:barrel_large', -5.9, 0, .75, 0, .5); L('h:bench', -5, 0, 2.2, .08, .75); L('f:rug_oval_A', -.2, 0, 2.7, 0, .6); L('d:crates_stacked', -.75, 0, .7, .3, .42);
-      labtorlo(g, -.9, 3.6); lampas(g, -.5, 3.9, 1.8, 5); lampas(g, 4.2, 3.9, 1.8, 5); for (const [n, x, s] of [['r:pan_A', 1.4, .5], ['d:keyring_hanging', 2.2, .42], ['r:pot_large', 3.1, .35]]) { const m = L(n, x, 3.95, 1.8, .4, s); if (n[0] === 'r') { m.rotation.x = Math.PI / 2; m.position.y = 3.6; } rud(g, V(x, 3.75, 1.8), V(x, 4.45, 1.8), .01, VAS); } lamby(g, 0, 2.7); } },
-  b: { nev: 'B – Két helyiség egymás mellett', kozep: [0, 2.2, 0], fer: [19.4, 6.2], cimke: [['kohó', -7.7, 3.2, 1], ['kovács', -5.2, 1.75, 1.5], ['félajtó', -1.9, 1.35, 2.2], ['eladónő', 4.6, 1.75, 1], ['ajtó (felénk néz)', .2, .1, 4.5], ['Lamby', 1.8, 1.3, 2.9], ['kész kardok, szerszámok', -3.1, 2.7, .4]],
-    jo: ['Lamby át tud sétálni a kovácshoz: jó hely küldetéseknek és későbbi fegyverjavításnak.', 'Olyan, mint egy babaház: két erős hangulat, hideg-meleg fény egymás mellett.'], rossz: ['Másfél képernyő széles, a kamerának mozognia kell, és a kovács nincs mindig képben.', 'Majdnem kétszer annyi berendezés kell bele.'],
-    epit(g) { padlo(g, -2, 9.6, 0, 4); padlo(g, -9.6, -2, 0, 4, 0, ['#8b8486', '#7d777a', '#978f8f']); fal(g, -2, 9.6, 0, 4.6, 0); fal(g, -9.6, -2, 0, 4.6, 0, [], '#9a7f72'); doboz(g, .2, 4.6, 4.2, '#8d7468', -9.7, 0, 1.9); doboz(g, .2, 4.6, 4.2, '#d8bfa9', 9.7, 0, 1.9); doboz(g, .22, 4.6, 1.5, '#cbb09a', -1.95, 0, .75); doboz(g, .22, 4.6, .5, '#cbb09a', -1.95, 0, 3.75); doboz(g, .22, 2.4, 2, '#cbb09a', -1.95, 2.2, 2.5); doboz(g, .12, .8, 1.9, '#6b8070', -1.95, 0, 2.5); doboz(g, .3, .07, 2, FA, -1.95, .8, 2.5);
-      for (const x of [-9.5, 3.8, 9.5]) oszlop(g, x, .1, 0, 4.6); doboz(g, 19.4, .2, .22, SOTETFA, 0, 4.45, .1); gerendak(g, -9.6, 9.6, 0, 4, 4.45, 7);
-      koho(g, -7.9, .9, 0, 4.6); ullo(g, -5.15, 2.45, 0, .15); kovacs(g, -5.2, 1.55, 0); szerszamfal(g, -5, 3, .1, 2); L('d:sword_shield', -2.9, 2.2, .12, 0, .6); L('d:barrel_small', -6.6, 0, 2.9, 0, .6); L('d:table_medium', -3.1, 0, .8, 0, .55); L('d:box_large', -8.9, 0, 3, .2, .5); L('h:bench', -3.4, 0, 3.4, 0, .7);
-      fiokos(g, 5.6, 0, .24, 13, 5, .33); polc(g, 5.6, 2.25, .22, 5.2, [...UVEG, 'd:bottle_B_brown', 'r:jar_A_large']); polc(g, 5.6, 3.05, .22, 5.2, ['r:pot_large', 'r:jar_D_large', 'd:candle_triple', 'f:book_set', 'r:jar_B_medium', 'd:plate_stack', 'd:bottle_A_green']); pult(g, 5.6, 1.75, 4.6); eladono(g, 4.6, 1.05); L('d:coin_stack_small', 5.3, .73, 1.75, 0, .3); L('r:menu', 6.2, .73, 1.8, .2, .55); L('r:crate_cheese', 7.2, .73, 1.72, .1, .24); lepcsofok(g, 4.4, 2.35);
-      L('f:shelf_B_large_decorated', 1.2, 1.7, .25, 0, .62); L('d:barrel_large', -1.2, 0, .7, 0, .5); L('d:keg', .1, 0, .7, 0, .5); L('d:crates_stacked', 1.5, 0, .7, .2, .45); L('r:crate_tomatoes', 8.8, .45, 1.2, 0, .42); L('d:box_small', 8.8, 0, 1.2, 0, .45); L('r:crate_potatoes', 8.8, 0, 2.2, 0, .45); L('r:crate_carrots', 8.8, 0, 3.2, .1, .45); L('h:pumpkin_orange', 7.8, 0, 3.4, .5, .6); L('f:rug_oval_A', 1.8, 0, 2.6, 0, .7);
-      labtorlo(g, .4, 3.6); lampas(g, 1.6, 3.9, 1.8, 5); lampas(g, 6.8, 3.9, 1.8, 5); lamby(g, 1.8, 2.7); } },
-  c: { nev: 'C – Pince és karzat', kozep: [0, 2.3, 0], fer: [12.8, 10], cimke: [['kohó lent', -4.9, .9, -.1], ['kovács', -3.1, -.25, 1.5], ['eladónő', 3.2, 1.75, 1], ['karzat, ritka áruk', -2.6, 5.1, .8], ['létra', .55, 3.2, 1.2], ['ajtó (felénk néz)', .9, .1, 4.5], ['Lamby', 1.9, 1.3, 2.9]],
-    jo: ['Ebben lehet a legtöbbet játszani: ládáról polcra, polcról karzatra ugrálni, a gerendán elrejtett kincsekkel.', 'A kovács alulról világít, és a kalapálás a pincéből jön fel.'], rossz: ['Három szint: ez a legtöbb munka, és tableten ügyelni kell, hogy ne legyen zsúfolt.', 'A pince kívülről nem látszik, csak a tetőtéri ablak illik hozzá.'],
-    epit(g) { padlo(g, -.6, 6, 0, 4); padlo(g, -6, -.6, 0, 4, -2, ['#8b8486', '#7d777a', '#978f8f']); fal(g, -6, 6, 0, 6.6, 0); fal(g, -6, -.6, -2, 0, 0, [], '#857069'); doboz(g, .2, 8.6, 4.2, '#c9ae99', -6.1, -2, 1.9); doboz(g, .2, 6.6, 4.2, '#d8bfa9', 6.1, 0, 1.9); doboz(g, .2, 1.9, 4, '#857069', -.7, -2, 2); for (const x of [-5.9, 0, 5.9]) oszlop(g, x, .1, 0, 6.6); gerendak(g, -6, 6, 0, 4, 6.4, 5);
-      for (let i = 0; i < 6; i++) doboz(g, .34, .32 * (6 - i), 1, '#9b9391', -.98 - i * .34, -2, 3.4); padlo(g, -6, 0, 0, 1.7, 3.2); for (const x of [-5.6, -3.8, -2, -.3]) { doboz(g, .08, .55, .08, SOTETFA, x, 3.2, 1.62); } doboz(g, 5.9, .07, .1, FA, -3, 3.75, 1.62); for (const x of [-4.4, -.4]) oszlop(g, x, 1.55, 0, 3.1); doboz(g, 5.9, .16, .18, SOTETFA, -3, 2.95, 1.6); padlo(g, -6, -4.2, 0, 1.7, 0); 
-      for (const s of [-1, 1]) rud(g, V(.45 + s * .2, 0, 1.75), V(.35 + s * .2, 4, 1.35), .035, FA); for (let i = 1; i < 10; i++) { const u = i / 10; rud(g, V(.25 - .1 * u, 4 * u, 1.75 - .4 * u), V(.65 - .1 * u, 4 * u, 1.75 - .4 * u), .025, FA); }
-      koho(g, -4.9, .75, -2, 5.1); ullo(g, -3, 2.45, -2, .15); kovacs(g, -3.05, 1.55, -2); szerszamfal(g, -2, -.35, .1, 1.7); L('d:barrel_small', -5.4, -2, 3.1, 0, .6);
-      polc(g, -3, 4.4, .22, 5, ['d:candle_triple', 'f:book_set', 'd:bottle_B_brown', 'r:jar_D_large', 'd:bottle_C_green', 'r:jar_A_large', 'f:cactus_small_A']); L('d:chest_gold', -4.8, 3.2, .75, .3, .5); L('d:box_small', -1.6, 3.2, .7, .3, .5); L('d:keg', -3.1, 3.2, .7, 0, .42);
-      fiokos(g, 3.7, 0, .24, 11, 5, .33); polc(g, 3.7, 2.25, .22, 4, [...UVEG]); polc(g, 3.7, 3.05, .22, 4, ['r:pot_large', 'r:jar_D_large', 'd:plate_stack', 'r:jar_B_medium', 'd:bottle_A_green']); polc(g, 3.7, 4, .22, 2.4, ['d:candle_lit', 'f:pictureframe_medium', 'r:jar_C_small']); pult(g, 3.7, 1.75, 3.9); eladono(g, 3.2, 1.05); L('d:coin_stack_small', 3.9, .73, 1.75, 0, .3); L('r:menu', 4.6, .73, 1.8, .2, .55); lepcsofok(g, 2.8, 2.35);
-      L('r:crate_tomatoes', 5.4, 0, 3, 0, .45); L('h:pumpkin_orange', 4.4, 0, 3.5, .5, .6); L('d:box_large', -5.2, 3.2, .7, 0, .01); L('f:rug_oval_A', 1.9, 0, 2.8, 0, .5); labtorlo(g, 1.1, 3.6); lampas(g, 2, 5.4, 1.6, 7); lampas(g, 5, 5.2, 1.6, 6); lampas(g, -2.6, 5.5, 1.2, 5); lamby(g, 1.9, 2.7); } } };
+      labtorlo(g, -.9, 3.6); lampas(g, -.5, 3.9, 1.8, 5); lampas(g, 4.2, 3.9, 1.8, 5); ARNYEK = lamby(g, -.9, 3);  } },
+};
 
 // ---- megjelenítés
 function nezo(c, hatter) {
   const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const s = new THREE.Scene(); s.background = new THREE.Color(hatter); const k = new THREE.PerspectiveCamera(26, 1, .1, 120), o = new OrbitControls(k, c); o.enableDamping = true; o.maxPolarAngle = 1.62; return { r, s, k, o };
 }
-const N1 = nezo($('v1'), '#17131b'), N2 = nezo($('v2'), '#efd9c6'); let most = 'a', SZOBA, nezet = 'szembol', felirat = innerWidth > 600;
+const N1 = nezo($('v1'), '#17131b'), N2 = nezo($('v2'), '#efd9c6'); let SZOBA, nezet = 'seta', felirat = false;
 N1.s.add(new THREE.HemisphereLight('#ffe9d2', '#57424a', .95)); const nap = new THREE.DirectionalLight('#ffe3bd', 1.7); nap.position.set(5, 11, 13); nap.castShadow = true; nap.shadow.mapSize.set(2048, 2048); Object.assign(nap.shadow.camera, { left: -11, right: 11, top: 9, bottom: -5, near: 1, far: 34 }); nap.shadow.bias = -.0006; nap.shadow.normalBias = .03; N1.s.add(nap);
 N2.s.add(new THREE.HemisphereLight('#fff4e4', '#a98f86', 1.5)); const l2 = new THREE.DirectionalLight('#fff', 2.3); l2.position.set(3, 5, 4); N2.s.add(l2);
-let MOZOG1 = [], MOZOG2 = [];
+let MOZOG1 = [], MOZOG2 = []; const T = TERV.a;
 function kamera1() {
-  const t = TERV[most], c = V(...t.kozep), a = N1.k.aspect, f = Math.tan(13 * Math.PI / 180), d = Math.max(t.fer[0] / 2 / (f * a), t.fer[1] / 2 / f) * 1.04, e = most === 'c' ? 0 : 0; N1.o.target.copy(c).add(V(0, e, 1));
-  const ir = nezet === 'szembol' ? V(0, .1, 1) : nezet === 'ferde' ? V(-.55, .42, 1) : V(0, 1, .28); N1.k.position.copy(N1.o.target).addScaledVector(ir.normalize(), d + (nezet === 'szembol' ? 3 : 2)); N1.o.maxDistance = d * 2.2; N1.o.minDistance = 2.5; N1.o.update();
+  const c = V(...T.kozep), a = N1.k.aspect, f = Math.tan(13 * Math.PI / 180), d = Math.max(T.fer[0] / 2 / (f * a), T.fer[1] / 2 / f) * 1.04; N1.o.target.copy(c).add(V(0, 0, 1));
+  const ir = nezet === 'szembol' ? V(0, .1, 1) : V(0, 1, .28); N1.k.position.copy(N1.o.target).addScaledVector(ir.normalize(), d + (nezet === 'szembol' ? 3 : 2)); N1.o.maxDistance = d * 2.2; N1.o.minDistance = 2.5; N1.o.update();
 }
-function epit(k) {
-  if (SZOBA) { N1.s.remove(SZOBA); SZOBA.traverse(o => o.geometry && !Object.values(formak).includes(o.geometry) && o.geometry.dispose()); } most = k; MOZOG = []; SZOBA = SZIN = new THREE.Group(); TERV[k].epit(SZOBA); MOZOG1 = MOZOG; N1.s.add(SZOBA);
-  for (const b of $('tervek').children) b.setAttribute('aria-pressed', b.dataset.k === k); $('leiras').replaceChildren(...[['Miért jó', TERV[k].jo], ['Mi szól ellene', TERV[k].rossz]].map(([c, l]) => { const d = document.createElement('div'), h = document.createElement('h3'), u = document.createElement('ul'); h.textContent = c; u.append(...l.map(x => Object.assign(document.createElement('li'), { textContent: x }))); d.append(h, u); return d; }));
-  $('cimkek').replaceChildren(...TERV[k].cimke.map(c => Object.assign(document.createElement('span'), { textContent: c[0] }))); kamera1();
+MOZOG = []; SZOBA = SZIN = new THREE.Group(); T.epit(SZOBA); MOZOG1 = MOZOG; N1.s.add(SZOBA); EMBER.kovacs.userData.kezi = true;
+$('cimkek').append(...T.cimke.map(c => Object.assign(document.createElement('span'), { textContent: c[0] })));
+
+// ---- séta: Lamby a játék igazi figurája, nyolc irányból lefényképezve
+const IRANY = -16 * Math.PI / 180, MAGAS = 42 * Math.PI / 180, KEP = { szel: 1.366, mag: 1.3457, talp: .8554 }, FAZIS = 10, SEBESSEG = 2.35;
+const HATRA = V(Math.sin(IRANY) * Math.cos(MAGAS), Math.sin(MAGAS), Math.cos(IRANY) * Math.cos(MAGAS)), JOBBRA = V(Math.cos(IRANY), 0, -Math.sin(IRANY)), FELFELE = V(-Math.sin(IRANY), 0, -Math.cos(IRANY));
+const TAVOK = [3.6, 4.4, 5.3, 6.4, 7.8]; let tav = 3; try { tav = Math.min(5, Math.max(1, +localStorage.getItem('bolt-kamera') || 3)); } catch {}
+const LAPKA = await tl.loadAsync('lamby.webp'); LAPKA.colorSpace = THREE.SRGBColorSpace; LAPKA.repeat.set(1 / 11, 1 / 8); LAPKA.anisotropy = 4;
+// Álló lap, ami csak vízszintesen fordul a kamera felé: így a pult és az üllő jól takarja. A magassága a ferde nézet rövidülését pótolja.
+const alak = new THREE.Mesh(new THREE.PlaneGeometry(KEP.szel, KEP.mag / Math.cos(MAGAS)).translate(0, (KEP.talp - .5) * KEP.mag / Math.cos(MAGAS), 0), new THREE.MeshBasicMaterial({ map: LAPKA, transparent: true, alphaTest: .35, toneMapped: false })); alak.rotation.y = IRANY; N1.s.add(alak);
+const lathatatlan = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); ARNYEK.traverse(o => { if (o.isMesh) { o.material = lathatatlan; o.receiveShadow = false; } });
+for (const k in FALAK) { FALAK[k].material = FALAK[k].material.clone(); FALAK[k].material.transparent = true; }
+const L1 = { x: -.9, y: 0, z: 3, ir: .3, fazis: 0, megy: false }, bot = { x: 0, y: 0 }, bill = {}; let utvonal = [], utido = 0, terve = null, beszel = null, mondat = 0;
+// Ahol járhat: bolt, műhely, és a boltív köztük. Ami útban van: téglalapok (x0, x1, z0, z1).
+const SZABAD = [[-6.2, 6.15, .32, 3.8], [-5.95, -1.35, -3.35, -.45], [-5.5, -1.9, -.5, .4]];
+const UTBAN = [[-.05, 6.2, 0, 2.1], [5.05, 6.2, .8, 3.7], [3.75, 4.95, 3.1, 3.8], [-6.2, -5.4, .3, 1.2], [-5.75, -4.25, 1.9, 2.5], [-1.25, -.3, .3, 1.05], [-5.95, -2.95, -3.4, -2.3], [-3.6, -2.85, -2.6, -.85], [-2.05, -1.35, -1.55, -.85]], R1 = .2;
+const jarhat = (x, z) => SZABAD.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]) && !UTBAN.some(q => x > q[0] - R1 && x < q[1] + R1 && z > q[2] - R1 && z < q[3] + R1);
+const talaj = (x, z) => x > 1.02 && x < 1.78 && z > 2.02 && z < 2.6 ? .23 : 0;
+const EMBEREK = {
+  kovacs: { n: EMBER.kovacs, fej: [-3.25, 1.55, -2.05], hely: [-4.12, -1.45], kozel: 2.1, w: 0, szoveg: ['Hm? Várj, leteszem a kalapácsot.', 'Na, most már rád nézek. Mondjad!', 'Ha végeztünk, ütöm tovább, mert kihűl.'] },
+  eladono: { n: EMBER.eladono, fej: [1.6, 1.55, 1.05], hely: [1.4, 2.34], kozel: 1.9, w: 0, szoveg: ['Szia! Állj csak fel a lépcsőre, úgy jobban látlak.', 'Nézz körül nyugodtan.', 'A férjem hátul van, a boltív mögött. Menj be hozzá bátran!'] },
+};
+// Útkeresés egy sűrű rácson: kikerüli az üllőt, a hordókat és a pultot, a boltíven át is odatalál. Utána kiegyenesíti az utat.
+const LE = .15, NX = 84, NZ = 49, rx = i => -6.25 + (i % NX) * LE, rz = i => -3.4 + Math.floor(i / NX) * LE, NYITVA = Array.from({ length: NX * NZ }, (_, i) => jarhat(rx(i), rz(i)));
+const racsra = (x, z) => { let jo = -1, l = 9; for (let i = 0; i < NYITVA.length; i++) if (NYITVA[i]) { const h = Math.hypot(rx(i) - x, rz(i) - z); if (h < l) { l = h; jo = i; } } return jo; };
+const latja = (a, b) => { const h = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(h / .06); for (let k = 0; k <= n; k++) if (!jarhat(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
+function menj(x, z, utana = null) {
+  const a = racsra(L1.x, L1.z), b = racsra(x, z), honnan = new Int32Array(NX * NZ).fill(-1), sor = [a]; honnan[a] = a; terve = null; utvonal = []; utido = 0;
+  for (let q = 0; q < sor.length && honnan[b] < 0; q++) { const i = sor[q], ox = i % NX; for (const [k, ok] of [[-1, ox > 0], [1, ox < NX - 1], [-NX, true], [NX, true]]) if (ok && NYITVA[i + k] && honnan[i + k] < 0) { honnan[i + k] = i; sor.push(i + k); } }
+  if (honnan[b] < 0) return; const ut = []; for (let i = b; i !== a; i = honnan[i]) ut.unshift([rx(i), rz(i)]); ut.unshift([rx(a), rz(a)]);
+  for (let k = 0; k < ut.length - 1;) { let m = ut.length - 1; while (m > k + 1 && !latja(ut[k], ut[m])) m--; utvonal.push(ut[m]); k = m; }
+  utvonal.push([x, z]); terve = utana;
 }
-$('tervek').append(...Object.entries(TERV).map(([k, t]) => { const b = Object.assign(document.createElement('button'), { id: 'terv-' + k, textContent: t.nev, onclick: () => epit(k) }); b.dataset.k = k; return b; }));
-for (const b of document.querySelectorAll('[data-n]')) b.onclick = () => { nezet = b.dataset.n; kamera1(); jelol(); }; const jelol = () => document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nezet));
+function szolit(k) { const e = EMBEREK[k]; menj(...e.hely, () => { beszel = k; mondat = 0; L1.ir = Math.atan2(e.n.position.x - L1.x, e.n.position.z - L1.z); kiirja(); }); }
+function kiirja() { const b = $('buborek'); if (!beszel) { b.hidden = true; return; } b.hidden = false; $('b-szoveg').textContent = EMBEREK[beszel].szoveg[mondat]; $('b-tovabb').textContent = mondat < EMBEREK[beszel].szoveg.length - 1 ? 'Tovább' : 'Viszlát'; }
+function tovabb() { if (!beszel) return; if (++mondat >= EMBEREK[beszel].szoveg.length) beszel = null; kiirja(); }
+const szelid = (a, b, dt, q) => a + (b - a) * (1 - Math.exp(-q * dt)), szogben = a => Math.atan2(Math.sin(a), Math.cos(a));
+const nezo1 = V(L1.x, .6, L1.z); let kovacsIdo = 0, tavMost = TAVOK[tav - 1];
+function leptet(dt) {
+  let vx = bot.x + (bill.ArrowRight || bill.KeyD ? 1 : 0) - (bill.ArrowLeft || bill.KeyA ? 1 : 0), vy = bot.y + (bill.ArrowUp || bill.KeyW ? 1 : 0) - (bill.ArrowDown || bill.KeyS ? 1 : 0), dx = 0, dz = 0, er = Math.min(1, Math.hypot(vx, vy));
+  if (er > .15 && !beszel) { utvonal = []; terve = null; const h = Math.hypot(vx, vy); dx = (JOBBRA.x * vx + FELFELE.x * vy) / h * er; dz = (JOBBRA.z * vx + FELFELE.z * vy) / h * er; }
+  else if (utvonal.length) { const [cx, cz] = utvonal[0], h = Math.hypot(cx - L1.x, cz - L1.z); utido += dt; if (h < .07 || utido > 5) { if (h < .4) { if (utvonal.length === 1) { L1.x = cx; L1.z = cz; } utvonal.shift(); utido = 0; if (!utvonal.length && terve) { const f = terve; terve = null; f(); } } else { utvonal = []; terve = null; } } else { const m = Math.min(1, h * 6); dx = (cx - L1.x) / h * m; dz = (cz - L1.z) / h * m; } }
+  const ex = L1.x, ez = L1.z, celba = utvonal.length === 1 && terve; dx *= SEBESSEG * dt; dz *= SEBESSEG * dt;
+  // A beszélgetés helyére a lépcsőre és az üllő mellé is odaléphet.
+  const szabad = (x, z) => jarhat(x, z) || (celba && Math.hypot(x - utvonal[0][0], z - utvonal[0][1]) < .5) || !jarhat(ex, ez);
+  if (szabad(L1.x + dx, L1.z)) L1.x += dx; if (szabad(L1.x, L1.z + dz)) L1.z += dz;
+  const ut_ = Math.hypot(L1.x - ex, L1.z - ez); L1.megy = ut_ > .25 * dt; if (Math.hypot(dx, dz) > .2 * dt) L1.ir = L1.ir + szogben(Math.atan2(dx, dz) - L1.ir) * (1 - Math.exp(-16 * dt)); L1.fazis = (L1.fazis + ut_ * 3.33) % (Math.PI * 2); L1.y = szelid(L1.y, talaj(L1.x, L1.z), dt, 14);
+}
+function emberek(t, dt) {
+  for (const k in EMBEREK) { const e = EMBEREK[k]; e.w = szelid(e.w, beszel === k ? 1 : 0, dt, 5); }
+  // A kovács befejezi az ütést, a vason hagyja a kalapácsot, és csak a beszélgetés után folytatja.
+  const ko = EMBEREK.kovacs, u = kovacsIdo % .9677, lep = NYUGI ? 0 : dt; kovacsIdo = beszel === 'kovacs' ? (u < .02 || u + lep >= .9677 ? Math.round(kovacsIdo / .9677) * .9677 : kovacsIdo + lep) : kovacsIdo + lep;
+  MOZOG1.forEach(f => f(t)); ko.n.userData.kalapal(kovacsIdo); ko.n.userData.szikrak.visible = beszel !== 'kovacs';
+  for (const k in EMBEREK) { const e = EMBEREK[k], f = e.n.userData.f, a = Math.max(-1.35, Math.min(1.35, szogben(Math.atan2(L1.x - e.n.position.x, L1.z - e.n.position.z)))); f.rotation.order = 'YXZ'; const test = a * (k === 'kovacs' ? .12 : .3) * e.w; e.n.rotation.y = test; f.rotation.y = f.rotation.y * (1 - e.w) + (a - test) * e.w; f.rotation.x = f.rotation.x * (1 - e.w) + .3 * e.w; }
+}
+function rajzolLambyt(dt) {
+  const seta = nezet === 'seta', d = N1.k.position.distanceTo(alak.position) || 10, hat = L1.z < -.1 ? 1 : 0, az = seta ? IRANY : Math.atan2(N1.k.position.x - L1.x, N1.k.position.z - L1.z);
+  const o = ((Math.round((L1.ir - az) / (Math.PI / 4)) % 8) + 8) % 8, q = L1.megy ? 1 + Math.floor(L1.fazis / (Math.PI * 2) * FAZIS) % FAZIS : 0; LAPKA.offset.set(q / 11, 1 - (o + 1) / 8);
+  // Kicsit közelebb kerül a kamerához, arányosan kisebben: ugyanott látszik, de a talpa nem vág bele a padlóba.
+  const elo = .34, m = seta ? (d - elo) / d : 1; alak.position.set(L1.x, L1.y, L1.z); if (seta) alak.position.addScaledVector(HATRA, elo); alak.scale.setScalar(m); alak.rotation.y = az; if (!L1.megy && !NYUGI) alak.scale.y *= 1 + Math.sin(performance.now() / 520) * .006;
+  alak.material.color.lerp(szinCel.set(hat ? '#ffd9b8' : '#fff6ea'), 1 - Math.exp(-5 * dt)); ARNYEK.position.set(L1.x, L1.y, L1.z); ARNYEK.rotation.y = L1.ir;
+  const el = (f, a) => { const g = f.material; g.opacity = szelid(g.opacity, a, dt, 7); f.visible = g.opacity > .03; g.depthWrite = g.opacity > .97; f.castShadow = true; };
+  el(FALAK.iv, seta && (hat || beszel === 'kovacs') ? .22 : 1); el(FALAK.bal, seta && nezo1.x < -2.6 ? 0 : 1); el(FALAK.balhat, seta && nezo1.x < -2.6 ? 0 : 1); TETO.visible = nezet === 'szembol';
+}
+const szinCel = new THREE.Color();
+function kovet(dt) {
+  const e = beszel && EMBEREK[beszel], f = Math.tan(13 * Math.PI / 180), lassu = NYUGI ? 60 : 4.5; let cx = L1.x, cz = L1.z; if (e) { cx = (L1.x + e.n.position.x) / 2; cz = (L1.z + e.n.position.z) / 2; }
+  // Csak annyira áll meg a széleknél, hogy ne a ház melletti sötétet mutassa.
+  cx = Math.max(-4.6, Math.min(4.4, cx)); cz = Math.max(-2, Math.min(2, cz)); nezo1.x = szelid(nezo1.x, cx, dt, lassu); nezo1.z = szelid(nezo1.z, cz, dt, lassu); nezo1.y = szelid(nezo1.y, e ? .85 : .6, dt, lassu); tavMost = szelid(tavMost, TAVOK[tav - 1] * (e ? .82 : 1), dt, lassu);
+  // Álló telefonon a szélesség a szűkebb, ott a szélességhez igazodik.
+  const d = Math.max(tavMost / 2 / f, tavMost * .92 / 2 / (f * N1.k.aspect)); N1.k.position.copy(nezo1).addScaledVector(HATRA, d); N1.k.lookAt(nezo1);
+}
+// ---- ujj, billentyűk, gombok
+const v1 = $('v1'), sugar = new THREE.Raycaster(), sikk = new THREE.Plane(V(0, 1, 0), 0); let ujj = null;
+v1.addEventListener('pointerdown', e => { if (nezet !== 'seta' || ujj) return; ujj = { id: e.pointerId, x: e.offsetX, y: e.offsetY, t: performance.now(), huz: false }; v1.setPointerCapture(e.pointerId); });
+v1.addEventListener('pointermove', e => { if (!ujj || e.pointerId !== ujj.id) return; const x = e.offsetX - ujj.x, y = e.offsetY - ujj.y, h = Math.hypot(x, y); if (h > 9 && !ujj.huz) { ujj.huz = true; $('bot').hidden = false; $('bot').style.left = ujj.x + 'px'; $('bot').style.top = ujj.y + 'px'; } if (ujj.huz) { const m = Math.min(1, h / 46) / (h || 1); bot.x = x * m; bot.y = -y * m; $('bot').firstElementChild.style.transform = `translate(${bot.x * 34}px,${-bot.y * 34}px)`; } });
+const enged = e => { if (!ujj || e.pointerId !== ujj.id) return; const u = ujj; ujj = null; bot.x = bot.y = 0; $('bot').hidden = true; if (u.huz || e.type === 'pointercancel' || performance.now() - u.t > 450) return; if (beszel) return tovabb();
+  sugar.setFromCamera(new THREE.Vector2(u.x / v1.clientWidth * 2 - 1, 1 - u.y / v1.clientHeight * 2), N1.k); for (const k in EMBEREK) if (sugar.intersectObject(EMBEREK[k].n, true).length) return szolit(k);
+  const h = sugar.ray.intersectPlane(sikk, V()); if (h && Math.abs(h.x) < 7 && h.z > -4 && h.z < 4.6) { h.x = Math.max(-6.1, Math.min(6.1, h.x)); h.z = Math.max(-3.3, Math.min(3.7, h.z)); if (jarhat(h.x, h.z)) menj(h.x, h.z); } };
+v1.addEventListener('pointerup', enged); v1.addEventListener('pointercancel', enged);
+const lat1 = () => lat.get(N1) && nezet === 'seta' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+addEventListener('keydown', e => { if (!lat1() || e.metaKey || e.ctrlKey) return; if (/^Arrow|^Key[WASD]$/.test(e.code)) { bill[e.code] = true; e.preventDefault(); } if (e.code === 'KeyE') beszel ? tovabb() : kozel && szolit(kozel); }); addEventListener('keyup', e => { bill[e.code] = false; }); addEventListener('blur', () => { for (const k in bill) bill[k] = false; });
+let kozel = null; $('szolit').onclick = () => kozel && szolit(kozel); $('b-tovabb').onclick = tovabb;
+function allit() { $('tav').textContent = `${tav}. fokozat`; $('kozelebb').disabled = tav === 1; $('tavolabb').disabled = tav === 5; try { localStorage.setItem('bolt-kamera', tav); } catch {} }
+$('kozelebb').onclick = () => { tav = Math.max(1, tav - 1); allit(); }; $('tavolabb').onclick = () => { tav = Math.min(5, tav + 1); allit(); }; allit();
+const teljes = $('teljes'); if (!document.fullscreenEnabled) teljes.hidden = true; teljes.onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('ter').requestFullscreen().catch(() => { teljes.hidden = true; });
+const jelol = () => { document.querySelectorAll('[data-n]').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === nezet)); N1.o.enabled = nezet !== 'seta'; N1.k.fov = 26; if (nezet !== 'seta') { beszel = null; kiirja(); kamera1(); } $('kamerasor').hidden = nezet !== 'seta'; };
+for (const b of document.querySelectorAll('[data-n]')) b.onclick = () => { nezet = b.dataset.n; jelol(); };
 $('n-cimke').onclick = e => { felirat = !felirat; e.currentTarget.setAttribute('aria-pressed', felirat); $('cimkek').style.display = felirat ? '' : 'none'; };
+function hova(e, x, y, z, w, h, szel) { p3.set(x, y, z).project(N1.k); e.style.left = Math.min(w - szel, Math.max(szel, (p3.x + 1) / 2 * w)) + 'px'; e.style.top = Math.max(e.offsetHeight + 8, (1 - p3.y) / 2 * h) + 'px'; }
 
 // ---- modellnézegető
 const SAJAT = { 's:kohó': g => koho(g, 0, 0, 0, 3.6), 's:üllő': g => ullo(g, 0, 0), 's:kovács (vázlat)': g => { ullo(g, .05, .9, 0, .15); kovacs(g, 0, 0); }, 's:eladónő (vázlat)': g => eladono(g, 0, 0), 's:fiókos fal': g => fiokos(g, 0, 0, 0, 8, 5, .33), 's:pult': g => pult(g, 0, 0, 3) };
@@ -134,12 +200,17 @@ $('katok').append(...KAT.map(([k, t]) => { const b = Object.assign(document.crea
 
 // ---- képkockák: csak azt rajzolja, ami épp látszik
 const lat = new Map([[N1, true], [N2, false]]); const figyel = new IntersectionObserver(e => e.forEach(x => lat.set(x.target.id === 'v1' ? N1 : N2, x.isIntersecting))); figyel.observe($('v1')); figyel.observe($('v2'));
-const meret = new ResizeObserver(() => { for (const n of [N1, N2]) { const c = n.r.domElement, w = c.parentElement.clientWidth, h = c.parentElement.clientHeight; if (!w || !h) continue; n.r.setSize(w, h, false); n.k.aspect = w / h; n.k.updateProjectionMatrix(); } if (SZOBA) kamera1(); if (EGY) keret(N2, EGY); }); meret.observe($('ter')); meret.observe($('egy'));
+const meret = new ResizeObserver(() => { for (const n of [N1, N2]) { const c = n.r.domElement, w = c.parentElement.clientWidth, h = c.parentElement.clientHeight; if (!w || !h) continue; n.r.setSize(w, h, false); n.k.aspect = w / h; n.k.updateProjectionMatrix(); } if (nezet !== 'seta') kamera1(); if (EGY) keret(N2, EGY); }); meret.observe($('ter')); meret.observe($('egy'));
 const p3 = V(); let ut = 0;
 function kocka(ms) {
-  requestAnimationFrame(kocka); if (ms - ut < 30) return; ut = ms; const t = NYUGI ? .3 : ms / 1000;
-  if (lat.get(N1)) { MOZOG1.forEach(f => f(t)); N1.o.update(); N1.r.render(N1.s, N1.k); if (felirat) { const w = $('ter').clientWidth, h = $('ter').clientHeight; TERV[most].cimke.forEach((c, i) => { p3.set(c[1], c[2], c[3]).project(N1.k); const e = $('cimkek').children[i]; e.style.left = Math.min(w - 40, Math.max(40, (p3.x + 1) / 2 * w)) + 'px'; e.style.top = (1 - p3.y) / 2 * h + 'px'; }); } }
+  requestAnimationFrame(kocka); if (ms - ut < (nezet === 'seta' ? 7 : 30)) return; const dt = Math.min(.05, (ms - ut) / 1000); ut = ms; const t = NYUGI ? .3 : ms / 1000;
+  if (lat.get(N1)) {
+    const seta = nezet === 'seta', w = $('ter').clientWidth, h = $('ter').clientHeight; if (seta) { leptet(dt); kovet(dt); } else N1.o.update(); emberek(t, dt); rajzolLambyt(dt); N1.r.render(N1.s, N1.k);
+    kozel = null; if (seta && !beszel) for (const k in EMBEREK) { const e = EMBEREK[k]; if (Math.hypot(e.hely[0] - L1.x, e.hely[1] - L1.z) < e.kozel) kozel = k; }
+    $('szolit').hidden = !kozel || !!terve; if (kozel) hova($('szolit'), ...EMBEREK[kozel].fej, w, h, 70); if (beszel) hova($('buborek'), ...EMBEREK[beszel].fej, w, h, Math.min(150, w * .4));
+    if (felirat) T.cimke.forEach((c, i) => hova($('cimkek').children[i], c[1], c[2], c[3], w, h, 40));
+  }
   if (lat.get(N2)) { MOZOG2.forEach(f => f(t)); N2.o.update(); N2.r.render(N2.s, N2.k); }
 }
-epit('a'); jelol(); $('n-cimke').setAttribute('aria-pressed', felirat); $('cimkek').style.display = felirat ? '' : 'none'; racs('muhely'); $('tolt').remove(); requestAnimationFrame(kocka);
-window.__kesz = true; window.__terv = (k, n) => { nezet = n; epit(k); jelol(); };
+jelol(); $('cimkek').style.display = 'none'; racs('muhely'); $('tolt').remove(); requestAnimationFrame(kocka);
+window.__kesz = true; window.__bolt = { L1, menj, szolit, EMBEREK, allj: (x, z, ir) => { L1.x = x; L1.z = z; L1.ir = ir; utvonal = []; nezo1.set(x, .6, z); }, nez: n => { nezet = n; jelol(); }, tav: n => { tav = n; allit(); } };

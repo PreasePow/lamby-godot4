@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
 <title>A bolt belseje</title>
-<meta name="claude:search" content="Három forgatható 3D-s terv egy mesebeli falusi bolt belsejéhez, ahol elöl az eladónő árul, hátul a férje, a kovács dolgozik. Alatta 62 szabadon használható 3D-s bútor és áru nézegetője, és valódi régi boltok, műhelyek és játékbeli boltok tanulságai. Magyar nyelvű tervezőoldal, mintatábla, mood board, modellnézegető.">
+<meta name="claude:search" content="Bejárható 3D-s terv egy mesebeli falusi bolt belsejéhez: Lambyvel, a bárányfigurával be lehet sétálni, ferde nézetben követi a kamera, és meg lehet szólítani az eladónőt és a kovács férjét, akik beszélgetés közben ránéznek. Alatta 62 szabadon használható 3D-s bútor és áru nézegetője, és valódi régi boltok, műhelyek és játékbeli boltok tanulságai. Magyar nyelvű tervezőoldal, játékprototípus.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Milonga&family=Nunito:wght@400;700;800&display=swap">
 <style>
@@ -18,18 +18,23 @@ button[aria-pressed=true]{background:var(--ponyva);border-color:var(--ponyva);co
 </style></head><body>
 <style>
 .ponyva{height:46px;background:repeating-linear-gradient(90deg,#a83a34 0 44px,#f4e8d6 44px 88px);-webkit-mask:radial-gradient(circle at 22px 24px,#000 21.5px,#0000 22px) 0 0/44px 100%,linear-gradient(#000 0 0) 0 0/100% 24px no-repeat;mask:radial-gradient(circle at 22px 24px,#000 21.5px,#0000 22px) 0 0/44px 100%,linear-gradient(#000 0 0) 0 0/100% 24px no-repeat}
-header.be{padding-top:18px;padding-bottom:14px}#ter{position:relative;height:clamp(300px,54vw,min(72vh,660px));background:#17131b;overflow:hidden}
+header.be{padding-top:18px;padding-bottom:14px}#ter{position:relative;height:clamp(420px,56vw,min(74vh,700px));background:#17131b;overflow:hidden}
 #cimkek{position:absolute;inset:0;pointer-events:none;overflow:hidden}#cimkek span{position:absolute;transform:translate(-50%,-100%);background:#fff7eccc;color:#2b2430;font-weight:700;font-size:13px;line-height:1.2;padding:3px 8px;border-radius:8px;white-space:nowrap}@media(max-width:600px){#cimkek span{font-size:11px;padding:2px 5px}}
-#tolt{position:absolute;inset:0;display:grid;place-items:center;color:#f3e3d6;font-weight:700}#nezetek{padding-block:12px}
-.tervsor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tervsor button{line-height:1.2}
-#leiras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px;padding-block:8px 30px}#leiras ul{margin:.4em 0;padding-left:1.2em}
-</style>
+#tolt{position:absolute;inset:0;display:grid;place-items:center;color:#f3e3d6;font-weight:700}</style>
 <div class="ponyva" aria-hidden="true"></div>
-<header class="be"><h1>A bolt belseje</h1><p>Elöl a feleség árul, hátul a dagi kovács férj kalapál. Három terv ugyanerre: forgasd, nagyítsd, és válassz. A fehér figura Lamby, ő adja a méretet.</p>
-<div class="tervsor" id="tervek" role="group" aria-label="Melyik terv"></div></header>
-<div id="ter"><canvas id="v1" class="fog" aria-label="A bolt 3D-s terve, húzással forgatható"></canvas><div id="cimkek"></div><div id="tolt">Betöltöm a berendezést…</div></div>
-<div class="be"><div class="sor" id="nezetek"><button id="n-szembol" data-n="szembol">Szemből, mint a játékban</button><button id="n-ferde" data-n="ferde">Ferdén</button><button id="n-felul" data-n="felul">Felülről</button><button id="n-cimke" aria-pressed="true">Feliratok</button></div>
-<div id="leiras"></div></div>
+<header class="be"><h1>A bolt belseje</h1><p>Sétálj be Lambyvel. Húzd az ujjad a képen, vagy koppints oda, ahová menjen. Ha közel ér valakihez, megszólíthatod, és rá fog nézni.</p></header>
+<style>
+#ter:fullscreen{height:100%}#ter canvas.fog{cursor:default}
+#bot{position:absolute;width:100px;height:100px;margin:-50px;border-radius:50%;background:#fff7ec2e;border:3px solid #fff7ec99;pointer-events:none}#bot i{position:absolute;inset:26px;border-radius:50%;background:#fff7ecd9}
+#szolit{position:absolute;transform:translate(-50%,-100%);background:#ffb03b;border-color:#ffb03b;color:#38160a;white-space:nowrap}
+#buborek{position:absolute;transform:translate(-50%,-100%);width:min(280px,76%);background:#fff7ec;color:#2b2430;border-radius:16px;padding:10px 12px 10px 14px;box-shadow:0 6px 18px #0006;display:grid;gap:6px;justify-items:end}#buborek p{margin:0;justify-self:start;font-weight:700;line-height:1.35}#buborek button{min-height:44px;padding:4px 14px;background:#a83a34;border-color:#a83a34;color:#fff}
+#kamerasor{align-items:center;padding-bottom:12px}#tav{font-weight:800;min-width:6.2em;text-align:center}button:disabled{opacity:.4;cursor:default}[hidden]{display:none!important}
+.dontes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px;padding-block:8px 30px}.dontes ul{margin:.4em 0;padding-left:1.2em}
+</style>
+<div id="ter"><canvas id="v1" class="fog" aria-label="A bolt belseje, Lamby bejárhatja"></canvas><div id="cimkek"></div><div id="bot" hidden><i></i></div><button id="szolit" hidden>Megszólítom</button><div id="buborek" hidden role="status"><p id="b-szoveg"></p><button id="b-tovabb">Tovább</button></div><div id="tolt">Betöltöm a berendezést…</div></div>
+<div class="be"><div class="sor" id="kamerasor" style="padding-top:12px"><button id="kozelebb">Közelebb</button><span id="tav" role="status">3. fokozat</span><button id="tavolabb">Távolabb</button><button id="teljes">Teljes képernyő</button></div>
+<div class="sor" style="padding-bottom:12px"><button id="n-seta" data-n="seta">Séta</button><button id="n-szembol" data-n="szembol">Szemből</button><button id="n-felul" data-n="felul">Felülről</button><button id="n-cimke" aria-pressed="false">Feliratok</button></div>
+<div class="dontes"><div><h3>Amit eldöntöttél</h3><ul><li>Egy szoba, a pult mögött boltíven át nyílik a műhely.</li><li>Ferde nézet, a kamera közelről követi Lambyt.</li><li>A kovácshoz az üllő mellé áll beszélgetni.</li><li>Akivel beszél, az ránéz. A kovács addig leteszi a kalapácsot.</li></ul></div><div><h3>Ami még kérdés</h3><ul><li>Melyik kamerafokozat a jó? A 3. a kiinduló.</li><li>Mit mondjanak? A mostani mondatok csak próbaszövegek.</li></ul></div></div></div>
 
 <style>
 .pala{background:var(--pala);color:#f6e9da;padding-block:34px 38px}.pala button{border-color:#8f95ad}
@@ -50,7 +55,7 @@ header.be{padding-top:18px;padding-bottom:14px}#ter{position:relative;height:cla
 <article><h3>Valódi kovácsműhely</h3><p>A nagy fújtatós kohó mindig a bejárattól távoli sarokban állt, a kémény alatt. A műhely találkozóhely is volt: itt beszélgettek, akik a munkára vártak.</p><p><b>Nálunk:</b> a kémény kívülről bal oldalt van, tehát a kohó is balra, hátra kerül, elé egy pad. <a href="https://mek.oszk.hu/02100/02115/html/3-796.html">Magyar Néprajzi Lexikon</a></p></article>
 <article><h3>Régi vegyesbolt Amerikában</h3><p>Hosszú pultok, padlótól plafonig polcok, középen kályha székekkel, és rengeteg minden lógott a mennyezetről. Oldalablak alig volt, ezért félhomály fogadta a vevőt.</p><p><b>Nálunk:</b> a gerendákról lógjon áru, és a fény a lámpákból meg a kohóból jöjjön. <a href="https://www.legendsofamerica.com/ah-countrystores/">Legends of America</a></p></article>
 <article><h3>Hollow Knight</h3><p>Ott is házaspár viszi a boltot: Cornifer rajzolja a térképeket, a felesége, Iselda árulja őket. Mindkettő jobban megjegyezhető attól, hogy a másikról beszél.</p><p><b>Nálunk:</b> az eladónő hátraszólhat a férjének, ő meg visszadörmög. <a href="https://hollowknight.wiki/w/Cornifer">Hollow Knight Wiki</a></p></article>
-<article><h3>Potion Craft</h3><p>Oldalnézetes, babaházszerű ház: balra a bolt, középen a műhely, fent a háló, lent a pince. Mindegyik külön kép, mégis egy háznak érződik.</p><p><b>Nálunk:</b> ez a B terv alapja. <a href="https://www.cubed3.com/games/reviews/pc/potion-craft">Cubed3</a></p></article>
+<article><h3>Potion Craft</h3><p>Oldalnézetes, babaházszerű ház: balra a bolt, középen a műhely, fent a háló, lent a pince. Mindegyik külön kép, mégis egy háznak érződik.</p><p><b>Nálunk:</b> a műhely és a bolt egy képben, egy háznak érződik. <a href="https://www.cubed3.com/games/reviews/pc/potion-craft">Cubed3</a></p></article>
 <article><h3>Moonlighter</h3><p>A bolt belül bővíthető, kívülről viszont ugyanakkora marad.</p><p><b>Nálunk:</b> a ház kívül csak hat és negyed Lamby széles, belül nyugodtan lehet a duplája. <a href="https://moonlighter.fandom.com/wiki/File:Sale_Box.png">Moonlighter Wiki</a></p></article>
 <article><h3>Egy vegyesbolt látványterve</h3><p>Egy Blenderben készült kis bolt tervezője a pultot tette a kép főszereplőjévé, a padlót üresen hagyta, hogy a szem megpihenjen, és kintről engedett be napfényt.</p><p><b>Nálunk:</b> zsúfolt fal, üres padló, és ott pont elfér Lamby. <a href="https://80.lv/articles/capturing-small-town-general-store-coziness-in-blender-concept-art">80 Level</a></p></article>
 </div></section>
