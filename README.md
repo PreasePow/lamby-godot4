@@ -48,6 +48,7 @@ Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTA
 | [`STATUS.md`](STATUS.md) | hol tart a projekt, mi hiányzik, mi jön |
 | [`CHANGELOG.md`](CHANGELOG.md) | minden verzió, képekkel és videókkal |
 | [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md) | irányítás, fájlok, hangolható értékek |
+| [`docs/KODTERKEP.md`](docs/KODTERKEP.md) | melyik függvény melyik fájl hányadik sorában van |
 | [`PROJECT_SPEC.md`](PROJECT_SPEC.md) | a játék specifikációja és a nyitott döntések |
 | [`LORE_DRAFT.md`](LORE_DRAFT.md) | a történet vázlata és a Kuprit |
 | [`OTLETEK.md`](OTLETEK.md) | tervek, amelyek még nincsenek a játékban |

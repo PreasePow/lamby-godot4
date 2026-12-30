@@ -1,6 +1,6 @@
 # Lamby – dokumentáció
 
-Állapot: 2026-12-29. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
+Állapot: 2026-12-30. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Futtatás
 Godot 4.8-ban nyisd meg a projektet, és nyomj **F5**-öt: a világ (`scenes/world.tscn`) indul el, a városban.
@@ -126,6 +126,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `music/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `tools/shop_music/` | a bolt zenéjének előállítása, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
+| `tools/zenekar/` | a bolt zenéjét játszó 3D-s zenekar, külön Godot-projekt a videókhoz ([leírás](../tools/zenekar/README.md)) |
+| `tools/terkep.py` | a [kódtérképet](KODTERKEP.md) írja: melyik függvény hol van |
 | `tools/setup_ai_stack.sh` | a projekt legelső beállító szkriptje: létrehozza az `AGENTS.md`-t és a fájltérképet, ha hiányoznak |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |

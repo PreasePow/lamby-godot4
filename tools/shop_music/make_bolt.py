@@ -247,9 +247,11 @@ for b in list(range(-1,14))+list(range(48,56)):
 u_('nagydob',6,0,1.1); u_('nagydob',7,1,1.3); u_('ullo',7,1,.4,.42); u_('nagydob',14,0,.9); u_('nagydob',14,1.5,1.0); u_('nagydob',15,1.5,1.1); u_('vasdob',15,1.5,.4,.42)
 u_('nagydob',39,1.5,1.1); u_('nagydob',40,0,.9); u_('ullo',40,0,.3,.42); u_('nagydob',47,3,.9); u_('ullo',48,0,.45,.42); u_('nagydob',64,0,1.7); u_('ullo',64,0,.6,.42); [u_('nagydob',b,q,1.0) for b,q in ((56,0),(57,2),(57,3),(58,0),(59,2),(59,3),(60,0),(61,0),(61,2))]; [u_('ullo',b,3,.45,.42) for b in (57,59)]
 stir=[be(f) for f in sorted(glob.glob(M+'simit3_*.flac'))+sorted(glob.glob(M+'simit2_*.flac'))]
+# A seprű (söprés és pergő) hangereje. Ahol kevesen játszanak, ott visszafogottabb, hogy ne nyomja el a szólistát; a tányér, a lábcin és a nagydob ettől független.
+SEPRU=lambda t: float(np.interp(t,[19.6,20.4,35.2,36,50.4,51.2,65.6,66.6,96,97,112,113,127.5,128.3,142,143],[.40,.31,.31,.51,.51,.31,.31,.40,.40,.51,.51,.40,.40,.51,.51,.40]))
 def simit(b,q,g):
-    L=int(Q*1.22*SR); k=int(b*4+q)%997; s=stir[(k*3)%len(stir)]; a=int(rng.integers(0,len(s)-L)); u=np.linspace(0,1,L); put('sepru',s[a:a+L]/np.sqrt((s**2).mean())*.05*np.sin(np.pi*u**.75)**1.4*(1.0 if q%2 else .68),T(b,q)-.08,g,-.12+.24*np.sin(k*1.7))
-def pergo(b,q,g,v=8): put('sepru',rr(f'pergo{v}'),T(b,q)+jit(),g,-.05)
+    L=int(Q*1.22*SR); k=int(b*4+q)%997; s=stir[(k*3)%len(stir)]; a=int(rng.integers(0,len(s)-L)); u=np.linspace(0,1,L); put('sepru',s[a:a+L]/np.sqrt((s**2).mean())*.05*np.sin(np.pi*u**.75)**1.4*(1.0 if q%2 else .68),T(b,q)-.08,g*SEPRU(T(b,q)),-.12+.24*np.sin(k*1.7))
+def pergo(b,q,g,v=8): put('sepru',rr(f'pergo{v}'),T(b,q)+jit(),g*SEPRU(T(b,q)),-.05)
 def ride(b,q,g): put('sepru',rr(f'ride{int(rng.integers(8,11))}'),T(b,q)+jit(),g*2.4,.35)
 def dob(b,q,g): put('sepru',rr('labdob'),T(b,q)+jit(),g,0)
 lab=lambda b,q,g: put('sepru',rr('lab'),T(b,q)-.007+jit(),g,-.3)

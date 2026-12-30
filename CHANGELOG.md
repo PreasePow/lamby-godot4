@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.113 – Zenekar a bolt zenéjéhez, halkabb seprű
+- **Egy 13 tagú zenekar játssza el a bolt zenéjét** ([kép](docs/media/zenekar/zenekar_v01.jpg), [51 másodperces részlet](docs/media/zenekar/zenekar_v01_reszlet.mp4)). Minden mozdulat a zene valódi hangjaiból jön. Külön projekt (`tools/zenekar/`), a játékba nem kerül bele.
+- **A bolt zenéje:** a seprűs dob két lépésben halkabb lett ([11.](docs/media/zene_verziok/bolt_v11.mp3), [12. változat](docs/media/zene_verziok/bolt_v12.mp3)), minden más hang ugyanaz maradt. Az `assets/audio/music/bolt.ogg` is a 12. változat.
+- **Kódtérkép:** a [`docs/KODTERKEP.md`](docs/KODTERKEP.md) megmutatja, melyik fájlban és hányadik sorban van egy-egy függvény. A `tools/terkep.py` írja.
+
 ## 0.112 – Ami eddig kimaradt
 - **A bolt zenéje kész**, a játékban használható formában is: `assets/audio/music/bolt.ogg`. Magától ismétlődik. Még nincs bekötve, mert a bolt sincs meg.
 - Hangpróbák és kivágott részletek a [zeneváltozatok](docs/media/zene_verziok/README.md) között: seprűs dob, mély fúvósok, vékony hangszerek, a durbincs zenéjének szaxofonja és trombitája.

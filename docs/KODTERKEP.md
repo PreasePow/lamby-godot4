@@ -1,0 +1,192 @@
+# Kódtérkép
+
+A `tools/terkep.py` írja, kézzel ne szerkeszd. A függvények neve után a sorszám áll: elég azt a részt megnyitni.
+A fájlok szerepe részletesebben: [DOKUMENTACIO.md](DOKUMENTACIO.md).
+
+### scripts/body_space.gd (151 sor, BodySpace < RefCounted)
+Mennyi hely van a figura körül.
+_init 35, sense 41, _foresee 73, _height 92, _wall 100, _is_one_way 113, is_tight 121, duck 131, rubbing 141, ahead 149
+
+### scripts/clock_hands.gd (26 sor, ClockHands < Node3D)
+Az óratorony mutatói: a játékvilág idejét mutatják.
+build 10, _process 20
+
+### scripts/dash_fx.gd (110 sor, DashFx < Node2D)
+Dash látványa: utóképek, fénycsík, lökéshullám és por.
+setup 25, update 33, _capture 67, _kick_dust 78, _draw 84
+
+### scripts/day_clock.gd (81 sor, DayClock < Node)
+A játékvilág órája: múlik az idő, és ezzel változik a fény, az ég és a pára.
+_enter_tree 12, _process 16, running_hour 21, night 26, _dusk 31, _sun_power 35, _moon_power 39, mood_now 44
+
+### scripts/drip_fx.gd (63 sor, DripFx < Node2D)
+A vizes Lambyről lecsöpögő víz: a testéről lehulló cseppek, és a szétfröcskölő víz, amikor megrázza magát.
+_ready 14, drip 20, spray 30, _physics_process 36, _draw 53
+
+### scripts/farm_yard.gd (215 sor, FarmYard < RefCounted)
+A házak mögötti élet: tyúkól, pajta, veteményes, szélmalom.
+coop 15, barn 80, haystack 118, garden 128, mill 161, mill_sails 202
+
+### scripts/follow_camera.gd (144 sor, FollowCamera < Camera2D)
+A játékost követő kamera.
+_ready 41, snap 49, look_at_point 66, let_go 72, closeness 77, _physics_process 81, _goal 110, _turn 117, _inside 125, _damp 138
+
+### scripts/heal_bag.gd (31 sor, HealBag < Node)
+Jelek: charges_changed, heal_applied, heal_denied
+_ready 16, use_charge 20
+
+### scripts/hen_house.gd (85 sor, HenHouse < RefCounted)
+A tyúkól rendje: reggel egyenként, sorban jönnek ki a rámpán, este ugyanígy mennek be.
+_init 24, at 41, length 48, join 53, may_enter 60, may_leave 66, night 72, seen_enough 83
+
+### scripts/house_kinds.gd (486 sor, HouseKinds < RefCounted)
+Házak összerakva részekből: alap, törzs, favázminta, ablakok, padlás, kiegészítő (torony, szárny, erkély...).
+design 24, reach 59, smoke_spot 66, height 73, build 77, _drain 98, door_at 121, _timber 133, _pane 174, _openings 187, _door 216, _attic 221, _extra 249, _canopy 290, _shed 304, _ivy 320, _plinth 334, _long 385, _ground_floor 447, _tower 466
+
+### scripts/idle_fidgets.gd (90 sor, IdleFidgets < RefCounted)
+Mit csinál Lamby, ha egy ideje nem irányítják: játszik a fülével, megnézi a lábát, vagy elábrándozik.
+update 24, _begin 42, weight 50, any_weight 54, ear_pull 59, hand 64, bow 70, look 75, roll 82, eyes_closed 87
+
+### scripts/landscape.gd (205 sor, Landscape < RefCounted)
+Térbeli talaj a pálya járható vonalából.
+_init 23, rough 31, lip 36, strip 41, front 80, _sew 118, field 139, rim 168, height_at 200
+
+### scripts/languages.gd (100 sor, Languages < RefCounted)
+A játék nyelvei.
+prepare 75, guess 88, choose 92
+
+### scripts/level_room.gd (230 sor, LevelRoom < Node2D)
+Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
+_ready 43, _with_line 58, _build 70, floor_height 75, set_raytracing 80, ground 85, platform 95, _solid 101, door_point 113, _smoke 122, sign_post 146, _notification 154, put 168, glass_look 196, scatter 204
+
+### scripts/level_stage.gd (205 sor, LevelStage < Node3D)
+A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
+_ready 45, show_rig 102, set_mood 111, _light_up 118, aim_at 142, set_quality 148, _process 153
+
+### scripts/magic_burst.gd (197 sor, MagicBurst < Node2D)
+Látványos varázslat: töltés, repülés, robbanás.
+_ready 30, _physics_process 39, _steer 79, _enemies_within 92, _draw 99, _draw_charge 109, _draw_flight 139, _draw_blast 158, _draw_orb 180, _draw_lightning 187
+
+### scripts/main_game.gd (32 sor, MainGame < Node2D)
+_ready 18, start_shield 25, _on_heal_requested 30
+
+### scripts/mountain_hut.gd (179 sor, MountainHut < RefCounted)
+Menedékház, valódi hegyi házak mintájára: kőből rakott alsó szint, fölötte deszkafal, meredek tető, kis ablakok piros spalettával, terasz, és acélsodrony, ami a sziklához köti.
+build 14, _ccw 85, _arch 94, _window 101, _cable 117, _yard 128, sign_text 169
+
+### scripts/outdoor_room.gd (468 sor, OutdoorRoom < LevelRoom)
+Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
+_prepare 40, _paint 54, _grain 59, _earth_color 64, _turf 79, _bulge 84, _ground_height 94, floor_height 99, _floor 104, _bank 112, _trail 121, _round 126, _trail_gap 138, _ground_material 152, _trail_stones 186, _meadow 202, _peaks 231, _woods 246, _shadows 293, _grass 302, _far_grass 317, _tuft 335, _sow 340, _flowers 354, _shrubs 392, _bushes 436, _mushrooms 445, _pebbles 456
+
+### scripts/player_controller.gd (309 sor, PlayerController < CharacterBody2D)
+Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
+Jelek: pushed_off_wall
+_ready 66, set_move_left 75, set_move_right 81, set_move_down 88, request_jump 92, lead 99, is_led 105, is_dashing 109, is_crouching 113, is_swimming 117, is_wet 122, _depth 127, _bottom_near 131, _swim 137, wall_side 165, _touch_wall 170, _push_off_wall 178, _platform_below 189, _drop_through 197, _finish_drop 207, _set_crouch 222, _register_tap 233, _physics_process 246
+
+### scripts/player_hud.gd (242 sor, PlayerHUD < CanvasLayer)
+Jelek: move_left_changed, move_right_changed, move_down_changed, jump_requested, attack_held_changed, attack_requested, aim_changed, slot_selected, heal_requested, read_requested
+_enter_tree 38, _exit_tree 44, _ready 48, _notification 75, _release_held_buttons 91, _update_safe_layout 98, _apply_safe_layout 113, offer_read 150, bind_heal_bag 155, bind_shield_controller 171, set_health 190, set_resource 194, _set_bar_value 198, next_weapon 203, _on_charges_changed 209, _on_heal_applied 217, _on_heal_denied 221, _on_shield_started 225, _on_shield_tick 233, _on_shield_ended 239
+
+### scripts/player_rig.gd (235 sor, PlayerRig < Node2D)
+Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
+_ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm 148, _leg 153, _wool 158, _neck 174, _head 181, _draw_dust 207, _dot 217, _limb 222
+
+### scripts/player_rig_3d.gd (1765 sor, PlayerRig3D < Node2D)
+3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
+_ready 210, set_quality 272, _fit_resolution 278, select_slot 292, preview_aim 297, hold_attack 303, _led 315, _charging 319, _hold_spell 325, _aim_at 340, attack 347, _build 372, _mesh_node 402, _process 413, leave_canvas 423, is_swimming 427, picture 431, shown_at 436, _glide 440, _physics_process 445, _feel_water 595, _feel_wet 608, _shiver 643, _feel_slope 649, _touch_wall 665, _on_pushed_off_wall 680, _wall_point 688, _hand_on_wall 699, _fit_space 708, _swing_ears 734, _ear_hold_point 789, _peek_angle 802, _limit_swing 808, _animate_dash 818, _live 831, _advance_action 874, _blade_room 900, _carry_sabre 914, _scabbard_place 930, _sabre_hand 941, _arc 956, _place_sabre 962, _hang_sheath 1016, _gather_body 1029, _push_ears 1052, _wall_grip 1089, _held_basis 1096, _slash_hits 1101, _slash_span 1120, _blade_at 1125, _action_hand 1133, _slash_hand 1147, _slash_angle 1166, _slash_weight 1184, _on_screen 1198, _elevation 1204, _draw_trail 1208, _build_sabre 1243, _blade_mesh 1261, _scabbard_mesh 1283, _box 1310, _targets 1321, _creep_step 1406, _creep_weight 1419, _stride 1423, _pose 1441, _swing_scarf 1513, _scarf_rods 1595, _pose_scarf 1608, _draw_scarf 1620, _limb_basis 1668, _joint 1675, _bend 1683, _limb 1691, _limb_mesh 1700, _between 1729, _capsule 1736, _paint 1748, _outline 1759
+
+### scripts/rail_enemy.gd (81 sor, RailEnemy < Node2D)
+Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
+_ready 23, is_alive 28, hit 32, _physics_process 41, _draw 57
+
+### scripts/rain_gutter.gd (107 sor, RainGutter < RefCounted)
+Ereszcsatorna: félkör alakú bádogvályú az eresz alatt, tölcsér, falhoz bilincselt ejtőcső, a végén könyök, alatta kőlap.
+gable 14, trough 26, pipe 59, _rounded 96
+
+### scripts/rain_view.gd (165 sor, RainView < Node3D)
+Az eső látványa és hangja: dőlt csíkokban hulló cseppek, és becsapódások a földön.
+_ready 39, _show 76, follow 84, _splash 129, _run 136, _pour 141, _trickle 153
+
+### scripts/roof_water.gd (99 sor, RoofWater < RefCounted)
+Az esővíz útja a házakon: lefut a tetőn, az ejtőcső végén kiömlik, és a földön elfolyik.
+_init 22, roof 27, pour 35, _quad 77, is_empty 85, mesh 89
+
+### scripts/room_world.gd (179 sor, RoomWorld < Node2D)
+A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
+_ready 42, _exit_tree 54, enter 61, _place 79, _physics_process 87, _mind_signs 114, toggle_reading 128, _near_exit 139, _outside 147, _cross 152, _process 171
+
+### scripts/rooms/forest_room.gd (164 sor < OutdoorRoom)
+Fenyves a város és a tó között.
+_build 8, _ground_height 49, _sunray 54, _steps 69, _undergrowth 120
+
+### scripts/rooms/lake_room.gd (561 sor < OutdoorRoom)
+Tavas pálya: part az erdő szélén, hosszú tó úszó rönkökkel, alatta egy lefelé vezető akna, a túlsó oldalon egy hatalmas hegy, félúton menedékházzal.
+_build 30, _cliff 73, _slope_at 88, _paint 95, _turf 113, _rock_color 117, _terrain 132, _bulge 173, _mountain 193, _ground_height 234, _far_lands 245, _forest 254, _ledge_flowers 268, _far_shore 282, _edging 344, _growth 364, _shaft_ledges 433, _logs 449, _perches 473, _perch_tufts 495, _water 504, set_raytracing 543, _water_part 548
+
+### scripts/rooms/town_room.gd (408 sor < OutdoorRoom)
+Lamby városa: békés kisváros óratoronnyal, bolttal és gyakorlótérrel, körülötte alacsony kőfal.
+_build 29, _plan 68, _level 117, _slope 122, _ground_height 130, _is_free 142, _is_taken 153, _houses 164, _yards 251, _shop_front 320, _city_gate 335, _street 363
+
+### scripts/sabre_guard.gd (166 sor, SabreGuard < RefCounted)
+A szablya szilárd tárgyként viselkedik: a penge kikerüli a figura testét, a puha füleket pedig eltolja az útjából.
+clear 27, add 34, settle 43, clear_ear 92, ear_free 126, _ear_rods 130, _mirror 139, _ear_depth 144, clear_point 161
+
+### scripts/screen_iris.gd (60 sor, ScreenIris < CanvasLayer)
+Az egész képernyőt eltakaró fekete, amin egy kör alakú nyílás szűkül vagy tágul.
+_ready 14, close 25, open 30, is_closed 35, is_open 39, aim 44, _process 56
+
+### scripts/shield_timer_controller.gd (91 sor, ShieldTimerController < Node)
+Jelek: shield_started, shield_tick, shield_ended
+start_shield 30, cancel_shield 66, _process 72, _end_shield 87
+
+### scripts/solid_mesh.gd (528 sor, SolidMesh < RefCounted)
+Térbeli formákat gyűjt egyetlen hálóba: dobozt, csövet, sziklát, talajt.
+sway 51, tri 58, _on_surface 76, cell 89, flutter 94, card 100, quad 116, face 122, beam 130, done 137, box 152, prism 167, tube 189, ball 216, rock 234, ledge 259, shrub 296, bloom 357, spruce 393, tuft 428, pane 450, shine 472, _corner 481, count 491, points 496, puff 501, mesh 507
+
+### scripts/spruce_tree.gd (207 sor, SpruceTree < RefCounted)
+Lucfenyő, az igazi fa felépítését követve: örvökben álló, közel vízszintes ágak felkunkorodó véggel és rövid, előreálló hajtásokkal, az örvök között kisebb ágak; a felső ágak a csúcs felé törnek.
+look 21, leaves 30, trunk 45, tall 59, stem 64, _plate 91, _plain_trunk 109, grow 117, _branch 163, _spray 183
+
+### scripts/thought_bubble.gd (94 sor, ThoughtBubble < Node2D)
+Gondolatbuborék: Lamby arról ábrándozik, hogy simogatják a plüssét.
+_ready 22, update 36, _draw 48, _pop 66, _draw_dream 71
+
+### scripts/town_house.gd (479 sor, TownHouse < RefCounted)
+A város házai: vakolt fal favázzal, meredek tető, boltíves ajtó, kis ablakok.
+shell 14, chimney_span 76, chimney 89, _verge 106, tiles 115, _wash 175, _ridge 182, door 219, window 233, flower_box 265, balcony 287, clock_face 323, clock_tower 327, fence 358, wall 369, post 399, gate 413, gate_leaf 428, dummy 456, sign_text 469
+
+### scripts/town_things.gd (313 sor, TownThings < RefCounted)
+Az utca és az udvarok tárgyai: lámpa, kút, vödör, hordó, zöldséges láda, kaptár, virágok.
+lamp 16, barrel 52, bucket 62, _same 95, well 103, _well_roof 152, crate 171, _goods 213, geranium 246, hive 263, apiary 291
+
+### scripts/turning_part.gd (13 sor, TurningPart < MeshInstance3D)
+Lassan forgó alkatrész, például a szélmalom vitorlája.
+_process 9
+
+### scripts/washing_line.gd (357 sor, WashingLine < Node3D)
+Ruhaszárító igazi fizikával: a kötél és a ruhák pontokból állnak, amiket a gravitáció húz és a szél fúj, és a hosszuk tartja össze őket (Verlet-lépés, utána távolsági kényszerek).
+build 63, _room 112, _hang 117, _point 156, _bend 162, _tie 168, poles 175, _exit_tree 185, _wait 189, _process 195, _advance 220, _topology 290, _weave 314, _show 354
+
+### scripts/water_fx.gd (103 sor, WaterFx < Node2D)
+Buborékok a víz alatt, csobbanás és gyűrűk a felszínen, és ezek hangja.
+_ready 16, _physics_process 20, _paddle 72, _splash 86, _draw 92
+
+### scripts/water_sound.gd (59 sor, WaterSound < Node)
+A víz hangjai: zúgás, amíg a feje a víz alatt van, csobbanás beugráskor, zubogás kiugráskor, karcsapás.
+_ready 18, enter 27, leave 32, stroke 36, dive 41, _play 55
+
+### scripts/water_zone.gd (22 sor, WaterZone < RefCounted)
+Egy tó vagy medence a pályán: hol van benne víz, és hol a felszíne.
+_init 9, depth 15
+
+### scripts/weather.gd (62 sor, Weather < Node)
+Az időjárás: mikor esik, mennyire vizes a talaj, és mekkora a szél.
+_enter_tree 28, _process 33, wind_at 52, blow 57
+
+### scripts/wood_sign.gd (196 sor, WoodSign < RefCounted)
+Mesebeli útjelző: rönk oszlop, rajta vastag, domború deszkák kiemelkedő betűkkel, az oszlopon kötéltekercs.
+build 14, _post 36, _plank 51, _letters 129, _nails 177, _winding 184
+
+### scripts/yard_hen.gd (269 sor, YardHen < Node3D)
+Kapirgáló tyúk: sétál, csipeget, néha kotkodácsol, és arrébb szalad, ha Lamby a közelébe fut.
+build 44, _enter_tree 80, _settle 84, inside 103, _say 108, _process 120, _night 168, _follow 199, _idle 210, _face 214, _walk 220, _roam 233

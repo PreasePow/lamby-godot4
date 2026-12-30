@@ -1,7 +1,7 @@
 # A bolt zenéje
 
 Gyors, dörmögős szving, 124 BPM. 2:40 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. A zene kész, a játékban használható fájl az [`assets/audio/music/bolt.ogg`](../assets/audio/music/bolt.ogg). Egyelőre nincs bekötve, mert a bolt sincs kész.
-[Meghallgatom](media/zene_verziok/bolt_v10.mp3) · korábbi változatok: [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
+[Meghallgatom](media/zene_verziok/bolt_v12.mp3) · korábbi változatok: [11.](media/zene_verziok/bolt_v11.mp3), [10.](media/zene_verziok/bolt_v10.mp3), [9.](media/zene_verziok/bolt_v09.mp3), [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
 Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez vezet a zene végéig.
@@ -51,6 +51,11 @@ Kutatások szerint a zene akkor a legélvezetesebb, ha a kiszámíthatóság és
 Tuba, kontrafagott, harsona, pengetett nagybőgő, marimba, nagydob, fadob, üllő, seprűs dob, zongora, pengetett hegedű, klarinét, trombita, tenorszaxofon. Mind felvett hangszerhang, a dallamok sajátok.
 A bolt két saját hangja a **falióra** (ez a metronóm) és a **megnyújtott cintányér**, ami halkan együtt énekel az akkordokkal.
 A tempó kicsit ingadozik, és mindenkinek helye van egy elképzelt teremben, ettől szól úgy, mintha emberek játszanák.
+
+A seprűs dob a 10. változatban a halk részeken (0:20, 0:51) hangosabb volt a magas hangok között, mint a többi hangszer együtt. A 12. változatban mindenhol jóval a dallam alatt marad.
+
+## A zenekar
+Tizenhárom 3D-s zenész el is játssza, a valódi hangokból mozgatva: [kép](media/zenekar/zenekar_v01.jpg), [részlet 1:49-től](media/zenekar/zenekar_v01_reszlet.mp4), [hogyan készül](../tools/zenekar/README.md).
 
 **Későbbre:** az ajtón kívülről tompán szűrődjön ki, éjjel csak néhány hangszer és az óra szóljon.
 

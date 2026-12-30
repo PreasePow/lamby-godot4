@@ -11,7 +11,9 @@
 | `bolt_v04.mp3` | a negyedik: gyors, dörmögős, minden lépcsőfokon új hangszer új dallammal |
 | `bolt_v05.mp3` | az ötödik: ugyanez szaxofonszólóval 1:22-től |
 | `bolt_v06.mp3` | a hatodik: az 1:06-os szaxofondallam megy végig a zene végéig, játékosan |
-| `bolt_v10.mp3` | a tizedik, **ez a végleges**: 2:19 után a fő dallam tér vissza, külön hangszereken |
+| `bolt_v12.mp3` | a tizenkettedik, **ez a mostani**: a 10., de sokkal halkabb seprűvel |
+| `bolt_v11.mp3` | a tizenegyedik: a 10., halkabb seprűvel |
+| `bolt_v10.mp3` | a tizedik: 2:19 után a fő dallam tér vissza, külön hangszereken |
 | `bolt_v09.mp3` | a kilencedik: szépen átnyúló trombita, új befejezés 2:19-től |
 | `bolt_v08.mp3` | a nyolcadik: ugyanaz a dallam, nyújtott trombitával |
 | `bolt_v07.mp3` | a hetedik: 1:37 után követhető dalforma, a végén elcsendesül |

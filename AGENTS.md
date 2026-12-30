@@ -31,6 +31,11 @@ marked TODO in `PROJECT_SPEC.md`, including healing, health/resources, dash,
 attacks, and shield behavior, remain undecided. `ShieldTimerController` may
 provide timer feedback, but must not implement damage calculations.
 
+## Finding code
+
+- Look a function up in `docs/KODTERKEP.md` and open only those lines; do not read whole scripts to find something.
+- After changing scripts, run `python3 tools/terkep.py` to refresh the map.
+
 ## Checking changes
 
 - Android uses the Vulkan (`mobile`) renderer, the Windows and Linux builds use OpenGL

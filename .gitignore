@@ -8,3 +8,8 @@ export_presets.cfg
 # Editor and OS files
 .DS_Store
 Thumbs.db
+
+# A zenekar letöltött adatai és elkészült képei: a tools/zenekar/epits.sh bármikor újra előállítja
+tools/zenekar/adat/
+tools/zenekar/kepek/
+tools/zenekar/godot/ember/
