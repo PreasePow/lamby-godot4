@@ -9,6 +9,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 - **A bolt zenéje mostantól körülvesz:** a hangszerek helyét PreasePow állította be a Térfaragóban. Tizenkettő egyszerre több helyről szól, a szaxofon, a trombita, a marimba és a dob fölülről is. Fejhallgatóval az igazi.
 - A hossza (2:40), a hangereje (-16 LUFS) és az ütemezése nem változott, így a kovács továbbra is a zenére kalapál.
+- A letölthető csomagok (Windows, Linux, deb) is a 0.117-ből valók.
 - Fent van a beállítás is ([projektfájl](tools/shop_music/A_bolt_zeneje.terfarago), a Térfaragóban nyitható meg), a [térbeli](docs/media/zene_verziok/bolt_v15_terben.mp3), a [sima](docs/media/zene_verziok/bolt_v14_sima.mp3) és az [előző](docs/media/zene_verziok/bolt_v13.mp3) változat. Szaxofonhangok: MTG, CC BY 4.0.
 
 ## Térfaragó 1.3 – saját repó, MIDI, auto balansz, festés a buborékon
