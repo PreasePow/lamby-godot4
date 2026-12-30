@@ -10,6 +10,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - Hangpróbák és kivágott részletek a [zeneváltozatok](docs/media/zene_verziok/README.md) között: seprűs dob, mély fúvósok, vékony hangszerek, a durbincs zenéjének szaxofonja és trombitája.
 - Kimaradt képek: [Lamby 0.19-től 0.26-ig](docs/media/v0.19-0.26_osszehasonlitas.png), [drótváz](docs/media/v0.58_drotvaz.png), [a három letöltőgomb](docs/media/v0.73_gombok.png).
 - Az első windowsos csomag (0.57) archívumként: `letoltes/regi/`.
+- A projekt legelső beállító szkriptje: `tools/setup_ai_stack.sh`.
 - `tools/shop_music/ellenorzes.py`: ezzel mértük a zenét változatról változatra.
 - A letölthető csomagok a 0.94-esek. A játék azóta nem változott, csak a zenék, és azok még nincsenek bekötve.
 

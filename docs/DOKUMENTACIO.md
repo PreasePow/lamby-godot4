@@ -126,6 +126,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `music/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `tools/shop_music/` | a bolt zenéjének előállítása, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
+| `tools/setup_ai_stack.sh` | a projekt legelső beállító szkriptje: létrehozza az `AGENTS.md`-t és a fájltérképet, ha hiányoznak |
 | `models/durbincs/` | az első boss 3D modellje és forrása, a játék nem tölti be ([leírás](../models/durbincs/README.md)) |
 | `models/pluss/` | a plüss Lamby képeinek forrása ([leírás](../models/pluss/README.md)) |
 | `tools/fenyo_ag.py`, `tools/feluletek.py` | a fenyőágak és a házak felületeinek rajza (`assets/world/`) |
