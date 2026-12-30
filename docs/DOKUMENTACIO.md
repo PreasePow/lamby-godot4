@@ -140,7 +140,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `assets/audio/` | hanggyűjtemény: `bosses/`, `music/`, `monsters/`, `sfx/` |
 | `tools/boss_music/` | a boss zenéjének előállítása, lásd [BOSS_ZENE.md](BOSS_ZENE.md) |
 | `tools/shop_music/` | a bolt zenéjének előállítása és masterelése, lásd [BOLT_ZENE.md](BOLT_ZENE.md) |
-| `tools/terfarago/` | csak egy útmutató: a Térfaragó zenekeverő a [saját repójába](https://github.com/PreasePow/terfarago) költözött |
+| `tools/terfarago/` | csak egy útmutató: a Térfaragó zenekeverő a [saját repójába](https://github.com/PreasePow/terfarago-letolto) költözött |
 | `tools/zenekar/` | a bolt zenéjét játszó 3D-s zenekar, külön Godot-projekt a videókhoz ([leírás](../tools/zenekar/README.md)) |
 | `tools/terkep.py` | a [kódtérképet](KODTERKEP.md) írja: melyik függvény hol van |
 | `tools/setup_ai_stack.sh` | a projekt legelső beállító szkriptje: létrehozza az `AGENTS.md`-t és a fájltérképet, ha hiányoznak |

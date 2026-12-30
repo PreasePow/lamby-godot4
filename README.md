@@ -68,7 +68,7 @@ A durbincs zenéjében a tenorszaxofon hangjai a Music Technology Group (MTG) fe
 a trombitáé a Versilian Studios VSCO 2 CE gyűjteménye (CC0). Részletek: [`tools/boss_music/mintak`](tools/boss_music/mintak/README.md).
 
 A bolt zenéjében ugyanez a szaxofon és trombita szól, a többi hangszer felvétele CC0. Részletek: [`tools/shop_music/mintak`](tools/shop_music/mintak/README.md).
-A bolt zenéjének masterelése (végső hangereje és csúcsvédelme) a saját zenekeverő programomban, a [Térfaragóban](https://github.com/PreasePow/terfarago) készült.
+A bolt zenéjének masterelése (végső hangereje és csúcsvédelme) a saját zenekeverő programomban, a [Térfaragóban](https://github.com/PreasePow/terfarago-letolto) készült.
 
 A táblák betűje (`assets/fonts/`) a szabad Milonga betűn alapul, a SIL Open Font License szerint használható.
 

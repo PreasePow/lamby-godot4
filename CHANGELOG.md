@@ -7,7 +7,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## Térfaragó 1.3 – saját repó, MIDI, auto balansz, festés a buborékon
 
-- **Saját repóba költözött:** [PreasePow/terfarago](https://github.com/PreasePow/terfarago), letöltőgombokkal. Az újabb változatok bejegyzései már oda kerülnek.
+- **Saját repóba költözött:** [PreasePow/terfarago-letolto](https://github.com/PreasePow/terfarago-letolto), letöltőgombokkal. Az újabb változatok bejegyzései már oda kerülnek.
 - **MIDI betöltése:** minden hangszer külön sáv lesz, 35 beépített hangszerrel. Bármelyiket ki lehet cserélni másikra.
 - **MIDI kimentése:** ami MIDI-ből jött, és a bolt zenéje, pontos kotta. A többi felvételt hallás után írja le (Basic Pitch modell, a gépen fut). Egy hangszernél nagyjából jó, sűrű zenénél sokat téved, a tubát alig ismeri fel.
 - **Auto balansz:** megadod, hány legyen egy hangból (1–16), és a program egyensúlyban elrendezi. Csúszkával állítható a szélessége, a távolsága, a buborékban a magassága is.
@@ -29,7 +29,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## Térfaragó 1.1 – buborék, projektek, összegyúrás
 
-- **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.
+- **Új név és új kinézet** ([buborék](tools/terfarago/buborek.png), [felülnézet](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago-letolto)): a Körhangból Térfaragó lett. Olyan, mint egy hangtechnikai pult, nyomógombokkal, tolópotméterekkel és két sötét képernyővel. Középen egy kapucnis pulcsis, fejhallgatós srác áll.
 - **Buborék:** forgatható 3D nézet. A hangszereket a buborék falán lehet húzni, így fölé és alá is kerülhetnek. A kör megdönthető, a pontok között és kóborolva is a buborék falán mehetnek.
 - **Több helyen egyszerre** (legfeljebb nyolc) és **csapatok:** a csapat tagjai egy helyről szólnak és együtt mozognak.
 - **Kép, név és szín** minden sávhoz, saját fotó is. A fájl nevéből felismeri a hangszert, és szól, ha nem sikerült.
@@ -39,11 +39,11 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Javítva:** az új hangok nem egymás tetejére kerülnek, és ha betöltés közben zárod be, nem vész el semmi.
 
 ## Körhang 1.0 – térhatású zenekeverő
-- **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
+- **Külön program a zenékhez** ([kép](tools/terfarago/felulrol.png), [leírás](https://github.com/PreasePow/terfarago-letolto)): egy emberi alak köré lehet tenni a hangszereket, és megadni, hogyan mozogjanak körülötte. Windowsra, Androidra és böngészőbe. A játékba nem kerül bele.
 - A számolást végző magja **Blood** nyelven készült.
 
 ## 0.116 – A bolt zenéjének masterelése, és ami még kimaradt
-- **A bolt zenéjének masterelése a [Térfaragóban](https://github.com/PreasePow/terfarago) készült:** a végső hangereje és a csúcsvédelme. A fájl most már magában is -16 LUFS, a játéknak nem kell halkítania. Ugyanúgy szól, mint eddig: a hossza és a hurokpontja azonos, a hangszíne legfeljebb 0,24 dB-lel tér el. Előállítása: [`tools/shop_music/master.py`](tools/shop_music/master.py).
+- **A bolt zenéjének masterelése a [Térfaragóban](https://github.com/PreasePow/terfarago-letolto) készült:** a végső hangereje és a csúcsvédelme. A fájl most már magában is -16 LUFS, a játéknak nem kell halkítania. Ugyanúgy szól, mint eddig: a hossza és a hurokpontja azonos, a hangszíne legfeljebb 0,24 dB-lel tér el. Előállítása: [`tools/shop_music/master.py`](tools/shop_music/master.py).
 - **Üllő** ([játék](docs/tervek/ullo_jatek/)): egygombos ritmusjáték böngészőbe, a kovács a bolt zenéjére kalapál. A nagy játékba nincs bekötve.
 - **A bolt három első terve forgatható 3D-ben** ([oldal](docs/tervek/bolt_belseje_harom_terv/)). Eddig csak a képük volt fent.
 - **Feltöltve, ami kimaradt:** [a bolt zenéje MP3-ban](docs/media/bolt_zene.mp3), [videó arról, hogyan mérem a zenét](docs/media/igy_merem_a_zenet.mp4), [a plüss Lamby videója](docs/media/v0.48_pluss.mp4), a bolt kívülről [nappal](docs/media/bolt_kivulrol_nappal.jpg) és [este](docs/media/bolt_kivulrol_este.jpg), és a harci zenének [az a változata](docs/media/zene_verziok/boss_v12_jatekban.mp3), ami elsőként került a játék mappájába.

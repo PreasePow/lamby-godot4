@@ -1,6 +1,6 @@
 # Térfaragó
 
-A zenekeverő program saját repóba költözött: **[github.com/PreasePow/terfarago](https://github.com/PreasePow/terfarago)**. Ott van a letöltés Androidra és Windowsra, meg a leírás.
+A zenekeverő program saját repóba költözött: **[github.com/PreasePow/terfarago-letolto](https://github.com/PreasePow/terfarago-letolto)**. Ott van a letöltés Androidra és Windowsra, meg a leírás.
 
 A játékhoz annyi köze van, hogy a bolt zenéjének végső hangereje és csúcsvédelme ezzel készült, és a programban a bolt zenéjének hangszerei vannak mintának.
 
