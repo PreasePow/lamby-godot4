@@ -17,7 +17,7 @@ Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszko
 | 1:22 | **ugyanaz a dallam pattogva:** a szaxofon oktávot ugrik és kacsint, a tuba a pincéből szól vissza | |
 | 1:37 | **középrész** nyújtott trombitán, dúrban: a hangok átcsúsznak egymásba, de a ritmus pattogós marad; ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, aztán négy lépéssel felmegy, és várakozik | |
 | 1:53 | **visszatér a dallam** a szaxofonon, kiénekelve, teljes szvinggel | |
-| 2:08 | **mindenki**, egy hanggal feljebb: a szaxofon viszi, a trombita fölötte | négy lépés fel, és megérkezünk |
+| 2:08 | **mindenki**, egy hanggal feljebb: a szaxofon viszi, a trombita fölötte | |
 | 2:19 | **megérkezés:** a dallam eddig kétszer lépett felfelé, most ugyanabban a ritmusban kétszer lép lefelé | |
 | 2:23 | a nyújtott trombita egyedül, halkabban megismétli ugyanezt, és hazaér | |
 | 2:29 | lecsengés: a dallam első három hangja búcsúzik a klarinéton, a szaxofonon, végül a kontrafagotton; az óra még ketyeg egy kicsit, aztán csend | |
