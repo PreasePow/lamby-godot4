@@ -1,7 +1,7 @@
 # A bolt zenéje
 
-Gyors, dörmögős szving, 124 BPM. 2:39 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. Egyelőre nincs bekötve, mert a bolt sincs kész.
-[Meghallgatom](media/zene_verziok/bolt_v08.mp3) · korábbi változatok: [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
+Gyors, dörmögős szving, 124 BPM. 2:43 hosszú: a végén elcsendesül, pár másodpercre elnémul, és elölről kezdődik. Egyelőre nincs bekötve, mert a bolt sincs kész.
+[Meghallgatom](media/zene_verziok/bolt_v09.mp3) · korábbi változatok: [8.](media/zene_verziok/bolt_v08.mp3), [7.](media/zene_verziok/bolt_v07.mp3), [6.](media/zene_verziok/bolt_v06.mp3), [5.](media/zene_verziok/bolt_v05.mp3), [4.](media/zene_verziok/bolt_v04.mp3), [3.](media/zene_verziok/bolt_v03.mp3), [2.](media/zene_verziok/bolt_v02.mp3), [1.](media/zene_verziok/bolt_v01.mp3)
 
 ## A lépcső
 Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszkodik, aztán leesik, egy pillanatra csak a falióra ketyeg, és jön a következő. 1:06-kor megszólal a szaxofon dallama (ti – mi – szó), és onnantól ez vezet a zene végéig.
@@ -18,7 +18,9 @@ Mindig valaki más mászik felfelé a saját dallamával. A tetején megkapaszko
 | 1:37 | **középrész** nyújtott trombitán, dúrban: a hangok átcsúsznak egymásba, de a ritmus pattogós marad; ugyanaz a hosszú–rövid–rövid mozdulat lépeget lefelé, aztán négy lépéssel felmegy, és várakozik | |
 | 1:53 | **visszatér a dallam** a szaxofonon, kiénekelve, teljes szvinggel | |
 | 2:08 | **mindenki**, egy hanggal feljebb: a szaxofon viszi, a trombita fölötte | négy lépés fel, és megérkezünk |
-| 2:24 | lecsengés: a dallam első három hangja búcsúzik a klarinéton, a szaxofonon, végül a kontrafagotton; az óra még ketyeg egy kicsit, aztán csend | |
+| 2:19 | **megérkezés:** a dallam eddig kétszer lépett felfelé, most ugyanabban a ritmusban kétszer lép lefelé | |
+| 2:23 | a nyújtott trombita egyedül, halkabban megismétli ugyanezt, és hazaér | |
+| 2:29 | lecsengés: a dallam első három hangja búcsúzik a klarinéton, a szaxofonon, végül a kontrafagotton; az óra még ketyeg egy kicsit, aztán csend | |
 
 ## Mi működik benne, és miért
 Kimértük, miben más az a rész, ami rögtön tetszett (1:06), és az, ahol egy korábbi változat elbicsaklott (6. változat, 1:37):
@@ -38,6 +40,8 @@ Kutatások szerint a zene akkor a legélvezetesebb, ha a kiszámíthatóság és
 ## Amit a profiktól tanultunk
 - **Minden részhez új dallam:** a régi jazz a ragtime-tól örökölte, hogy egy számban több külön dallamrész követi egymást.
 - **Tizenöt–húsz másodpercenként történjen valami új,** és a hirtelen csend erősebb lehet, mint egy újabb hangszer ([iZotope](https://www.izotope.com/en/learn/9-ways-to-make-sure-your-song-takes-us-on-a-journey)).
+- **Nyújtott trombita:** a kürtösök főleg az egymáshoz közeli hangokat kötik csúszással ([International Horn Society](https://www.hornsociety.org/news-and-events/press-releases/2068-pedagogy-column-the-seamless-slur)). Nálunk is a közeli hangok csúsznak át egymásba, távolabbinál gyors a váltás, és a hangok szünet nélkül, egyenletes erővel érnek össze.
+- **Befejezés:** az utolsó mondat megismétlése bevált dzsessz-zárás ([Elon University](https://www.elon.edu/u/academics/arts-and-sciences/jazz-studies/?p=1727)). Nálunk másodszorra halkabban szól, és az vezet át a búcsúzó hangszerekhez.
 - **Az egész íve:** kevés hanggal, halkan indul, és fokozatosan lesz hangosabb és sűrűbb a csúcsig ([Gary Burton, Berklee](https://online.berklee.edu/takenote/?p=13715)).
 - **Időzítés:** a szólisták a leütéseken egy hajszállal a dob mögött játszanak, a szvingelt nyolcadon pontosan vele
   ([Nelias és mások, 2022](https://www.nature.com/articles/s42005-022-00995-z), [Friberg és Sundström, 2002](https://doi.org/10.1525/mp.2002.19.3.333)).

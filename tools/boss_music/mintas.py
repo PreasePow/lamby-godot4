@@ -8,7 +8,7 @@ def bank(jel):
     return t
 LEVEGO=[sf.read(f)[0] for f in sorted(_g.glob('mintak/levego_*.flac'))]
 rm=np.random.default_rng(31); sima=lambda x,f: sosfilt(butter(1,f,fs=SR,output='sos'),x)
-def fujas(hangok,lagy,eros,csusz=.045,vibmely=.3,vibseb=5.0,levego=.0,elo=.35):
+def fujas(hangok,lagy,eros,csusz=.045,vibmely=.3,vibseb=5.0,levego=.0,elo=.35,atnyul=False):
     """hangok: (kezdet, hossz, hang, erő, díszek, csúszás mp) – az első kezdethez képest. Díszek: rip, bend, fall, ny (nyelvvel indítja), morog, ki (végén elhal).
     Vissza: (jel, mennyivel kezdődik az első hang előtt)."""
     veg=hangok[-1][0]+hangok[-1][1]+.5; n=int((veg+elo)*SR); o=int(elo*SR); t=np.arange(n)/SR-elo
@@ -17,9 +17,11 @@ def fujas(hangok,lagy,eros,csusz=.045,vibmely=.3,vibseb=5.0,levego=.0,elo=.35):
         i=0 if k==0 else int(a*SR)+o; j=n if k==len(hangok)-1 else int(hangok[k+1][0]*SR)+o; u=t[i:j]-a
         q=k>0 and a-(hangok[k-1][0]+hangok[k-1][1])<.03 and 'ny' not in fx; kotve.append(q)
         uv=np.clip(u,0,None)
-        if q: e_=hangok[k-1][2]; s=np.clip(uv/max(cs or csusz,.01),0,1); m[i:j]=e_+(h-e_)*s*s*(3-2*s)
+        if q and atnyul:                           # úgy köt, mint egy igazi trombitás: közeli hangra átcsúszik, nagy ugrásnál gyorsan vált, és csak az utolsó félhangot simítja rá
+            e_=hangok[k-1][2]; I=h-e_; v_=I if abs(I)<=2.2 else np.sign(I)*.8; S=lambda z: np.clip(z,0,1)**2*(3-2*np.clip(z,0,1)); m[i:j]=e_+(I-v_)*S(uv/.045)+v_*S(uv/max(cs or csusz,.01))
+        elif q: e_=hangok[k-1][2]; s=np.clip(uv/max(cs or csusz,.01),0,1); m[i:j]=e_+(h-e_)*s*s*(3-2*s)
         else: m[i:j]=h-(3.2 if 'rip' in fx else 1.7 if 'bend' in fx else .45)*np.exp(-(uv/min(d*.3,.07 if 'rip' in fx else .13 if 'bend' in fx else .04))**1.4)
-        if q and 'bend' in fx: m[i:j]-=1.1*np.exp(-((uv-.05)/.09)**2)
+        if q and 'bend' in fx and not atnyul: m[i:j]-=1.1*np.exp(-((uv-.05)/.09)**2)
         if 'fall' in fx: m[i:j]-=5.5*np.clip((uv-d+.1)/.3,0,1.2)**1.6
         m[i:j]+=rm.normal(0,.035)
         vib[i:j]=np.clip((uv-.2)/.4,0,1)*(d>.38)
@@ -51,6 +53,9 @@ def fujas(hangok,lagy,eros,csusz=.045,vibmely=.3,vibseb=5.0,levego=.0,elo=.35):
             ki=int((xf if kotve[k+1] else .012)*SR); veg_=z[L-ki:].copy(); z[L-ki:]*=np.linspace(1,0,ki)
         else: ki=min(L,int(.035*SR)); z[L-ki:]*=np.linspace(1,0,ki)
         y[i:j]+=z
+    if atnyul:                                    # a felvételek saját erőhullámzását kisimítja, hogy a hang egyenletesen énekeljen
+        from scipy.signal import filtfilt
+        b_,a_=butter(1,9,fs=SR); k_=np.sqrt(np.maximum(filtfilt(b_,a_,y**2),0))+1e-9; sz=simaero>.15; kozep=np.median(k_[:n][sz]); y=y*np.clip(kozep/k_,.45,2.2)**.85
     y=y[:n]*simaero*10
     # Halkan sötétebb, erősen fényesebb; a morgás a torokból jön.
     f=np.clip((simaero-.35)/.6,0,1)*.75+.25; y=y*f+sosfilt(butter(1,1500,fs=SR,output='sos'),y)*(1-f)

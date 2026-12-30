@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.110 – A bolt zenéje: átnyúló trombita, új befejezés
+- A trombita minden hangja szünet nélkül, egyenletes erővel nyúlik át a következőbe. Megszűnt a hosszú, szirénaszerű csúszás 1:47-nél.
+- 2:19-től új befejezés: a dallam ugyanabban a ritmusban lefelé lép, a trombita egyedül megismétli, aztán egyenként búcsúznak a hangszerek.
+- [Meghallgatom](docs/media/zene_verziok/bolt_v09.mp3).
+
 ## 0.109 – A bolt zenéje: nyújtott trombita
 - A trombita húzott hangon szól: minden hang átcsúszik a következőbe, a hosszúakba lassabban. A dallama és a pattogós ritmusa ugyanaz maradt, és a többi hangszer sem változott.
 - [Meghallgatom](docs/media/zene_verziok/bolt_v08.mp3).
