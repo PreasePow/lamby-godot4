@@ -5,9 +5,9 @@ A dallam és az összhangzatok sajátok, a hangszerek hangja ezekből a felvéte
 | Fájlok | Mi ez | Készítő | Licenc |
 | --- | --- | --- | --- |
 | `zongora*` | pianínó, halk billentés | Simon Dalzell (Ivy Audio), Versilian Studios, [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `bogo_*`, `cintanyer_hullam` | pengetett nagybőgő, puha verővel felhullámoztatott cintányér | Versilian Studios, [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | CC0 1.0 |
-| `simit*`, `pergo*`, `ride*`, `lab_*` | seprűs dob | Karoryfer Samples, [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | CC0 1.0 |
-| `../../boss_music/mintak/tr_h_*` | trombita Harmon-tompítóval | Versilian Studios, VSCO 2 CE | CC0 1.0 |
+| `bogo_*`, `cintanyer_hullam`, `fa_*`, `doboz_*` | pengetett nagybőgő, puha verővel felhullámoztatott cintányér, a falióra ketyegéséhez fahangok | Versilian Studios, [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | CC0 1.0 |
+| `simit*`, `pergo*`, `ride*`, `lab_*`, `labdob_*`, `csattan_*` | seprűs dob | Karoryfer Samples, [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | CC0 1.0 |
+| `../../boss_music/mintak/tr_h_*`, `tr_v_*` | trombita Harmon-tompítóval és anélkül | Versilian Studios, VSCO 2 CE | CC0 1.0 |
 | `../../boss_music/mintak/ten_*`, `levego_*` | tenorszaxofon | [Music Technology Group (MTG)](https://freesound.org/people/MTG/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), **kötelező feltüntetni** |
 
-Módosítás: rövidítve, a zongora, a nagybőgő és a cintányér azonos hangerőre hozva, 44,1 kHz-re alakítva.
+Módosítás: rövidítve, a zongora, a nagybőgő, a cintányér és a fahangok azonos hangerőre hozva, 44,1 kHz-re alakítva.

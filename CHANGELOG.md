@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.103 – A bolt zenéje igazi jazzfelépítéssel
+- Hosszabb és változatosabb: előjáték, téma, középrész, zongoraszóló, nagybőgőszóló, felelgetés, csúcs. Közben kétszer megáll a zenekar, és csak a bolt faliórája ketyeg.
+- A pengetett nagybőgő főszerepet kapott, a hangszerek időzítése és kísérete pedig a jazz-zenészek mért szokásait követi ([mit tanultunk](docs/BOLT_ZENE.md#amit-a-profiktól-tanultunk)).
+- [Meghallgatom](docs/media/zene_verziok/bolt_v02.mp3), [csak a nagybőgő](docs/media/zene_verziok/bolt_v02_nagybogo.mp3).
+
 ## 0.102 – A bolt zenéje, első próba
 - Lusta, meleg szving nagybőgővel, seprűs dobbal, puha zongorával, tompított trombitával és szaxofonnal. A játékban még nem szól, mert a bolt sincs kész.
 - A bolt saját hangja egy megnyújtott, felhullámzó cintányér, ami lassan csúszva az akkordokkal együtt énekel.

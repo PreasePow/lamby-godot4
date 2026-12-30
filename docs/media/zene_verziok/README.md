@@ -6,4 +6,5 @@
 | `boss_v19_csak_trombita.mp3` | a 19-es szaxofon nélkül |
 | `intro_v01.mp3` … `intro_v04.mp3` | a bevezető korábbi változatai, még papucscsattogással; a mostani a [`../boss_durbincs_intro.mp3`](../boss_durbincs_intro.mp3) |
 | `bolt_v01.mp3` | a bolt zenéjének első próbája ([leírás](../../BOLT_ZENE.md)) |
+| `bolt_v02.mp3`, `bolt_v02_nagybogo.mp3` | a második: hosszabb, jazzes felépítés, ketyegő órával; külön a nagybőgő szólója |
 | `bolt_v01_csak_cintanyer.mp3` | ugyanebből csak a megnyújtott cintányér |
