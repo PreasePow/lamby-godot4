@@ -8,6 +8,7 @@
 - Ferde nézet, a kamera közelről követi Lambyt, de nem túl közelről. A tervben 16 fokkal balról és 42 fokkal föntről néz, öt távolság közül lehet választani.
 - Beszélgetéskor Lamby az üllő bal oldalához áll, az eladónőnél a pult előtti lépcsőre.
 - Akivel beszél, az ránéz. A kovács addig a vason hagyja a kalapácsot, utána ütemre folytatja.
+- A várakozók padja a bal oldali falnál áll. A kovács elé, a boltív elé nagy szőttes szőnyeg kerül, az ajtónál csak lábtörlő van.
 - A kémény kívülről bal oldalt van, ezért a kohó is balra, hátra kerül.
 
 ### Ami nyitott

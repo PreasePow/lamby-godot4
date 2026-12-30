@@ -67,6 +67,16 @@ function fal(g, x0, x1, y0, y1, z, nyilasok = [], c = VAKOLAT, v = .2) { const s
 function padlo(g, x0, x1, z0, z1, y = 0, c = ['#a3765a', '#96694f', '#ad8063']) { const n = Math.round((z1 - z0) / .34); for (let i = 0; i < n; i++) { const o = (i * 1.7) % 2.6; let x = x0; let k = 0; while (x < x1 - .01) { const e = Math.min(x1, x + (k ? 2.6 : 2.6 - o)); doboz(g, e - x - .02, .1, (z1 - z0) / n - .02, c[(i * 2 + k) % 3], (x + e) / 2, y - .1, z0 + (z1 - z0) / n * (i + .5)); x = e; k++; } } }
 function gerendak(g, x0, x1, z0, z1, y, db) { for (let i = 0; i < db; i++) doboz(g, .2, .22, z1 - z0, SOTETFA, x0 + (x1 - x0) * (i + .5) / db, y, (z0 + z1) / 2); }
 function oszlop(g, x, z, y0, y1) { doboz(g, .2, y1 - y0, .2, SOTETFA, x, y0, z); }
+// Szőtt szőnyeg: bordó alap, krémszínű szegély, középen rombuszsor, a két végén rojt.
+function szonyeg(g, x, z, w, d) {
+  const c = document.createElement('canvas'), K = 300; c.width = w * K; c.height = d * K; const r = c.getContext('2d'), W = c.width, H = c.height, keret = (b, v, a) => { r.strokeStyle = a; r.lineWidth = v; r.strokeRect(b, b, W - 2 * b, H - 2 * b); };
+  r.fillStyle = '#8f322e'; r.fillRect(0, 0, W, H); keret(30, 26, '#f0dfc6'); keret(62, 10, '#e0a94a'); keret(92, 22, '#4a5570');
+  const n = 5, l = (W - 260) / n, romb = (u, v, a, b, sz) => { r.fillStyle = sz; r.beginPath(); r.moveTo(u, v - b); r.lineTo(u + a, v); r.lineTo(u, v + b); r.lineTo(u - a, v); r.fill(); };
+  for (let i = 0; i < n; i++) { const u = 130 + l * (i + .5); romb(u, H / 2, l * .47, 128, '#f0dfc6'); romb(u, H / 2, l * .37, 100, '#4a5570'); romb(u, H / 2, l * .24, 65, '#e0a94a'); romb(u, H / 2, l * .11, 30, '#8f322e'); if (i) for (const s of [-1, 1]) romb(130 + l * i, H / 2 + s * 100, 26, 26, '#e0a94a'); }
+  r.globalAlpha = .1; for (let y = 0; y < H; y += 6) { r.fillStyle = y % 12 ? '#000' : '#fff'; r.fillRect(0, y, W, 3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const old = szin('#7d2c29', .95), lap = new THREE.MeshStandardMaterial({ map: t, roughness: .95 });
+  const m = tesz(g, new THREE.BoxGeometry(w, .035, d), '#7d2c29', x, .0175, z); m.material = [old, old, lap, old, old, old]; for (const s of [-1, 1]) for (let i = 0; i < 26; i++) doboz(g, .11, .015, .025, '#f0dfc6', x + s * (w / 2 + .05), 0, z - d / 2 + d * (i + .5) / 26);
+}
 function labtorlo(g, x, z, y = 0) { L('f:rug_rectangle_stripes_A', x, y, z, 0, .42); const a = [V(x - .44, y, z + .5), V(x - .44, y + 1.56, z + .5), V(x + .44, y + 1.56, z + .5), V(x + .44, y, z + .5)]; const v = new THREE.Line(new THREE.BufferGeometry().setFromPoints(a), new THREE.LineDashedMaterial({ color: '#fff3df', dashSize: .1, gapSize: .07 })); v.computeLineDistances(); g.add(v); }
 function lepcsofok(g, x, z) { doboz(g, .7, .18, .4, FA, x, 0, z); doboz(g, .62, .05, .34, '#b38462', x, .18, z); }
 const UVEG = ['d:bottle_A_green', 'r:jar_A_large', 'd:bottle_B_brown', 'r:jar_B_medium', 'd:bottle_C_green', 'r:jar_D_large', 'r:jar_C_small', 'd:bottle_A_labeled_brown'];
@@ -74,13 +84,13 @@ let MOZOG = [], TETO, ARNYEK; const EMBER = {}, FALAK = {};
 
 // ---- a választott terv: egy szoba, a pult mögött boltíven át a műhely
 const TERV = {
-  a: { nev: 'A – Műhely a pult mögött', kozep: [0, 2.2, 0], fer: [13.4, 6.2], cimke: [['kohó', -4.6, 3.2, -2.6], ['kovács', -3.2, 1.75, -1.9], ['eladónő', 1.6, 1.75, .75], ['pult', 3.2, 1.25, 1.75], ['ajtó', -.9, .1, 4.4], ['pad a várakozóknak', -5.2, .85, 2.3]],
+  a: { nev: 'A – Műhely a pult mögött', kozep: [0, 2.2, 0], fer: [13.4, 6.2], cimke: [['kohó', -4.6, 3.2, -2.6], ['kovács', -3.2, 1.75, -1.9], ['eladónő', 1.6, 1.75, .75], ['pult', 3.2, 1.25, 1.75], ['ajtó', -.9, .1, 4.4], ['pad a várakozóknak', -6.1, .75, 2.45]],
     epit(g) { padlo(g, -6.5, 6.5, 0, 4); padlo(g, -6.3, -1, -3.8, -.2, 0, ['#8b8486', '#7d777a', '#978f8f']); FALAK.iv = fal(g, -6.5, -1.2, 0, 4.6, 0, [[-5.9, -1.5, 1.9, 1.35]]); fal(g, -1.2, 6.5, 0, 4.6, 0); fal(g, -6.3, -1, 0, 4.6, -3.8, [], '#9a7f72'); FALAK.bal = doboz(g, .2, 4.6, 4.2, '#d8bfa9', -6.6, 0, 1.9); doboz(g, .2, 4.6, 4.2, '#d8bfa9', 6.6, 0, 1.9); FALAK.balhat = doboz(g, .2, 4.6, 3.6, '#8d7468', -6.4, 0, -2); doboz(g, .2, 4.6, 3.6, '#8d7468', -.9, 0, -2); for (const x of [-6.4, -1.2, 2.7, 6.4]) oszlop(g, x, .1, 0, 4.6); doboz(g, 13.2, .2, .22, SOTETFA, 0, 4.45, .1); SZIN = TETO = new THREE.Group(); g.add(TETO); gerendak(TETO, -6.5, 6.5, 0, 4, 4.45, 5); for (const [n, x, s] of [['r:pan_A', 1.4, .5], ['d:keyring_hanging', 2.2, .42], ['r:pot_large', 3.1, .35]]) { const m = L(n, x, 3.95, 1.8, .4, s); if (n[0] === 'r') { m.rotation.x = Math.PI / 2; m.position.y = 3.6; } rud(TETO, V(x, 3.75, 1.8), V(x, 4.45, 1.8), .01, VAS); } SZIN = g;
       doboz(g, 5.25, .2, .16, '#c9ad98', -3.97, 0, 4.1); doboz(g, 7.05, .2, .16, '#c9ad98', 3.07, 0, 4.1);
       koho(g, -4.9, -2.9, 0, 4.6); ullo(g, -3.2, -1.15, 0, .15); EMBER.kovacs = kovacs(g, -3.25, -2.05, 0); szerszamfal(g, -2.1, 2.5, -3.72, 1.7); L('d:barrel_small', -1.7, 0, -1.2, 0, .6); L('d:sword_shield', -1.05, 1.7, -2.6, -Math.PI / 2, .5);
       const t = fiokos(g, 2.6, 0, .24, 13, 5, .33); polc(g, 2.6, 2.25, .22, 5.2, [...UVEG, 'd:bottle_B_brown', 'r:jar_A_large']); polc(g, 2.6, 3.05, .22, 5.2, ['f:book_set', 'r:jar_D_large', 'd:candle_triple', 'r:pot_large', 'r:jar_B_medium', 'd:plate_stack', 'd:bottle_A_green', 'f:cactus_small_A']);
       pult(g, 2.6, 1.75, 5); EMBER.eladono = eladono(g, 1.6, 1.05); L('d:coin_stack_small', 2.3, .73, 1.75, 0, .3); L('r:menu', 3.1, .73, 1.8, .2, .55); L('r:jar_A_large', 4.1, .73, 1.7, 0, .5); L('d:bottle_A_labeled_brown', 4.45, .73, 1.8, 0, .4); L('r:crate_cheese', .6, .73, 1.72, .1, .24); lepcsofok(g, 1.4, 2.35);
-      L('r:crate_tomatoes', 5.6, .45, 1.2, 0, .42); L('d:box_small', 5.6, 0, 1.2, 0, .45); L('r:crate_potatoes', 5.6, 0, 2.2, 0, .45); L('r:crate_carrots', 5.55, 0, 3.2, .1, .45); L('h:pumpkin_orange', 4.6, 0, 3.4, .5, .6); L('h:pumpkin_yellow_small', 4.1, 0, 3.55, .2, .6); L('d:barrel_large', -5.9, 0, .75, 0, .5); L('h:bench', -5, 0, 2.2, .08, .75); L('f:rug_oval_A', -.2, 0, 2.7, 0, .6); L('d:crates_stacked', -.75, 0, .7, .3, .42);
+      L('r:crate_tomatoes', 5.6, .45, 1.2, 0, .42); L('d:box_small', 5.6, 0, 1.2, 0, .45); L('r:crate_potatoes', 5.6, 0, 2.2, 0, .45); L('r:crate_carrots', 5.55, 0, 3.2, .1, .45); L('h:pumpkin_orange', 4.6, 0, 3.4, .5, .6); L('h:pumpkin_yellow_small', 4.1, 0, 3.55, .2, .6); L('d:barrel_large', -5.9, 0, .75, 0, .5); L('h:bench', -6.2, 0, 2.45, Math.PI / 2, .75); szonyeg(g, -3.7, 1.55, 3.4, 1.75); L('d:crates_stacked', -.75, 0, .7, .3, .42);
       labtorlo(g, -.9, 3.6); lampas(g, -.5, 3.9, 1.8, 5); lampas(g, 4.2, 3.9, 1.8, 5); ARNYEK = lamby(g, -.9, 3);  } },
 };
 
@@ -112,7 +122,7 @@ for (const k in FALAK) { FALAK[k].material = FALAK[k].material.clone(); FALAK[k]
 const L1 = { x: -.9, y: 0, z: 3, ir: .3, fazis: 0, megy: false }, bot = { x: 0, y: 0 }, bill = {}; let utvonal = [], utido = 0, terve = null, beszel = null, mondat = 0;
 // Ahol járhat: bolt, műhely, és a boltív köztük. Ami útban van: téglalapok (x0, x1, z0, z1).
 const SZABAD = [[-6.2, 6.15, .32, 3.8], [-5.95, -1.35, -3.35, -.45], [-5.5, -1.9, -.5, .4]];
-const UTBAN = [[-.05, 6.2, 0, 2.1], [5.05, 6.2, .8, 3.7], [3.75, 4.95, 3.1, 3.8], [-6.2, -5.4, .3, 1.2], [-5.75, -4.25, 1.9, 2.5], [-1.25, -.3, .3, 1.05], [-5.95, -2.95, -3.4, -2.3], [-3.6, -2.85, -2.6, -.85], [-2.05, -1.35, -1.55, -.85]], R1 = .2;
+const UTBAN = [[-.05, 6.2, 0, 2.1], [5.05, 6.2, .8, 3.7], [3.75, 4.95, 3.1, 3.8], [-6.2, -5.4, .3, 1.2], [-6.5, -5.92, 1.6, 3.3], [-1.25, -.3, .3, 1.05], [-5.95, -2.95, -3.4, -2.3], [-3.6, -2.85, -2.6, -.85], [-2.05, -1.35, -1.55, -.85]], R1 = .2;
 const jarhat = (x, z) => SZABAD.some(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]) && !UTBAN.some(q => x > q[0] - R1 && x < q[1] + R1 && z > q[2] - R1 && z < q[3] + R1);
 const talaj = (x, z) => x > 1.02 && x < 1.78 && z > 2.02 && z < 2.6 ? .23 : 0;
 const EMBEREK = {
