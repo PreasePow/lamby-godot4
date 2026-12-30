@@ -25,7 +25,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Buborék:** az ujjaddal együtt fordul (eddig fordítva ment), és nincs rajta ablaktükröződés.
 - **A korongon** csak akkor mozdul a hangszer, ha az ujjad a körön van.
 - **Android:** a gombok kikerülik a kamera kivágását, és a billentyűzet nem takarja el, amit írsz. A felhőbe készülő mentésből kimaradnak a program adatai, így az API-kulcs is.
-- **Android Studio-projekt** a Play Áruházhoz ([lépések](https://github.com/PreasePow/terfarago/blob/main/android/studio/LEPESEK.txt), [bolti képek](https://github.com/PreasePow/terfarago/tree/main/bolt), [adatvédelem](tools/terfarago/ADATVEDELEM.md)).
+- **Android Studio-projekt** a Play Áruházhoz ([adatvédelem](tools/terfarago/ADATVEDELEM.md)).
 
 ## Térfaragó 1.1 – buborék, projektek, összegyúrás
 
