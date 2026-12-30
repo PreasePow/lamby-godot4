@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>A bolt belseje</title>
+<meta name="claude:search" content="Három forgatható 3D-s terv egy mesebeli falusi bolt belsejéhez, ahol elöl az eladónő árul, hátul a férje, a kovács dolgozik. Alatta 62 szabadon használható 3D-s bútor és áru nézegetője, és valódi régi boltok, műhelyek és játékbeli boltok tanulságai. Magyar nyelvű tervezőoldal, mintatábla, mood board, modellnézegető.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Milonga&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--fal:light-dark(#e3c1ad,#2a2530);--tinta:light-dark(#2f2a35,#f3e3d6);--pala:light-dark(#434a60,#1c1a24);--papir:light-dark(#f6e9da,#3a3341);--ponyva:light-dark(#a83a34,#e0766a);--vonal:light-dark(#b98f7b,#5b4f61)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fal);color:var(--tinta);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Milonga,Georgia,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:23px}
+p{margin:.5em 0;max-width:66ch}a{color:inherit;text-underline-offset:3px}.be{max-width:1180px;margin:auto;padding:0 16px}
+button{font:700 16px Nunito,system-ui,sans-serif;color:inherit;background:none;border:2px solid var(--vonal);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ponyva);border-color:var(--ponyva);color:light-dark(#fff,#2a1512)}button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.sor{display:flex;flex-wrap:wrap;gap:8px}canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}canvas.fog{touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.ponyva{height:46px;background:repeating-linear-gradient(90deg,#a83a34 0 44px,#f4e8d6 44px 88px);-webkit-mask:radial-gradient(circle at 22px 24px,#000 21.5px,#0000 22px) 0 0/44px 100%,linear-gradient(#000 0 0) 0 0/100% 24px no-repeat;mask:radial-gradient(circle at 22px 24px,#000 21.5px,#0000 22px) 0 0/44px 100%,linear-gradient(#000 0 0) 0 0/100% 24px no-repeat}
+header.be{padding-top:18px;padding-bottom:14px}#ter{position:relative;height:clamp(300px,54vw,min(72vh,660px));background:#17131b;overflow:hidden}
+#cimkek{position:absolute;inset:0;pointer-events:none;overflow:hidden}#cimkek span{position:absolute;transform:translate(-50%,-100%);background:#fff7eccc;color:#2b2430;font-weight:700;font-size:13px;line-height:1.2;padding:3px 8px;border-radius:8px;white-space:nowrap}@media(max-width:600px){#cimkek span{font-size:11px;padding:2px 5px}}
+#tolt{position:absolute;inset:0;display:grid;place-items:center;color:#f3e3d6;font-weight:700}#nezetek{padding-block:12px}
+.tervsor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tervsor button{line-height:1.2}
+#leiras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 32px;padding-block:8px 30px}#leiras ul{margin:.4em 0;padding-left:1.2em}
+</style>
+<div class="ponyva" aria-hidden="true"></div>
+<header class="be"><h1>A bolt belseje</h1><p>Elöl a feleség árul, hátul a dagi kovács férj kalapál. Három terv ugyanerre: forgasd, nagyítsd, és válassz. A fehér figura Lamby, ő adja a méretet.</p>
+<div class="tervsor" id="tervek" role="group" aria-label="Melyik terv"></div></header>
+<div id="ter"><canvas id="v1" class="fog" aria-label="A bolt 3D-s terve, húzással forgatható"></canvas><div id="cimkek"></div><div id="tolt">Betöltöm a berendezést…</div></div>
+<div class="be"><div class="sor" id="nezetek"><button id="n-szembol" data-n="szembol">Szemből, mint a játékban</button><button id="n-ferde" data-n="ferde">Ferdén</button><button id="n-felul" data-n="felul">Felülről</button><button id="n-cimke" aria-pressed="true">Feliratok</button></div>
+<div id="leiras"></div></div>
+
+<style>
+.pala{background:var(--pala);color:#f6e9da;padding-block:34px 38px}.pala button{border-color:#8f95ad}
+#mod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:14px}@media(max-width:760px){#mod{grid-template-columns:minmax(0,1fr)}}
+#egy{height:min(52vh,460px);min-height:280px;background:#efd9c6;border-radius:16px;overflow:hidden;position:relative;color:#2f2a35}#egy p{position:absolute;left:14px;bottom:8px;margin:0;font-weight:800}
+#racs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;align-content:start;max-height:min(52vh,460px);overflow-y:auto}
+#racs button{padding:4px;min-height:104px;font-size:13px;line-height:1.15;font-weight:700;display:grid;justify-items:center;align-content:start;border-width:1px}#racs img{width:72px;height:72px;display:block}
+</style>
+<section class="pala"><div class="be"><h2>Bútorok és áruk a netről</h2><p>62 ingyenes, szabadon használható (CC0) modell Kay Lousberg KayKit-csomagjaiból, és pár saját vázlat a műhelyhez. Koppints egyre, és forgasd körbe. A játékba nem ezek kerülnek, hanem a falu stílusában rajzolt sajátok: ezeken most csak azt döntjük el, mi kell és hova.</p>
+<div class="sor" id="katok" role="group" aria-label="Fajták"></div><div id="mod"><div id="egy"><canvas id="v2" class="fog" aria-label="Egy modell, húzással forgatható"></canvas><p id="egynev"></p></div><div id="racs"></div></div></div></section>
+
+<style>
+.mintak{padding-block:36px 44px}.mintak h2{margin-bottom:6px}.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 36px}.lista article{border-top:2px solid var(--vonal);padding:14px 0 10px}.lista b{color:var(--ponyva)}
+</style>
+<section class="mintak be"><h2>Miből tanulhatunk</h2>
+<div class="lista">
+<article><h3>Valódi magyar szatócsbolt</h3><p>Az ópusztaszeri skanzen boltjában a fal menti nagy polcokon edények sorakoztak, a fiókos szekrényekben volt a fűszer, a liszt és a cukor. Szerszámot is árultak: ásót, kapát, gereblyét. A petróleum hátul állt, hordóban.</p><p><b>Nálunk:</b> fiókos fal a pult mögött, szerszámok, köztük a nyeső. <a href="https://www.museum.hu/kiallitas/12305/Szatocsbolt_es_pekmuhely">museum.hu</a></p></article>
+<article><h3>Valódi kovácsműhely</h3><p>A nagy fújtatós kohó mindig a bejárattól távoli sarokban állt, a kémény alatt. A műhely találkozóhely is volt: itt beszélgettek, akik a munkára vártak.</p><p><b>Nálunk:</b> a kémény kívülről bal oldalt van, tehát a kohó is balra, hátra kerül, elé egy pad. <a href="https://mek.oszk.hu/02100/02115/html/3-796.html">Magyar Néprajzi Lexikon</a></p></article>
+<article><h3>Régi vegyesbolt Amerikában</h3><p>Hosszú pultok, padlótól plafonig polcok, középen kályha székekkel, és rengeteg minden lógott a mennyezetről. Oldalablak alig volt, ezért félhomály fogadta a vevőt.</p><p><b>Nálunk:</b> a gerendákról lógjon áru, és a fény a lámpákból meg a kohóból jöjjön. <a href="https://www.legendsofamerica.com/ah-countrystores/">Legends of America</a></p></article>
+<article><h3>Hollow Knight</h3><p>Ott is házaspár viszi a boltot: Cornifer rajzolja a térképeket, a felesége, Iselda árulja őket. Mindkettő jobban megjegyezhető attól, hogy a másikról beszél.</p><p><b>Nálunk:</b> az eladónő hátraszólhat a férjének, ő meg visszadörmög. <a href="https://hollowknight.wiki/w/Cornifer">Hollow Knight Wiki</a></p></article>
+<article><h3>Potion Craft</h3><p>Oldalnézetes, babaházszerű ház: balra a bolt, középen a műhely, fent a háló, lent a pince. Mindegyik külön kép, mégis egy háznak érződik.</p><p><b>Nálunk:</b> ez a B terv alapja. <a href="https://www.cubed3.com/games/reviews/pc/potion-craft">Cubed3</a></p></article>
+<article><h3>Moonlighter</h3><p>A bolt belül bővíthető, kívülről viszont ugyanakkora marad.</p><p><b>Nálunk:</b> a ház kívül csak hat és negyed Lamby széles, belül nyugodtan lehet a duplája. <a href="https://moonlighter.fandom.com/wiki/File:Sale_Box.png">Moonlighter Wiki</a></p></article>
+<article><h3>Egy vegyesbolt látványterve</h3><p>Egy Blenderben készült kis bolt tervezője a pultot tette a kép főszereplőjévé, a padlót üresen hagyta, hogy a szem megpihenjen, és kintről engedett be napfényt.</p><p><b>Nálunk:</b> zsúfolt fal, üres padló, és ott pont elfér Lamby. <a href="https://80.lv/articles/capturing-small-town-general-store-coziness-in-blender-concept-art">80 Level</a></p></article>
+</div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="bolt.js"></script>
+</body></html>

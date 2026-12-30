@@ -5,6 +5,10 @@
 - A végén Lamby megkapja a kardját.
 - Utána a boltba kell menni: ott egy kis pénzt, ingyen gyógyító italt (heal poti) és egy nyesőt kap.
 
+## A bolt belseje
+- Elöl egy nő árul. Hátul a férje dolgozik, egy dagi, hordószerű kovács.
+- Három terv közül lehet választani: [`docs/tervek`](docs/tervek/README.md).
+
 ## Tábor
 - A nyesővel tábort lehet állítani, ha Lamby fát gyűjt.
 - Akkor működik, ha van nála kis aprító és kis fa.

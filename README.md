@@ -54,6 +54,7 @@ Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTA
 | [`OTLETEK.md`](OTLETEK.md) | tervek, amelyek még nincsenek a játékban |
 | [`docs/BOSS_ZENE.md`](docs/BOSS_ZENE.md) | az első boss zenéje és bevezető filmjének terve |
 | [`docs/BOLT_ZENE.md`](docs/BOLT_ZENE.md) | a bolt zenéje |
+| [`docs/tervek/`](docs/tervek/README.md) | készülő helyek tervei, most a bolt belseje |
 | [`kellekek/`](kellekek/README.md) | régi elemek, például az első Lamby, hogy később is elővehetők legyenek |
 
 A sebzés, az életerő és a többi erősség még nincs eldöntve: a `TODO_` kezdetű számok próbaértékek.
