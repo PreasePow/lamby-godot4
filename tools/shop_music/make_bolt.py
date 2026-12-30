@@ -324,7 +324,7 @@ taps(T(66,2),7.0,64,.12,.4)
 MASODIK=True; rng=np.random.default_rng(77); rm=np.random.default_rng(78); kov=lambda b: 100 if b==39 else b+1; UJ=38
 _be=(ELO+40)*4; _k=np.random.default_rng(31); _s=np.fft.rfft(_k.standard_normal(256)); _f=np.arange(len(_s)); _f[0]=1; _zaj=np.fft.irfft(_s/np.sqrt(_f),256); _zaj=_zaj/_zaj.std()*.004
 _tb=(UJ+6)*4; _iv=np.interp(np.arange(_tb)/4,[0,8,16,24,31,32,33,34,35,36,37,38],[1.0,.997,1.004,1.008,1.012,1.0,.985,.96,.92,.87,.82,.8]); IDO=np.concatenate([IDO[:_be+1],IDO[_be]+np.cumsum(Q/_iv*(1+_zaj[:_tb]))]); _neg=np.arange(len(IDO))
-_tb2=_tb+8; _iv2=np.interp(np.arange(_tb2)/4,[0,8,16,24,31,33,34,35,36,37,38,39,40],[1.0,.997,1.004,1.008,1.012,1.005,.995,.985,.96,.92,.87,.82,.8]); IDO2=np.concatenate([IDO[:_be+1],IDO[_be]+np.cumsum(Q/_iv2*(1+_zaj[:_tb2]))])      # az új befejezés lassulása
+_tb2=_tb+8; _iv2=np.interp(np.arange(_tb2)/4,[0,8,16,24,31,35,36,37,38,39],[1.0,.997,1.004,1.008,1.012,1.0,.985,.94,.88,.82]); IDO2=np.concatenate([IDO[:_be+1],IDO[_be]+np.cumsum(Q/_iv2*(1+_zaj[:_tb2]))])      # az új befejezés lassulása
 def ido(x): return np.interp(x,_neg,IDO)+np.maximum(0,x-_neg[-1])*Q
 def T(bar,b):
     f=b-np.floor(b); return float(ido((bar-(60 if bar>=100 else 0)+ELO)*4+np.floor(b)+(SW if abs(f-.5)<1e-6 else f)))
@@ -365,7 +365,9 @@ def tubafig(b,v):
 FIG2=sum((tubafig(b,.9 if b<112 else .94 if b<116 else 1.0 if b<124 else 1.1) for b in range(108,132)),[]); tu(PINCE+FIG2+X((132,0,3.6,30,1.08,'ki'),(136,0,4.5,30,.66,'ki')),1.1,.3); kf([x for x in FIG2 if x[0]>=124]+X((132,0,3.6,30,.9,'ki')),.6,.3)
 ha([(b,q,1.9,m,(.62 if b<124 else .92)+.02*(b%8),'',.12) for b,(m1,m2) in zip(range(120,132),((48,52),(50,54),(50,54),(49,53),(49,54),(50,54),(50,53),(52,57),(50,54),(52,56),(50,54),(47,53))) for q,m in ((0,m1),(2,m2))]+X((132,0,3.6,57,.9,'ki')),.9)
 # ---- ritmusszekció: végig megy
-for b in list(range(100,107))+list(range(108,132)): seta(b,.95 if b<108 else .98 if b<116 else 1.05)
+_r130=AKK[130]
+for b in list(range(100,107))+list(range(108,132)): AKK[130]=MOLL[6] if b==129 else _r130; seta(b,.95 if b<108 else .98 if b<116 else 1.05)          # a 129. ütem már a befejezés felé lép
+AKK[130]=_r130
 for q,p in ((0,4),(.5,1),(1,10),(1.5,0)): bogo(T(107,q),kozeli(D_+p,38),Q*.45,1.15)
 bogo(T(107,3),kozeli(D_,40),Q*.45,1.0); bogo(T(107,3.5),kozeli(G_,40)-1,Q*.4,.95)
 for b,q,m,g in [(100,3.5,83,.6),(101,1.5,82,.55),(103,2,83,.6),(103,2.334,79,.55),(103,2.667,76,.55),(105,3.5,86,.6)]: heg(b,q,m,g)
@@ -401,34 +403,40 @@ def szolamvezet2(kezd,lo,hi):
     return ki
 FELSO,ALSO=szolamvezet2(84,79,88),szolamvezet2(77,71,80)
 for b,q,fel_,tart,le,g,e in [(100,0,1.5,1.2,4.2,.85,1.3),(104,0,3.0,.8,3.4,.7,1.3),(107,1.5,2.6,.2,1.6,.8,1.0),(112,0,3.0,.8,3.2,.6,1.3),(116,0,3.4,1.0,4.2,1.0,1.3),(120,0,3.2,.8,3.4,.8,1.3),(124,0,3.6,.8,4.4,1.15,1.3),(128,0,3.2,.8,3.4,.85,1.3),(132,0,3.2,1.6,6.0,1.1,1.4),(136,0,3.0,1.0,5.0,.6,1.6)]: cintanyer(b,q,fel_,tart,le,g,e)
-# ---- BEFEJEZÉS (130–139): a dallam kétszer lépett felfelé, most ugyanabban a ritmusban kétszer lép lefelé. Először nyitva marad, aztán a nyújtott trombita egyedül, halkabban megismétli, és hazaér.
-VAGO=VAGAS; VAGAS=None; UJ=40; IDO=IDO2; _neg=np.arange(len(IDO)); VEGU=100+UJ; rng=np.random.default_rng(91); rm=np.random.default_rng(92)
+# ---- BEFEJEZÉS (130–138): nincs benne új dallam. A 128–129. ütem két akkordja (Bm7, E7) ugyanaz, mint a 38–39.-é, ezért innen hangról hangra visszatér a szaxofon futama és a közös lecsapás,
+# aztán a dallam eleje eredeti hangnemben és az eredeti, 1:06-os kísérettel; csak most külön hangszerek mondják el egymás után: klarinét, szaxofon, kontrafagott. A lépések csak az utolsó két ütemben lassulnak.
+VAGO=VAGAS; VAGAS=None; UJ=39; IDO=IDO2; _neg=np.arange(len(IDO)); VEGU=100+UJ; rng=np.random.default_rng(91); rm=np.random.default_rng(92); elozo=45
 for k,l in KOTTA.items(): KOTTA[k]=[[t,min(d,VAGO-t),m] for t,d,m in l if t<VAGO-.02]
-NYIT=[[(0,A_,'6')],fel(MOLL[:6],2)[2]]; AKK.update({130+i:x for i,x in enumerate(NYIT*2+[[(0,FI,'m6')]]*12)})
-sx(X((130,0,1.4,76,1.02,'ny'),(130,1.5,.5,73,.9),(130,2,1.9,69,.98,'',.06),(131,0,1.4,74,1.0,'',.06),(131,1.5,.5,71,.88),(131,2,1.9,68,.94,'ki',.06)),1.15,1.0,vibmely=.26)
-tr([x for x in A4T if x[0]<130]+X((130,0,1.4,81,.98),(130,1.5,.5,76,.9),(130,2,1.9,73,.94),(131,0,1.4,78,.96),(131,1.5,.5,74,.86),(131,2,2.0,71,.88,'ki')),TRV,1.2,.9,vibmely=.13,vibseb=5.1,huzott=True)
-tr(X((132,0,1.4,76,.92,'bend'),(132,1.5,.5,73,.8),(132,2,1.9,69,.86),(133,0,1.4,74,.86),(133,1.5,.5,71,.76),(133,2,.95,68,.8),(133,3,.95,65,.79),(134,0,3.2,66,.8,'ki')),TRH,1.9,.8,vibmely=.16,vibseb=5.1,huzott=True)
-kl(X((135,0,1.4,73,.7),(135,1.5,.5,78,.68),(135,2,1.9,81,.72,'ki',.06)),1.0,.8,vibmely=.16); sx(X((136,0,1.4,61,.62),(136,1.5,.5,66,.6),(136,2,1.9,69,.62,'ki',.06)),1.0,1.0,vibmely=.24); kf(X((137,0,1.4,37,.7),(137,1.5,.5,42,.68),(137,2,2.6,45,.7,'ki',.08)),1.0,.4)
-F3=sum((tubafig(b,v) for b,v in ((130,1.08),(131,1.04),(132,.86),(133,.8))),[]); tu(F3+X((134,0,3.4,30,.82,'ki'),(138,0,4.5,30,.66,'ki')),1.1,.3); kf([x for x in F3 if x[0]<132]+X((134,0,3.4,30,.72,'ki')),.6,.3)
-ha(X((130,0,1.9,57,1.0,'',.12),(130,2,1.9,52,.96,'',.12),(131,0,1.9,50,.94,'',.12),(131,2,1.9,53,.92,'ki',.12),(134,0,3.4,57,.6,'ki')),.9)
-for b,v in ((130,1.05),(131,1.02),(132,.86),(133,.82)): seta(b,v); marimba(b,.62 if b<132 else .52); kis(b,.8 if b<132 else .6,(1.5,3.5))
-bogo(T(134,0),30,Q*3,1.0,cs=1.0); [bogo(T(b,0),m,Q*2.6,g) for b,m,g in ((135,42,.8),(136,37,.7),(137,30,.62),(138,42,.55))]
-for b,m,g in ((134,54,.65),(134,42,.7),(138,54,.45),(138,66,.35)): mar(T(b,0),m,g)
-for b in (132,133): r0,f0=akkord(b); t=[x for x in range(76,90) if x%12 in [(r0+i)%12 for i in KEP[f0]]]; [heg(b,q,t[k%len(t)],g) for q,k,g in ((.5,1,.5),(1,2,.45),(1.5,3,.62))]
-akk(T(134,0),akkord(134),3.2*Q,.68,2); akk(T(138,0),akkord(138),4*Q,.42)
-for b in range(130,134):
-    n=b<132; e=1.12 if n else .86
+AKK.update({130+i:x for i,x in enumerate([MOLL[6],MOLL[7]]+MOLL[:4]+[[(0,E_,'m6')]]*12)})
+resze=lambda b0,b1: [x for x in M_SZAX if b0<=x[0]<b1]                                                        # a fő dallam egy darabja: 38–39 a futam és a lecsapás, 32–35 a dallam eleje
+sx(el(resze(38,40),92,0,1.14),1.15,1.0,vibmely=.26)
+tr([x for x in A4T if x[0]<130]+X((130,0,3.9,78,.84),(131,0,1.4,80,.92),(131,1.5,.5,76,1.0,'ki')),TRV,1.2,.9,vibmely=.13,vibseb=5.1,huzott=True)          # a szaxofon fut, a trombita fölötte hosszan kitart
+kl(X((131,2,.4,76,.7,'ny'),(131,2.5,.4,79,.74,'ny'),(131,3,.4,76,.7,'ny'),(131,3.5,.4,74,.72,'ny'))+el(resze(32,34),100,12,.98),1.3,1.0,vibmely=.16)
+sx([x for x in el(resze(34,36),100,0,.95) if (x[0],x[1])<(135,3)],1.0,1.0,vibmely=.24)
+kf(X((136,0,1.4,35,.72),(136,1.5,.5,40,.7),(136,2,1.9,43,.74,'',.08),(137,0,3.4,40,.7,'ki',.08)),1.0,.4)
+UT4=X((131,0,.45,40,.98),(131,.5,.45,38,.94),(131,1,.45,35,.96),(131,1.5,.5,28,1.12)); F3=tubafig(130,1.1)+UT4
+tu(F3+X((131,3,.4,23,.8),(131,3.5,.4,27,.84,'ny'),(132,0,3.6,28,.56,'ki'),(133,0,3.6,36,.54,'ki'),(134,0,1.8,30,.54),(134,2,1.7,35,.54,'ki'),(135,0,3.6,28,.54,'ki'),(137,0,4.5,28,.6,'ki')),1.0,.3); kf(F3,.6,.3)
+ha(X((130,0,1.9,50,.98,'',.12),(130,2,1.9,54,1.0,'',.12))+el(UT4,0,12),.9)
+seta(130,1.05); [bogo(T(131,q),m,Q*.5,1.15) for q,m in ((0,40),(.5,38),(1,35),(1.5,28))]; bogo(T(131,3),47,Q*.45,.95); bogo(T(131,3.5),41,Q*.4,.9); elozo=41
+for b in range(132,136): seta(b,.86-.03*(b-132),True)
+bogo(T(136,0),40,Q*2.6,.66); bogo(T(136,3),35,Q*.8,.55); bogo(T(137,0),28,Q*4,.72,cs=.8)
+marimba(130,.62); [marimba(b,.5-.04*(b-132)) for b in range(132,136)]; [mar(T(137,q),m,g) for q,m,g in ((0,52,.5),(0,40,.5),(.5,64,.3))]
+kis(130,.8); [akk(T(131,q),akkord(131),.4*Q,.9,2) for q in (0,1.5)]
+for b in range(132,136): kis(b,.5,((0,),(1.5,),(0,),(2.5,))[b%4],2.2)
+akk(T(137,0),akkord(137),4*Q,.42); [zong(Ts(135,q,.4),m,.5*Q,g,2,.4) for q,m,g in ((1.5,83,.4),(2,86,.4),(2.5,88,.45))]
+e=1.17
+for q in range(4):                                                                                              # a 130. ütemben a 124–129. dobja megy tovább, a végén az eredeti átvezetéssel
+    q%2 and lab(130,q,.42*e); simit(130,q,.9); ride(130,q,(.85,1.05,.8,1.05)[q]*1.6*e); q%2 and ride(130,q+.5,1.1); pergo(130,q,(.55,1.0,.55,1.05)[q]*1.3,8 if q%2==0 else 10); q%2 and pergo(130,q+.5,.55,8); dob(130,q,.2*e)
+u_('nagydob',130,0,.95); u_('nagydob',130,2,.68); u_('fadob',130,1.5,.5,-.3); u_('vasdob',130,1,.24,.42); [pergo(130,q,g,v) for q,g,v in ((2.667,.6,8),(3.334,.75,8),(3.667,1.1,10))]
+for q,g in ((0,.8),(.334,.6),(.667,.7),(1,.9),(1.5,1.6)): pergo(131,q,g*1.15,10 if q>1 else 9)
+dob(131,1.5,1.0); u_('nagydob',131,1.5,1.2); u_('ullo',131,1.5,.3,.42); simit(131,2,1.0); simit(131,3,1.1); lab(131,3,.42)
+for b in range(132,138):
     for q in range(4):
-        if q%2: lab(b,q,.42*e); ride(b,q+.5,1.05 if n else .75)
-        simit(b,q,.9*e); ride(b,q,(.85,1.05,.8,1.05)[q]*(1.75 if n else 1.05)); pergo(b,q,(.55,1.05,.55,1.05)[q]*(1.35 if n else .8),8 if q%2==0 else 10 if n else 9); q%2 and pergo(b,q+.5,.55 if n else .4,8); n and dob(b,q,.22)
-    if n: u_('nagydob',b,0,.95); u_('nagydob',b,2,.65); u_('fadob',b,1.5,.5,-.3); u_('vasdob',b,3 if b%2 else 1,.22,.42)
-[pergo(131,q,g,v) for q,g,v in ((2.667,.6,8),(3,.85,9),(3.334,.75,9),(3.667,1.0,10))]; [pergo(133,q,g,8) for q,g in ((3,.5),(3.334,.45),(3.667,.6))]
-pergo(134,0,.9,10); dob(134,0,.7); u_('nagydob',134,0,.85); u_('nagydob',138,0,.45)
-for b in (135,136,137): [simit(b,q,.8-.15*(b-135)) for q in range(4)]; [lab(b,q,.3-.07*(b-135)) for q in (1,3)]
-for b in range(130,140):
-    for q in range(4): ora(b,q,(.36 if q%2 else .2) if b<134 else (.6,.75,.75,.7,.55,.34)[b-134]*(1 if b<139 or q<3 else .7))
+        v=(1,1,.95,.9,.75,.5)[b-132]; (b<137 or q<2) and simit(b,q,1.2*v); q%2 and b<137 and lab(b,q,.4*v); q%2==0 and b<136 and ride(b,q,.8*v)
+for b in range(130,139):
+    for q in range(4): ora(b,q,(.36 if q%2 else .2) if b==130 or (b==131 and q<2) else 1.0 if b==131 else (.4,.42,.45,.5,.6,.55,.34)[b-132]*(1 if b<138 or q<3 else .7))
 FELSO,ALSO=szolamvezet2(84,79,88),szolamvezet2(77,71,80)
-for b,q,fel_,tart,le,g,e in [(132,0,2.0,.6,3.0,.6,1.3),(134,0,3.0,1.2,5.6,.8,1.4),(138,0,3.0,1.0,5.0,.6,1.6)]: cintanyer(b,q,fel_,tart,le,g,e)
+for b,q,fel_,tart,le,g,e in [(131,1.5,3.6,.1,1.1,1.1,1.0),(132,0,1.5,1.2,4.6,.9,1.3),(137,0,3.0,1.0,5.0,.6,1.6)]: cintanyer(b,q,fel_,tart,le,g,e)
 csucs={}
 for f in glob.glob(KI+'/sav_*.npy'): os.remove(f)
 for (r,k),v in bus.items():                                           # csak azt a részt menti, ahol szól valami
