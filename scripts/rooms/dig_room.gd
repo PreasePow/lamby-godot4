@@ -47,11 +47,11 @@ func _build() -> void:
 		Vector2(-700, -36), Vector2(0, -62), Vector2(260, -84), Vector2(520, -84), Vector2(700, -66), Vector2(860, -20),
 		Vector2(1000, 50), Vector2(1130, 124), Vector2(1240, 178), Vector2(1340, 204), Vector2(1450, FLOOR), Vector2(1700, FLOOR),
 	])
-	_hill = Landscape.new(PackedVector2Array([Vector2(-700, -36), Vector2(0, -62), Vector2(260, -84), Vector2(520, -84), Vector2(770, -88), Vector2(1200, -84), Vector2(1700, -72), Vector2(2300, -90), Vector2(3000, -84)]), _paint)
+	_hill = Landscape.new(PackedVector2Array([Vector2(-700, -36), Vector2(0, -62), Vector2(260, -84), Vector2(520, -84), Vector2(790, -92), Vector2(834, -150), Vector2(872, -236), Vector2(960, -268), Vector2(1240, -262), Vector2(1500, -252), Vector2(1900, -246), Vector2(2300, -262), Vector2(3000, -256)]), _paint)
 	_prepare(way + PackedVector2Array([Vector2(3000, FLOOR)]), 57)
 	_walk = _land
-	# Elöl jobbra a part visszaemelkedik: a szikla mögött folytatódó árok eleje. A szikla ezt is kitölti, így elöl sem lehet megkerülni.
-	_land = Landscape.new(way + PackedVector2Array([Vector2(1790, 168), Vector2(1880, 104), Vector2(1980, 52), Vector2(2120, 26), Vector2(2300, 14), Vector2(3000, 6)]), _paint)
+	# Elöl jobbra is meredek földfal emelkedik: a szikla a két fal közé szorult, sem elöl, sem oldalt nem lehet megkerülni.
+	_land = Landscape.new(way + PackedVector2Array([Vector2(1840, FLOOR - 16), Vector2(1916, 84), Vector2(1968, -70), Vector2(2024, -186), Vector2(2110, -236), Vector2(2300, -254), Vector2(3000, -250)]), _paint)
 	_land.jitter = 0.0
 	_shape_stone()
 	_block()
@@ -75,7 +75,7 @@ func _cut(x: float) -> float:
 
 # Az árok fala ennyit dől hátra.
 func _batter(x: float) -> float:
-	return 8.0 + 0.24 * _cut(x)
+	return 8.0 + 0.1 * _cut(x)
 
 
 # A fal tövének és a peremének a mélysége; nem egyenes vonalban fut.
@@ -113,7 +113,7 @@ func _ground_height(x: float, z: float) -> float:
 
 # Az ároknál csupasz a part eleje: ami oda nőne, a dombtető elejére kerül.
 func _bank(x: float, down: float) -> Vector3:
-	return super(x if x < 760.0 or x > 1960.0 else fposmod(x * 7.3, 760.0), down)
+	return super(x if x < 760.0 or x > 2300.0 else fposmod(x * 7.3, 760.0), down)
 
 
 # Az árokban nem nő fű és fa.
@@ -124,7 +124,7 @@ func _trail_gap(x: float, z: float) -> float:
 
 
 func _tuft(at: Vector3, size: float) -> void:
-	if at.z > 40.0 and _hill.height_at(at.x) - _land.height_at(at.x) > 40.0 and at.x < 1880.0:
+	if at.z > 40.0 and _hill.height_at(at.x) - _land.height_at(at.x) > 40.0 and at.x < 2090.0:
 		return
 	super(at, size)
 
@@ -140,7 +140,7 @@ func _earth_color(at: Vector3, normal: Vector3, spot: float) -> Color:
 	var color := _layer(deep + spot * 34.0 + _spot.get_noise_2d(at.x * 3.0, at.y) * 12.0)
 	if at.z > 40.0:
 		# A part eleje: fönt a gyep lóg le róla, az ároknál csupasz föld.
-		var raw := smoothstep(20.0, 70.0, _hill.height_at(at.x) - _land.height_at(at.x)) * (1.0 - smoothstep(1760.0, 1960.0, at.x))
+		var raw := smoothstep(20.0, 70.0, _hill.height_at(at.x) - _land.height_at(at.x)) * (1.0 - smoothstep(2200.0, 2500.0, at.x))
 		return color.lerp(MOSS.lerp(GRASS, 0.35 + spot), _turf(at, _land.under if normal.y < 0.55 else 0.0, spot) * (1.0 - raw))
 	return color.lerp(MOSS.lerp(GRASS, 0.4 + spot), maxf(1.0 - dug, 1.0 - smoothstep(2.0, 15.0, deep)))
 
@@ -449,7 +449,13 @@ func _wall_details() -> void:
 			continue
 		var s := own.randf_range(7, 17) * (1.7 if i % 5 == 0 else 1.0)
 		ink.rock(_on_wall(x, 1.0 - deep / cut, -s * 0.12) - Vector3(0, s * 0.35, 0), Vector3(s * 1.4, s * 0.9, s), ROCK.lerp(LAYERS[2][1], own.randf_range(0.1, 0.8)), own, 7, 3)
-	put(ink, true, false)
+	# A perem bal vége sziklás letörés: a rét felől sem lehet fölsétálni a fal tetejére.
+	for z: float in [-128.0, -166.0, -206.0, -248.0, -292.0]:
+		for step: Vector3 in [Vector3(800, 70, 0), Vector3(836, 112, 40), Vector3(868, 96, 118)]:
+			var s := own.randf_range(0.88, 1.16)
+			var x := step.x + own.randf_range(-12, 12)
+			ink.rock(Vector3(x, _hill.height_at(790) - 14.0 + step.z, z + own.randf_range(-10, 10)), Vector3(74 * s, step.y * s, 62 * s), ROCK.lerp(LAYERS[2][1], own.randf_range(0.0, 0.3)).lerp(MOSS, own.randf_range(0.0, 0.25)), own, 9, 5)
+	put(ink, true)
 	var roots := SolidMesh.new()
 	roots.smooth = true
 	var bark := Color(0.43, 0.32, 0.25)
@@ -481,19 +487,19 @@ func _shoring() -> void:
 	var from := 1166.0
 	var to := 1432.0
 	# Az állvány egyetlen síkban dől, a fal kiálló részei előtt.
-	var lean := Basis(Vector3.RIGHT, -0.235)
+	var lean := Basis(Vector3.RIGHT, -0.1)
 	var plane := func(x: float, up: float, out: float) -> Vector3:
 		return Vector3(x, -FLOOR, -92) + lean * Vector3(0, up, out)
 	var x := from
 	while x < to:
 		var wide := own.randf_range(19, 25)
 		var low := _walk.height_at(x) + FLOOR - 8.0
-		var high := _hill.height_at(x) + FLOOR + own.randf_range(-34, 6)
+		var high := 330.0 + own.randf_range(-34, 6)
 		if own.randf() < 0.86:
 			var tone := OLD_TIMBER.lerp(TIMBER, own.randf_range(0.0, 0.75))
 			ink.box(plane.call(x + wide * 0.5, low, 0.0), Vector3(wide - 1.6, high - low, 5), tone.lightened(0.06), tone.darkened(0.14), lean * Basis(Vector3.BACK, own.randf_range(-0.012, 0.012)))
 		x += wide + own.randf_range(0.5, 5.0)
-	for up: float in [104.0, 214.0]:
+	for up: float in [104.0, 214.0, 296.0]:
 		var tone := TIMBER.darkened(0.06)
 		ink.box(plane.call((from + to) * 0.5 + 3.0, up, 9.5), Vector3(to - from + 26.0, 13, 12), tone.lightened(0.08), tone.darkened(0.12), lean)
 	for spot: float in [1212.0, 1306.0, 1400.0]:
