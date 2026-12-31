@@ -198,6 +198,13 @@ func show_touch(on: bool) -> void:
 	%WeaponButton.position = _weapon_place if on else (%WeaponButton.get_parent() as Control).size - %WeaponButton.size
 
 
+## Átvezető alatt minden gomb és csík eltűnik.
+func show_all(on: bool) -> void:
+	visible = on
+	if not on:
+		_release_held_buttons()
+
+
 ## Bent nincs harc: eltűnnek a támadás, az ugrás és a fegyver gombjai, a joystick pedig minden irányba mutat.
 func set_peaceful(on: bool) -> void:
 	if on == _peaceful:

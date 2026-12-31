@@ -5,6 +5,19 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.131 – Éhes mélység
+
+- **Nagyobb, sötétebb barlang:** közel másfélszer akkora, jóval kevesebb fénnyel és apró tárggyal. A járatok szűkek maradtak.
+- **Kristályos kristályok:** a fény megtörik a lapjaikon, látszanak bent a hátsó élek, a repedések és a felhők, és elúszva mellettük fel-felvillannak.
+- **Nehézség:** könnyű, normál és nehéz a Beállítások Játék lapján. A mélységi békák több ütést bírnak; nehéz fokozaton sokkal gyorsabbak, jobban céloznak, többen támadnak egyszerre, a karmosok pedig alig pihennek.
+- **Ostrom:** a karmos bepréselődik a szűk járatba Lamby után, a többiek kintről figyelik. Harapni is tud, és néha megnyalja a száját. Mindegyikük a fejével és a szemével követi a prédát.
+- **Békák teste:** pikkelyek, tüskék, kidolgozottabb karok és lábak; nem úsznak egymásba, és a hínárt elkerülik.
+- **Barlang:** ősi hüllő koszos, hiányos csontváza a falban, hal- és embercsontok, átvonuló apró halak, leveles hínár, ami elhajol az úszók elől.
+- **Leszedhető gombák, láda:** ha minden béka legyőzve, átvezetővel egy láda ereszkedik le.
+- **Kőomlás** zárja a továbbvezető járatot, karddal szétverhető.
+- **Varázslat a vízben:** a robbanás egy pillanatra szétlöki a vizet; a kard apró buborékokat húz.
+- **Hangkimenet:** a Beállítások Hang lapján váltható, hol szóljon a játék, ha egy kontroller elvinné a hangot.
+
 ## 0.130 – Hajlékony mélységi békák
 
 - **Új mozgás:** a testük a mellkasuktól a farkuk végéig egyetlen hajlékony lánc. Úszás közben hátrafelé erősödő hullám fut végig rajta, kanyarban a csípőjük és a farkuk késve követi a fejüket.

@@ -38,7 +38,7 @@ const WALK_VIEW := 96.0
 # Betöltéskor ekkora lépésekben néz végig egy pályát.
 const LOOK_STEP := 1100.0
 
-enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE, WALKING }
+enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE, WALKING, SCENE }
 
 @export var first_room := "town"
 
@@ -57,6 +57,9 @@ var _reading := false
 # A közelben lévő ajtó, és az, amelyiken bement (ott jön majd ki).
 var _door := {}
 var _came_from := {}
+# A közelben lévő megfogható dolog (gomba, láda), és hány gombát gyűjtött eddig Lamby.
+var _find := {}
+var mushrooms := 0
 # Akihez kint hozzá lehet szólni, akivel épp beszél, és hányadik mondatnál tart.
 var _person := {}
 var _talk := {}
@@ -215,6 +218,10 @@ func enter(which: String, door := "") -> void:
 	room = _built[which]
 	add_child(room)
 	move_child(room, 0)
+	if room is CaveRoom and not (room as CaveRoom).scene.is_connected(_on_scene):
+		(room as CaveRoom).scene.connect(_on_scene)
+	if room.has_signal("jolt") and not room.is_connected("jolt", camera.jolt):
+		room.connect("jolt", camera.jolt)
 	stage.set_mood(room.mood)
 	stage.area = Rect2(room.bounds.position.x, -room.bounds.end.y, room.bounds.size.x, room.bounds.size.y)
 	stage.area = Rect2(stage.area.position * LevelStage.UNIT, stage.area.size * LevelStage.UNIT)
@@ -243,6 +250,7 @@ func _physics_process(delta: float) -> void:
 	stage.sore = player.soreness()
 	_mind_signs()
 	_mind_folk()
+	_mind_finds()
 	if stage.inside != null:
 		stage.inside.step(delta)
 		# A játékos teste a helyén marad: a figura a lépéseihez a sebességet, a sálához a helyét kapja meg.
@@ -326,6 +334,22 @@ func _mind_folk() -> void:
 		_end_talk()
 
 
+# Mi van karnyújtásnyira, amit meg lehet fogni. Úszva is leszedhető.
+func _mind_finds() -> void:
+	_find = {}
+	if stage.inside != null or _stage != Stage.PLAY:
+		return
+	var near := INF
+	for one in room.finds:
+		var far := player.global_position.distance_to(one.at)
+		if far < one.reach and one.get("first", false) and one.ready.call():
+			_find = one
+			return
+		if far < minf(near, one.reach) and one.ready.call():
+			near = far
+			_find = one
+
+
 func _end_talk() -> void:
 	if _talk.is_empty():
 		return
@@ -358,6 +382,13 @@ func act() -> void:
 		return
 	if not _talk.is_empty() or not _person.is_empty():
 		_talk_on()
+		return
+	if _sign.is_empty() and _door.is_empty() and not _find.is_empty():
+		($Player/Rig as PlayerRig3D).reach_out()
+		var got: int = _find.use.call(player)
+		if got > 0:
+			mushrooms += got
+			($WaterFx as WaterFx).count_up(got, mushrooms)
 		return
 	if _sign.is_empty():
 		if _door.has("path"):
@@ -430,6 +461,47 @@ func _surface(gate: Dictionary) -> void:
 	set_physics_process(true)
 	await get_tree().create_timer(0.12).timeout
 	iris.open(OPEN_TIME)
+
+
+# Átvezető a pályán: amíg tart, Lamby vár, fönt és lent fekete sáv csúszik be, a kamera a megadott helyre néz.
+func _on_scene(shot: Dictionary) -> void:
+	if shot.is_empty():
+		camera.let_go()
+		_bars(0.0)
+		if _stage == Stage.SCENE:
+			player.set_physics_process(true)
+			hud.show_all(true)
+			_stage = Stage.PLAY
+		return
+	if _stage == Stage.PLAY:
+		_stage = Stage.SCENE
+		($Player/Rig as PlayerRig3D).hold_attack(false)
+		player.calm_down()
+		player.set_physics_process(false)
+		hud.show_all(false)
+		_bars(1.0)
+	if _stage == Stage.SCENE:
+		camera.look_at_point(shot.at, shot.close)
+
+
+# A filmes sávok; a deep 0..1 között mondja meg, mennyire vannak bent.
+func _bars(deep: float) -> void:
+	var layer: CanvasLayer = get_node_or_null("Bars")
+	if layer == null:
+		layer = CanvasLayer.new()
+		layer.name = "Bars"
+		layer.layer = 5
+		add_child(layer)
+		for i in 2:
+			var bar := ColorRect.new()
+			bar.color = Color.BLACK
+			bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bar.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
+			layer.add_child(bar)
+	var tall := get_viewport_rect().size.y * 0.115 * deep
+	var slide := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	slide.tween_property(layer.get_child(0), "offset_bottom", tall, 0.6)
+	slide.tween_property(layer.get_child(1), "offset_top", -tall, 0.6)
 
 
 # Elindul az ösvényen a mélybe; fönt a kép bezárul, és a túloldali pályára érkezik.
@@ -589,6 +661,8 @@ func _process(_delta: float) -> void:
 		hud.offer("VISSZA" if _reading else "OLVASÁS", Vector2(size_.x * 0.5, size_.y - 40.0) if _reading else stage.on_screen(_sign.board + Vector3(0, 42, 0)))
 	elif not _door.is_empty():
 		hud.offer(_door.get("words", "BEMEGYEK"), stage.on_screen(Vector3(_door.x, _door.high - _door.y, _door.deep)))
+	elif not _find.is_empty():
+		hud.offer(_find.words, stage.on_screen(_find.high))
 	else:
 		hud.offer("")
 	if _stage == Stage.PLAY and iris.is_open():

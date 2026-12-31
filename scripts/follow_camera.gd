@@ -36,6 +36,9 @@ var _close := 1.0
 var _reading := false
 var _near := 0.0
 var _here := Vector2.ZERO
+# Rázkódás ereje (képpont), magától elhal.
+var _jolt := 0.0
+var _jolt_time := 0.0
 
 
 func _ready() -> void:
@@ -69,6 +72,11 @@ func look_at_point(at: Vector2, close: float, at_once := false) -> void:
 	_reading = true
 	if at_once:
 		_near = 1.0
+
+
+## Megrázza a képet: nagy ütésekhez, robbanáshoz.
+func jolt(power: float) -> void:
+	_jolt = maxf(_jolt, power)
 
 
 func let_go() -> void:
@@ -106,7 +114,10 @@ func _physics_process(delta: float) -> void:
 	zoom = Vector2.ONE * pow(_close, close)
 	# Nagyítás közben úgy mozdul, hogy a kép egyenletesen siklik a táblára.
 	var slide := (1.0 - 1.0 / zoom.x) / (1.0 - 1.0 / _close) if _close > 1.001 else close
-	global_position = _here.lerp(_focus, slide if _near > 0.0 else 0.0)
+	_jolt = move_toward(_jolt, 0.0, delta * (4.0 + _jolt * 4.5))
+	_jolt_time += delta
+	var shake := Vector2(sin(_jolt_time * 61.0) + 0.5 * sin(_jolt_time * 97.0), cos(_jolt_time * 53.0) + 0.5 * sin(_jolt_time * 83.0)) * _jolt * 0.6
+	global_position = _here.lerp(_focus, slide if _near > 0.0 else 0.0) + shake
 
 
 func _goal() -> Vector2:

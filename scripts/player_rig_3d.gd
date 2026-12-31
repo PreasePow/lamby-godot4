@@ -10,6 +10,9 @@ const TIERS: Array[float] = [720.0, 1080.0, 1440.0, 2160.0]
 const SUPERSAMPLE := 2.0
 const SABRE := 0
 const MAGIC := 1
+# Kinyújtja a kezét valamiért (gomba, láda).
+const REACH := 2
+const REACH_TIME := 0.55
 # Látványidőzítések, nem harci balanszértékek.
 # Harci készenlét: ennyi ideig az utolsó támadás után, vagy ha ellenfél van a közelben.
 const COMBAT_HOLD := 2.5
@@ -361,6 +364,13 @@ func _aim_at(direction: Vector2) -> void:
 	_aim = direction.normalized() if direction != Vector2.ZERO else Vector2(_facing, 0)
 	if absf(_aim.x) > 0.15:
 		_facing = signf(_aim.x)
+
+
+## Előrenyúl, megfog valamit, és magához húzza.
+func reach_out() -> void:
+	if _action == -1 and not _led():
+		_action = REACH
+		_action_t = 0.0
 
 
 # Nulla irány = vízszintesen arra, amerre néz.
@@ -978,7 +988,7 @@ func _advance_action(delta: float) -> void:
 	if _charging():
 		# Feltöltve is fent tartja a kezét, amíg el nem engedik.
 		_action_t = minf(_action_t, MagicBurst.CHARGE_TIME - 0.01)
-	if _action_t >= (TODO_SLASH_TIME if _action == SABRE else TODO_CAST_TIME):
+	if _action_t >= (TODO_SLASH_TIME if _action == SABRE else REACH_TIME if _action == REACH else TODO_CAST_TIME):
 		_action = -1
 	_trail.queue_redraw()
 
@@ -1191,6 +1201,14 @@ func _slash_hits(t: float) -> void:
 	var blades: Array[PackedVector2Array] = []
 	for i in STEPS + 1:
 		blades.append(_blade_at(lerpf(span.x, span.y, i / float(STEPS))))
+	# A vízben pezseg a penge nyoma.
+	var water := (_body as PlayerController).water if _body is PlayerController else null
+	if water != null and water.holds(_body.global_position):
+		var fx := get_tree().get_first_node_in_group("water_fx") as WaterFx
+		var hilt := _trail.to_global(blades[-1][0])
+		var tip := _trail.to_global(blades[-1][1])
+		if fx != null:
+			fx.blade(hilt, tip, (tip - _trail.to_global(blades[-3][1])) * 60.0)
 	for enemy: RailEnemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy in _slashed:
 			continue
@@ -1226,6 +1244,10 @@ func _action_hand(side: float, rest: Vector3) -> Vector3:
 		return Vector3(10.0 * side, 0.0, 22.0)
 	if side != -_facing:
 		return rest
+	if _action == REACH:
+		var p := _action_t / REACH_TIME
+		var out := smoothstep(0.0, 0.34, p) * (1.0 - smoothstep(0.5, 1.0, p))
+		return rest.lerp(Vector3(9.0 * side, 15.0, 25.0), out)
 	return _slash_hand(_action_t / TODO_SLASH_TIME, side, rest)
 
 

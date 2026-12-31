@@ -7,6 +7,11 @@ var _bubbles: Array[Dictionary] = []
 var _drops: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _timer := 0.0
+# Apró, gyors buborékok a kard nyomában.
+var _fizz: Array[Dictionary] = []
+# Hány gombát szedett le: egy pillanatra a feje fölött látszik.
+var _count := ""
+var _count_age := 9.0
 var _was := -INF
 var _sound := WaterSound.new()
 # Mikor jön a következő karcsapás hangja úszás közben.
@@ -15,11 +20,19 @@ var _next_stroke := 0.0
 
 func _ready() -> void:
 	add_child(_sound)
+	add_to_group("water_fx")
 
 
 func _physics_process(delta: float) -> void:
+	_count_age += delta
+	for f in _fizz:
+		f.age += delta
+		f.speed = f.speed * exp(-4.0 * delta) + Vector2(0, -60.0 * delta)
+		f.at += f.speed * delta
+	_fizz = _fizz.filter(func(f: Dictionary) -> bool: return f.age < f.last)
 	if player == null or player.water == null:
 		_bubbles.clear()
+		_fizz.clear()
 		_drops.clear()
 		_rings.clear()
 		_was = -INF
@@ -68,6 +81,21 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## A penge a vízben a from-tól a to-ig ér, és push sebességgel suhan: apró buborékok pezsegnek a nyomában.
+func blade(from: Vector2, to: Vector2, push: Vector2) -> void:
+	if player == null or player.water == null or _fizz.size() > 260:
+		return
+	for i in 9:
+		var at := from.lerp(to, randf_range(0.2, 1.02)) + Vector2(randf_range(-2.5, 2.5), randf_range(-2.5, 2.5))
+		if player.water.holds(at):
+			_fizz.append({"at": at, "speed": push * randf_range(0.05, 0.3) + Vector2(randf_range(-22, 22), randf_range(-22, 22)), "size": randf_range(0.5, 1.7), "age": 0.0, "last": randf_range(0.45, 1.5)})
+
+
+func count_up(got: int, all: int) -> void:
+	_count = "+%d %s  (%d)" % [got, tr("gomba"), all]
+	_count_age = 0.0
+
+
 # Úszás közben a tempó hangja; karcsapáskor hangosabb.
 func _paddle(delta: float) -> void:
 	_next_stroke -= delta
@@ -90,6 +118,15 @@ func _splash(at: Vector2, power: float) -> void:
 
 
 func _draw() -> void:
+	for f in _fizz:
+		draw_circle(f.at, f.size, Color(0.88, 0.97, 1.0, 0.85 * (1.0 - f.age / f.last)), true, -1.0, true)
+	if _count_age < 1.9 and player != null:
+		var font := ThemeDB.fallback_font
+		var wide := font.get_string_size(_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		var at := player.global_position + Vector2(-wide * 0.5, -56.0 - 26.0 * (1.0 - exp(-_count_age * 3.0)))
+		var fade := 1.0 - smoothstep(1.3, 1.9, _count_age)
+		draw_string_outline(font, at, _count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0.03, 0.05, 0.08, 0.85 * fade))
+		draw_string(font, at, _count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.8, 1.0, 0.92, fade))
 	for b in _bubbles:
 		draw_circle(b.at, b.size, Color(0.85, 0.96, 1.0, 0.22), true, -1.0, true)
 		draw_arc(b.at, b.size, 0.0, TAU, 14, Color(0.93, 0.99, 1.0, 0.75), 0.9, true)

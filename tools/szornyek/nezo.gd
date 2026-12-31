@@ -23,6 +23,7 @@ func run() -> void:
 			node.mesh = load(path)
 			var look := ShaderMaterial.new()
 			look.shader = load("res://shaders/deep_frog.gdshader")
+			look.set_shader_parameter("scales", load("res://assets/world/pikkely.png"))
 			look.set_shader_parameter("light", Vector3(0.62, 0.78, 0.86))
 			var line := ShaderMaterial.new()
 			line.shader = load("res://shaders/deep_line.gdshader")

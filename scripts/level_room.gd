@@ -38,6 +38,10 @@ static var _glass: ShaderMaterial
 # door: ott melyik átjárónál jön ki, words: a gomb felirata, path: az út (x, z) pontjai a mélybe.
 var doors: Array[Dictionary] = []
 
+# Amit meg lehet fogni: {at: hol (2D), reach: ilyen közelről, high: ide kerül a gomb (3D), words: a felirata,
+# ready: elérhető-e még, use(ki) -> hány gombát ad}.
+var finds: Array[Dictionary] = []
+
 # Olvasható táblák: {x: hol kell megállni, board: a tábla közepe (képpont), words: a felirata}.
 var signs: Array[Dictionary] = []
 

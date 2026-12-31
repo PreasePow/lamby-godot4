@@ -79,6 +79,9 @@ for s, n in ((1, "n"), (-1, "f")):
     BONES["foot_" + n] = V(-91, -17, 20 * s); BONES["toes_" + n] = V(-107, -24, 21 * s)
 B = BONES
 
+# Nyelv: négy ízből áll, nyugalomban a szájüregben fekszik.
+for s, n in ((1, "n"), (-1, "f")): BONES["eye_" + n] = V(58.2, 19.4, 16.2 * s)   # a szemei külön forognak
+for i in range(4): BONES[f"tongue{i}"] = V(47 + 8 * i, -8.6 - 1.1 * i, 0)
 # ------------------------------------------------------------ törzs: nagy formák
 add("chest", ell((9, 9, 0), (25 , 17.5, 16.5 * slim), [(1, 0.18, 0), (-0.18, 1, 0), (0, 0, 1)]), 0)
 add("chest", ell((6, 22, 0), (23, 10, 14 * slim), [(1, 0.1, 0), (-0.1, 1, 0), (0, 0, 1)]), 9)          # púp
@@ -123,7 +126,6 @@ for s in (1, -1):
     UP = [V(46, 3.0, 22.5), V(60, 3.2, 22.8), V(71, 4.2, 17), V(78, 5.4, 9), V(80, 5.8, 0)]
     chain("head", [p * V(1, 1, s) for p in UP], [2.2, 2.3, 2.5, 2.5, 2.6], 2.6)                            # felső ajak
 add("jaw", ell((57, -15, 0), (25, 4.6, 18), [(1, -0.2, 0), (0.2, 1, 0), (0, 0, 1)]), 4)
-add("jaw", rod((46, -8.5, 0), (68, -11.0, 0), 4.6, 3.0), 3)
 for s in (1, -1): chain("jaw", [V(80, -20, 2 * s), V(76, -25, 3 * s), V(77, -33, 5 * s)], [2.0, 1.1, 0.5], 2)  # bajusz
 chain("neck", [V(60, -17, 0), V(44, -13, 0), V(28, -4, 0)], [2.2, 4.5, 4.0], 7)                         # lebernyeg
 for s in (1, -1):
@@ -204,7 +206,7 @@ field = nd.gaussian_filter(field, .55)
 # ------------------------------------------------------------ háló
 verts, faces, _, _ = measure.marching_cubes(field, 0.0, spacing=(STEP,) * 3)
 lab = measure.label(field < 0); big = np.bincount(lab.ravel())[1:].argmax() + 1
-target = 12000
+target = 10500
 verts, faces = fs.simplify(verts.astype(np.float32), faces.astype(np.int64), target_count=target, agg=7)
 for _ in range(4):
     if len(faces) > target * 1.1: verts, faces = fs.simplify(verts, faces, target_count=target, agg=9, lossless=False)
@@ -302,6 +304,28 @@ def spike(bone, root, way, bend, size, fat, base, tip, turn=1.15, sides=7, rows=
     f = [t for r in range(rows) for k in range(sides) for t in ((r * sides + k, (r + 1) * sides + (k + 1) % sides, r * sides + (k + 1) % sides), (r * sides + k, (r + 1) * sides + k, (r + 1) * sides + (k + 1) % sides))]
     put(v, n, np.array(c), bone, np.array(f)[:, ::-1] if np.linalg.det(np.stack([x, y, z])) > 0 else f)
 bone_c = rgb("efe6c6")
+for s, n in ((1, "n"), (-1, "f")):
+    E, K, g = B["fore_" + n], B["shin_" + n], ARM[s]
+    for i in range(3): spike("fore_" + n, E + V(-3 - i * 1.0, 1.5 - i * 3.2, 0) * g, V(-1, .55 - i * .5, .1 * s), V(0, 1, 0), (13 - i * 3) * g, 2.0 * g, back * .8, bone_c * .9, .5, 5, 4)
+    for i in range(2): spike("shin_" + n, K + V(2, -4 + i * 3, 1 * s), V(.55, -.8 + i * .4, .1 * s), V(-1, 0, 0), 8 - i * 2, 1.6, back * .8, bone_c * .85, .4, 5, 3)
+    for i, (x, y, z) in enumerate([(66, 26.5, 9.5), (57, 30.5, 15), (48, 33.5, 19)]): spike("head", V(x, y, z * s), V(-.35, .85, .35 * s), V(-1, 0, 0), 5.5 + 1.8 * i, 1.7, back * .7, bone_c * .9, .5, 5, 3)
+# Kacsakagylók telepedtek a vállára és a farka tövére.
+for x, y, z, q in [(2, 31, 9, 1.0), (7, 32, 6, .7), (-3, 28, 12, .8), (-2, 32, 5, .55), (-52, 6.5, 6, .7), (-58, 7, 5, .55), (-49, 4, 8, .5), (10, 27, -13, .8), (4, 30, -10, .6)]:
+    b_ = "tail" if x < -40 else "chest"; d_ = unit(V(0, y - (0 if x < -40 else 12), z)); v = []; n_ = []; c = []; u_, w_, h_ = frame(d_, V(1, 0, 0))
+    for r_, (rad, up) in enumerate([(4.2, -1.5), (3.4, 1.6), (1.9, 3.4), (1.2, 1.6)]):
+        for k in range(8):
+            o = 2 * np.pi * k / 8; e = w_ * np.cos(o) + h_ * np.sin(o); v.append(V(x, y, z) + (e * rad * (1 + .12 * (k % 2)) + d_ * up) * q); n_.append(e if r_ < 3 else -e); c.append(np.r_[rgb("cfc6ae") * (.55 + .2 * r_ if r_ < 3 else .25) * (1 - .18 * (k % 2)), 1])
+    put(v, n_, np.array(c), b_, np.array([t for r_ in range(3) for k in range(8) for t in ((r_ * 8 + k, r_ * 8 + (k + 1) % 8, (r_ + 1) * 8 + (k + 1) % 8), (r_ * 8 + k, (r_ + 1) * 8 + (k + 1) % 8, (r_ + 1) * 8 + k))]))
+# A nyelv hálója.
+v = []; n_ = []; c = []; bi = []; bw = []; R_ = 13
+for r_ in range(R_ + 1):
+    t = r_ / R_; at = V(45 + 34 * t, -8.4 - 4.2 * t, 0); wide = 5.6 * (1 - t ** 3) ** .6 + .3; high = 2.1 * (1 - t) + .5; q = np.clip((at[0] - 47) / 8, 0, 3); lo = int(q); fr = q - lo; fr = np.clip((fr - .3) / .4, 0, 1)
+    for k in range(10):
+        o = 2 * np.pi * k / 10; groove = -.7 * high * np.exp(-(np.cos(o) / .22) ** 2) * (np.sin(o) > 0)
+        v.append(at + V(0, np.sin(o) * high + groove, np.cos(o) * wide)); n_.append(unit(V(.1, np.sin(o) * wide, np.cos(o) * high)))
+        c.append(np.r_[mix(rgb("c23a58")[None], rgb("ff9aa6")[None], np.array([.25 + .75 * t]))[0] * (.75 + .25 * (np.sin(o) > 0)) * (1 - .3 * (groove < -.3)), 1])
+        bi.append([names.index(f"tongue{lo}"), names.index(f"tongue{min(3, lo + 1)}"), 0, 0]); bw.append([1 - fr, fr, 0, 0])
+put(v, n_, np.array(c), (np.array(bi), np.array(bw)), np.array([t for r_ in range(R_) for k in range(10) for t in ((r_ * 10 + k, r_ * 10 + (k + 1) % 10, (r_ + 1) * 10 + (k + 1) % 10), (r_ * 10 + k, (r_ + 1) * 10 + (k + 1) % 10, (r_ + 1) * 10 + k))]))
 for b, r, w, d, size, fat in CLAWS: spike(b, r, w, d, size, fat, rgb("3a2a2c"), rgb("fff6d8") if size > 12 else rgb("a99f86"), 1.05 if size > 12 else .8, 7 if size > 12 else 5, 7 if size > 12 else 3, .62 if size > 12 else 1)
 # Fogak: szabálytalan, hosszú tűk; az alsó agyarak a felső ajak fölé érnek.
 def along(line, t):
@@ -328,10 +352,10 @@ for s in (1, -1):
     f = [t for r in range(W_) for k in range(U) for t in ((r * U + k, r * U + (k + 1) % U, (r + 1) * U + (k + 1) % U), (r * U + k, (r + 1) * U + (k + 1) % U, (r + 1) * U + k))]
     f = np.array(f); vv = np.array(v); t0 = f[U * 14]; nn = np.cross(vv[t0[1]] - vv[t0[0]], vv[t0[2]] - vv[t0[0]])
     if nn @ (vv[t0[0]] - c0) > 0: f = f[:, ::-1]
-    put(v, n, np.array(c), "head", f)
+    eye = "eye_n" if s > 0 else "eye_f"; put(v, n, np.array(c), eye, f)
     # Függőleges pupilla: mandula alakú lap a gömb felszínén.
     v = [c0 + x * R * 1.03]; v += [c0 + unit(x + y * .62 * np.sin(o) + z * .17 * np.cos(o) * abs(np.cos(o)) ** .4) * R * 1.03 for o in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
-    put(v, np.tile(look, (25, 1)), np.tile([.02, .02, .035, 0.], (25, 1)), "head", np.array([(0, 1 + k, 1 + (k + 1) % 24) for k in range(24)]))
+    put(v, np.tile(look, (25, 1)), np.tile([.02, .02, .035, 0.], (25, 1)), eye, np.array([(0, 1 + k, 1 + (k + 1) % 24) for k in range(24)]))
 
 # ------------------------------------------------------------ uszonyok: szakadozott hártyák a sugarak között
 def sheet(bone, a, b, notch, kind_, rows=6, cols=5, tear=0.0):
@@ -389,12 +413,29 @@ for i in range(26):
     f = np.array([t for r in range(4) for t in ((2 * r, 2 * r + 1, 2 * r + 3), (2 * r, 2 * r + 3, 2 * r + 2))]); v = np.array(v); nn = unit(np.cross(v[1] - v[0], v[3] - v[0]))
     put(v, np.tile(nn, (10, 1)), np.array(c), "pelvis", f)
 
+# Pikkelyek: a testrész tengelye mentén futó helyük (q), a két vetület aránya, hol és mekkorák.
+skin = len(verts); seat = np.zeros((sum(count), 3)); share = np.zeros((sum(count), 2)); share[:, 0] = 1; cover = np.zeros((sum(count), 2)); cover[:, 1] = 1
+top_bone = np.array(names)[ids[:, 0]]; solid = smooth(.62, .97, ws[:, 0])
+axis = {}
+for n in ("n", "f"):
+    axis.update({"upper_" + n: B["fore_" + n] - B["upper_" + n], "fore_" + n: B["hand_" + n] - B["fore_" + n], "thigh_" + n: B["shin_" + n] - B["thigh_" + n], "shin_" + n: B["foot_" + n] - B["shin_" + n], "foot_" + n: B["toes_" + n] - B["foot_" + n]})
+    for k in ("hand_", "grip_", "tip_"): axis[k + n] = axis["fore_" + n]
+    axis["toes_" + n] = axis["foot_" + n]
+#          mennyire borítja, mekkora pikkelyek
+AMOUNT = dict(upper=(.75, 1.0), fore=(1.0, 1.25), hand=(.95, .8), grip=(.85, .62), tip=(.7, .55), thigh=(.8, 1.15), shin=(1.0, 1.0), foot=(.95, .7), toes=(.8, .55), chest=(.75, 1.3), waist=(.6, 1.1), pelvis=(.8, 1.1), tail=(.95, 1.2), neck=(.7, .9), head=(.7, .75), jaw=(.45, .6))
+for i in range(skin):
+    b = top_bone[i]; way = unit(axis.get(b, V(-1, 0, 0))); x, y, z = frame(way, V(0, 1, 0) if abs(way[1]) < .95 else V(1, 0, 0)); p = verts[i]; m = nrm[i]
+    seat[i] = (p @ x, p @ y, p @ z); a, c_ = (m @ y) ** 2, (m @ z) ** 2; share[i] = (c_ / (a + c_ + 1e-6), 0)
+    amount, size = AMOUNT.get(b.split("_")[0].rstrip("0123456789"), (0, 1)); outer = smooth(-.55, .25, m[1] + .25 * abs(m[2]))
+    cover[i] = (amount * outer * solid[i], size)
+# Foltokban ritkul, a szája körül és a hasán sima.
+patch = smooth(-.55, .05, wave(verts, .11, 21)); mouthy = smooth(2.0, 7.0, np.abs(mouth)); cover[:skin, 0] *= (.35 + .65 * patch) * np.where(verts[:, 0] > 40, mouthy, 1)
 v = np.concatenate(out["v"]).astype("<f4"); n = np.concatenate(out["n"]).astype("<f4"); c = np.clip(np.concatenate(out["c"]), 0, 1).astype("<f4")
 b = np.concatenate(out["b"]).astype("<i4"); w = np.concatenate(out["w"]).astype("<f4"); f = np.concatenate([out["f"][0][:, ::-1] if False else out["f"][0]] + out["f"][1:]).astype("<i4")
 # A test lapjainak körüljárása a normálokhoz igazodjon (kifelé nézve az óramutató járása szerint, ahogy a Godot várja).
 q = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); bad = (q * (n[f[:, 0]] + n[f[:, 1]] + n[f[:, 2]])).sum(1) > 0; f[bad] = f[bad][:, ::-1]
-head = json.dumps(dict(points=len(v), faces=len(f), bones=[[k, *map(float, BONES[k])] for k in names])).encode()
+head = json.dumps(dict(points=len(v), faces=len(f), lip=[list(map(float, p)) for p in UP], bones=[[k, *map(float, BONES[k])] for k in names])).encode()
 with open(sys.argv[2], "wb") as out_:
     out_.write(struct.pack("<I", len(head)) + head)
-    for a in (v, n, c, b, w, f): out_.write(a.tobytes())
+    for a in (v, n, c, b, w, seat.astype('<f4'), np.c_[share[:, 0], cover[:, 0]].astype('<f4'), np.c_[cover[:, 1], cover[:, 1]].astype('<f4'), f): out_.write(a.tobytes())
 print("csúcs", len(v), "összes háromszög", len(f))

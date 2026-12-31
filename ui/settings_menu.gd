@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## Beállításpanel: hangerő, grafikai minőség, FPS-limit, nyelv, kontroller. Nincs benne játéklogika.
+## Beállításpanel: hangerő, hangkimenet, nehézség, grafikai minőség, FPS-limit, nyelv, kontroller. Nincs benne játéklogika.
 ## Számítógépen több minden állítható: élsimítás, kijelzőmód, monitor, VSync, háttérhang; átállítható billentyűzet és kilépés is.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
@@ -11,6 +11,7 @@ const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
 const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
 const SMOOTH_NAMES: Array[String] = ["Ki", "2x", "4x", "8x"]
 const SHADOW_NAMES: Array[String] = ["Ki", "Alacsony", "Közepes", "Magas"]
+const LEVEL_NAMES: Array[String] = ["Könnyű", "Normál", "Nehéz"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
 
 var _volume := 1.0
@@ -36,6 +37,10 @@ var _tuned := ""
 var _language := Languages.guess()
 var _volume_label := Label.new()
 var _music_label := Label.new()
+var _output := SoundOutput.new()
+var _output_button := Button.new()
+# A mélységi lények nehézsége: 0 = könnyű, 1 = normál, 2 = nehéz.
+var _level := 1
 var tabs := TabContainer.new()
 var bottom := HBoxContainer.new()
 var pad_page := PadPage.new()
@@ -51,6 +56,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_windows)
 	add_child(_pace)
+	add_child(_output)
+	_output.gave_up.connect(func() -> void:
+		_show_output()
+		_apply_sound())
 	_load()
 	Languages.choose(_language)
 	_build()
@@ -172,6 +181,13 @@ func _build() -> void:
 	_row(sound, _music_label, _slider("Music", _music, func(value: float) -> void:
 		_music = value
 		_apply_sound()))
+	_output_button.name = "Output"
+	_output_button.custom_minimum_size = Vector2(420, _button_height())
+	_output_button.clip_text = true
+	_output_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_output_button.pressed.connect(_next_output)
+	_row(sound, _title("Hol szóljon (koppints a váltáshoz)", 24), _output_button)
+	_show_output()
 	if _desktop:
 		_row(sound, _title("Hang, ha más ablak van elöl", 24), _choices("Behind", ["Néma", "Szól"] as Array[String], int(_behind), func(i: int) -> void:
 			_behind = i == 1
@@ -237,6 +253,11 @@ func _build() -> void:
 		close()
 		get_tree().call_group("world", "probe"))
 	_row(performance, _title("Mi mennyi időt visz el egy képből? (fél perc)", 24), probe)
+
+	var game := _tab(tabs, "Játék")
+	_row(game, _title("Nehézség", 24), _choices("Level", LEVEL_NAMES, _level, func(i: int) -> void:
+		_level = i
+		_apply()))
 
 	var language := _tab(tabs, "Nyelv")
 	var tongues := _choices("Language", Languages.NAMES, _language, func(i: int) -> void:
@@ -445,19 +466,35 @@ func _choices(prefix: String, names: Array[String], selected: int, chosen: Calla
 	return row
 
 
+# A következő hangeszközre vált; az utolsó után újra a rendszerre bízza.
+func _next_output() -> void:
+	var all: Array[String] = [SoundOutput.AUTO]
+	all.append_array(_output.names())
+	_output.choose(all[(all.find(_output.chosen) + 1) % all.size()])
+	_show_output()
+	_apply_sound()
+
+
+func _show_output() -> void:
+	_output_button.text = tr("Automatikus") if _output.chosen == SoundOutput.AUTO else _output.chosen
+
+
 func _apply_sound() -> void:
 	for label: Label in [_volume_label, _music_label]:
 		label.add_theme_font_size_override("font_size", 24)
 	_volume_label.text = tr("Hangerő: %d%%") % roundi(_volume * 100.0)
 	_music_label.text = tr("Zene: %d%%") % roundi(_music * 100.0)
 	var levels := {"Master": 0.0 if _away and not _behind else _volume, "Music": _music}
+	# Átirányított hangnál a motor saját kimenete néma, a hangerőt az átirányító állítja.
+	_output.loudness(levels["Master"])
 	for title: String in levels:
 		var bus := AudioServer.get_bus_index(title)
-		AudioServer.set_bus_volume_db(bus, linear_to_db(levels[title]))
+		AudioServer.set_bus_volume_db(bus, linear_to_db(levels[title]) if title != "Master" or not _output.rerouted() else -80.0)
 		AudioServer.set_bus_mute(bus, levels[title] <= 0.0)
 
 
 func _apply() -> void:
+	DeepFrog.level = _level
 	_apply_sound()
 	if _paced != _max_fps:
 		_paced = _max_fps
@@ -476,6 +513,8 @@ func _load() -> void:
 	# A 0.122-ig 720p nélkül számozta a felbontásokat, „lines” néven.
 	_quality = clampi(config.get_value("graphics", "size", int(config.get_value("graphics", "lines", 0)) + 1), 0, QUALITY_NAMES.size() - 1)
 	_music = clampf(config.get_value("audio", "music", _music), 0.0, 1.0)
+	_level = clampi(config.get_value("game", "level", _level), 0, LEVEL_NAMES.size() - 1)
+	_output.choose(str(config.get_value("audio", "output", SoundOutput.AUTO)))
 	_behind = bool(config.get_value("audio", "behind", _behind))
 	_shadows = clampi(config.get_value("graphics", "shadows", _shadows), 0, SHADOW_NAMES.size() - 1)
 	_smoothing = clampi(config.get_value("graphics", "smoothing", _smoothing), 0, SMOOTH_NAMES.size() - 1)
@@ -497,6 +536,8 @@ func _save() -> void:
 	config.set_value("audio", "volume", _volume)
 	config.set_value("audio", "music", _music)
 	config.set_value("audio", "behind", _behind)
+	config.set_value("audio", "output", _output.chosen)
+	config.set_value("game", "level", _level)
 	config.set_value("graphics", "size", _quality)
 	config.set_value("graphics", "shadows", _shadows)
 	config.set_value("graphics", "smoothing", _smoothing)

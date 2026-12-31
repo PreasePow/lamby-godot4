@@ -64,6 +64,12 @@ func _physics_process(delta: float) -> void:
 			if not hit.is_empty() or _t >= FLY_TIME or _enemies_within(HIT_RADIUS):
 				_state = State.BLAST
 				_t = 0.0
+				# Víz alatt kiszorítja maga körül a vizet.
+				var world := get_tree().get_first_node_in_group("world") as RoomWorld
+				var pool: WaterZone = (caster as PlayerController).water if caster is PlayerController else null
+				if world != null and pool != null and pool.holds(global_position):
+					WaterBlast.burst(world.room, global_position, pool, world.room)
+					world.camera.jolt(9.0)
 				# A robbanás a körzetben mindenkit egyszer talál el.
 				for enemy: RailEnemy in _enemies_within(BLAST_RADIUS):
 					enemy.hit()

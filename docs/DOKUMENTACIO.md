@@ -139,6 +139,12 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/sabre_guard.gd` | a szablya kikerüli a testet, és eltolja a füleket (`SabreGuard`) |
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
+| `scripts/deep_frog.gd`, `scripts/deep_spear.gd` | mélységi békák: látás, vadászat, ostrom, rugós testlánc; a nehézségük a `level` (`DeepFrog`, `DeepSpear`) |
+| `scripts/cave_bones.gd`, `scripts/cave_plants.gd`, `scripts/fish_shoal.gd` | csontok, hínárok, átvonuló apró halak |
+| `scripts/glow_mushroom.gd`, `scripts/cave_rubble.gd`, `scripts/cave_chest.gd` | leszedhető gomba, szétverhető kőomlás, láda |
+| `scripts/water_blast.gd`, `shaders/water_blast.gdshader` | a varázslat szétlöki a vizet |
+| `shaders/crystal.gdshader` | kristály: fénytörés, belső lapok, csillanás |
+| `ui/sound_output.gd` | melyik hangeszközön szóljon a játék (`SoundOutput`) |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
 | `scripts/spruce_card.gd`, `shaders/tree_card.gdshader` | a távoli fenyők lapjai |
 | `ui/window_modes.gd` | teljes képernyő, dedikált és ablakos mód, monitorváltás (`WindowModes`) |
