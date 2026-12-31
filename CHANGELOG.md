@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.139 – Pördülős forduló
+
+- **Forduló:** ha Lamby úszás közben balról jobbra vagy jobbról balra vált, a hossztengelye körül átpördülve kanyarodik vissza, buborékspirált húzva. Vágás közben nem pördül.
+- **Élénkebb úszás:** az egész teste delfinként hullámzik föl-le, minden húzástól meglódul, karcsapásonként oldalra dől, nagyobbat rúg, és a sálja is jobban lobog.
+
 ## 0.138 – Gyorsabb úszás
 
 - **Úszás:** Lamby közel másfélszer olyan gyorsan úszik és merül, hamarabb gyorsul, és nagyobbat lök rajta a karcsapás.
