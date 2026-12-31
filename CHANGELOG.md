@@ -5,6 +5,19 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.126 – Gyorsabb játék, nagyobb erdő, a vakondember és a kontroller
+
+- **Gyorsabb rajzolás:** a telefonokon is OpenGL rajzol. A napfény és az árnyék a felületekkel együtt, egyetlen rajzolással készül el, eddig minden napsütötte dolog kétszer rajzolódott ki.
+- **Olcsó árnyék:** az álló dolgok árnyéktérképe csak akkor készül újra, ha a nap érezhetően arrébb ment. Lambyé, a tyúkoké és a vakondemberé továbbra is élő.
+- **Kevesebb háromszög:** az erdő legsűrűbb helyén 682 ezer helyett 234 ezer, a városban 590 helyett 297 ezer, Lamby 56 helyett 31 ezer. A kép szabad szemmel ugyanaz.
+- **Egyenletes képek:** Androidon a játék a beállított FPS-hez illő frissítést kér a kijelzőtől, így 60 FPS-nél nem váltakoznak a rövid és a hosszú képek.
+- **Önbeállítás:** folyamatos 60 FPS-re állít (eddig 45 volt a cél), és a MÉRÉS gomb OpenGL-lel is mér. A frissítés után egyszer újra lefut.
+- **Négyszer hosszabb erdő:** négy különböző szoba a falu és a tó között: ritkás erdőszél farakással, sűrű, ködös belső rész patakkal és kőhíddal, a megkarmolt fa erdeje, és a tóparti sziklás erdő.
+- **Ösvény a dombra:** az egyetlen ösvény a megkarmolt fánál indul. Lamby felfut rajta a mélybe, onnan új helyszínre ér.
+- **Az árok:** a dombtetőn az utat egy beszorult szikla zárja el. Ott áll a vakondember, aki papírok nélkül nem kezdhet neki. Kint is lehet beszélgetni.
+- **Kontroller:** gépen és Androidon is irányítható vele a játék és a Beállítás. Gyártó szerinti gombjelek, átállítható gombok és billentyűk, holtsáv, rezgés, és betanítás, ha a játék nem ismeri a kontrollert.
+- **Próbák:** új ellenőrzések az erdőkre, az árokra és a kontrollerre (`tools/probak`).
+
 ## 0.125 – Átnézett pályák, hibajavítások
 
 - **Esőből a boltba:** Lamby két és fél másodperc után, amint megáll, röviden megrázza magát, és szétszórja a vizet a padlón.

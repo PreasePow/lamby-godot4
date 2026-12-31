@@ -9,6 +9,8 @@ A képek a `/tmp` mappába kerülnek. Az eredmények: [`docs/TELJESITMENY.md`](.
 | `ugyanaz.gd sorban` / `egyszerre` | proci | ugyanaz-e minden háló, ha a pályák több szálon épülnek |
 | `akadas.gd MÉRŐ PÁLYA ESŐ` | proci | a leglassabb lépések futás közben, például `0 town 0` |
 | `shaderek.gd RT NÉV` | telefon | játék közben kell-e még shadert fordítani (`RT`: 0 vagy 1) |
+| `reszek.gd pálya:x …` | pc | melyik anyagból hány háromszög és rajzhívás van a képen |
+| `helyek.gd pálya:x …` | pc | rajzolási idő és háromszög sok helyen |
 | `kep.gd NÉV pálya:x …` | pc, telefon | kép és háromszögszám, például `uj town:1200 forest:1500` |
 | `elso_inditas.gd elso` / `gomb` | pc | az önbeállítás az első indításkor és a gombbal |
 | `ablak.gd` | pc | a teljes képernyős, dedikált és ablakos mód mérete |

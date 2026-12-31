@@ -61,6 +61,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `town_room.gd` | a város: házak, óratorony, bolt, kút, szalmabábuk, méhes, mögötte a falu tyúkóllal, pajtával, szélmalommal, ruhaszárítókkal, körben kőfal; jobbra a kapun túl az erdő |
 | `forest_room.gd` | fenyves: olvasható útjelző táblák, kidőlt fák, tisztás a karmolásos fenyővel, a mélybe vezető ösvények; balra a város, jobbra a tó |
 | `shop_room.gd` | a bolt belseje, a város boltjának ajtaján át: elöl az eladónő, a boltív mögött a kovács; ferde nézet |
+| `forest_edge_room.gd`, `forest_deep_room.gd`, `forest_room.gd`, `forest_shore_room.gd` | a négy erdő a falutól a tóig (`woodland_room.gd` a közös alapjuk); a harmadikban van a megkarmolt fa és az ösvény a dombra |
+| `dig_room.gd` | a dombtető: a sziklával elzárt árok és a vakondember |
 | `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
@@ -93,7 +95,15 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Betöltés** (`RoomWorld._build_all`): a pályák `LevelRoom.prepare()`-je háttérszálon fut, ezért a `_build()` nem nyúlhat a fához (`get_tree()`, `get_world_2d()`). A közös fákat a `SpruceTree.grove` zár védi.
 - **Mérések és tapasztalatok:** [`TELJESITMENY.md`](TELJESITMENY.md), a szkriptek: [`tools/meres`](../tools/meres).
 - **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék. Androidon a képütemezés (`swappy_mode=0`) a beállított FPS-t célozza; az alapértelmezett automatikus mód 120 Hz-en 60-ról 40-re, majd 30-ra váltott, és csak nagy tartalékkal ment vissza.
-- **Terhelés:** egy képkocka kb. 0,5–0,8 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
+- **Fény és árnyék kint:** a felületek a motor fényei nélkül, egy rajzolással készülnek (`sunlight.gdshaderinc`). Az álló dolgok árnyéka
+  a `ShadeMap` képéről jön: a nap felől nézve minden árnyékvető távolsága, két színcsatornában. Csak a `ShadeMap.LAYER` rétegen lévő
+  formák kerülnek rá, és csak akkor készül újra, ha a nap vagy a kamera eleget mozdult. Lamby árnyékát a saját képéből számolja,
+  a többi mozgó figura alá `ContactShadow` kerül.
+- **Ösvény:** a `doors` egy eleme `path` pontokat kaphat (és `name`, `door`, `words` mezőt): ott a `HillWalk` futtatja fel vagy le Lambyt a mélységben.
+- **Kinti beszélgetés:** a pálya `folk` listája `{who, x, y, reach, lines, again}`; a `RoomWorld` kezeli a gombot és a buborékot.
+- **Képütemezés:** a `FramePace` Androidon a beállított FPS-hez illő frissítést kér a kijelzőtől; ha az átáll, a motor korlátja kikapcsol.
+- **Kontroller:** a `PadControls` a `PlayerHUD` jeleit küldi. A kiosztás és a betanított leképezések a `user://controls.cfg`-ben vannak (`ControlBindings`).
+- **Terhelés:** egy képkocka kb. 0,2–0,35 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
 ## Fájlok
 | Fájl | Szerep |

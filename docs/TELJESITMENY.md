@@ -63,3 +63,36 @@ A telefon 29–36 °C között maradt, a rendszer nem lassította a meleg miatt.
 - A felbontás ezen a gépen alig számít. A legtöbbet a talaj, a házak és a növények viszik el.
 - A mérés zaja kb. ±1 ms (mínuszos sorok is vannak), valószínűleg a videókártya változó órajele miatt. Az 1 ms alatti sorokból nem lehet következtetni.
 - Az 1% low nem a felbontástól függ. Még nem tudni, hogy a mérés vagy a játék okozza-e.
+
+## Poco X7 Pro (Mali-G720, MT6899), OpenGL-es próba a 0.125-tel, 2026-12-31
+
+| Hely | Vulkan | OpenGL |
+|---|---|---|
+| Város, 1080p | 60–72 FPS | – |
+| Város, 1440p | – | 87 FPS |
+| Város, 2160p | – | 60–63 FPS |
+| Erdő, 1440p, árnyékkal | 32–41 FPS (0.122) | 39–61 FPS, 1% low 21–34 |
+| Erdő, árnyék nélkül | – | kb. 60, néha 70 FPS, 1% low 36–45 |
+| Tó, 1440p | – | 80 FPS |
+
+A tablet (Adreno 830) OpenGL-lel, árnyék nélkül 4K-ban 120 FPS-t ad, legalább 70-es minimummal. Esőben a telefonon alig változik az FPS.
+
+## 0.126: mi változott, és miért
+
+- **OpenGL-en minden napsütötte felület kétszer rajzolódott ki:** az árnyékot vető nap külön kört kap a motortól. A saját fényszámítás egy kör.
+- **Az árnyéktérkép minden képnél újra elkészült.** Most csak a nap mozgásakor; ezért nem az FPS átlagát, hanem főleg az 1% low-t húzta le.
+- **A 60-as korlát egy 120 Hz-es kijelzőn:** egy kép 8,3 ms-os lépésekben jelenhet meg, ezért a kis csúszásból 25 ms-os kép lesz, ami pont 40-es
+  1% low. A `FramePace` ezért 60 Hz-et kér a kijelzőtől.
+- **A MÉRÉS gomb félrevezetett:** az órajel változása elrejtette az árnyék árát. Most hat képet rajzol egymás után, és megvárja a végét.
+
+Háromszög a képen (ezer), 1600 × 720, délután, árnyékkal és Lambyvel együtt:
+
+| Hely | 0.125 | 0.126 | Rajzhívás |
+|---|---|---|---|
+| Város, x = 900 | 645 | 328 | 292 → 153 |
+| Város, x = 2000 | 682 | 357 | 327 → 188 |
+| Erdő, x = 1870 (0.126: átépített szoba) | 737 | 265 | 303 → 146 |
+| Tó, x = 900 | 755 | 349 | 287 → 145 |
+
+Szoftveres rajzolással egy kép 9–31 százalékkal gyorsabb; a telefonon ezt még mérni kell.
+A mérőszkriptek: `tools/meres/reszek.gd` (mi hány háromszög), `tools/meres/helyek.gd` (rajzolási idő sok helyen).

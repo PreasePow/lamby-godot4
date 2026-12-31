@@ -79,8 +79,8 @@ func follow(sun: Vector3, middle: Vector2, room: Rect2) -> void:
 	var away := (middle - _middle).abs()
 	if away.x <= SLACK.x and away.y <= SLACK.y and (sun.angle_to(_sun) < TURN or _wait > 0):
 		return
-	# Alkonyatkor folyamatosan mozog a nap: ilyenkor minden második képnél frissül.
-	_wait = 2
+	# Alkonyatkor folyamatosan mozog a nap: ilyenkor minden harmadik képnél frissül.
+	_wait = 3
 	_sun = sun
 	if not (away.x <= SLACK.x and away.y <= SLACK.y):
 		_middle = middle

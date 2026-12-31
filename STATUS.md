@@ -1,20 +1,20 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-31, a 0.125-ös változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-31, a 0.126-os változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
 A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
-- **Pályák:** a város, a fenyves és a tó a hatalmas heggyel, 3D-s tájjal, oldalnézetből. Átjárókkal kapcsolódnak.
+- **Pályák:** a város, négy erdő, a tó a hatalmas heggyel, és a dombtetőn a sziklával elzárt árok, 3D-s tájjal, oldalnézetből. Átjárókkal kapcsolódnak.
 - **Napszakok:** múlik az idő, este kigyulladnak az ablakok és a lámpák, a bolt 21 óráig világít.
 - **Időjárás:** időnként esik, ilyenkor erősebb a szél, vizes a talaj, a tetőkről az ereszcsatornán folyik le a víz.
 - **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
 - **Mozgás:** futás (minden lépés egy kicsit más), ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.
 - **Varázslat:** nyomva tartva tölt, közben futhat, ugorhat és célozhat.
-- **Lamby:** 3D-s figura (28 ezer háromszög), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
+- **Lamby:** 3D-s figura (31 ezer háromszög a körvonalával együtt), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
 - **Ellenfelek:** három sínen mozgó próbacélpont a régi próbapályán (`scenes/player_test.tscn`), a világban még nincs egy sem.
-- **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér.
+- **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér, mindenhol kontroller, átállítható gombokkal.
 - **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
 - **A bolt:** a városban be lehet menni. Bent ferde nézetben, minden irányba lehet futni, szól a zene, és meg lehet szólítani az eladónőt és a kovácsot. Venni még nem lehet, és a mondataik próbaszövegek.
@@ -29,12 +29,14 @@ Elkészült, de még nincs a játékban:
 ## Hol futott már
 - **Android-tableten** igen, a Godot szerkesztőből. A 0.59-ben javított fülhiba is ott derült ki.
   A 0.59 óta készült változások ott még nincsenek visszaigazolva.
-- **Dimensity (Mali videókártyás) telefonon** még nem futott. Más Vulkanos játékoknál a Mali-G615-ön előfordult
-  fekete képernyő, ezt igazi készüléken kell ellenőrizni.
+- **Dimensity 8400-Ultra (Mali-G720) telefonon** igen. A 0.125 OpenGL-es próbája árnyékkal a városban 87, az erdőben 39–61 FPS volt
+  1440p-ben. A 0.126 gyorsítása ott még nincs lemérve.
+- **Kontrollerrel** csak szimulált gombnyomásokkal próbáltuk, valódi eszközzel (Windows, Android) még nem.
 - **Linuxon** a letölthető csomag (tar.gz és deb) elindul (szoftveres megjelenítővel próbálva, igazi videokártyán még nem).
 - **Windowson** futott már igazi videokártyán: 2560×1440-ben 175 FPS-sel (egy gép, egy hely a városban).
 
 ## Ismert hiányok
+- Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
 - Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
 - Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a boltban pedig zene szól; a futás, az ütés és a varázslat még néma.

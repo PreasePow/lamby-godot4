@@ -39,10 +39,10 @@ provide timer feedback, but must not implement damage calculations.
 
 ## Checking changes
 
-- Android uses the Vulkan (`mobile`) renderer, the Windows and Linux builds use OpenGL
-  (`gl_compatibility`). Check visual changes in both; a shader bug can show up
-  in only one of them.
-- The level scenery is shaded in screen (sRGB) colours by `shaders/land.gdshader`, because the two
-  renderers add light differently. Use the helpers in `shaders/land_mist.gdshaderinc` for new 3D shaders.
+- Every platform uses OpenGL (`gl_compatibility`).
+- The outdoor scenery uses no engine lights: `shaders/sunlight.gdshaderinc` adds the sun and the shadow in one pass, and
+  static shadows come from `ShadeMap`, redrawn only when the sun moves. Give new outdoor 3D shaders this include, and give
+  moving figures a `ContactShadow`. Only the shop interior still uses the engine's directional light.
+- Colours are in screen (sRGB) space; use the helpers in `shaders/land_mist.gdshaderinc`.
 - When behavior changes, update `CHANGELOG.md`, `docs/DOKUMENTACIO.md`, and
   `STATUS.md` in the same commit, so that no document describes an older state.
