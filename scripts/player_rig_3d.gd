@@ -12,12 +12,15 @@ const SABRE := 0
 const MAGIC := 1
 # Kinyújtja a kezét valamiért (gomba, láda).
 const REACH := 2
-# Egy karcsapás útja a vállhoz képest: siklik, kifelé söpör, húz, hátratol, a mellkasa alá húzza, kinyújtja.
-# A húzás gyors, a siklás hosszú: ettől lendületes, nem egyenletes evezés.
-const STROKE_PATH: Array[Vector3] = [Vector3(6, 14.5, 13), Vector3(15, 12, 17), Vector3(17, 0, 20), Vector3(14, -14, 13), Vector3(11.5, -20, 0), Vector3(11, -20.5, -6), Vector3(9, -11, 8), Vector3(6, 3, 17)]
-const STROKE_TIMES: Array[float] = [0.0, 0.13, 0.24, 0.34, 0.43, 0.55, 0.7, 0.85]
+# Egy karcsapás útja a törzséhez képest: az álla alatt nyújtózik, megfogja a vizet, húz, hátratol, a csípője mellett túllendül,
+# ott kivárva siklik, aztán a mellkasához simítva hozza előre. A siklás alatt sem áll meg egészen.
+const STROKE_PATH: Array[Vector3] = [Vector3(7, 12, 15), Vector3(14, 9, 17), Vector3(16, -4, 17), Vector3(13, -16, 9), Vector3(12, -20.5, -1), Vector3(13, -20.3, -4), Vector3(12.5, -20.5, -2), Vector3(10, -11, 7), Vector3(7, 2, 15)]
+const STROKE_TIMES: Array[float] = [0.0, 0.1, 0.2, 0.29, 0.38, 0.5, 0.64, 0.78, 0.9]
 ## Ennyi egyenletes úszás után fordul át egyszer (mp).
 const TODO_twirl_seconds := 5.5
+# Az emelkedő-süllyedő ív és a testhullám fázisa a karcsapáshoz képest: a húzás emeli, a második rúgás a hátratolással esik egybe.
+const RISE := 1.2
+const BEAT := 0.9
 const REACH_TIME := 0.55
 # Látványidőzítések, nem harci balanszértékek.
 # Harci készenlét: ennyi ideig az utolsó támadás után, vagy ha ellenfél van a közelben.
@@ -615,8 +618,8 @@ func _physics_process(delta: float) -> void:
 			_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 		)
 	_model.position.x += _glide_by.x
-	# A testén hullám fut végig: a mellkasa kezdi, a csípője, a combja, a lábszára és a lábfeje egyre később és egyre nagyobbat leng.
-	_model.rotation.x = _pitch + _swim * ((0.17 * sin(_stroke * 2.0 - 0.5) + 0.09 * sin(_stroke + 0.4)) * _flow + 0.07 * sin(_time * 1.5) * (1.0 - _flow))
+	# Lassan emelkedik és süllyed a karcsapásokkal; az orra mindig arra néz, amerre épp halad: emelkedéskor föl, süllyedéskor le.
+	_model.rotation.x = _pitch + _swim * (-0.075 * cos(_stroke - RISE) * _flow + 0.05 * sin(_time * 1.5) * (1.0 - _flow))
 	_yaw = _model.rotation.y
 	if _roll != 0.0:
 		_model.basis = _model.basis * Basis(Vector3.UP, _roll)
@@ -668,11 +671,15 @@ func _physics_process(delta: float) -> void:
 	_torso.rotation.z = -sway * 0.05 + 0.035 * over
 	_torso.rotation.y += 0.2 * _shiver(0.04)
 
+	_torso.position.z = 0.0
 	if _swim > 0.0:
-		# Húzáskor a mellkasa megemelkedik, nyújtózáskor előrebukik, és közben meg is nyúlik.
-		_wave = _swim * Vector3(0.2 * sin(_stroke * 2.0 + 0.7) + 0.17 * sin(_stroke + 0.35), 0.24 * sin(_stroke - 0.5), 0.0).lerp(
+		# A törzse a testhullám két pontját köti össze: a vállát és a csípőjét. Nyújtózáskor a mellkasa kicsit lebukik, húzáskor megemelkedik.
+		var chest := _ripple(2.0)
+		var hips := _ripple(-12.0)
+		_wave = _swim * Vector3(atan((chest - hips) / 14.0) + 0.07 * cos(_stroke + 0.3), 0.0, 0.0).lerp(
 				Vector3(0.05 * sin(_time * 1.5 + 0.8), 0.0, 0.05 * sin(_time * 1.1)), 1.0 - _flow)
-		var longer := 0.09 * cos(_stroke - 0.2) * _flow * _swim
+		_torso.position.z = (chest * 12.0 + hips * 2.0) / 14.0 * _flow * _swim
+		var longer := 0.03 * cos(_stroke - 0.2) * _flow * _swim
 		_torso.scale *= Vector3(1.0 - longer * 0.5, 1.0 + longer, 1.0 - longer * 0.5)
 		_torso.rotation += _wave
 
@@ -700,6 +707,11 @@ func _physics_process(delta: float) -> void:
 		if key.begins_with("hand") and _wall_hold > 0.5 and _hand_on_wall(-1.0 if key == "hand_l" else 1.0) > 0.5:
 			# A falon tartott keze nem rugózik.
 			_pos[key] = _pos[key].lerp(target, 1.0 - exp(-45.0 * delta))
+			_vel[key] = Vector3.ZERO
+			continue
+		if _swim > 0.5 and _action == -1:
+			# Úszáskor a mozdulat maga a hullám: a rugók csak szétzilálnák az ütemét.
+			_pos[key] = _pos[key].lerp(target, 1.0 - exp(-(55.0 if key.begins_with("foot") else 32.0) * delta))
 			_vel[key] = Vector3.ZERO
 			continue
 		if key.begins_with("foot") and on_floor:
@@ -744,12 +756,11 @@ func _feel_water(delta: float) -> void:
 	# A húzás gyors, a siklás kivár: a két fele nem egyforma tempójú.
 	var u := _stroke / TAU
 	var pulling := smoothstep(0.08, 0.2, u) * (1.0 - smoothstep(0.42, 0.56, u))
-	_stroke = fposmod(_stroke + delta * lerpf(2.4, 5.6, speed) * lerpf(0.82, 1.42, pulling), TAU)
-	# A húzástól megugrik, aztán kisiklik belőle.
+	_stroke = fposmod(_stroke + delta * lerpf(2.4, 5.6, speed) * lerpf(0.92, 1.14, pulling), TAU)
+	# A húzástól meglódul, aztán kisiklik belőle, és közben lágy ívben emelkedik és süllyed. Egyetlen lassú hullám, rángás nélkül.
 	var way := _body.velocity.limit_length(1.0) * Vector2(1, -1)
-	# Közben delfinként hullámzik is: hol a menetiránya fölé, hol alá kerül.
 	var across := Vector2(-way.y, way.x) * (1.0 if way.x >= 0.0 else -1.0)
-	_glide_by = _glide_by.lerp((way * 8.0 * sin(_stroke - 2.2) + across * 6.5 * sin(_stroke * 2.0 - 1.7)) * _flow * _swim, 1.0 - exp(-14.0 * delta))
+	_glide_by = _glide_by.lerp((way * 3.6 * sin(_stroke - 2.4) + across * 4.0 * sin(_stroke - RISE)) * _flow * _swim, 1.0 - exp(-16.0 * delta))
 	_bank(swims, speed, delta)
 	if swims and _flow > 0.5 and _ends.has("hand_l"):
 		# Gyöngysor buborék a húzó keze és a csapó lába nyomában; orsófordulatnál sűrűbb.
@@ -760,21 +771,21 @@ func _feel_water(delta: float) -> void:
 				var spot: Vector3 = _model.basis * (_pos[key] as Vector3)
 				get_tree().call_group("water_fx", "trail", _body.global_position + Vector2(spot.x, -spot.y), drift)
 	# Arra dől, amerre úszik: fölfelé egyenes, oldalra vízszintes, merüléskor fejjel lefelé megy.
-	var goal := lerpf(0.28, 0.1 + 0.72 * atan2(absf(_body.velocity.x), -_body.velocity.y), speed)
+	var goal := lerpf(0.28, 0.06 + 0.86 * atan2(absf(_body.velocity.x), -_body.velocity.y), speed)
 	if _flips:
 		goal = lerpf(goal, 1.2, sin(PI * clampf(_twirl * 1.1, 0.0, 1.0)))
 	# Fal előtt felegyenesedik, hogy a feje ne lógjon bele.
 	goal *= smoothstep(24.0, 46.0, _space.ahead(_facing))
 	if swims:
 		# Lágy rugó: a teste ívben fordul be az új irányba, és egy hajszálnyit túllendül.
-		_pitch_vel += ((goal - _pitch) * 34.0 - _pitch_vel * 8.6) * delta
+		_pitch_vel += ((goal - _pitch) * 30.0 - _pitch_vel * 9.6) * delta
 		_pitch += _pitch_vel * delta
 	else:
 		_pitch_vel = 0.0
 		_pitch = lerpf(_pitch, 0.0, 1.0 - exp(-11.0 * delta))
 
 
-# Dőlés: a karcsapásokra lágyan ringatózik, kanyarban beledől, és hosszú, nyugodt úszás közben néha átfordul a hossztengelye körül.
+# Dőlés: a két karja egyszerre húz, ezért egyenes úszásnál alig billen. Kanyarban beledől, és hosszú, nyugodt úszás közben néha átfordul a hossztengelye körül.
 func _bank(swims: bool, speed: float, delta: float) -> void:
 	var steady := swims and speed > 0.75 and _action == -1 and _combat <= 0.0 and absf(_pitch_vel) < 0.6 and absf(_yaw_vel) < 0.6 and _space.ahead(_facing) > 60.0
 	_cruise = _cruise + delta if steady else 0.0
@@ -789,7 +800,7 @@ func _bank(swims: bool, speed: float, delta: float) -> void:
 	if _twirl < 1.0:
 		# Előbb ellentétes irányba dől egy hajszálnyit, aztán lendül át.
 		spin = TAU * smoothstep(0.0 if _flips else 0.12, 0.96, _twirl) - (0.0 if _flips else 0.22) * sin(PI * minf(1.0, _twirl / 0.3))
-	var sway := (0.36 * sin(_stroke - 0.9) * _flow + 0.05 * sin(_time * 0.9) * (1.0 - _flow) + clampf(_pitch_vel * 0.09, -0.3, 0.3)) * _swim
+	var sway := (0.07 * sin(_time * 0.8) + clampf(_pitch_vel * 0.09, -0.3, 0.3)) * _swim
 	_roll = sway * _side + spin * _swim * _twirl_way if _swim > 0.0 else 0.0
 
 
@@ -1545,6 +1556,8 @@ func _targets() -> Dictionary:
 	# A fej a test fölött marad, a dőlést csak kicsit követi.
 	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
 	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 5.0 * _crouch - 0.25 * _duck, 1.8 + 5.0 * _crouch + 0.2 * _duck)}
+	if _swim > 0.0:
+		t["head"] = t["head"].lerp(Vector3(0, STAND + 21.0, 1.8 + _ripple(21.0)), _swim * _flow)
 	# Lopakodás közben a feje szintben marad, nem bólogat a testével.
 	t["head"].y += 0.9 * cos(2.0 * _phase - 1.0) * creep
 	for side: float in [-1.0, 1.0]:
@@ -1614,38 +1627,53 @@ func _targets() -> Dictionary:
 	return t
 
 
-# Lábtempó: a csípőből induló hullám ostorként fut le a lábfejéig. A comb kezdi, a térd akkor hajlik, amikor a comb már
-# előrefelé indul, és a csapás végére egyenesedik ki. A két lába majdnem együtt jár, a távolabbi egy hajszálnyival később.
+## A testhullám: mennyivel tér ki a teste előre (a hasa felé) a hossztengelyétől az y magasságban. A fejénél szinte áll,
+## a lábujja felé egyre nagyobb, és egyre később ér oda. Minden testrész ebből számol, ezért nem eshet szét a mozgás.
+func _ripple(y: float, late := 0.0) -> float:
+	var f := clampf((21.0 - y) / 57.0, 0.0, 1.05)
+	# Egy karcsapásra két rúgás jut; a nagyobbik a kinyújtózáskor.
+	var power := 0.9 + 0.1 * cos(_stroke - 0.4)
+	return (0.6 + 2.0 * f + 11.0 * pow(f, 2.6)) * power * sin(_stroke * 2.0 + BEAT - 3.9 * f - late)
+
+
+# A combja, a lábszára és a lábfeje szöge a hullám szerint (0 = a törzse meghosszabbítása, + = előre).
+# A csípője vált irányt először, a térde csak utána; a térd nem hajlik túl, és visszafelé nem törik.
+func _leg_wave(side: float) -> Vector3:
+	var late := 0.09 * (1.0 + side * _facing)
+	var hip := _ripple(-12.0, late)
+	var knee := _ripple(-21.5, late)
+	var ankle := _ripple(-31.0, late)
+	var toe := _ripple(-36.0, late)
+	# Kanyarban a lába a régi irányban marad le, a vége jobban.
+	var trail := clampf(_pitch_vel * 0.09, -0.35, 0.35)
+	var thigh := asin(clampf((knee - hip) / LEG_BONE, -0.9, 0.9)) + trail
+	var shin := asin(clampf((ankle - knee) / LEG_BONE, -0.9, 0.9)) + trail * 1.7
+	var bent := thigh - shin
+	bent = 0.5 * (bent + 0.07 + sqrt((bent - 0.07) * (bent - 0.07) + 0.03))
+	return Vector3(thigh, thigh - minf(bent, 1.0), asin(clampf((toe - ankle) / 5.0, -0.95, 0.95)))
+
+
 # Egy helyben lebegve lassan, körözve tapossa a vizet.
 func _swim_foot(side: float) -> Vector3:
-	var beat := _kick_beat(side)
-	# A nyújtózás utáni csapás nagyobb, a húzás végén jövő kisebb. Kanyarban a lába a régi irányban marad le.
-	var power := 0.78 + 0.22 * cos(_stroke - 0.9)
-	var thigh := -0.05 + 0.62 * power * sin(beat) + clampf(_pitch_vel * 0.13, -0.5, 0.5)
-	var knee := 0.12 + 1.15 * power * pow(0.5 + 0.5 * cos(beat - 0.3), 1.6)
-	var shin := thigh - knee
+	var leg := _leg_wave(side)
 	var hip := _torso.transform * Vector3(6.0 * side, -12, 0)
-	var spread := (5.4 + 1.0 * cos(beat - 0.6)) * side
-	var ankle := Vector3(spread, hip.y - LEG_BONE * (cos(thigh) + cos(shin)), hip.z + LEG_BONE * (sin(thigh) + sin(shin)))
+	var ankle := Vector3(4.9 * side, hip.y - LEG_BONE * (cos(leg.x) + cos(leg.y)), hip.z + LEG_BONE * (sin(leg.x) + sin(leg.y)))
 	var kicks := ankle - Vector3(0, 2.2, 0)
 	var slow := _time * 2.1 + (0.0 if side < 0.0 else PI)
 	var treads := Vector3((7.5 + 1.8 * cos(slow)) * side, -27.5 + 2.6 * sin(slow), 2.0 + 6.0 * cos(slow))
 	return treads.lerp(kicks, _flow)
 
 
-func _kick_beat(side: float) -> float:
-	return _stroke * 2.0 - 0.9 - 0.32 * side * _facing
-
-
-# Mennyire feszíti le a lábfejét: siklás közben spiccel, csapáskor a víz ellenében hátrahajlik.
+# Mennyire feszíti le a lábfejét: siklás közben spiccel, csapáskor a hullám végeként utánalendül.
 func _point(side: float) -> float:
 	var slow := _time * 2.1 + (0.0 if side < 0.0 else PI)
-	return lerpf(0.35 + 0.3 * sin(slow - 0.8), 0.95 + 0.42 * cos(_kick_beat(side) - 0.75), _flow) * _swim
+	var leg := _leg_wave(side)
+	return lerpf(0.35 + 0.3 * sin(slow - 0.8), 1.05 - clampf(leg.z - leg.y, -0.5, 0.5), _flow) * _swim
 
 
 # Karcsapás: végigfut a STROKE_PATH ívén. Egy helyben lebegve lapos nyolcasokat ír le a kezével.
 func _swim_hand(side: float) -> Vector3:
-	var u := fposmod(_stroke / TAU - 0.07 * side * _facing, 1.0)
+	var u := fposmod(_stroke / TAU - 0.025 * side * _facing, 1.0)
 	var count := STROKE_PATH.size()
 	var i := count - 1
 	while STROKE_TIMES[i] > u:
@@ -1715,7 +1743,9 @@ func _pose() -> void:
 	_head.position = head
 	# Futás közben az arcát kicsit a néző felé tartja.
 	var show := (glance if at_ease else 0.24 * _facing) * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
-	_head.rotation = Vector3(-_look.y - 0.78 * minf(_pitch, 1.3) - 0.1 * _swim * _flow * sin(_stroke * 2.0 + 0.2) + _swim * clampf(_pitch_vel * 0.12, -0.4, 0.4), _look.x - show * (1.0 - _swim) + _swim * clampf(_yaw_vel * 0.07, -0.45, 0.45), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
+	# Úszva a feje nyugodt: előrenéz, a teste alatta hullámzik; kanyarban előbb fordul, mint a teste.
+	var chin := -0.78 * minf(_pitch, 1.3) - 0.12 * _swim * minf(_pitch, 1.3) + _swim * (0.06 * cos(_stroke - RISE - 0.3) * _flow + clampf(_pitch_vel * 0.12, -0.4, 0.4))
+	_head.rotation = Vector3(-_look.y + chin, _look.x - show * (1.0 - _swim) + _swim * clampf(_yaw_vel * 0.07, -0.45, 0.45), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = TAIL + Vector3(wag, 0, 0) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))
@@ -1814,7 +1844,7 @@ func _swing_scarf(run: float, delta: float) -> void:
 				# Álló helyzetben alig érezhető szellő, futás közben lágy hullám fut végig rajta.
 				var air := Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
 					sin(_time * 9.0 - i * 0.45 + tail * 1.7) * 60.0 * f * run * (1.0 - _swim)
-					+ sin(_time * 4.6 - i * 0.55 + tail * 1.3) * (24.0 + 85.0 * _flow) * f * _swim)
+					+ (sin(_time * 3.0 - i * 0.5 + tail * 1.3) * 24.0 * (1.0 - _flow) + sin(_stroke * 2.0 + BEAT - 2.0 - i * 0.42 + tail * 0.7) * 62.0 * _flow) * f * _swim)
 				# Függőlegesen kevésbé kap bele a szél, így eséskor nem csapódik az arcába.
 				# Vízben lebeg: alig húzza a súlya, és jobban fékezi a víz.
 				speed += Vector3(0, -520.0 + 480.0 * wet, 0) * step

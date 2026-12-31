@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.140 – Egyetlen hullám
+
+- **Úszás újraépítve:** Lamby teste egyetlen közös hullámból mozog. A feje nyugodt, a hullám a vállától a lábujjáig egyre nagyobb és egyre később ér oda; eddig fordítva volt, a feje bólogatott, a lába alig mozdult.
+- **Rúgás:** a csípője vált irányt először, a térde csak követi, és kevésbé hajlik be.
+- **Karcsapás:** a húzás végén a keze a csípője mellett kivár, és nyújtott testtel siklik, mielőtt újra előrenyúl. Mivel a két karja egyszerre húz, egyenes úszásnál már nem billeg oldalra.
+- **Testhelyzet:** vízszintesebben fekszik, a lába nem lóg lejjebb. A pördülős forduló maradt.
+
 ## 0.139 – Pördülős forduló
 
 - **Forduló:** ha Lamby úszás közben balról jobbra vagy jobbról balra vált, a hossztengelye körül átpördülve kanyarodik vissza, buborékspirált húzva. Vágás közben nem pördül.
