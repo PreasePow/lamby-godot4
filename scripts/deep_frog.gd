@@ -9,10 +9,10 @@ extends RailEnemy
 ## Nehézség: 0 = könnyű, 1 = normál, 2 = nehéz, 3 = lehetetlen. A beállítások adják meg, menet közben is váltható.
 static var level := 1
 
-# A halála: megfeszül, rángatózik, összegömbölyödik, végül magába roskadva eltűnik (mp).
+# A halála: megfeszül, rángatózik, összegömbölyödik, végül füstbe burkolózva eltűnik (mp).
 const CRAMPED := 1.7
 const CLENCHED := 2.8
-const FADED := 4.0
+const FADED := 3.75
 
 enum Kind { CLAW, SPEAR }
 enum Mood { LURK, HUNT, SEARCH, WINDUP, STRIKE, DRAW, AIM, THROW, REST, FETCH, STAGGER, DOWN, COIL, BITE, PRY, WATCH }
@@ -637,17 +637,18 @@ func _sink(delta: float, player: Vector2) -> void:
 	_convulse(delta)
 	if room.shape.at(position + Vector2(0, 26)) > 10.0:
 		position += _speed * delta
-	_look.set_shader_parameter("gone", smoothstep(CLENCHED + 0.1, FADED, _t))
+	_look.set_shader_parameter("gone", 0.4 * smoothstep(CLENCHED + 0.1, FADED - 0.3, _t) + 0.6 * smoothstep(FADED - 0.25, FADED, _t))
 	if _body.visible and _t >= FADED:
 		_body.visible = false
-		room.puff(position, 5)
 		room.check_cleared.call_deferred()
 	_pose(delta)
-	# Magába roskad: a gombóc a saját közepe felé zsugorodik, előbb lassan, aztán egyre gyorsabban.
-	var left := maxf(0.02, 1.0 - pow(_smooth(CLENCHED, FADED, _t), 1.6))
+	# A gombóc alig zsugorodik; mire eltűnik, már eltakarja a füst.
+	var left := 1.0 - 0.2 * _smooth(CLENCHED, FADED, _t)
 	var middle := Vector2.ZERO
 	for one in _spine:
 		middle += (one - position) / _spine.size()
+	if _t - delta < FADED - 0.3 and _t >= FADED - 0.3:
+		room.cloud(position + middle)
 	_body.scale = Vector3.ONE * left
 	_body.position += Vector3(middle.x, -middle.y, 0.0) * (1.0 - left)
 	if _t > TODO_respawn_seconds and home.distance_to(player) > 800.0 and room.chest == null:

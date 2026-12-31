@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.135 – Füst
+
+- **Mélységi békák eltűnése:** az összegömbölyödött test alig zsugorodik, hanem füstben tűnik el: lágy gomolyok között kerek pamacsok és buborékok pöffennek ki belőle.
+- **Füst és felkavart iszap:** kemény szélű körök helyett lágy, foszlányos gomolyok a barlangban mindenhol (kőomlás, láda, falnak csapódó békák).
+
 ## 0.134 – Folyékony úszás
 
 - **Lamby úszása:** a testén hullám fut végig a mellkasától a lábáig. A karja kinyúl, lefelé húz, hátratol, aztán kisiklik; a lába ostorként csap. Ívben fordul az új irányba, egy helyben lassan tapossa a vizet, a sálja lágyan hullámzik, a hüvelye pedig a hátára simul.

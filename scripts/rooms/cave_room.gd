@@ -59,6 +59,7 @@ var shoals: Array[FishShoal] = []
 # A békák és a halrajok helye a hínárnak, hogy elhajoljon előlük.
 var _beds: Array[float] = []
 var _puffs: Array[Dictionary] = []
+var _haze := _wisp()
 var frogs: Array[DeepFrog] = []
 var _rng := RandomNumberGenerator.new()
 var _bump := FastNoiseLite.new()
@@ -348,7 +349,7 @@ func _things() -> void:
 			var bunch := GlowMushroom.new()
 			bunch.build(caps, overlay, _inked.next_pass)
 			_scene.add_child(bunch)
-			finds.append({"at": wall.at + wall.out * 34.0, "high": Vector3(wall.at.x + wall.out.x * 30.0, -wall.at.y - wall.out.y * 30.0 + 46.0, 20.0), "reach": 82.0, "words": "LESZEDEM",
+			finds.append({"at": wall.at + wall.out * 44.0, "high": Vector3(wall.at.x + wall.out.x * 30.0, -wall.at.y - wall.out.y * 30.0 + 46.0, 20.0), "reach": 82.0, "words": "LESZEDEM",
 				"ready": func() -> bool: return not bunch.picked, "use": func(who: PlayerController) -> int: return bunch.pick(who)})
 	_dripstone(ink)
 	_bones(ink)
@@ -881,6 +882,37 @@ func puff(at: Vector2, count: int) -> void:
 		_puffs.append({"at": at + Vector2(randf_range(-34, 34), randf_range(-24, 24)), "speed": Vector2(randf_range(-90, 90), randf_range(-70, 20)), "size": randf_range(7, 24), "age": 0.0, "last": randf_range(0.7, 1.7), "bubble": i % 3 == 0})
 
 
+# Lágy szélű, foszlányos füstgomoly: ebből áll minden felkavart iszap és füst.
+static func _wisp() -> ImageTexture:
+	const SIZE := 128
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.028
+	noise.fractal_octaves = 4
+	var picture := Image.create_empty(SIZE, SIZE, true, Image.FORMAT_RGBA8)
+	for y in SIZE:
+		for x in SIZE:
+			var out := (Vector2(x, y) + Vector2(0.5, 0.5)) / (SIZE * 0.5) - Vector2.ONE
+			var rough := noise.get_noise_2d(x, y)
+			var body := smoothstep(1.0, 0.1, out.length() * (1.0 + 0.9 * maxf(0.0, rough)) + 0.12)
+			# Fölülről kap egy kevés fényt, a hasa árnyékos.
+			var light := clampf(0.78 - 0.24 * out.y + 0.5 * rough, 0.35, 1.0)
+			picture.set_pixel(x, y, Color(light, light, light, body * clampf(0.72 + 0.7 * rough, 0.0, 1.0)))
+	picture.generate_mipmaps()
+	return ImageTexture.create_from_image(picture)
+
+
+## Gomolygó füstfelhő, ami egy pillanatra egészen eltakarja, ami benne van (egy legyőzött béka tűnik el alatta).
+func cloud(at: Vector2) -> void:
+	for i in 20:
+		# Napraforgó-mintában szétosztva, hogy sehol ne maradjon rajta lyuk.
+		var out := Vector2.from_angle(i * 2.39996 + randf_range(-0.3, 0.3)) * sqrt((i + 0.5) / 20.0)
+		_puffs.append({"at": at + out * 32.0, "speed": out * randf_range(20, 75) + Vector2(0, -12), "size": randf_range(30, 46), "age": 0.0, "last": randf_range(0.8, 1.5), "bubble": false, "thick": true})
+	# Közéjük kerek, tömörebb pamacsok és buborékok: ezek pöffennek ki belőle.
+	for i in 14:
+		var out := Vector2.from_angle(randf() * TAU)
+		_puffs.append({"at": at + out * randf_range(8, 40), "speed": out * randf_range(50, 130) + Vector2(0, -20), "size": randf_range(8, 21), "age": 0.0, "last": randf_range(0.7, 1.4), "bubble": i % 4 == 0, "round": true})
+
+
 ## Egyszerre csak egy karmos támad.
 func may_attack(who: DeepFrog) -> bool:
 	# Nehéz fokozaton ketten is rárontanak egyszerre.
@@ -1013,6 +1045,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+# Egy gomoly: mindegyik a maga irányába, lassan forogva.
+func _draw_wisp(one: Dictionary, big: float, tone: Color) -> void:
+	var spin: float = one.size * 2.4 + one.age * (0.5 if fposmod(one.size, 2.0) < 1.0 else -0.5)
+	draw_set_transform(one.at, spin)
+	draw_texture_rect(_haze, Rect2(-big, -big, big * 2.0, big * 2.0), false, tone)
+
+
 func _draw() -> void:
 	# Repedések a mennyezeten: előbb csak hajszálak, aztán fény tör át rajtuk.
 	var broke := clampf((_drop_time - 2.1) / 1.6, 0.0, 1.0)
@@ -1034,12 +1073,19 @@ func _draw() -> void:
 				draw_line(at - way * big, at + way * big, Color(1.0, 0.93, 0.66, 0.9 * sin(PI * life)), 1.4, true)
 	for one in _puffs:
 		var t: float = one.age / one.last
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 		if one.has("stone"):
 			draw_circle(one.at, one.size, Color(0.2, 0.23, 0.27, 1.0 - t * t), true, -1.0, true)
+		elif one.has("thick"):
+			var tone := Color(0.17, 0.215, 0.255).lerp(Color(0.27, 0.33, 0.38), fposmod(one.size * 0.37, 1.0))
+			_draw_wisp(one, one.size * (0.6 + 0.7 * sqrt(t)), Color(tone, 0.85 * smoothstep(0.0, 0.14, t) * pow(1.0 - t, 1.4)))
+		elif one.has("round") and not one.bubble:
+			draw_circle(one.at, one.size * (0.5 + t), Color(0.36, 0.42, 0.45, 0.3 * smoothstep(0.0, 0.1, t) * (1.0 - t)), true, -1.0, true)
 		elif one.bubble:
 			draw_arc(one.at, one.size * 0.17, 0.0, TAU, 10, Color(0.9, 0.98, 1.0, 0.7 * (1.0 - t)), 0.9, true)
 		else:
-			draw_circle(one.at, one.size * (0.5 + t), Color(0.36, 0.42, 0.45, 0.2 * (1.0 - t)), true, -1.0, true)
+			_draw_wisp(one, one.size * (0.7 + 1.2 * t), Color(0.4, 0.46, 0.5, 0.42 * (1.0 - t)))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _spears() -> Array[DeepSpear]:
