@@ -542,7 +542,11 @@ func _deep_ledges() -> void:
 		if x > 3280.0 and x < 3700.0:
 			continue
 		var s := _rng.randf_range(50, 150)
-		ledges.rock(Vector3(x, -_bed(x) - s * 0.2, _rng.randf_range(-250, -110)), Vector3(s * 1.5, s, s), Color(0.42, 0.47, 0.54), _rng, 9, 4)
+		# Egy nagy tömb, és a tövében kisebbek; iszap és alga üli meg a tetejüket.
+		var z := _rng.randf_range(-250, -130)
+		for part: Vector3 in [Vector3(0, 1.0, 0), Vector3(-0.72, 0.52, 0.3), Vector3(0.66, 0.4, 0.42)]:
+			var big := s * part.y
+			ForestThings.boulder(ledges, _rng, Vector3(x + part.x * s, -_bed(x + part.x * s) + big * 0.78, z + part.z * s * 0.6), Vector3(big * 1.35, big, big), Color(0.42, 0.47, 0.54).darkened(_rng.randf_range(0.0, 0.14)), Color(0.3, 0.42, 0.38), 10, _rng.randf_range(0.15, 0.45))
 	put(ledges, true)
 
 

@@ -94,10 +94,10 @@ build 14, _ccw 89, _arch 98, _window 105, _cable 121, _yard 132, sign_text 173
 Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
 _prepare 40, _paint 55, _grain 60, _earth_color 65, _turf 80, _bulge 85, _ground_height 95, floor_height 100, _floor 105, _bank 113, _trail 122, _round 127, _trail_gap 139, _ground_material 153, _trail_stones 188, _meadow 204, _peaks 233, _woods 248, _card 316, _shadows 325, _grass 333, _far_grass 348, _tuft 366, _sow 371, _flowers 386, _shrubs 424, _bushes 468, _mushrooms 477, _pebbles 488
 
-### scripts/player_controller.gd (325 sor, PlayerController < CharacterBody2D)
+### scripts/player_controller.gd (334 sor, PlayerController < CharacterBody2D)
 Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
 Jelek: pushed_off_wall
-_ready 66, set_move_left 75, set_move_right 81, set_move_down 88, request_jump 92, lead 99, calm_down 106, is_led 114, is_dashing 118, is_crouching 122, is_swimming 126, is_wet 131, _depth 136, _bottom_near 140, _swim 146, wall_side 174, _touch_wall 179, _push_off_wall 187, _platform_below 198, _drop_through 206, _finish_drop 216, _set_crouch 235, _register_tap 246, _physics_process 259
+_ready 68, set_move_left 77, set_move_right 83, set_move_down 90, request_jump 94, lead 101, calm_down 108, is_led 116, is_dashing 120, is_crouching 124, is_swimming 128, is_wet 133, _depth 138, _bottom_near 142, _swim 148, wall_side 181, _touch_wall 186, _push_off_wall 194, _platform_below 205, _drop_through 213, _finish_drop 223, _set_crouch 242, _register_tap 253, _physics_process 266
 
 ### scripts/player_hud.gd (306 sor, PlayerHUD < CanvasLayer)
 Jelek: move_left_changed, move_right_changed, move_down_changed, move_changed, jump_requested, attack_held_changed, attack_requested, aim_changed, slot_selected, heal_requested, act_requested
@@ -107,9 +107,9 @@ _enter_tree 45, _exit_tree 51, _ready 55, _notification 91, settings 111, _on_or
 Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
 _ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm 148, _leg 153, _wool 158, _neck 174, _head 181, _draw_dust 207, _dot 217, _limb 222
 
-### scripts/player_rig_3d.gd (1861 sor, PlayerRig3D < Node2D)
+### scripts/player_rig_3d.gd (1862 sor, PlayerRig3D < Node2D)
 3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
-_ready 228, set_quality 290, _fit_resolution 296, select_slot 310, preview_aim 315, hold_attack 323, _led 335, _charging 339, _hold_spell 345, _aim_at 360, attack 367, _build 392, _mesh_node 422, _process 433, leave_canvas 443, is_swimming 447, picture 451, view_rid 455, rest 460, stand_in 466, light_inside 480, shown_at 488, shown_depth 493, side 498, _glide 502, _physics_process 507, _feel_water 666, _feel_wet 679, _shiver 723, _feel_slope 730, _touch_wall 746, _on_pushed_off_wall 761, _wall_point 769, _hand_on_wall 780, _fit_space 789, _swing_ears 815, _ear_hold_point 875, _peek_angle 888, _limit_swing 894, _animate_dash 904, _live 917, _advance_action 960, _blade_room 986, _carry_sabre 1000, _scabbard_place 1016, _sabre_hand 1027, _arc 1042, _place_sabre 1048, _hang_sheath 1102, _gather_body 1115, _push_ears 1138, _wall_grip 1175, _held_basis 1182, _slash_hits 1187, _slash_span 1206, _blade_at 1211, _action_hand 1219, _slash_hand 1233, _slash_angle 1252, _slash_weight 1270, _on_screen 1284, _elevation 1290, _draw_trail 1294, _build_sabre 1329, _blade_mesh 1347, _scabbard_mesh 1369, _box 1396, _targets 1407, _creep_step 1492, _creep_weight 1505, _stride 1509, _pose 1533, _swing_scarf 1605, _place_in_space 1687, _scarf_rods 1692, _pose_scarf 1705, _draw_scarf 1716, _limb_basis 1764, _joint 1771, _bend 1779, _limb 1787, _limb_mesh 1796, _between 1825, _capsule 1832, _paint 1844, _outline 1855
+_ready 228, set_quality 290, _fit_resolution 296, select_slot 310, preview_aim 315, hold_attack 323, _led 335, _charging 339, _hold_spell 345, _aim_at 360, attack 367, _build 392, _mesh_node 422, _process 433, leave_canvas 443, is_swimming 447, picture 451, view_rid 455, rest 460, stand_in 466, light_inside 480, shown_at 488, shown_depth 493, side 498, _glide 502, _physics_process 507, _feel_water 666, _feel_wet 680, _shiver 724, _feel_slope 731, _touch_wall 747, _on_pushed_off_wall 762, _wall_point 770, _hand_on_wall 781, _fit_space 790, _swing_ears 816, _ear_hold_point 876, _peek_angle 889, _limit_swing 895, _animate_dash 905, _live 918, _advance_action 961, _blade_room 987, _carry_sabre 1001, _scabbard_place 1017, _sabre_hand 1028, _arc 1043, _place_sabre 1049, _hang_sheath 1103, _gather_body 1116, _push_ears 1139, _wall_grip 1176, _held_basis 1183, _slash_hits 1188, _slash_span 1207, _blade_at 1212, _action_hand 1220, _slash_hand 1234, _slash_angle 1253, _slash_weight 1271, _on_screen 1285, _elevation 1291, _draw_trail 1295, _build_sabre 1330, _blade_mesh 1348, _scabbard_mesh 1370, _box 1397, _targets 1408, _creep_step 1493, _creep_weight 1506, _stride 1510, _pose 1534, _swing_scarf 1606, _place_in_space 1688, _scarf_rods 1693, _pose_scarf 1706, _draw_scarf 1717, _limb_basis 1765, _joint 1772, _bend 1780, _limb 1788, _limb_mesh 1797, _between 1826, _capsule 1833, _paint 1845, _outline 1856
 
 ### scripts/rail_enemy.gd (81 sor, RailEnemy < Node2D)
 Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
@@ -127,14 +127,14 @@ _ready 42, _show 79, follow 87, muffle 133, _splash 143, _run 150, _pour 155, _t
 Az esővíz útja a házakon: lefut a tetőn, az ejtőcső végén kiömlik, és a földön elfolyik.
 _init 22, roof 27, pour 35, _quad 77, is_empty 85, mesh 89
 
-### scripts/room_world.gd (577 sor, RoomWorld < Node2D)
+### scripts/room_world.gd (578 sor, RoomWorld < Node2D)
 A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
-_ready 75, _load_all 89, tune 99, _tune 112, _cover 121, _uncover 132, _build_all 144, _look 180, probe 186, _exit_tree 195, enter 208, _place 231, _physics_process 241, _mind_signs 285, _mind_folk 304, _end_talk 320, _talk_on 329, act 343, _near_exit 374, _outside 382, _cross 387, _climb 412, _come_down 421, _start_walk 433, _follow_path 440, _end_walk 468, steer 476, _go_in 482, _on_left 504, _go_out 511, _settle 534, _process 544
+_ready 75, _load_all 89, tune 99, _tune 112, _cover 121, _uncover 132, _build_all 144, _look 180, probe 186, _exit_tree 195, enter 208, _place 231, _physics_process 241, _mind_signs 285, _mind_folk 304, _end_talk 320, _talk_on 329, act 343, _near_exit 374, _outside 382, _cross 387, _climb 412, _come_down 421, _start_walk 433, _follow_path 440, _end_walk 468, steer 476, _go_in 483, _on_left 505, _go_out 512, _settle 535, _process 545
 
-### scripts/rooms/dig_room.gd (713 sor < OutdoorRoom)
+### scripts/rooms/dig_room.gd (773 sor < OutdoorRoom)
 Dombtető az erdő fölött.
-_build 36, _cut 72, _batter 77, _foot 82, _floor 86, _brow 98, _ground_height 103, _bank 115, _trail_gap 120, _tuft 126, _earth_color 132, _layer 149, _terrain 157, _section 200, _valley 219, _plants 255, _lone_trees 281, _shape_stone 305, _stone_reach 320, stone_left 329, _block 340, _stone 351, _cracks 381, _stone_tone 402, _rubble 412, _on_wall 434, _wall_details 439, _shoring 476, _lantern 523, _works 540, _fence 577, _trestle 593, _board 608, _barrow 632, _things 668, _shovel 685, _mole 698
+_build 38, _cut 74, _batter 79, _foot 84, _floor 88, _brow 100, _ground_height 105, _bank 117, _trail_gap 122, _tuft 128, _earth_color 134, _layer 151, _terrain 159, _section 202, _valley 221, _plants 257, _lone_trees 283, _shape_stone 307, _stone_reach 322, stone_left 331, _block 342, _stone 353, _cracks 383, _stone_tone 404, _rubble 414, _on_wall 436, _wall_details 441, _outcrop 483, _block_of 528, _shoring 536, _lantern 583, _works 600, _fence 637, _trestle 653, _board 668, _barrow 692, _things 728, _shovel 745, _mole 758
 
 ### scripts/rooms/forest_deep_room.gd (134 sor < WoodlandRoom)
 Az erdő sűrűje, a második szoba: hatalmas öreg fenyők, köd, mohás sziklák, és egy patak, amin kőhíd visz át.
@@ -152,9 +152,9 @@ _build 10, _ground_height 60, _old_pine 66
 A tó felőli erdőszél, a negyedik szoba: ritkuló fák, nagy sziklák, a végén kinyílik az ég a hegyek fölött.
 _build 5
 
-### scripts/rooms/lake_room.gd (566 sor < OutdoorRoom)
-Tavas pálya: part az erdő szélén, hosszú tó úszó rönkökkel, alatta egy lefelé vezető akna, a túlsó oldalon egy hatalmas hegy, félúton menedékházzal.
-_build 30, _cliff 73, _slope_at 88, _paint 95, _turf 113, _rock_color 117, _terrain 132, _bulge 173, _mountain 193, _ground_height 234, _far_lands 245, _forest 254, _ledge_flowers 266, _far_shore 280, _edging 342, _growth 362, _shaft_ledges 438, _logs 454, _perches 478, _perch_tufts 500, _water 509, set_raytracing 548, _water_part 553
+### scripts/rooms/lake_room.gd (684 sor < OutdoorRoom)
+Tavas pálya: part az erdő szélén, hosszú, nagyon mély tó úszó rönkökkel (felülről nem látszik az alja), a túlsó oldalon egy hatalmas hegy, félúton menedékházzal.
+_build 45, _cliff 93, _slope_at 108, _paint 115, _turf 136, _rock_color 140, _terrain 155, _bulge 174, _mountain 192, _ground_height 233, _bank 245, _far_lands 249, _forest 258, _ledge_flowers 270, _far_shore 284, _edging 346, _growth 367, _bed 443, _cave 451, _deep_ledges 527, _logs 553, _perches 577, _perch_tufts 599, _water 608, set_raytracing 666, _water_part 671
 
 ### scripts/rooms/shop_room.gd (1002 sor, ShopRoom < LevelRoom)
 A bolt belseje.

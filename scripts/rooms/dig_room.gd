@@ -31,6 +31,8 @@ var _walk: Landscape
 var _hill: Landscape
 # A szikla lapjai: (kifelé mutató irány, távolság).
 var _sides: Array[Vector4] = []
+# Fűcsomók a sziklafal repedéseiben.
+var _ledge_tufts: Array[Transform3D] = []
 
 
 func _build() -> void:
@@ -449,22 +451,11 @@ func _wall_details() -> void:
 			continue
 		var s := own.randf_range(7, 17) * (1.7 if i % 5 == 0 else 1.0)
 		ink.rock(_on_wall(x, 1.0 - deep / cut, -s * 0.12) - Vector3(0, s * 0.35, 0), Vector3(s * 1.4, s * 0.9, s), ROCK.lerp(LAYERS[2][1], own.randf_range(0.1, 0.8)), own, 7, 3)
-	# A perem bal vége sziklás letörés: a rét felől sem lehet fölsétálni a fal tetejére.
-	var z := -112.0
-	while z > -330.0:
-		var deep := own.randf_range(56, 82)
-		var tone := ROCK.lerp(LAYERS[2][1], own.randf_range(0.05, 0.3)).lightened(own.randf_range(0.0, 0.07))
-		var green := MOSS.lerp(GRASS, own.randf_range(0.2, 0.7))
-		# Fölül a gyep alól kiálló tömb, alatta a párja: függőleges fal, nincs rajta lépcső, a lábánál pár kisebb kő.
-		var high := _hill.height_at(905) + own.randf_range(-8, 7)
-		ForestThings.boulder(ink, own, Vector3(878 + own.randf_range(-5, 5), high, z - deep * 0.5), Vector3(own.randf_range(78, 98), own.randf_range(112, 136), deep * 1.18), tone, green, 10, own.randf_range(0.0, 0.14))
-		var middle := high - own.randf_range(66, 100)
-		ForestThings.boulder(ink, own, Vector3(873 + own.randf_range(-5, 4), middle, z - deep * 0.5 + own.randf_range(-6, 6)), Vector3(own.randf_range(92, 104), middle - 60.0, deep * 1.1), tone.darkened(0.04), green, 10, own.randf_range(0.05, 0.25))
-		if own.randf() < 0.75:
-			var s := own.randf_range(13, 22)
-			ForestThings.boulder(ink, own, Vector3(806 + own.randf_range(-22, 6), _hill.height_at(780) + s * 0.6, z - deep * 0.5), Vector3(s * 1.4, s, s * 1.1), tone, green, 8, 0.3)
-		z -= deep
+	_outcrop(ink)
 	put(ink, true)
+	var grass := SolidMesh.new()
+	grass.tuft(30.0, 7, Color(0.63, 0.73, 0.44), Color(0.36, 0.5, 0.32), own, 1.2)
+	scatter(grass, _ledge_tufts, PackedColorArray(), false, false)
 	var roots := SolidMesh.new()
 	roots.smooth = true
 	var bark := Color(0.43, 0.32, 0.25)
@@ -485,6 +476,60 @@ func _wall_details() -> void:
 			radii.append(fat * (1.0 - 0.85 * u))
 		roots.tube(line, radii, bark.lightened(0.05), bark.lightened(0.2), 6)
 	put(roots, false, false)
+
+
+# A perem bal vége réteges sziklafal: a rét felől sem lehet fölsétálni az árok tetejére. A rétegek sorai eltolt
+# tömbökből állnak, alig ugranak ki egymásból (nincs lépcső), jobbra pedig szabálytalanul a földbe vesznek.
+func _outcrop(ink: SolidMesh) -> void:
+	var own := RandomNumberGenerator.new()
+	own.seed = 46
+	var y := 44.0
+	var high := _hill.height_at(900)
+	var layer := 0
+	while y < high - 8.0:
+		var tall := own.randf_range(34, 56)
+		if high - y - tall < 26.0:
+			tall = high - y + own.randf_range(-2, 5)
+		var last := y + tall > high - 9.0
+		# Rétegenként más árnyalat: hol szürkébb, hol homokosabb.
+		var bed := ROCK.lerp([Color(0.6, 0.55, 0.5), Color(0.5, 0.5, 0.55), Color(0.66, 0.59, 0.5)][layer % 3], 0.6).darkened(0.1 * (1.0 - (y - 44.0) / (high - 44.0)))
+		var corner := Vector2(838.0 + layer * 5.0 + own.randf_range(-5, 5), -102.0 - layer * 3.5 + own.randf_range(-4, 4))
+		# Mögötte tömör, sötét szikla, hogy a hézagokon ne lehessen átlátni.
+		ink.stuff = SolidMesh.Stuff.CRAG
+		ink.box(Vector3(corner.x + 44, y - 5.0, corner.y - 140), Vector3(66, tall + 2.0, 232), bed.darkened(0.5), bed.darkened(0.6))
+		ink.stuff = SolidMesh.Stuff.SMOOTH
+		# Elöl a sarokkőtől jobbra, aztán a bal oldalán befelé.
+		var x := corner.x - own.randf_range(0, 8)
+		var to := corner.x + own.randf_range(104, 176)
+		while x < to:
+			var wide := own.randf_range(34, 78)
+			_block_of(ink, own, Vector3(x + wide * 0.5, y + tall, corner.y - 26.0), Vector3(wide * 1.22, tall + 12.0, 70), bed, last)
+			x += wide
+		var z := corner.y - 58.0
+		while z > -338.0:
+			var deep := own.randf_range(38, 80)
+			_block_of(ink, own, Vector3(corner.x + 26.0, y + tall, z - deep * 0.5), Vector3(70, tall + 9.0, deep * 1.1), bed, last)
+			z -= deep
+		# A réteg peremén megül a föld, abból nő ki egy-egy fűcsomó.
+		for k in 5:
+			var spot := Vector3(corner.x + own.randf_range(6, 120), y + tall - 3.0, corner.y + own.randf_range(-3, 5)) if k < 3 else Vector3(corner.x - own.randf_range(-3, 6), y + tall - 3.0, own.randf_range(-300, -130))
+			if own.randf() < (0.95 if last else 0.6):
+				_ledge_tufts.append(Transform3D(Basis(Vector3.UP, own.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * own.randf_range(0.4, 0.85)), spot))
+		y += tall
+		layer += 1
+	# Lehullott darabok a tövében.
+	for i in 9:
+		var s := own.randf_range(8, 19)
+		var x := own.randf_range(800, 940)
+		ForestThings.boulder(ink, own, Vector3(x, _walk.height_at(x) + s * 0.55, own.randf_range(-98, -84)), Vector3(s * 1.5, s, s * 1.2), ROCK.lerp(Color(0.62, 0.56, 0.49), 0.5), MOSS.lerp(GRASS, own.randf()), 7, 0.4)
+
+
+# Egy tömb a sziklafalban; a top a tetejének a közepe. A legfelső réteg tetejét benőtte a gyep.
+func _block_of(ink: SolidMesh, own: RandomNumberGenerator, top: Vector3, size: Vector3, bed: Color, grassy: bool) -> void:
+	var tone := bed.lightened(own.randf_range(0.0, 0.1)).darkened(own.randf_range(0.0, 0.1))
+	var cap := MOSS.lerp(GRASS, own.randf_range(0.3, 0.9)) if grassy or own.randf() < 0.3 else tone.lightened(0.12)
+	var out := Vector3(own.randf_range(-6, 4), 0, own.randf_range(-6, 6))
+	ForestThings.boulder(ink, own, top + out, size, tone, cap, 10, own.randf_range(0.0, 0.07))
 
 
 # Dúcolás: álló pallók a fal előtt, két hevederfa, és ferde támaszok a földbe vert cövekekhez.
