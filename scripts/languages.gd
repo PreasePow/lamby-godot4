@@ -23,6 +23,7 @@ const ENGLISH := {
 	"Életputtony: 3/3 töltet": "Life bag: 3/3 charges",
 	"Fegyverváltás": "Switch weapon",
 	"BEMEGYEK": "GO IN",
+	"FÖLMEGYEK": "GO UP",
 	"MEGSZÓLÍTOM": "TALK",
 	"TOVÁBB": "NEXT",
 	"VISZLÁT": "GOODBYE",
@@ -191,6 +192,7 @@ const ENGLISH := {
 	"BOLT": "SHOP",
 	"MENEDÉKHÁZ": "MOUNTAIN HUT",
 	"Earon völgyéből\nkifele": "Earon's Valley\nway out",
+	"A tó\nfelé": "To the\nlake",
 	# A bolt
 	"Szia! Állj csak fel a lépcsőre, úgy jobban látlak.": "Hello! Just hop up on the step, I can see you better that way.",
 	"Nézz körül nyugodtan.": "Take your time and look around.",

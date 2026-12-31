@@ -286,7 +286,7 @@ func _process(delta: float) -> void:
 	rig.rained_on = weather.rain * (1.0 - snow) if weather != null else 0.0
 	var place := rig.shown_at()
 	var size := PlayerRig3D.VIEW * UNIT
-	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)
+	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, rig.shown_depth() * UNIT)
 	LevelRoom.glass_look().set_shader_parameter("figure", Vector4(at.x, at.y, size, 1.0))
 	# Kicsit közelebb hozva, hogy a talaj ne vágjon bele a patájába; a képernyőn ugyanott marad.
 	_depth = move_toward(_depth, 0.66 if rig.is_swimming() else 0.14, delta * 2.4)
@@ -300,7 +300,7 @@ func _process(delta: float) -> void:
 	var light := way
 	look.set_shader_parameter("sun_side", Vector2(light.x, light.y).normalized())
 	look.set_shader_parameter("rim", Color(1.0, 0.94, 0.8, 0.75).lerp(Color(0.72, 0.84, 1.0, 0.9), clock.night()))
-	RenderingServer.global_shader_parameter_set("figure_spot", Vector4(at.x, at.y, size, 1.0 if fade < 0.5 and _casting else 0.0))
+	RenderingServer.global_shader_parameter_set("figure_spot", Vector4(at.x, at.y, size, 1000.0 + at.z if fade < 0.5 and _casting else 0.0))
 
 
 # A szoba képe: ferde, fölülről néző kamera, és benne Lamby modellje, amerre épp fordul.

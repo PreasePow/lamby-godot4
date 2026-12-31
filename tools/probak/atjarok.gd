@@ -1,6 +1,6 @@
 extends "res://tools/probak/proba.gd"
 # Átjárók minden irányba: futva, Dashelve, ugorva, guggolva, visszafordulva, menüvel közben; és a beragadó gombok.
-const WAYS := [["town", 1.0, "forest"], ["forest", -1.0, "town"], ["forest", 1.0, "lake"], ["lake", -1.0, "forest"]]
+const WAYS := [["town", 1.0, "forest_edge"], ["forest_edge", -1.0, "town"], ["forest_shore", 1.0, "lake"], ["lake", -1.0, "forest_shore"]]
 
 
 func code(side: float) -> Key:
@@ -154,7 +154,7 @@ func run() -> void:
 	check("a kar a menüben elengedve nem ragad be", not player._left and absf(player.velocity.x) < 1.0)
 	await near("town", 1.0)
 	touch(1, middle + Vector2(60, 0), true)
-	var crossed := await arrived("forest", 1.0)
+	var crossed := await arrived("forest_edge", 1.0)
 	touch(1, middle, false)
 	await steps(20)
 	check("pályaváltás karral, utána elengedve megáll", crossed and absf(player.velocity.x) < 1.0)

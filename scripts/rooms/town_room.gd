@@ -29,7 +29,7 @@ var _homes: Array[Dictionary] = []
 func _build() -> void:
 	bounds = Rect2(0, -760, EAST, 1100)
 	start = Vector2(620, 0)
-	exits = {"kelet": {"side": 1.0, "to": "forest", "door": "nyugat"}}
+	exits = {"kelet": {"side": 1.0, "to": "forest_edge", "door": "nyugat"}}
 	mood = {
 		"sun_angle": Vector3(-36, -38, 0), "shade": Vector4(0.62, 0.65, 0.76, 0), "sun": Vector4(0.45, 0.35, 0.18, 0),
 		"mist": Vector4(0.88, 0.83, 0.77, 0), "mist_range": Vector4(15, 86, 0.9, 0),

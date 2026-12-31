@@ -144,7 +144,7 @@ func run() -> void:
 	check("az alsó párkányon is tud guggolni és ugrani", ducked and player.global_position.y < y - 15.0, "%s, %.0f -> %.0f" % [ducked, y, player.global_position.y])
 
 	# Az erdő kidőlt fái: leugrás, azonnali visszaugrás, és elmegy alóla.
-	for log_: Array in [[1010.0, 2.0], [2470.0, 172.0], [3080.0, 214.0]]:
+	for log_: Array in [[1010.0, 2.0], [2470.0, 194.0], [3500.0, 230.0]]:
 		for off: float in [-60.0, 0.0, 60.0]:
 			await put("forest", log_[0] + off, log_[1])
 			var fine := player.is_on_floor() and absf(player.global_position.y + 32.0 - float(log_[1])) < 1.0

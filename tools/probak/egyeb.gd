@@ -34,7 +34,7 @@ func across(room: String, from: float, to: float) -> void:
 
 
 func run() -> void:
-	for pair: Array in [["town", 130.0, 6500.0], ["forest", 150.0, 3550.0], ["lake", 150.0, 1500.0]]:
+	for pair: Array in [["town", 130.0, 6500.0], ["forest_edge", 150.0, 3350.0], ["forest_deep", 150.0, 3550.0], ["forest", 150.0, 3550.0], ["forest_shore", 150.0, 3150.0], ["lake", 150.0, 1500.0]]:
 		var far: float = minf(pair[2], world._built[pair[0]].bounds.end.x - 140.0)
 		await across(pair[0], pair[1], far)
 		await across(pair[0], far, pair[1])

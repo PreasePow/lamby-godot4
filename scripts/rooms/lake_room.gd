@@ -28,7 +28,7 @@ var _surfaces: Array[ShaderMaterial] = []
 
 
 func _build() -> void:
-	exits = {"nyugat": {"side": -1.0, "to": "forest", "door": "kelet"}}
+	exits = {"nyugat": {"side": -1.0, "to": "forest_shore", "door": "kelet"}}
 	bounds = Rect2(0, TOP - 560, EAST, 1160 - TOP + 560)
 	start = Vector2(260, -34)
 	_rng.seed = 7

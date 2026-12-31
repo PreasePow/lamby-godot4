@@ -14,7 +14,7 @@ global uniform sampler2D shade_map : filter_nearest, repeat_disable;
 global uniform vec4 shade_right;
 global uniform vec4 shade_up;
 global uniform vec4 shade_deep;
-// Lamby képe és helye: xy = a közepe, z = a mérete (méter), w = 1, ha vet árnyékot.
+// Lamby képe és helye: xy = a közepe, z = a mérete (méter), w = 1000 + a mélysége, ha vet árnyékot.
 global uniform sampler2D figure_map : filter_linear, repeat_disable;
 global uniform vec4 figure_spot;
 
@@ -45,9 +45,9 @@ float sunny(vec3 place, vec3 world) {
 		vec3 across = vec3(1.0 - f.x, 1.0, f.x);
 		lit = (dot(low, across) * (1.0 - f.y) + dot(mid, across) + dot(top, across) * f.y) * 0.25;
 	}
-	// Lamby a z = 0 síkban áll: ahol a napsugár átmenne rajta, ott a képe takar.
-	if (figure_spot.w > 0.5 && world.z < 0.02 && sun_way.z > 0.01) {
-		vec2 hit = (world.xy - sun_way.xy * (world.z / sun_way.z) - figure_spot.xy) / figure_spot.z;
+	// Lamby egy szembenéző síkban áll (az ösvényen hátrébb): ahol a napsugár átmenne rajta, ott a képe takar.
+	if (figure_spot.w > 0.5 && world.z < figure_spot.w - 999.98 && sun_way.z > 0.01) {
+		vec2 hit = (world.xy - sun_way.xy * ((world.z - figure_spot.w + 1000.0) / sun_way.z) - figure_spot.xy) / figure_spot.z;
 		if (max(abs(hit.x), abs(hit.y)) < 0.5) {
 			lit *= 1.0 - smoothstep(0.25, 0.75, textureLod(figure_map, vec2(hit.x + 0.5, 0.5 - hit.y), 0.0).a);
 		}

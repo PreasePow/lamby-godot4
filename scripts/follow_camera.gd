@@ -62,11 +62,13 @@ func snap(side := 0.0) -> void:
 	reset_physics_interpolation()
 
 
-## Ráközelít egy pontra; a let_go() után visszatér a játékoshoz.
-func look_at_point(at: Vector2, close: float) -> void:
+## Ráközelít egy pontra; a let_go() után visszatér a játékoshoz. Az at_once azonnal ott van.
+func look_at_point(at: Vector2, close: float, at_once := false) -> void:
 	_focus = at
 	_close = close
 	_reading = true
+	if at_once:
+		_near = 1.0
 
 
 func let_go() -> void:

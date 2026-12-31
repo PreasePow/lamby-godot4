@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
 
 #include "lights_on.gdshaderinc"
+#include "land_mist.gdshaderinc"
 
 uniform sampler2D picture : filter_linear, repeat_disable;
 
@@ -43,6 +44,8 @@ void fragment() {
 	// A körvonal nappal sötét, éjjel halvány holdfény-szegély.
 	vec3 line = mix(vec3(0.07, 0.055, 0.09), vec3(0.62, 0.72, 0.95), 0.75 * night_now());
 	plain = mix(line, plain, body);
+	// Az ösvényen a mélybe futva őt is belepi a pára; a játék síkja még előtte van.
+	plain = mix(plain, mist_tone.rgb, mist_at(-VERTEX.z));
 	// OpenGL-en a kép eleve a képernyő színeivel számol.
 	ALBEDO = OUTPUT_IS_SRGB ? plain : mix(pow((plain + 0.055) / 1.055, vec3(2.4)), plain / 12.92, lessThan(plain, vec3(0.04045)));
 	ALPHA = clamp(body + ring * mix(0.95, 0.6, night_now()), 0.0, 1.0) * (1.0 - fade);

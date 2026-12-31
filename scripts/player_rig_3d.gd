@@ -168,6 +168,12 @@ var at_ease := false
 var inside_at := Transform3D.IDENTITY
 # Bent futás közben ennyivel fordítja a fejét a jobb keze felé (radián), hogy látsszon az arca.
 var glance := 0.0
+# Ösvényen a mélybe futva: merre néz (radián, 0 = a néző felé, PI = háttal); NAN = a játék síkjában mozog.
+var heading := NAN
+# Milyen mélyen van a játék síkja mögött (képpont, a mélybe negatív).
+var depth := 0.0
+var _depth_from := 0.0
+var _depth_to := 0.0
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
 var _pixels := 480
@@ -327,7 +333,7 @@ func hold_attack(pressed: bool) -> void:
 
 # Pályaváltás közben és bent nem támad.
 func _led() -> bool:
-	return at_ease or _body is PlayerController and (_body as PlayerController).is_led()
+	return at_ease or not is_nan(heading) or _body is PlayerController and (_body as PlayerController).is_led()
 
 
 func _charging() -> bool:
@@ -483,6 +489,16 @@ func shown_at() -> Vector2:
 	return _place_from.lerp(_place_to, Engine.get_physics_interpolation_fraction())
 
 
+## Milyen mélyen látszik most a játék síkja mögött, két lépés között simítva.
+func shown_depth() -> float:
+	return lerpf(_depth_from, _depth_to, Engine.get_physics_interpolation_fraction())
+
+
+## Merre fordul most a síkban: 1 = jobbra, -1 = balra.
+func side() -> float:
+	return _facing
+
+
 func _glide(key: String, mats: Array, param: StringName, value: Variant) -> void:
 	var before: Variant = _glides[key].to if _glides.has(key) else value
 	_glides[key] = {"mats": mats, "name": param, "from": before, "to": value}
@@ -495,6 +511,8 @@ func _physics_process(delta: float) -> void:
 	# Áthelyezéskor nem csúszik át a képen.
 	if _place_from.distance_to(_place_to) > 120.0:
 		_place_from = _place_to
+	_depth_from = _depth_to if absf(depth - _depth_to) < 120.0 else depth
+	_depth_to = depth
 	var gravity := (_body as PlayerController).TODO_gravity if _body is PlayerController else 1400.0
 	_space.sense(_body, gravity, _duck, delta)
 	_feel_slope(delta)
@@ -552,7 +570,7 @@ func _physics_process(delta: float) -> void:
 	turn = lerpf(turn, 76.0, _swim)
 	var bent := sin(PI * clampf(_push_t / 0.1, 0.0, 1.0))
 	_model.position.x = -2.0 * _wall_side * _wall_hold * (1.0 - bent)
-	_model.rotation.y = PI * 0.5 if at_ease else rotate_toward(
+	_model.rotation.y = PI * 0.5 if at_ease else rotate_toward(_model.rotation.y, heading, delta * 9.0) if not is_nan(heading) else rotate_toward(
 		_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 	)
 	_model.rotation.x = _pitch
@@ -1667,7 +1685,7 @@ func _swing_scarf(run: float, delta: float) -> void:
 
 # Hol áll a térben (y fölfelé). Bent a szoba mozgatja, ezért onnan jön a helye és az iránya.
 func _place_in_space() -> Transform3D:
-	return inside_at if at_ease else Transform3D(Basis.IDENTITY, Vector3(_body.global_position.x, -_body.global_position.y, 0))
+	return inside_at if at_ease else Transform3D(Basis.IDENTITY, Vector3(_body.global_position.x, -_body.global_position.y, depth))
 
 
 # A szablya és a hüvelye a pályán: a sál ezeken sem mehet át.

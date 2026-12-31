@@ -47,7 +47,7 @@ func run() -> void:
 	for what: String in ["semmi", "Esc", "vissza gomb", "E az ajtónál", "olvasás közben indítva", "ugrás közben indítva", "a boltból"]:
 		await put("town", world._built.town.doors[0].x)
 		if what == "olvasás közben indítva":
-			await put("forest", world._built.forest.signs[1].x)
+			await put("forest", world._built.forest.signs[0].x)
 			await tap(KEY_E)
 			await steps(60)
 			check("a tábla ráközelít", world._reading and world.camera.closeness() > 0.9)
