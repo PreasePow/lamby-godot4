@@ -154,6 +154,7 @@ func arrive() -> void:
 	_loud = 1.0
 	_duck = 0.0
 	_music.volume_db = MUSIC_DB
+	_music.bus = &"Music"
 	_music.play()
 
 

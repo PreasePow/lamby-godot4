@@ -5,7 +5,7 @@ extends Node2D
 
 const VIEW := 144.0
 # Felbontás-fokozatok a képernyő magassága szerint: Full HD és 4K.
-const TIERS: Array[float] = [1080.0, 1440.0, 2160.0]
+const TIERS: Array[float] = [720.0, 1080.0, 1440.0, 2160.0]
 # A figura kétszeres méretben renderelődik, és pontosan felezve kerül ki: éles és sima.
 const SUPERSAMPLE := 2.0
 const SABRE := 0
@@ -169,7 +169,7 @@ var glance := 0.0
 var _sprite := Sprite2D.new()
 var _view := SubViewport.new()
 var _pixels := 480
-var _tier := 0
+var _tier := 1
 var _dash_fx := DashFx.new()
 var _space := BodySpace.new()
 # Minden festett felület és körvonal: ezek igazodnak a pályához.
@@ -275,7 +275,7 @@ func _ready() -> void:
 		_vel[key] = Vector3.ZERO
 
 
-## 0 = 1080p, 1 = 1440p, 2 = 2160p. Csak a figura renderelését érinti.
+## 0 = 720p, 1 = 1080p, 2 = 1440p, 3 = 2160p. Csak a figura renderelését érinti.
 func set_quality(level: int) -> void:
 	_tier = clampi(level, 0, TIERS.size() - 1)
 	_fit_resolution()
@@ -439,6 +439,15 @@ func is_swimming() -> bool:
 
 func picture() -> ViewportTexture:
 	return _view.get_texture()
+
+
+func view_rid() -> RID:
+	return _view.get_viewport_rid()
+
+
+## A mérés idejére nem rajzolja újra a képét.
+func rest(on: bool) -> void:
+	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED if on or _model.get_parent() != _view else SubViewport.UPDATE_ALWAYS
 
 
 ## Bent nem a képe, hanem maga a modell áll a szobában, a stand alatt; null = vissza a saját nézetébe.

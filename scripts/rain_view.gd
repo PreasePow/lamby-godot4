@@ -21,6 +21,9 @@ var pond := {}
 # Ahol az ereszcsatornákból kiömlik a víz (képpont, felfelé pozitív magassággal).
 var spouts: Array[Vector3] = []
 
+# Betöltéskor eső nélkül is kirajzolódik.
+var warming := false
+
 var _drops := MultiMeshInstance3D.new()
 var _drops_look := ShaderMaterial.new()
 var _splashes := MultiMesh.new()
@@ -84,8 +87,8 @@ func _show(node: MultiMeshInstance3D, many: MultiMesh, look: Material) -> void:
 func follow(middle: Vector3, weather: Weather, snow: float, deep: float, delta: float) -> void:
 	var amount := weather.rain * (1.0 - snow)
 	# Eső után az ereszekből még egy darabig csordogál.
-	visible = amount > 0.01 or (weather.wet > 0.2 and not spouts.is_empty() and snow < 0.5)
-	_drops.visible = amount > 0.01
+	visible = warming or amount > 0.01 or (weather.wet > 0.2 and not spouts.is_empty() and snow < 0.5)
+	_drops.visible = warming or amount > 0.01
 	_trickle(middle, weather, deep)
 	# Hang: a víz alatt tompa és halk.
 	var loud := amount * (1.0 - 0.75 * deep)

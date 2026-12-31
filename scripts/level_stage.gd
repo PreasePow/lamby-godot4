@@ -10,8 +10,11 @@ const FIGURE := preload("res://shaders/figure.gdshader")
 const FIGURE_SHADOW := preload("res://shaders/figure_shadow.gdshader")
 const SKY := preload("res://shaders/sky.gdshader")
 const FLECKS := preload("res://shaders/flecks.gdshader")
+const CLOUDS := preload("res://assets/world/felhok.png")
 const FAR := 160.0
 const FLECK_COUNT := 90
+# Eddig vetnek árnyékot a dolgok a kamerától (méter).
+const SHADE_REACH := 34.0
 
 # A kamera távolsága a játék síkjától: minél nagyobb, annál laposabb a kép.
 @export var distance := 12.0
@@ -50,12 +53,30 @@ var inside: ShopRoom:
 		_camera.basis = Basis.IDENTITY
 		_environment.background_color = Color.BLACK if out else Color(0.085, 0.07, 0.1)
 		rig.stand_in(null if out else _stand)
+# Van-e tó az épp látható pályán.
+var has_lake := false:
+	set(value):
+		has_lake = value
+		_smooth_edges()
+var _quality := 1
+var _shadows := 2
+var _smoothing := 2
+# Kér-e tükröződő vizet a játékos (Beállítás, Raytracing).
+var traced := false
+# Betöltéskor az is kirajzolódik, ami most nem látszana (eső, éjjeli fények), hogy játék közben már kész legyen.
+var warming := false:
+	set(value):
+		warming = value
+		rain.warming = value
 # Mennyire halványul el Lamby (0..1), hogy tábla olvasásakor ne takarja el a feliratot.
 var fade := 0.0
 
 
 func _ready() -> void:
 	add_to_group("graphics")
+	add_to_group("raytracing")
+	# Az ablak átméretezése után is ugyanannyi soros legyen a kép.
+	get_window().size_changed.connect(func() -> void: set_quality(_quality))
 	# Mindent a képkockánként kiszámolt helyére tesz, nem kell külön simítás.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	process_priority = 100
@@ -65,7 +86,7 @@ func _ready() -> void:
 
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	_sun.directional_shadow_max_distance = 34.0
+	_sun.directional_shadow_max_distance = SHADE_REACH
 	_sun.directional_shadow_split_1 = 0.45
 	_sun.shadow_bias = 0.1
 	_sun.shadow_normal_bias = 2.6
@@ -80,6 +101,7 @@ func _ready() -> void:
 
 	_sky_look.shader = SKY
 	_sky_look.set_shader_parameter("noise_map", LevelRoom.NOISE)
+	_sky_look.set_shader_parameter("clouds", CLOUDS)
 	var plane := QuadMesh.new()
 	_sky.mesh = plane
 	_sky.material_override = _sky_look
@@ -148,8 +170,8 @@ func _light_up() -> void:
 	var tint: Color = mood.day_tint
 	RenderingServer.global_shader_parameter_set("day_tint", Vector4(tint.r, tint.g, tint.b, mood.night))
 	RenderingServer.global_shader_parameter_set("day_hour", clock.running_hour())
-	get_tree().set_group("night_only", "visible", mood.night > 0.0)
-	get_tree().set_group("rain_only", "visible", weather != null and weather.wet > 0.12)
+	get_tree().set_group("night_only", "visible", mood.night > 0.0 or warming)
+	get_tree().set_group("rain_only", "visible", weather != null and weather.wet > 0.12 or warming)
 	for text: Label3D in get_tree().get_nodes_in_group("signs"):
 		text.modulate = (text.get_meta("tone", TownHouse.SIGN) as Color) * tint
 
@@ -160,11 +182,59 @@ func aim_at(point: Vector3) -> Vector2:
 	return Vector2(point.x, -point.y - (raise / closer - raise) / UNIT)
 
 
-## 0 = 1080p, 1 = 1440p, 2 = 2160p: ennyi soros felbontással készül a térbeli kép, akkor is,
+## 0 = 720p, 1 = 1080p, 2 = 1440p, 3 = 2160p: ennyi soros felbontással készül a térbeli kép, akkor is,
 ## ha a kijelző ennél kisebb (olyankor simábbak az élek) vagy nagyobb.
 func set_quality(level: int) -> void:
+	_quality = level
 	var height := maxf(1.0, float(get_window().size.y))
 	get_viewport().scaling_3d_scale = clampf(PlayerRig3D.TIERS[level] / height, 0.25, 2.0)
+	_smooth_edges()
+
+
+## Árnyékok: 0 = nincs, 1–3 = egyre élesebb. A smoothing az élsimítás (0, 2, 4 vagy 8 minta); telefonon magától dől el.
+func set_details(shadows: int, smoothing: int) -> void:
+	_shadows = shadows
+	_smoothing = smoothing
+	shade(true)
+	var mobile := int(OS.has_feature("mobile"))
+	RenderingServer.directional_shadow_atlas_set_size([2048, 2048, 4096, 8192][shadows] >> mobile, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality([0, 0, 2, 4][shadows] if mobile == 0 else [0, 0, 0, 2][shadows])
+	_smooth_edges()
+
+
+## A nap árnyékainak ki- és bekapcsolása (a CostProbe méréséhez is).
+func shade(on: bool) -> void:
+	var cast := on and _shadows > 0
+	# OpenGL-en az árnyék nélküli nap más úton világítana, és elveszne a fénye (lásd land.gdshader); ott az
+	# árnyék bekapcsolva marad, csak nem ér el semmit.
+	_sun.shadow_enabled = cast or RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	_sun.directional_shadow_max_distance = SHADE_REACH if cast else 1.05
+
+
+func has_shade() -> bool:
+	return _shadows > 0
+
+
+func set_raytracing(on: bool) -> void:
+	traced = on
+	_smooth_edges()
+
+
+# Az élek simítása. Ha a kép jóval nagyobb a kijelzőnél, a kicsinyítés már önmagában simít.
+# A telefonok videókártyáján a tükröződő víz miatt a képet félúton ki kell írni a memóriába és
+# visszaolvasni; négyszeres simítással ez négyszer annyi adat, ezért ott a kész képet simítja.
+func _smooth_edges() -> void:
+	if not is_inside_tree():
+		return
+	var view := get_viewport()
+	if RenderingServer.get_current_rendering_method() != "mobile":
+		view.msaa_3d = _smoothing as Viewport.MSAA
+		view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		return
+	var large := view.scaling_3d_scale >= 1.5
+	var halfway := traced and has_lake
+	view.msaa_3d = Viewport.MSAA_DISABLED if halfway else Viewport.MSAA_2X if large else Viewport.MSAA_4X
+	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if halfway and not large else Viewport.SCREEN_SPACE_AA_DISABLED
 
 
 func _process(delta: float) -> void:
@@ -196,7 +266,7 @@ func _process(delta: float) -> void:
 	# Pollen csak ott és akkor száll, ahol a nap megvilágítja: éjjel, esőben és a városban nem.
 	var sunny := float(_mood.get("flecks", 1.0)) * (1.0 - clock.night()) * (1.0 - (weather.rain if weather != null else 0.0))
 	_flecks_look.set_shader_parameter("dust", sunny)
-	_flecks.visible = snow > 0.0 or sunny > 0.01
+	_flecks.visible = snow > 0.0 or sunny > 0.01 or warming
 	if weather != null:
 		rain.follow(Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0), weather, snow, 1.0 if rig != null and rig.is_swimming() else 0.0, delta)
 

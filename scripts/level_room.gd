@@ -39,6 +39,7 @@ var doors: Array[Dictionary] = []
 var signs: Array[Dictionary] = []
 
 var _scene := Node3D.new()
+var _made := false
 # Ezt a pályát mindig szemből nézi a kamera (kint igen, a boltban nem).
 var _facing := false
 var _plain: ShaderMaterial
@@ -48,6 +49,14 @@ var _fine: ShaderMaterial
 
 
 func _ready() -> void:
+	prepare()
+
+
+## Megépíti a pályát. Háttérszálon is futhat, amíg a pálya nincs a fában; másodszorra nem csinál semmit.
+func prepare() -> void:
+	if _made:
+		return
+	_made = true
 	_plain = ShaderMaterial.new()
 	_plain.shader = LAND
 	_plain.set_shader_parameter("surfaces", SURFACES)

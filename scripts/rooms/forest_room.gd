@@ -113,8 +113,10 @@ func _steps() -> void:
 	var tree: Array[Transform3D] = [Transform3D(Basis.IDENTITY.scaled(Vector3(1.25, 1.0, 1.25)), trunk)]
 	_shadows(crown, tree)
 	var leaves := SolidMesh.new()
+	SpruceTree.grove.lock()
 	SpruceTree.grow(leaves, 720.0, Color(0.15, 0.29, 0.29), Color(0.38, 0.54, 0.42), own, 0.44, 0.2)
 	scatter(leaves, tree, PackedColorArray(), false, false, SpruceTree.look())
+	SpruceTree.grove.unlock()
 
 
 func _undergrowth() -> void:

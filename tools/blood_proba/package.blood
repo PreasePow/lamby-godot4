@@ -1,0 +1,6 @@
+Package {
+    name: "lambyhalo"
+    version: "0.1.0"
+    entry: "lambyhalo.main"
+    ffi: Ffi { symbols: ["lh_*"] }
+}

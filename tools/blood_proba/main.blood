@@ -1,0 +1,81 @@
+/// A Lamby pályáinak hálóit gyorsítja: a közös pontokban kiszámolja a folytonos normálokat.
+/// A pontok és a normálok x, y, z számhármasok, a tabla munkaterület (kettőhatvány méretű, háló-helyenként 1).
+namespace lambyhalo
+
+const URES: u32 = 4294967295
+
+fn egesz(v: f32) -> i32 {
+    let u = v.to_f64() * 8.0
+    let r = if u < 0.0 { (u - 0.5).ceil() } else { (u + 0.5).floor() }
+    r.to_i32()
+}
+
+@overflow(wrap)
+fn kever(x: i32, y: i32, z: i32) -> u32 {
+    let a: u32 = x.cast_unsigned() * 73856093 ^ y.cast_unsigned() * 19349663 ^ z.cast_unsigned() * 83492791
+    let b: u32 = (a ^ (a >> 15)) * 2654435761
+    b ^ (b >> 13)
+}
+
+/// Megkeresi (vagy felveszi) a pont csoportját: az első ugyanoda eső pont sorszámát.
+fn csoport(p: [f32], i: u64, mut tabla: [u32]) -> u64 {
+    let maszk = tabla.len() - 1
+    let x = egesz(p[i * 3])
+    let y = egesz(p[i * 3 + 1])
+    let z = egesz(p[i * 3 + 2])
+    let h = kever(x, y, z).to_u64() & maszk
+    loop {
+        let k = tabla[h]
+        if k == URES {
+            tabla[h] = i.to_u32()
+            return i
+        }
+        let j = k.to_u64() * 3
+        if egesz(p[j]) == x && egesz(p[j + 1]) == y && egesz(p[j + 2]) == z { return k.to_u64() }
+        h = (h + 1) & maszk
+    }
+}
+
+pub fn simit(p: [f32], n: [f32], mut ki: [f32], mut hova: [u32], mut tabla: [u32]) {
+    let db = hova.len()
+    for i in 0..tabla.len() { tabla[i] = URES }
+    for i in 0..ki.len() { ki[i] = 0.0 }
+    for i in 0..db {
+        let g = csoport(p, i, mut tabla)
+        hova[i] = g.to_u32()
+        for k in 0..3 { ki[g * 3 + k] = ki[g * 3 + k] + n[i * 3 + k] }
+    }
+    // Hátulról előre: a csoport összege az első pontjánál áll, azt kell utoljára átírni.
+    let i = db
+    while i > 0 {
+        i -= 1
+        let g = hova[i].to_u64()
+        let x = ki[g * 3]
+        let y = ki[g * 3 + 1]
+        let z = ki[g * 3 + 2]
+        let q = x * x + y * y + z * z
+        if q > 0.0001 {
+            let h = q.sqrt()
+            ki[i * 3] = x / h
+            ki[i * 3 + 1] = y / h
+            ki[i * 3 + 2] = z / h
+        } else {
+            for k in 0..3 { ki[i * 3 + k] = n[i * 3 + k] }
+        }
+    }
+}
+
+@export("lh_simit")
+pub fn lh_simit(p: [f32], n: [f32], mut ki: [f32], mut hova: [u32], mut tabla: [u32]) { simit(p, n, mut ki, mut hova, mut tabla) }
+
+test "ket haromszog kozos ele" {
+    let p: [f32; 9] = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    let n: [f32; 9] = [0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    let ki: [f32; 9] = [0.0; 9]
+    let hova: [u32; 3] = [0; 3]
+    let tabla: [u32; 8] = [0; 8]
+    simit(p, n, mut ki, mut hova, mut tabla)
+    assert hova[2] == 0
+    assert ki[8] == 1.0
+    assert ki[4] == 1.0
+}

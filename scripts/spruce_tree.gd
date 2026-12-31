@@ -15,6 +15,8 @@ const PLAIN := Vector2(0.06, 0.94)
 
 # A kész formák; a pályák közösen használják őket.
 static var _made := {}
+# Egyszerre csak egy pálya nyúlhat hozzájuk.
+static var grove := Mutex.new()
 static var _look: ShaderMaterial
 # A közeli fák mindig nagyjából ugyanazzal az oldalukkal néznek a kamerára; a hátsó ágaik kimaradnak.
 static var _facing := false

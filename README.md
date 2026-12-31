@@ -4,10 +4,10 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.122, 49 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.122, 37 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.122, 41 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.122, 33 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.123, 50 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.123, 38 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.123, 42 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.123, 34 MB)"></a>
 </p>
 
 Linuxon terminálból is letöltheted és elindíthatod:
@@ -50,6 +50,7 @@ Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTA
 | [`STATUS.md`](STATUS.md) | hol tart a projekt, mi hiányzik, mi jön |
 | [`CHANGELOG.md`](CHANGELOG.md) | minden verzió, képekkel és videókkal |
 | [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md) | irányítás, fájlok, hangolható értékek |
+| [`docs/TELJESITMENY.md`](docs/TELJESITMENY.md) | mérések: mi volt a gond, mi vált be, mi nem |
 | [`docs/KODTERKEP.md`](docs/KODTERKEP.md) | melyik függvény melyik fájl hányadik sorában van |
 | [`PROJECT_SPEC.md`](PROJECT_SPEC.md) | a játék specifikációja és a nyitott döntések |
 | [`LORE_DRAFT.md`](LORE_DRAFT.md) | a történet vázlata és a Kuprit |

@@ -1,35 +1,48 @@
 class_name SettingsMenu
 extends Control
 ## Beállításpanel: hangerő, grafikai minőség, FPS-limit, nyelv. Nincs benne játéklogika.
-## Számítógépen több FPS-limit, kijelzőmód, billentyűsúgó és kilépés is van.
+## Számítógépen több minden állítható: élsimítás, kijelzőmód, monitor, VSync, háttérhang; van billentyűsúgó és kilépés is.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
-const QUALITY_NAMES: Array[String] = ["1080p", "1440p", "2160p"]
+const QUALITY_NAMES: Array[String] = ["720p", "1080p", "1440p", "2160p"]
 const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
 const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
 const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
+const SMOOTH_NAMES: Array[String] = ["Ki", "2x", "4x", "8x"]
+const SHADOW_NAMES: Array[String] = ["Ki", "Alacsony", "Közepes", "Magas"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
-# Dedikált: keret nélkül kitölti a kijelzőt, de a tálca közben is megnyitható.
-const SCREEN_MODES: Array[Window.Mode] = [
-	Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_FULLSCREEN, Window.MODE_WINDOWED,
-]
 
 var _volume := 1.0
-var _quality := 0
+var _quality := 1
 var _raytracing := false
 var _desktop := OS.has_feature("pc")
 var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
 var _max_fps := 60
 var _meter := 0
 var _screen := 0
+var _music := 1.0
+var _shadows := 2
+var _smoothing := 2
+var _vsync := true
+# Hallatszik-e, amikor más ablak van elöl.
+var _behind := true
+var _away := false
+var _windows := WindowModes.new()
+# Melyik videókártyához állította be magát a játék; üres, ha még egyikhez sem.
+var _tuned := ""
 var _language := Languages.guess()
 var _volume_label := Label.new()
+var _music_label := Label.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if AudioServer.get_bus_index("Music") < 0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Music")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_windows)
 	_load()
 	Languages.choose(_language)
 	_build()
@@ -44,6 +57,31 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
 		await get_tree().create_timer(0.5).timeout
 		Engine.max_fps = _max_fps
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_away = what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		_apply_sound()
+
+
+## Kell-e még a géphez igazítani: az első induláskor, vagy ha más videókártya van benne.
+func needs_tuning() -> bool:
+	return _tuned != RenderingServer.get_video_adapter_name()
+
+
+## A SelfTuner által választott fokozat: felbontás, árnyék, élsimítás. A gombokat is átállítja.
+func tuned(step: Vector3i) -> void:
+	_tuned = RenderingServer.get_video_adapter_name()
+	_quality = step.x
+	_shadows = step.y
+	_smoothing = step.z
+	_max_fps = 60
+	for pair: Array in [["Quality", _quality], ["Shadows", _shadows], ["Smoothing", _smoothing], ["Fps", _fps_values.find(_max_fps)]]:
+		var button := find_child(pair[0] + str(pair[1]), true, false) as Button
+		if button != null:
+			button.button_pressed = true
+	_apply()
+	_save()
 
 
 func open() -> void:
@@ -100,31 +138,46 @@ func _build() -> void:
 	column.add_child(tabs)
 
 	var sound := _tab(tabs, "Hang")
-	var slider := HSlider.new()
-	slider.name = "Volume"
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.value = _volume
-	slider.custom_minimum_size = Vector2(420, 56)
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.value_changed.connect(func(value: float) -> void:
+	_row(sound, _volume_label, _slider("Volume", _volume, func(value: float) -> void:
 		_volume = value
-		_apply())
-	_row(sound, _volume_label, slider)
+		_apply_sound()))
+	_row(sound, _music_label, _slider("Music", _music, func(value: float) -> void:
+		_music = value
+		_apply_sound()))
+	if _desktop:
+		_row(sound, _title("Hang, ha más ablak van elöl", 24), _choices("Behind", ["Néma", "Szól"] as Array[String], int(_behind), func(i: int) -> void:
+			_behind = i == 1
+			_apply_sound()))
 
 	var graphics := _tab(tabs, "Grafika")
 	_row(graphics, _title("Felbontás", 24), _choices("Quality", QUALITY_NAMES, _quality, func(i: int) -> void:
 		_quality = i
 		_apply()))
+	_row(graphics, _title("Árnyékok", 24), _choices("Shadows", SHADOW_NAMES, _shadows, func(i: int) -> void:
+		_shadows = i
+		_apply()))
+	if _desktop:
+		_row(graphics, _title("Élsimítás", 24), _choices("Smoothing", SMOOTH_NAMES, _smoothing, func(i: int) -> void:
+			_smoothing = i
+			_apply()))
 	_row(graphics, _title("Raytracing (tükröződő víz)", 24), _choices("Raytracing", ["Ki", "Be"] as Array[String], int(_raytracing), func(i: int) -> void:
 		_raytracing = i == 1
 		_apply()))
 	if _desktop:
 		var screens := _choices("Screen", SCREEN_NAMES, _screen, func(i: int) -> void:
 			_screen = i
-			_apply_screen())
+			_windows.choose(_screen))
 		screens.custom_minimum_size.x = 540
 		_row(graphics, _title("Kijelző", 24), screens)
+		if DisplayServer.get_screen_count() > 1:
+			var monitors: Array[String] = []
+			for i in DisplayServer.get_screen_count():
+				monitors.append(str(i + 1))
+			_row(graphics, _title("Monitor", 24), _choices("Monitor", monitors, get_window().current_screen, func(i: int) -> void:
+				_windows.move_to(i)))
+		_row(graphics, _title("Képszinkron (VSync)", 24), _choices("Vsync", ["Ki", "Be"] as Array[String], int(_vsync), func(i: int) -> void:
+			_vsync = i == 1
+			_apply_sync()))
 
 	var performance := _tab(tabs, "Teljesítmény")
 	var names: Array[String] = []
@@ -140,6 +193,22 @@ func _build() -> void:
 		_apply())
 	meters.custom_minimum_size.x = 640
 	_row(performance, _title("FPS-mérő", 24), meters)
+	var again := Button.new()
+	again.name = "Tune"
+	again.text = "INDÍTÁS"
+	again.custom_minimum_size = Vector2(220, _button_height())
+	again.pressed.connect(func() -> void:
+		close()
+		get_tree().call_group("world", "tune"))
+	_row(performance, _title("Beállítás a gépemhez: legalább 45 FPS", 24), again)
+	var probe := Button.new()
+	probe.name = "Probe"
+	probe.text = "MÉRÉS"
+	probe.custom_minimum_size = Vector2(220, _button_height())
+	probe.pressed.connect(func() -> void:
+		close()
+		get_tree().call_group("world", "probe"))
+	_row(performance, _title("Mi mennyi időt visz el egy képből? (fél perc)", 24), probe)
 
 	var language := _tab(tabs, "Nyelv")
 	var tongues := _choices("Language", Languages.NAMES, _language, func(i: int) -> void:
@@ -214,7 +283,12 @@ func _apply_screen() -> void:
 	# A szerkesztőbe ágyazva és ablak nélkül futtatva nem nyúl hozzá.
 	if not _desktop or OS.has_feature("editor") or DisplayServer.get_name() == "headless":
 		return
-	get_window().mode = SCREEN_MODES[_screen]
+	_windows.choose(_screen)
+	_apply_sync()
+
+
+func _apply_sync() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if _vsync else DisplayServer.VSYNC_DISABLED)
 
 
 func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
@@ -236,7 +310,7 @@ func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
 func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
 	var page := VBoxContainer.new()
 	page.name = title
-	page.add_theme_constant_override("separation", 10)
+	page.add_theme_constant_override("separation", 6 if _desktop else 10)
 	tabs.add_child(page)
 	return page
 
@@ -246,7 +320,7 @@ func _row(page: VBoxContainer, label: Label, control: Control) -> void:
 	var row := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(1, 1, 1, 0.04)
-	style.set_content_margin_all(14)
+	style.set_content_margin_all(5 if _desktop else 14)
 	style.content_margin_left = 28
 	style.set_corner_radius_all(10)
 	row.add_theme_stylebox_override("panel", style)
@@ -266,6 +340,23 @@ func _title(text: String, font_size: int) -> Label:
 	return label
 
 
+# Egérrel kisebb gomb is elég, így több sor fér el.
+func _button_height() -> float:
+	return 42.0 if _desktop else 72.0
+
+
+func _slider(name_: String, value: float, changed: Callable) -> HSlider:
+	var slider := HSlider.new()
+	slider.name = name_
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(420, 56)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(changed)
+	return slider
+
+
 func _choices(prefix: String, names: Array[String], selected: int, chosen: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = 420
@@ -280,7 +371,7 @@ func _choices(prefix: String, names: Array[String], selected: int, chosen: Calla
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = i == selected
-		button.custom_minimum_size.y = 72
+		button.custom_minimum_size.y = _button_height()
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_stylebox_override("pressed", active)
 		button.add_theme_stylebox_override("hover_pressed", active)
@@ -291,15 +382,24 @@ func _choices(prefix: String, names: Array[String], selected: int, chosen: Calla
 	return row
 
 
-func _apply() -> void:
-	_volume_label.add_theme_font_size_override("font_size", 24)
+func _apply_sound() -> void:
+	for label: Label in [_volume_label, _music_label]:
+		label.add_theme_font_size_override("font_size", 24)
 	_volume_label.text = tr("Hangerő: %d%%") % roundi(_volume * 100.0)
-	var bus := AudioServer.get_bus_index("Master")
-	AudioServer.set_bus_volume_db(bus, linear_to_db(_volume))
-	AudioServer.set_bus_mute(bus, _volume <= 0.0)
+	_music_label.text = tr("Zene: %d%%") % roundi(_music * 100.0)
+	var levels := {"Master": 0.0 if _away and not _behind else _volume, "Music": _music}
+	for title: String in levels:
+		var bus := AudioServer.get_bus_index(title)
+		AudioServer.set_bus_volume_db(bus, linear_to_db(levels[title]))
+		AudioServer.set_bus_mute(bus, levels[title] <= 0.0)
+
+
+func _apply() -> void:
+	_apply_sound()
 	Engine.max_fps = _max_fps
 	get_tree().call_group("fps_meter", "show_level", _meter)
 	get_tree().call_group("graphics", "set_quality", _quality)
+	get_tree().call_group("graphics", "set_details", _shadows, _smoothing)
 	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
 
 
@@ -308,25 +408,41 @@ func _load() -> void:
 	if config.load(PATH) != OK:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
-	# A korábbi beállításokból csak a 4K marad meg, a többi 1080p.
-	var before := 2 if int(config.get_value("graphics", "resolution", int(config.get_value("graphics", "quality", 0)) + 1)) == 2 else 0
-	_quality = clampi(config.get_value("graphics", "lines", before), 0, 2)
+	# A 0.122-ig 720p nélkül számozta a felbontásokat, „lines” néven.
+	_quality = clampi(config.get_value("graphics", "size", int(config.get_value("graphics", "lines", 0)) + 1), 0, QUALITY_NAMES.size() - 1)
+	_music = clampf(config.get_value("audio", "music", _music), 0.0, 1.0)
+	_behind = bool(config.get_value("audio", "behind", _behind))
+	_shadows = clampi(config.get_value("graphics", "shadows", _shadows), 0, SHADOW_NAMES.size() - 1)
+	_smoothing = clampi(config.get_value("graphics", "smoothing", _smoothing), 0, SMOOTH_NAMES.size() - 1)
+	_vsync = bool(config.get_value("graphics", "vsync", _vsync))
 	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
 		_max_fps = saved
 	_meter = clampi(config.get_value("graphics", "fps_meter", _meter), 0, METER_NAMES.size() - 1)
-	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_MODES.size() - 1)
+	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_NAMES.size() - 1)
+	_windows.kept = config.get_value("graphics", "window", Rect2i())
+	_windows.kept_maximized = config.get_value("graphics", "maximized", false)
+	_tuned = str(config.get_value("graphics", "tuned", ""))
 	_language = maxi(0, Languages.CODES.find(str(config.get_value("game", "language", Languages.CODES[_language]))))
 
 
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
-	config.set_value("graphics", "lines", _quality)
+	config.set_value("audio", "music", _music)
+	config.set_value("audio", "behind", _behind)
+	config.set_value("graphics", "size", _quality)
+	config.set_value("graphics", "shadows", _shadows)
+	config.set_value("graphics", "smoothing", _smoothing)
+	config.set_value("graphics", "vsync", _vsync)
 	config.set_value("graphics", "raytracing", _raytracing)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "fps_meter", _meter)
 	config.set_value("graphics", "screen", _screen)
+	_windows.remember()
+	config.set_value("graphics", "window", _windows.kept)
+	config.set_value("graphics", "maximized", _windows.kept_maximized)
+	config.set_value("graphics", "tuned", _tuned)
 	config.set_value("game", "language", Languages.CODES[_language])
 	config.save(PATH)

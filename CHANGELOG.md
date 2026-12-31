@@ -5,6 +5,17 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.123 – Előre betöltött pályák, önbeállítás, valósághű felhők
+
+- **Nincs akadás pályaváltáskor:** induláskor minden pálya egyszerre, külön szálakon épül meg, és a shaderek is ekkor fordulnak le. Belépni egy pályára 1,1 mp helyett 0,02 mp. Ha a gép lassabb, közben a futó Lamby látszik fekete háttéren; gyors gépen ez kimarad.
+- **Önbeállítás:** az első indításkor megméri a gépet az erdőben, esőben, és ahhoz választ felbontást, árnyékot és élsimítást, hogy legalább 45 FPS meglegyen. Később a Beállítás, Teljesítmény fülön újra elindítható. Gyengébb gépekre visszakerült a 720p.
+- **Felhők:** térben kiszámolt gomolyfelhők, a napszak színeivel; esőben tömött, szürke felhőzet.
+- **Raytracing telefonon:** a tónál jóval kevesebb adatot mozgat, és akkor is bekapcsolva marad, ha átfutsz a tóhoz.
+- **Számítógépen több beállítás:** árnyékok, élsimítás, VSync, monitor, külön zenehangerő, némítás a háttérben.
+- **Kijelzőmódok:** a dedikált mód pontosan akkora, mint a teljes képernyő, és ha az egér a kép alján marad, előjön a tálca. Az ablakos mód nagy ablakban nyílik, és megjegyzi a méretét és a helyét.
+- **Mérőgomb** (Teljesítmény fül): sorban kikapcsol mindent, és kiírja, mi mennyi időt visz el egy képből.
+- A mérések, a bevált és be nem vált próbálkozások: [`docs/TELJESITMENY.md`](docs/TELJESITMENY.md).
+
 ## 0.122 – Androidon nem ragad be alacsony FPS-re
 
 - **Képütemezés Androidon:** eddig egy lassabb pillanat (eső, sok fa) után a rendszer 40 vagy 30 FPS-re állította a játékot, és ott is hagyta, amíg jókora tartaléka nem lett a videókártyának. Mostantól mindig a beállított FPS-t célozza, és magától visszaáll.

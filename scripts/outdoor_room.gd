@@ -277,6 +277,8 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 		size *= _rng.randf_range(0.8, 1.5)
 		var turn := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * _rng.randf_range(0.92, 1.12), size))
 		(near if z > -620.0 else distant)[_rng.randi() % 5].append(Transform3D(turn, Vector3(x, _floor(x, z) - 6.0, z)))
+	# A kész fákat a pályák közösen használják, és a pályák egyszerre is épülhetnek.
+	SpruceTree.grove.lock()
 	for i in 5:
 		for group: Array in [[near[i], true], [distant[i], false]]:
 			var places: Array[Transform3D] = []
@@ -307,6 +309,7 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 				_card(cards, tones, which, places[n], tints[n] * cast, i)
 	if not cards.is_empty():
 		_scene.add_child(SpruceCard.forest(cards, tones, which))
+	SpruceTree.grove.unlock()
 
 
 # Egy lapra rajzolt fa. A lap nem fordulhat el: helyette kétféle nézet közül választ, és tükröződhet.

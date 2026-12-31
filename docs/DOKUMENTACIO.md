@@ -1,6 +1,6 @@
 # Lamby – dokumentáció
 
-Állapot: 2026-12-30. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
+Állapot: 2026-12-31. A verziónkénti történet és a videók: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## Futtatás
 Godot 4.8-ban nyisd meg a projektet, és nyomj **F5**-öt: a világ (`scenes/world.tscn`) indul el, a városban.
@@ -21,7 +21,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | GYÓGYÍTÁS | még nem csinál semmit |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
-| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (1080p / 1440p / 2160p), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), nyelv (magyar, angol); nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, zene hangereje, felbontás (720p / 1080p / 1440p / 2160p), árnyékok, raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), önbeállítás, mérőgomb, nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -89,6 +89,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
+- **Önbeállítás** (`ui/self_tuner.gd`): a célidő a `BUDGET` (21 ms), a fokozatok a `DESKTOP` és a `MOBILE` listában. Az első indításkor fut, vagy ha más videókártya van a gépben.
+- **Betöltés** (`RoomWorld._build_all`): a pályák `LevelRoom.prepare()`-je háttérszálon fut, ezért a `_build()` nem nyúlhat a fához (`get_tree()`, `get_world_2d()`). A közös fákat a `SpruceTree.grove` zár védi.
+- **Mérések és tapasztalatok:** [`TELJESITMENY.md`](TELJESITMENY.md), a szkriptek: [`tools/meres`](../tools/meres).
 - **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék. Androidon a képütemezés (`swappy_mode=0`) a beállított FPS-t célozza; az alapértelmezett automatikus mód 120 Hz-en 60-ról 40-re, majd 30-ra váltott, és csak nagy tartalékkal ment vissza.
 - **Terhelés:** egy képkocka kb. 0,5–0,8 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
@@ -126,6 +129,10 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
 | `scripts/spruce_card.gd`, `shaders/tree_card.gdshader` | a távoli fenyők lapjai |
+| `ui/window_modes.gd` | teljes képernyő, dedikált és ablakos mód, monitorváltás (`WindowModes`) |
+| `ui/loading_screen.gd` | fekete töltőkép, lassabb gépen a futó Lambyvel (`LoadingScreen`) |
+| `ui/self_tuner.gd` | az első indításkor a géphez állítja a képet (`SelfTuner`) |
+| `ui/cost_probe.gd` | mérőgomb: mi mennyi időt visz el egy képből (`CostProbe`) |
 | `ui/fps_meter.gd` | FPS-mérő a bal felső sarokban (`FpsMeter`) |
 | `ui/machine_load.gd` | a teljes mérőhöz a processzor, a szálak és a memória mérése (`MachineLoad`) |
 | `scripts/languages.gd` | a nyelvek és a szótáraik (`Languages`) |

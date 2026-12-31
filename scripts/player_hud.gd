@@ -105,6 +105,10 @@ func _notification(what: int) -> void:
 			%SettingsMenu.open()
 
 
+func settings() -> SettingsMenu:
+	return %SettingsMenu
+
+
 func _on_orientation_changed(_orientation: int) -> void:
 	_update_safe_layout.call_deferred()
 
