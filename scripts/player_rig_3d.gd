@@ -5,7 +5,7 @@ extends Node2D
 
 const VIEW := 144.0
 # Felbontás-fokozatok a képernyő magassága szerint: Full HD és 4K.
-const TIERS: Array[float] = [1080.0, 2160.0]
+const TIERS: Array[float] = [720.0, 1080.0, 2160.0]
 # A figura kétszeres méretben renderelődik, és pontosan felezve kerül ki: éles és sima.
 const SUPERSAMPLE := 2.0
 const SABRE := 0
@@ -275,7 +275,7 @@ func _ready() -> void:
 		_vel[key] = Vector3.ZERO
 
 
-## 0 = Full HD, 1 = 4K. Csak a figura renderelését érinti.
+## 0 = HD, 1 = Full HD, 2 = 4K. Csak a figura renderelését érinti.
 func set_quality(level: int) -> void:
 	_tier = clampi(level, 0, TIERS.size() - 1)
 	_fit_resolution()

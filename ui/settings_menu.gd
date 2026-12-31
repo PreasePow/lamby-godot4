@@ -5,10 +5,10 @@ extends Control
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
-const QUALITY_NAMES: Array[String] = ["Full HD", "4K"]
+const QUALITY_NAMES: Array[String] = ["HD", "Full HD", "4K"]
 const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
 const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
-const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes"]
+const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
 # Dedikált: keret nélkül kitölti a kijelzőt, de a tálca közben is megnyitható.
 const SCREEN_MODES: Array[Window.Mode] = [
@@ -131,7 +131,7 @@ func _build() -> void:
 	var meters := _choices("Meter", METER_NAMES, _meter, func(i: int) -> void:
 		_meter = i
 		_apply())
-	meters.custom_minimum_size.x = 540
+	meters.custom_minimum_size.x = 640
 	_row(performance, _title("FPS-mérő", 24), meters)
 
 	var language := _tab(tabs, "Nyelv")
@@ -164,6 +164,8 @@ func _build() -> void:
 			_save()
 			get_tree().quit())
 		bottom.add_child(quit)
+	else:
+		_build_credits(_tab(tabs, "Névjegy"))
 	bottom.add_child(done)
 
 
@@ -178,6 +180,27 @@ func _build_help(page: VBoxContainer) -> void:
 		name_label.add_theme_color_override("font_color", ACCENT)
 		grid.add_child(name_label)
 		grid.add_child(_title(DesktopControls.HELP[keys], 20))
+
+
+# Androidon nincs a játék mellett licencfájl, ezért itt olvasható.
+func _build_credits(page: VBoxContainer) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 16)
+	scroll.add_child(list)
+	for text: String in [
+		"Lamby, © 2026 PreasePow. Minden jog fenntartva.",
+		"Szaxofonhangok: MTG, CC BY 4.0 (freesound.org/people/MTG), rövidítve és átalakítva.",
+		"A többi hangszer: VSCO 2 CE, War Tuba és Swirly Drums (CC0). A táblák betűje: EaronMese (OFL).",
+		"Godot Engine: " + Engine.get_license_text(),
+	]:
+		var line := _title(text, 20)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(line)
 
 
 func _apply_screen() -> void:
@@ -278,7 +301,8 @@ func _load() -> void:
 	if config.load(PATH) != OK:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
-	_quality = clampi(config.get_value("graphics", "quality", _quality), 0, 1)
+	# A régi "quality" még HD nélkül számozott: 0 = Full HD, 1 = 4K.
+	_quality = clampi(config.get_value("graphics", "resolution", int(config.get_value("graphics", "quality", 0)) + 1), 0, 2)
 	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
@@ -291,7 +315,7 @@ func _load() -> void:
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
-	config.set_value("graphics", "quality", _quality)
+	config.set_value("graphics", "resolution", _quality)
 	config.set_value("graphics", "raytracing", _raytracing)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "fps_meter", _meter)

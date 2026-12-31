@@ -71,6 +71,7 @@ if __name__ == "__main__":
     for system, pack, title, detail in [
         ("windows", "Lamby-windows.zip", "Letöltés Windowsra", "Windows 10, 11"),
         ("linux", "Lamby-linux.tar.gz", "Letöltés Linuxra", "tar.gz, 64 bites"),
+        ("android", "Lamby.apk", "Letöltés Androidra", "Android 7-től"),
         ("deb", "lamby.deb", "Letöltés Ubuntura", "Debian, Mint"),
     ]:
         size = round(os.path.getsize(f"letoltes/{pack}") / 1e6)

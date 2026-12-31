@@ -80,6 +80,9 @@ func _ready() -> void:
 	move_child(%SettingsMenu, -1)
 	if OS.has_feature("pc"):
 		add_child(DesktopControls.new())
+	else:
+		# Megfordított tableten a kamera kivágása a másik oldalra kerül.
+		DisplayServer.orientation_changed.connect(_on_orientation_changed)
 
 
 func _notification(what: int) -> void:
@@ -94,6 +97,16 @@ func _notification(what: int) -> void:
 		and is_node_ready()
 	):
 		_release_held_buttons()
+	# Androidon a vissza gomb a Beállításokat nyitja és zárja, nem lép ki a játékból.
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
+		if %SettingsMenu.visible:
+			%SettingsMenu.close()
+		else:
+			%SettingsMenu.open()
+
+
+func _on_orientation_changed(_orientation: int) -> void:
+	_update_safe_layout.call_deferred()
 
 
 # Hiding a button makes it drop its press: it emits button_up, but not pressed.

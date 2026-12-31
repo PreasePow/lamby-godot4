@@ -21,7 +21,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | GYÓGYÍTÁS | még nem csinál semmit |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
-| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű vagy részletes; a részletes a processzor és a videókártya nevét is kiírja), nyelv (magyar, angol); nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (HD / Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -47,7 +47,7 @@ A kódban és a jelenetekben a magyar szöveg áll, és ez a fordítás kulcsa i
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott OpenGL-lel fut a játék.
-A kész csomag a `letoltes/Lamby-windows.zip`, a `letoltes/Lamby-linux.tar.gz` és a `letoltes/lamby.deb`, mindig csak a legfrissebb.
+A kész csomag a `letoltes/Lamby-windows.zip`, a `letoltes/Lamby-linux.tar.gz`, a `letoltes/lamby.deb` és a `letoltes/Lamby.apk` (`tools/windows/build.sh … android`, az aláíró kulcs nincs a repóban), mindig csak a legfrissebb.
 A linuxos változathoz glibc 2.34 kell (Ubuntu 22.04, Debian 12, Mint 21 vagy újabb). A `.deb` leírója a `tools/windows/deb/` mappában van.
 A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
@@ -126,6 +126,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
 | `ui/fps_meter.gd` | FPS-mérő a bal felső sarokban (`FpsMeter`) |
+| `ui/machine_load.gd` | a teljes mérőhöz a processzor, a szálak és a memória mérése (`MachineLoad`) |
 | `scripts/languages.gd` | a nyelvek és a szótáraik (`Languages`) |
 | `scripts/dash_fx.gd` | Dash látványa: utóképek, csík, gyűrű, por (`DashFx`) |
 | `scripts/magic_burst.gd` | varázslat: töltés, repülés, robbanás (`MagicBurst`) |

@@ -5,6 +5,8 @@ extends RefCounted
 ## A csúcsok színe a felület színe; az UV.x a széllengés mértéke.
 
 # A sarkoknál is folytonos normál: ezzel nő ki a körvonal a formából.
+# Ennyi sarokpont alatt nem éri meg szeletelni.
+const SLICED_FROM := 9000
 const OUT := Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
 # Sima felület (igaz) vagy szögletes lapok (hamis).
@@ -506,9 +508,59 @@ func puff(from: int, amount: float) -> void:
 
 func mesh() -> ArrayMesh:
 	done()
+	return _surface(_arrays())
+
+
+## Ugyanaz a háló width széles függőleges szeletekre bontva, hogy a képernyőn kívüli részt
+## ne kelljen kirajzolni. A kis hálók egyben maradnak. A kép pontosan ugyanaz.
+func slices(width: float) -> Array[ArrayMesh]:
+	done()
+	var arrays := _arrays()
+	if _points.size() < SLICED_FROM:
+		return [_surface(arrays)]
+	var parts := {}
+	# Az egymás utáni háromszögek többnyire egy szeletbe esnek, ezért szakaszokban másol.
+	var begun := 0
+	var key := floori((_points[0].x + _points[1].x + _points[2].x) / 3.0 / width)
+	for i in range(3, _points.size() + 3, 3):
+		var next := key
+		if i < _points.size():
+			next = floori((_points[i].x + _points[i + 1].x + _points[i + 2].x) / 3.0 / width)
+			if next == key:
+				continue
+		if not parts.has(key):
+			var empty := []
+			empty.resize(Mesh.ARRAY_MAX)
+			for kind in arrays.size():
+				if arrays[kind] != null:
+					empty[kind] = arrays[kind].slice(0, 0)
+			parts[key] = empty
+		for kind in arrays.size():
+			if arrays[kind] != null:
+				var step := 3 if kind == Mesh.ARRAY_CUSTOM0 else 1
+				parts[key][kind].append_array(arrays[kind].slice(begun * step, i * step))
+		begun = i
+		key = next
+	var made: Array[ArrayMesh] = []
+	for part: Array in parts.values():
+		made.append(_surface(part))
+	return made
+
+
+# Az egyforma sarokpontokat összevonja, így a videókártyának kevesebbet kell számolnia; a kép nem változik.
+static func _surface(arrays: Array) -> ArrayMesh:
 	var result := ArrayMesh.new()
-	if _points.is_empty():
+	if arrays[Mesh.ARRAY_VERTEX] == null or arrays[Mesh.ARRAY_VERTEX].is_empty():
 		return result
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(arrays, Mesh.PRIMITIVE_TRIANGLES)
+	tool.index()
+	tool.optimize_indices_for_cache()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], {}, OUT)
+	return result
+
+
+func _arrays() -> Array:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _points
@@ -523,5 +575,4 @@ func mesh() -> ArrayMesh:
 		outs[i * 3 + 1] = _outs[i].y
 		outs[i * 3 + 2] = _outs[i].z
 	arrays[Mesh.ARRAY_CUSTOM0] = outs
-	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, OUT)
-	return result
+	return arrays

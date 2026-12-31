@@ -159,10 +159,10 @@ func aim_at(point: Vector3) -> Vector2:
 	return Vector2(point.x, -point.y - (raise / closer - raise) / UNIT)
 
 
-## 0 = Full HD, 1 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
+## 0 = HD, 1 = Full HD, 2 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
 func set_quality(level: int) -> void:
 	var height := float(get_window().size.y)
-	get_viewport().scaling_3d_scale = clampf((1080.0 if level == 0 else 2160.0) / maxf(1.0, height), 0.25, 1.0)
+	get_viewport().scaling_3d_scale = clampf(([720.0, 1080.0, 2160.0][level] as float) / maxf(1.0, height), 0.25, 1.0)
 
 
 func _process(delta: float) -> void:

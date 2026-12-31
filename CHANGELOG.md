@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.119 – Teljes mérő, kevesebb poligon, Android
+
+- **Androidra is letölthető** ([Lamby.apk](letoltes/Lamby.apk)). A vissza gomb a Beállításokat nyitja, a kép mindkét fekvő irányba elfordul, a hangok és betűk forrása a Névjegy fülön olvasható.
+- **Teljes FPS-mérő** (Beállítás, Teljesítmény): a videókártya és a processzor terhelése, a dolgozó szálak, a játék és a gép memóriája, a videómemória, a rajzhívások és a háromszögek száma. Androidon az akku hőfoka is, és hogy a rendszer lassít-e a meleg miatt.
+- **Negyedével kevesebb háromszög a városban** (1,60 millió helyett 1,21), ugyanazzal a képpel: a képernyőn kívüli részek már nem rajzolódnak ki, a távoli fenyők ágai kevesebb darabból állnak, és az egyforma sarokpontok összevonva kerülnek a videókártyára.
+- **HD felbontás** is választható gyengébb telefonokra.
+
 ## 0.117 – A bolt zenéje térben
 
 - **A bolt zenéje mostantól körülvesz:** a hangszerek helyét PreasePow állította be a Térfaragóban. Tizenkettő egyszerre több helyről szól, a szaxofon, a trombita, a marimba és a dob fölülről is. Fejhallgatóval az igazi.

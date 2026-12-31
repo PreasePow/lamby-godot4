@@ -165,7 +165,9 @@ static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: 
 	var rise := lerpf(0.0, 0.8, smoothstep(0.25, 1.0, t)) + tilt
 	var sag := lerpf(0.42, 0.1, t)
 	var lift := lerpf(0.34, 0.2, t)
-	var spine := _spray(ink, root, turn, long, Vector3(rise, sag, lift), 3 if fine == 2 else 2, lerpf(0.42, 0.34, t), lerpf(0.42, 0.28, t), dark, dark, tone, rng)
+	# Messziről a főág íve már nem látszik, ott egy darab is elég.
+	var parts: int = [1, 2 if outer else 1, 3][fine]
+	var spine := _spray(ink, root, turn, long, Vector3(rise, sag, lift), parts, lerpf(0.42, 0.34, t), lerpf(0.42, 0.28, t), dark, dark, tone, rng)
 	if t < 0.88 and outer:
 		for way: float in [-1.0, 1.0]:
 			var u := rng.randf_range(0.26, 0.42)

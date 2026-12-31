@@ -171,9 +171,16 @@ func _notification(what: int) -> void:
 ## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.
 func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	node.mesh = ink.mesh()
+	var parts := ink.slices(SLICE)
+	node.mesh = parts[0]
 	node.material_override = look if look != null else (_inked if inked else _plain)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in range(1, parts.size()):
+		var more := MeshInstance3D.new()
+		more.mesh = parts[i]
+		more.material_override = node.material_override
+		more.cast_shadow = node.cast_shadow
+		node.add_child(more)
 	_scene.add_child(node)
 	if ink.glass != null and ink.glass.points() > 0:
 		put(ink.glass, false, false, glass_look())
