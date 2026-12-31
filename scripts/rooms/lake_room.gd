@@ -287,7 +287,7 @@ func _far_shore() -> void:
 			z -= 6.0
 		return z
 	var tuft := SolidMesh.new()
-	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), own, 1.5, false)
+	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), own, 1.5)
 	var places: Array[Transform3D] = []
 	var tints := PackedColorArray()
 	var stones := SolidMesh.new()

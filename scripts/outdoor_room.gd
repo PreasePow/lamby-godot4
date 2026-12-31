@@ -347,7 +347,7 @@ func _grass(from: float, to: float, density: float) -> void:
 ## Fű a háttérben is, a házak mögött és a dombokon. A place(x, z) megmondja, nőhet-e ott.
 func _far_grass(from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
 	var tuft := SolidMesh.new()
-	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), _rng, 1.5, false)
+	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), _rng, 1.5)
 	var places: Array[Transform3D] = []
 	var tints := PackedColorArray()
 	for i in count:
@@ -371,7 +371,7 @@ func _tuft(at: Vector3, size: float) -> void:
 func _sow() -> void:
 	var tuft := SolidMesh.new()
 	# A hátoldala sosem látszik, mert a fűcsomók alig vannak elfordítva.
-	tuft.tuft(26.0, 8, Color(0.66, 0.76, 0.46), Color(0.36, 0.5, 0.32), _rng, 1.0, false)
+	tuft.tuft(26.0, 8, Color(0.66, 0.76, 0.46), Color(0.36, 0.5, 0.32), _rng, 1.0)
 	var tints := PackedColorArray()
 	for i in _tufts.size():
 		var t := _rng.randf_range(0.82, 1.1)

@@ -130,7 +130,6 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 		return Vector3(top.x + way.x * s + up.x * lift, top.y + way.y * s + up.y * lift, z)
 	# Merre van a felső oldala: ettől függ a háromszögek körüljárása.
 	var flip := Vector3(way.x, way.y, 0).cross(Vector3.BACK).dot(Vector3(up.x, up.y, 0)) < 0.0
-	var arc := 5 if fine else 2
 	for r in rows:
 		var from := r * step - 2.0
 		var to := (r + 1) * step + (5.0 if fine else 4.0)
@@ -146,6 +145,8 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 			var half := (z0 - z1) * 0.5
 			var tone := tile.lerp(Color(0.8, 0.5, 0.38) if own.randf() < 0.5 else Color(0.38, 0.3, 0.32), own.randf_range(0.0, 0.2)).lightened(own.randf_range(0.0, 0.1))
 			var wobble := own.randf_range(-0.8, 0.8)
+			# A tető elejétől távolabb a cserepek élükről látszanak, ott kevesebb töréssel is ugyanolyanok.
+			var arc := (5 if k < 2 else 3) if fine else 2
 			var rim := PackedVector3Array()
 			var foot := PackedVector3Array()
 			for j in arc + 1:
@@ -205,7 +206,6 @@ static func _ridge(ink: SolidMesh, at: Vector3, back: float, tile: Color, fine: 
 			var out: Vector3 = (around.call(k, 1.0, 0.0) + around.call(k + 1, 1.0, 0.0)) * 0.5 - Vector3(center.x, center.y, 0)
 			# Vastagabb perem elöl, aztán a hátrafelé szűkülő félcső, ami a következő alá csúszik.
 			ink.face(around.call(k, front + 1.5, z), around.call(k + 1, front + 1.5, z), around.call(k + 1, front + 1.5, z - lip), around.call(k, front + 1.5, z - lip), out, tone.lightened(0.08), tone)
-			ink.face(around.call(k, front + 1.5, z - lip), around.call(k + 1, front + 1.5, z - lip), around.call(k + 1, front, z - lip - 0.8), around.call(k, front, z - lip - 0.8), Vector3.FORWARD, low, low)
 			ink.face(around.call(k, front, z - lip), around.call(k + 1, front, z - lip), around.call(k + 1, end, z - step - 5.0), around.call(k, end, z - step - 5.0), out, tone, low)
 			# A homlokéle: látszik, hogy vékony cserép, nem tömör rönk.
 			ink.face(around.call(k, front + 1.5, z), around.call(k + 1, front + 1.5, z), around.call(k + 1, front - 2.0, z), around.call(k, front - 2.0, z), Vector3.BACK, tone.lightened(0.14), tone.lightened(0.05))

@@ -317,7 +317,7 @@ func shrub(size: float, dark: Color, light: Color, bears: String, rng: RandomNum
 		lumps.append([away * size, size * rng.randf_range(0.4, 0.52)])
 	for lump: Array in lumps:
 		var r: float = lump[1] * 0.86
-		rock((lump[0] as Vector3) - Vector3(0, r * 0.8, 0), Vector3(r * 2.0, r * 1.8, r * 2.0), dark, rng, 7, 3)
+		rock((lump[0] as Vector3) - Vector3(0, r * 0.8, 0), Vector3(r * 2.0, r * 1.8, r * 2.0), dark, rng, 6, 2)
 	# Kis hegyes levelek a gömbökön, a tetején világosabbak.
 	var skin: Array = []
 	for i in 120:
@@ -356,28 +356,27 @@ func shrub(size: float, dark: Color, light: Color, bears: String, rng: RandomNum
 				var way := x * cos(a) + y * sin(a)
 				var wide := (x * -sin(a) + y * cos(a)) * size * 0.05
 				quad(at, at + way * size * 0.08 + wide, at + way * size * 0.15, at + way * size * 0.08 - wide, Color(0.93, 0.78, 0.8), Color(0.97, 0.9, 0.9), Color(0.98, 0.94, 0.93), Color(0.97, 0.9, 0.9))
-				quad(at, at + way * size * 0.08 - wide, at + way * size * 0.15, at + way * size * 0.08 + wide, Color(0.93, 0.78, 0.8), Color(0.97, 0.9, 0.9), Color(0.98, 0.94, 0.93), Color(0.97, 0.9, 0.9))
-			rock(at + out * size * 0.02 - Vector3(0, size * 0.03, 0), Vector3.ONE * size * 0.065, Color(0.96, 0.8, 0.42), rng, 6, 3)
+			rock(at + out * size * 0.02 - Vector3(0, size * 0.03, 0), Vector3.ONE * size * 0.065, Color(0.96, 0.8, 0.42), rng, 5, 2)
 	elif bears == "berry":
 		for i in 4:
 			var seat: Array = skin[(i * 17 + 3) % skin.size()]
 			for k in 3:
 				var at: Vector3 = seat[0] + (seat[1] as Vector3) * size * 0.12 + Vector3(cos(k * 2.1) * 0.07, sin(k * 2.1) * 0.06 - 0.06, 0.03) * size
-				rock(at, Vector3.ONE * size * 0.085, Color(0.74, 0.24, 0.24), rng, 7, 4)
+				rock(at, Vector3.ONE * size * 0.085, Color(0.74, 0.24, 0.24), rng, 6, 2)
 	done()
 	sway(0, 0, 0)
 
 
 ## Virág a (0, 0, 0) pontból. A kind a formája: 0 = margaréta, 1 = harangvirág-füzér, 2 = pipacs.
-func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumberGenerator) -> void:
+func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumberGenerator, far := false) -> void:
 	sway(0.0, tall, tall * 0.08)
 	var green := Color(0.4, 0.55, 0.33)
 	var tip := Vector3(rng.randf_range(-2, 2), tall, 0)
-	tube(PackedVector3Array([Vector3(0, -3, 0), Vector3(tip.x * 0.3, tall * 0.5, 0), tip]), PackedFloat32Array([0.9, 0.8, 0.6]), green.darkened(0.15), green, 3)
-	for side: float in [-1.0, 1.0]:
+	# A szár és a levelek szemből nézve laposak is lehetnek: a kamera sosem kerül mögéjük.
+	face(Vector3(-0.9, -3, 0), Vector3(0.9, -3, 0), tip + Vector3(0.6, 0, 0), tip - Vector3(0.6, 0, 0), Vector3.BACK, green.darkened(0.15), green)
+	for side: float in ([] if far else [-1.0, 1.0]):
 		var root := Vector3(0, tall * 0.18, 0)
 		quad(root, root + Vector3(side * 5, 4, 2), root + Vector3(side * 9, 9, 0), root + Vector3(side * 3, 6, -1), green, green, green.lightened(0.12), green)
-		quad(root + Vector3(side * 3, 6, -1), root + Vector3(side * 9, 9, 0), root + Vector3(side * 5, 4, 2), root, green, green.lightened(0.12), green, green)
 	match kind:
 		0:
 			for k in 7:
@@ -385,13 +384,13 @@ func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumber
 				var out := Vector3(cos(a), sin(a) * 0.9, 0.28)
 				var wide := Vector3(-sin(a), cos(a) * 0.9, 0) * 1.7
 				quad(tip, tip + out * 3.6 - wide, tip + out * 6.4, tip + out * 3.6 + wide, petal.darkened(0.08), petal, petal, petal)
-			rock(tip + Vector3(0, -1.6, 0.8), Vector3(4, 3.2, 3), heart, rng, 6, 2)
+			_heart(tip + Vector3(0, 0, 1.6), 2.0, heart, rng)
 		1:
 			for k in 6:
 				var y := tall * (0.42 + 0.1 * k)
 				var side := -1.0 if k % 2 == 0 else 1.0
 				var size := 4.8 - k * 0.5
-				rock(Vector3(tip.x * y / tall + side * 2.6, y - 1.5, 1.2), Vector3(size, size * 1.25, size), petal.lightened(0.05 * (k % 3)), rng, 6, 2)
+				_heart(Vector3(tip.x * y / tall + side * 2.6, y - 1.5 + size * 0.6, 2.4), size * 0.56, petal.lightened(0.05 * (k % 3)), rng, 1.25)
 		_:
 			for k in 4:
 				var a := TAU * k / 4.0 + 0.5
@@ -399,9 +398,23 @@ func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumber
 				var wide := Vector3(-sin(a), 0.2, cos(a) * 0.7) * 3.6
 				quad(tip, tip + out * 4.4 - wide, tip + out * 6.6, tip + out * 4.4 + wide, petal.darkened(0.2), petal, petal.lightened(0.08), petal)
 				quad(tip, tip + out * 4.4 + wide, tip + out * 6.6, tip + out * 4.4 - wide, petal.darkened(0.25), petal.darkened(0.1), petal, petal.darkened(0.1))
-			rock(tip + Vector3(0, 0.4, 0), Vector3(2.8, 2.6, 2.8), heart, rng, 6, 2)
+			_heart(tip + Vector3(0, 1.7, 1.4), 1.4, heart, rng)
 	done()
 	sway(0, 0, 0)
+
+
+# Kis domború, szembenéző ötszög (virág közepe, harang): alul sötétebb, a közepe előreáll.
+func _heart(at: Vector3, size: float, color: Color, rng: RandomNumberGenerator, tall := 0.8) -> void:
+	# Ennyi véletlenszámot használt el a régi, kidolgozott forma; így a pályán minden a helyén marad.
+	for i in 36:
+		rng.randf()
+	var middle := at + Vector3(0, 0, size * 0.7)
+	for k in 5:
+		var a := TAU * k / 5.0 + 0.3
+		var b := TAU * (k + 1) / 5.0 + 0.3
+		var low := at + Vector3(cos(a) * size, sin(a) * size * tall, 0)
+		var next := at + Vector3(cos(b) * size, sin(b) * size * tall, 0)
+		tri(middle, low, next, color.lightened(0.08), color.darkened(0.2 - 0.18 * sin(a)), color.darkened(0.2 - 0.18 * sin(b)))
 
 
 ## Fenyő a (0, 0, 0) ponttól felfelé, rojtos szélű ágsorokkal. A height a magassága.
@@ -440,7 +453,7 @@ func spruce(height: float, dark: Color, light: Color, rng: RandomNumberGenerator
 
 
 ## Fűcsomó a (0, 0, 0) pontból.
-func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumberGenerator, thin := 1.0, both := true) -> void:
+func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumberGenerator, thin := 1.0) -> void:
 	sway(0.0, tall, tall * 0.1)
 	for i in blades:
 		var a := rng.randf() * TAU
@@ -450,13 +463,13 @@ func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumber
 		var half := Vector3(tall * 0.055 * thin, 0, 0)
 		var bend := root.lerp(tip, 0.55) + Vector3(0, tall * 0.1, 0)
 		var tone := dark.lerp(light, rng.randf_range(0.4, 1.0))
-		quad(root - half * 1.2, root + half * 1.2, bend + half, bend - half, dark, dark, tone, tone)
-		tri(bend - half, bend + half, tip, tone, tone, light)
-		if not both:
-			continue
-		# Hátulról is látszik.
-		quad(root + half * 1.2, root - half * 1.2, bend - half, bend + half, dark, dark, tone, tone)
-		tri(bend + half, bend - half, tip, tone, tone, light)
+		# A hajlás felé eső élén törik meg, így két háromszög is íves szálat ad.
+		if out.x > 0.0:
+			tri(root - half * 1.2, root + half * 1.2, bend - half * 0.9, dark, dark, tone)
+			tri(root + half * 1.2, tip, bend - half * 0.9, dark, light, tone)
+		else:
+			tri(root - half * 1.2, root + half * 1.2, bend + half * 0.9, dark, dark, tone)
+			tri(root - half * 1.2, bend + half * 0.9, tip, dark, tone, light)
 	done()
 	sway(0, 0, 0)
 
