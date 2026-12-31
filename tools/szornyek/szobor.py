@@ -72,6 +72,9 @@ for s, n in ((1, "n"), (-1, "f")):
     BONES["upper_" + n] = V(17, 14, 19 * s); BONES["fore_" + n] = V(4, -17, 31 * s)
     BONES["hand_" + n] = V(29, -41, 29 * s) if g < 1.3 else V(32, -44, 31 * s)
     BONES["grip_" + n] = BONES["hand_" + n] + unit(BONES["hand_" + n] - BONES["fore_" + n]) * 12 * g
+    # Ujjbegyek (a második perc és a karom) és a fülszerű uszony: külön csontok.
+    BONES["tip_" + n] = BONES["hand_" + n] + unit(BONES["hand_" + n] - BONES["fore_" + n]) * 23 * g
+    BONES["ear_" + n] = V(34, 13, 16 * s)
     BONES["thigh_" + n] = V(-38, -6, 11 * s); BONES["shin_" + n] = V(-57, -29, 25 * s)
     BONES["foot_" + n] = V(-91, -17, 20 * s); BONES["toes_" + n] = V(-107, -24, 21 * s)
 B = BONES
@@ -155,9 +158,9 @@ for s, n in ((1, "n"), (-1, "f")):
         add(ha, ell(base, V(2.9, 2.9, 2.9) * g * q), 2)
         gr = "grip_" + n
         add(gr, rod(base, mid, 2.3 * g * q, 2.0 * g * q), 2); add(gr, ell(mid, V(2.6, 2.6, 2.6) * g * q), 1.6)
-        add(gr, rod(mid, end, 2.0 * g * q, 1.9 * g * q), 1.6)
+        add("tip_" + n, rod(mid, end, 2.0 * g * q, 1.9 * g * q), 1.6)
         size = (29 if g > 1.3 else 21) * g * (1 - .12 * abs(a)) if claw else 9.5
-        CLAWS.append((gr, end - wayk * 1.5, wayk, -Y, size, (2.5 if claw else 1.5) * g))
+        CLAWS.append(("tip_" + n, end - wayk * 1.5, wayk, -Y, size, (2.5 if claw else 1.5) * g))
         tips.append((base, mid, end))
     base = palm - X * 3 * g - Zs * 6.5 * g; wk = unit(X * .55 - Zs * .8 - Y * .35)
     add(ha, rod(base, base + wk * 10 * g, 2.7 * g, 2.0 * g), 2.4)
@@ -369,7 +372,7 @@ for side, high in ((1, 1.0), (-1, .72)):   # végigfutó úszószegély fölül 
     fan(lambda i: tail_bone(xs[i]), [V(x, line_y(x) + side * max(0, 6.8 - 6.2 * (-45 - x) / 184), 0) for x in xs], [V(x - h * .75, line_y(x) + side * (h + 5.5 - 5 * (-45 - x) / 184), 0) for x, h in zip(xs, tall)], .3, .14, .95, V(-1, side * 1.5, 0))
 for s, n in ((1, "n"), (-1, "f")):
     an = np.linspace(-.5, 1.25, 5); ln = [17, 25, 31, 29, 20]
-    fan(lambda i: "head", [V(33 + i * .8, 6 + i * 4, (17.5 - i * .8) * s) for i in range(5)], [V(33 - np.cos(a) * l * .86, 8 + i * 3 + np.sin(a) * l * .9, (19 + l * .52) * s) for i, (a, l) in enumerate(zip(an, ln))], .36, .12, 1.3, V(0, 1, 2.5 * s))
+    fan(lambda i: "ear_" + n, [V(33 + i * .8, 6 + i * 4, (17.5 - i * .8) * s) for i in range(5)], [V(33 - np.cos(a) * l * .86, 8 + i * 3 + np.sin(a) * l * .9, (19 + l * .52) * s) for i, (a, l) in enumerate(zip(an, ln))], .36, .12, 1.3, V(0, 1, 2.5 * s))
     E, W = B["fore_" + n], B["hand_" + n]; w = unit(W - E); o = unit(V(-.75, -.62, .1 * s)); g = ARM[s]
     fan(lambda i: "fore_" + n, [E + w * (1 + i * 6.0 * (1 + (g - 1) * .3)) + o * 3.6 * g for i in range(5)], [E + w * (-5 + i * 6.2) + o * (17 - abs(i - 1.4) * 3.2) * (.6 + .4 * g) for i in range(5)], .34, .1, 1.1, -w * 1.5)
     K, F = B["shin_" + n], B["foot_" + n]; w = unit(F - K); o = unit(V(.1, 1, .25 * s))

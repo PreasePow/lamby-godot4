@@ -5,6 +5,14 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.130 – Hajlékony mélységi békák
+
+- **Új mozgás:** a testük a mellkasuktól a farkuk végéig egyetlen hajlékony lánc. Úszás közben hátrafelé erősödő hullám fut végig rajta, kanyarban a csípőjük és a farkuk késve követi a fejüket.
+- **Fordulás:** nem tükröződnek, hanem bukfencben vagy a hossztengelyük körül csavarodva fordulnak meg.
+- **Karok, lábak:** gyors úszáskor a testükhöz simulnak, lebegve evickélnek, vadászat közben felváltva kapnak Lamby felé. Minden végtag rugón mozog, ezért lemarad és túllendül.
+- **Támadás:** a karmos S alakba húzza össze magát, aztán megnyúlva kivágódik, minden második ütésénél dugóhúzóként pörögve. A lándzsás fölegyenesedik, hátrafeszül, és az egész testével dob.
+- **Vadászat:** a karmos ütések között köröz Lamby körül, és nem úszik bele.
+
 ## 0.129 – Kormányfarok
 
 - **Hosszú farok a mélységi békáknak:** nyolc ízből álló, úszószegélyes farokkal hajtják és kormányozzák magukat. Úszás közben hullámzik, kanyarban ellenkező irányba csap, ütés előtt fölcsavarodik, ütéskor kivágódik.

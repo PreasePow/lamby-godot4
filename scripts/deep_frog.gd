@@ -13,6 +13,9 @@ const LOOK := preload("res://shaders/deep_frog.gdshader")
 const LINE := preload("res://shaders/deep_line.gdshader")
 # A tools/szornyek/szobor.py szobrai: egybefüggő test, csontokhoz súlyozva.
 const SHAPES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos.res"), preload("res://assets/world/melysegi_landzsas.res")]
+# A gerinc csontjai a mellkastól hátra, és a köztük lévő távolság.
+const CHAIN: Array[String] = ["chest", "waist", "pelvis", "tail", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7"]
+const LINKS: Array[float] = [24.0, 20.0, 9.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0]
 # A tegez szája és iránya a testén.
 # Ilyen magasan engedi el a lándzsát.
 const RELEASE := Vector2(0, -16)
@@ -20,11 +23,11 @@ const CASE := Vector3(8, 45, 9)
 const CASE_WAY := Vector3(0.767, 0.609, -0.09)
 
 @export var TODO_swim := 150.0
-@export var TODO_hunt := 215.0
+@export var TODO_hunt := 265.0
 @export var TODO_see := 780.0
 # Ennyi foknyit tud egy másodperc alatt a célja felé fordulni.
 @export var TODO_turn := 105.0
-@export var TODO_lunge := 640.0
+@export var TODO_lunge := 760.0
 @export var TODO_throw := 980.0
 @export var TODO_spears := 4
 
@@ -48,11 +51,30 @@ var _goal := Vector2.ZERO
 var _think := 0.0
 var _struck := false
 var _quiver := 4
-var _kick := 0.0
 var _facing := 1.0
-var _turned := 0.0
-var _tilt := 0.0
-var _bite := 0.0
+var _bite := Vector2.ZERO
+# A gerinc ízei (a mellkasától a farka végéig) a pályán, a szögsebességük, és hogy mennyire csavarodott ott a teste.
+var _spine := PackedVector2Array()
+var _whip := PackedFloat32Array()
+var _rolls := PackedVector2Array()
+# Rugók (hely, sebesség): a test iránya, a nyak, a fej ingása, a nyúlás, a fülek.
+var _heading := Vector2.ZERO
+var _neck := Vector2.ZERO
+var _shake := Vector2.ZERO
+var _stretch := Vector2(1, 0)
+var _flare := Vector2.ZERO
+var _upside := 0.0
+# Pörgő támadás: ennyit fordul még a hossztengelye körül.
+var _whirl := 0.0
+var _whirls := false
+var _glance := Vector2.ZERO
+var _glance_wait := 0.0
+var _pace := 0.0
+var _beat := 0.0
+var _fingers := {}
+# Merre kerüli Lambyt, és mikor vált oldalt.
+var _orbit := 1.0
+var _orbit_time := 0.0
 var _body := Node3D.new()
 var _frame := Skeleton3D.new()
 # A csontok ízületei nyugalmi helyzetben, a sorszámuk, és a végtagok vége most (a figurához képest).
@@ -60,13 +82,8 @@ var _rest := {}
 var _bones := {}
 var _ends := {}
 var _pack := Node3D.new()
-var _nod := 0.0
-var _gaze := 0.0
-var _curl := 0.0
-# A farkának ízületenkénti hajlása (oldalra, föl-le): a tövénél kormányoz, a mozdulat onnan fut hátra.
-var _swing := PackedVector2Array()
-var _was_tilt := 0.0
-var _was_turned := 0.0
+# Melyik csont hol van most a szoborhoz képest.
+var _moved := {}
 var _in_hand: MeshInstance3D
 var _stock: Array[MeshInstance3D] = []
 var _look := skin()
@@ -115,6 +132,9 @@ func begin() -> void:
 	_goal = home
 	_look.set_shader_parameter("gone", 0.0)
 	_body.visible = true
+	aim = 0.0 if _rng.randf() < 0.5 else PI
+	_whirl = 0.0
+	_spine.clear()
 	_pose(0.0)
 
 
@@ -133,6 +153,9 @@ func hit() -> void:
 	if player != null:
 		mark = player.global_position
 		_speed = (position - mark).normalized() * 260.0
+		# Az ütés végigostorozza a testét.
+		for i in _whip.size():
+			_whip[i] += 9.0 * (1.0 if i % 4 < 2 else -1.0)
 	_go(Mood.DOWN if _hits >= TODO_hits_to_defeat else Mood.STAGGER)
 
 
@@ -221,8 +244,10 @@ func _act(player: PlayerController, delta: float) -> void:
 			if sight <= 0.14 and sure < 0.75:
 				_go(Mood.SEARCH)
 			elif kind == Kind.CLAW:
-				_steer(mark, TODO_hunt, delta)
-				if far < 165.0 and _cool <= 0.0 and sight > 0.2:
+				# Amíg szusszan, köröz körülötte, mint a cápa; aztán ráfordul.
+				_steer(mark if _cool <= 0.0 else mark - to.normalized().rotated(-0.9 * _orbit) * 190.0, TODO_hunt, delta)
+				if far < 185.0 and _cool <= 0.0 and sight > 0.2:
+					_whirls = not _whirls
 					_go(Mood.WINDUP)
 			else:
 				_keep_away(to, far, delta)
@@ -242,6 +267,9 @@ func _act(player: PlayerController, delta: float) -> void:
 			_speed -= Vector2.from_angle(aim) * 130.0 * delta
 			if _t > 0.52:
 				_go(Mood.STRIKE)
+				# Minden második támadása dugóhúzó: a hossztengelye körül megpördülve vágódik ki.
+				if _whirls:
+					_whirl += TAU * (1.0 if _whirl <= 0.0 else -1.0)
 				_speed = Vector2.from_angle(aim) * TODO_lunge
 		Mood.STRIKE:
 			_speed *= exp(-2.4 * delta)
@@ -276,8 +304,9 @@ func _act(player: PlayerController, delta: float) -> void:
 				_cool = _rng.randf_range(1.0, 2.0)
 				_go(Mood.REST)
 		Mood.REST:
-			_speed *= exp(-1.6 * delta)
-			if _t > (0.75 if kind == Kind.CLAW else 0.45):
+			# A lendülete továbbviszi, és ívben visszakanyarodik.
+			_steer(position + _speed.rotated(1.1 * _orbit) * 2.0, TODO_swim, delta)
+			if _t > (0.6 if kind == Kind.CLAW else 0.4):
 				_go(Mood.HUNT)
 		Mood.FETCH:
 			var spear := room.loose_spear(position)
@@ -301,26 +330,37 @@ func _act(player: PlayerController, delta: float) -> void:
 				_go(Mood.HUNT)
 
 
-# A lándzsás távol tartja magát, és lassan kering.
+# A lándzsás távol tartja magát, és köröz.
 func _keep_away(to: Vector2, far: float, delta: float) -> void:
 	var out := -to.normalized()
-	var place := mark + out.rotated(0.45 * _facing) * 430.0
-	_steer(place, TODO_hunt if far < 260.0 else TODO_swim, delta)
+	_steer(mark + out.rotated(0.75 * _orbit) * 400.0, TODO_hunt if far < 270.0 else TODO_swim * 1.15, delta)
 
 
-# Békatempó: a lábával lök egyet, aztán siklik.
+# Arra kanyarodik, amerre menni akar: mindig előre úszik, ezért ívben fordul, és közben enyhén kígyózik.
 func _steer(to: Vector2, pace: float, delta: float) -> void:
 	var way := to - position
-	var want := way.normalized() * pace * smoothstep(10.0, 90.0, way.length())
+	var want := way.normalized()
+	_orbit_time -= delta
+	if _orbit_time <= 0.0:
+		_orbit_time = _rng.randf_range(1.6, 3.4)
+		_orbit = -_orbit
 	# Sziklát kerülve megy: ha a fal útban van, mellé húz.
-	var ahead := position + way.normalized() * 95.0
-	if room.shape.at(ahead) < 46.0:
+	var ahead := position + (_speed.normalized() if _speed.length() > 30.0 else want) * 120.0
+	var wall := room.shape.at(ahead)
+	if wall < 70.0:
 		var free := room.shape.away(ahead)
-		var side := way.normalized().orthogonal()
-		want = (want * 0.5 + free * pace * 0.7 + side * signf(side.dot(free) + 0.01) * pace * 0.6).limit_length(pace)
-	_kick += delta * lerpf(1.4, 4.6, clampf(pace / 215.0, 0.0, 1.0))
-	var push := 0.5 + 1.1 * pow(maxf(0.0, sin(_kick)), 2.0)
-	_speed = _speed.lerp(want * push, 1.0 - exp(-3.2 * delta))
+		var side := want.orthogonal()
+		want = (want + (free * 1.1 + side * signf(side.dot(free) + 0.01) * 0.5) * (1.0 - wall / 70.0)).normalized()
+	want = want.rotated(0.2 * sin(_beat * 0.5))
+	var now := _speed.length()
+	var turn := lerpf(7.5, 4.4, clampf(now / 260.0, 0.0, 1.0)) * delta
+	var course := rotate_toward(_speed.angle() if now > 14.0 else _heading.x, want.angle(), turn)
+	# Kanyarban lassít, egyenesben ráver; minden farokcsapás lök rajta egyet.
+	var straight := 0.45 + 0.55 * maxf(0.0, Vector2.from_angle(course).dot(want))
+	var push := 0.86 + 0.28 * absf(sin(_beat))
+	var goal := pace * straight * push * smoothstep(6.0, 80.0, way.length())
+	now = lerpf(now, goal, 1.0 - exp(-(3.4 if goal > now else 2.0) * delta))
+	_speed = Vector2.from_angle(course) * now
 
 
 func _move(delta: float) -> void:
@@ -329,6 +369,12 @@ func _move(delta: float) -> void:
 			var gap := position - other.position
 			if gap.length() < 120.0:
 				_speed += gap.normalized() * (120.0 - gap.length()) * 6.0 * delta
+	# Nem úszik bele Lambybe: ütés közben elsuhan mellette, máskor karnyújtásnyira marad.
+	var player := room.player()
+	if player != null and not mood in [Mood.STRIKE, Mood.DOWN]:
+		var gap := position - player.global_position
+		if gap.length() < 105.0:
+			_speed += gap.normalized() * (105.0 - gap.length()) * 22.0 * delta
 	var next := position + _speed * delta
 	if not room.in_hall(next):
 		next.x = position.x
@@ -354,241 +400,431 @@ func _sink(delta: float, player: Vector2) -> void:
 
 
 # ------------------------------------------------------------------ mozdulatok
+# A teste egyetlen hajlékony lánc: a mellkasa vezet, a csípője és a farka a vízben utána kanyarodik. Az izmai hátrafelé
+# erősödő hullámot futtatnak végig rajta (így úsznak az angolnák és a gőték), a lendülete pedig túlviszi a mozdulatain.
 
 static func _smooth(from: float, to: float, x: float) -> float:
 	return smoothstep(from, to, x)
 
 
+# Rugó: frequency (Hz) gyorsasággal ér a célhoz; 1-nél kisebb damping esetén túllendül. Visszaadja: hely, sebesség.
+static func _spring(now: Vector2, goal: float, frequency: float, damping: float, delta: float) -> Vector2:
+	var w := TAU * frequency
+	var speed := (now.y + w * w * (goal - now.x) * delta) / (1.0 + 2.0 * damping * w * delta + w * w * delta * delta)
+	return Vector2(now.x + speed * delta, speed)
+
+
 func _pose(delta: float) -> void:
-	var soft := 1.0 - exp(-9.0 * delta) if delta > 0.0 else 1.0
-	var way := Vector2.from_angle(aim)
-	if absf(way.x) > 0.2:
-		_facing = signf(way.x)
-	_turned = move_toward(_turned, 0.0 if _facing > 0.0 else 1.0, delta * 4.5 if delta > 0.0 else 1.0)
-	# Föl-le dőlés a maga irányában.
-	var lean := clampf(-asin(clampf(way.y, -1.0, 1.0)), -0.95, 0.95) * (0.8 if mood != Mood.LURK else 0.4)
-	if mood == Mood.DOWN:
-		lean = 1.2 * _smooth(0.0, 1.6, _t)
-	_tilt = lerpf(_tilt, lean, soft)
-	var yaw := lerpf(-0.5, -PI + 0.5, smoothstep(0.0, 1.0, _turned))
-	_body.transform = Transform3D(Basis(Vector3.BACK, _tilt * lerpf(1.0, -1.0, _turned)) * Basis(Vector3.UP, yaw), Vector3(position.x, -position.y + sin(_time * 1.7) * 4.0, -14.0))
-	var light := room.light_at(_body.position)
+	if _spine.is_empty() or delta <= 0.0:
+		_straighten()
+	var step := maxf(delta, 0.0)
+	_pace = lerpf(_pace, clampf(_speed.length() / 260.0, 0.0, 1.2), 1.0 - exp(-5.0 * step))
+	# Az ütem a sebességével gyorsul, a kilengés alig nő: így gyorsítanak az angolnák is.
+	_beat += step * lerpf(2.4, 11.5, minf(1.0, _pace))
+	_bend_spine(step)
+	_place_bones(step)
+	_arms(step)
+	_legs(step)
+	var light := room.light_at(Vector3(position.x, -position.y, -14.0))
 	_look.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
 	_look.set_shader_parameter("flash", _flash / 0.22 * 0.8)
-
-	# Szája: vicsorog, támadáskor kitátja.
-	var gape := 0.12 + 0.05 * sin(_time * 2.2)
-	match mood:
-		Mood.WINDUP: gape = lerpf(0.2, 0.85, _smooth(0.0, 0.4, _t))
-		Mood.STRIKE: gape = lerpf(0.95, 0.05, _smooth(0.12, 0.26, _t))
-		Mood.THROW, Mood.STAGGER: gape = 0.7
-		Mood.AIM, Mood.HUNT: gape = 0.3 + 0.08 * sin(_time * 5.0)
-		Mood.DOWN: gape = 0.5
-	_bite = lerpf(_bite, gape, minf(1.0, soft * 2.0))
-	_nod = lerpf(_nod, _bite * 0.3 - _tilt * 0.3, soft)
-	_gaze = lerpf(_gaze, 0.45 * sin(_time * 1.1) if mood in [Mood.LURK, Mood.SEARCH] else 0.0, soft)
-	# A gerince lélegzik és hullámzik; ütésnél összehúzódik, aztán kivágódik.
-	var arch := 0.05 * sin(_time * 1.9) + 0.07 * sin(_kick)
-	if mood == Mood.WINDUP:
-		arch += 0.3 * _smooth(0.0, 0.4, _t)
-	elif mood == Mood.STRIKE:
-		arch -= 0.32 * _smooth(0.0, 0.16, _t) * (1.0 - _smooth(0.22, 0.36, _t))
-	elif mood == Mood.AIM:
-		arch += 0.16
-	elif mood == Mood.THROW:
-		arch -= 0.26 * _smooth(0.0, 0.12, _t)
-	var waist := _turn("waist", Transform3D.IDENTITY, Basis(Vector3.BACK, arch * 0.4))
-	var chest := _turn("chest", waist, Basis(Vector3.BACK, arch * 0.6))
-	var neck := _turn("neck", chest, Basis(Vector3.BACK, _nod * 0.5) * Basis(Vector3.UP, _gaze * 0.4))
-	var head := _turn("head", neck, Basis(Vector3.UP, _gaze * 0.6) * Basis(Vector3.BACK, _nod * 0.5))
-	# A szobor szája félig nyitva van: innen csukódik vagy tátul tovább.
-	_turn("jaw", head, Basis(Vector3.BACK, 0.24 - _bite * 0.9))
-	var hips := _turn("pelvis", Transform3D.IDENTITY, Basis(Vector3.BACK, -arch * 0.4))
-	_tail(hips, delta)
-	_pack.transform = chest
-
-	# Lábak: behúzza, rúg, siklik.
-	var beat := fposmod(_kick, TAU)
-	var out := _smooth(0.0, 1.1, beat) * (1.0 - _smooth(3.0, 5.9, beat))
-	if mood == Mood.STRIKE:
-		out = 1.0
-	elif mood in [Mood.WINDUP, Mood.AIM]:
-		out = 0.12
-	elif mood == Mood.DOWN:
-		out = 0.7
-	for side: float in [-1.0, 1.0]:
-		var who := "n" if side > 0.0 else "f"
-		var foot := Vector3(lerpf(-46, -100, out), lerpf(-46, -20, out) + 4.0 * side, side * (12 + 22.0 * sin(PI * out)))
-		_limb(["thigh_" + who, "shin_" + who, "foot_" + who], hips, foot, Vector3(0.7, -0.5, side * 0.8), Vector3(-1, lerpf(-0.9, -0.05, out), 0), soft)
-		var ankle := _frame.get_bone_global_pose(_bones["foot_" + who])
-		_turn("toes_" + who, ankle * Transform3D(Basis.IDENTITY, -_rest["foot_" + who]), Basis(Vector3.BACK, lerpf(-0.5, 0.35, out) * (1.0 - 0.6 * sin(PI * out))))
-
-	_arms(chest, soft)
 	for i in _stock.size():
 		_stock[i].visible = i < _quiver - (1 if _in_hand.visible else 0)
 
 
-# A farka hajtja és kormányozza: úszás közben hullámzik, kanyarban ellenkező irányba csap, célzáskor lassan egyensúlyoz,
-# ütés előtt fölcsavarja, ütéskor kivágja. Minden íze az előtte lévőt követi, egy kis késéssel.
-func _tail(hips: Transform3D, delta: float) -> void:
-	if _swing.is_empty():
-		_swing.resize(8)
-	var pace := clampf(_speed.length() / 215.0, 0.0, 1.0)
-	var step := maxf(delta, 0.0001)
-	var steer := Vector2(clampf((_turned - _was_turned) / step * 0.11, -0.5, 0.5), clampf((_tilt - _was_tilt) / step * 0.2, -0.34, 0.34))
-	_was_turned = _turned
-	_was_tilt = _tilt
-	var beat := _time * lerpf(1.7, 5.4, pace)
-	var goal := steer + Vector2(lerpf(0.13, 0.2, pace) * sin(beat), lerpf(0.09, 0.13, pace) * sin(beat * 0.5 + 0.8) - 0.05 * (1.0 - pace))
-	var sharp := 11.0
+# Kezdőhelyzet: kinyújtózva, a mostani irányában.
+func _straighten() -> void:
+	_heading = Vector2(aim, 0.0)
+	_neck = Vector2.ZERO
+	var roll := 0.0 if cos(aim) >= 0.0 else PI
+	_spine.resize(LINKS.size() + 1)
+	_whip.resize(LINKS.size() + 1)
+	_rolls.resize(LINKS.size() + 1)
+	_spine[0] = position
+	for i in LINKS.size():
+		_spine[i + 1] = _spine[i] - Vector2.from_angle(aim) * LINKS[i]
+	for i in _rolls.size():
+		_whip[i] = 0.0
+		_rolls[i] = Vector2(roll, 0.0)
+	_ends.clear()
+
+
+# Merre forduljon a teste: úszva arra, amerre halad, támadáskor a célra.
+func _wanted_heading() -> float:
+	match mood:
+		Mood.WINDUP, Mood.STRIKE, Mood.AIM, Mood.THROW, Mood.DRAW:
+			return aim
+		Mood.STAGGER, Mood.DOWN:
+			return _heading.x
+	return _speed.angle() if _speed.length() > 42.0 else _heading.x + angle_difference(_heading.x, aim) * 0.6
+
+
+func _bend_spine(delta: float) -> void:
+	# A mellkasa kicsit túlfordul, aztán visszaáll; a feje előbb odanéz, mint ahogy a teste odaér.
+	var quick := 2.6 if mood in [Mood.STRIKE, Mood.THROW] else 1.5
+	var want := _heading.x + angle_difference(_heading.x, _wanted_heading())
+	# Célzáskor és dobáskor hátrahajol, aztán előrecsap.
+	var side := cos(_rolls[0].x)
+	if mood == Mood.AIM:
+		want -= side * 0.42 * _smooth(0.0, 0.5, _t)
+	elif mood == Mood.THROW:
+		want += side * lerpf(-0.42, 0.6, _smooth(0.0, 0.13, _t)) * (1.0 - _smooth(0.2, 0.34, _t))
+	elif mood == Mood.WINDUP:
+		want -= side * 0.38 * _smooth(0.0, 0.34, _t)
+	if delta > 0.0:
+		_heading = _spring(_heading, want, quick, 0.62, delta)
+	# A test hossza: nekifeszülve összehúzódik, kivágódva megnyúlik.
+	var long := 1.0
+	if mood == Mood.WINDUP:
+		long = lerpf(1.0, 0.84, _smooth(0.0, 0.36, _t))
+	elif mood == Mood.STRIKE:
+		long = lerpf(1.26, 1.0, _smooth(0.08, 0.36, _t))
+	elif mood == Mood.THROW:
+		long = 1.0 + 0.1 * sin(PI * minf(1.0, _t / 0.34))
+	_stretch = _spring(_stretch, long, 5.0, 0.5, delta) if delta > 0.0 else Vector2(1, 0)
+
+	# Milyen gyors rugók az izmai (Hz).
+	var muscle := 3.6
+	match mood:
+		Mood.WINDUP: muscle = 2.8
+		Mood.STRIKE, Mood.THROW: muscle = 6.5
+		Mood.STAGGER: muscle = 1.8
+		Mood.DOWN: muscle = 0.25
+	_spine[0] = position
+	# Hasra-hátra fordulás: a feje kezdi, és csavarodva fut végig a testén.
+	var level := cos(_heading.x)
+	if level > 0.18:
+		_upside = 0.0
+	elif level < -0.18:
+		_upside = PI
+	var twist := _upside + _whirl
+	if delta > 0.0:
+		_rolls[0] = _spring(_rolls[0], twist, 2.1 if mood != Mood.STRIKE else 6.0, 0.7, delta)
+	var before := _heading.x
+	var count := LINKS.size()
+	for i in range(1, count + 1):
+		var link := LINKS[i - 1] * _stretch.x
+		var s := float(i) / count
+		# A víz a helyén tartja, ezért az előtte lévő íz után kanyarodik.
+		var kept := _spine[i]
+		var wall := room.shape.at(kept)
+		if wall < 14.0:
+			kept += room.shape.away(kept) * (14.0 - wall) * minf(1.0, delta * 9.0)
+		var along := (_spine[i - 1] - kept).angle()
+		# Az izma rugóként húzza a helyére: hátrafelé egyre lustább, és kicsit túllendül.
+		if delta > 0.0:
+			var w := TAU * muscle * lerpf(1.2, 0.7, s)
+			var goal := before + _muscle_bend(i, s, side)
+			_whip[i] = (_whip[i] + angle_difference(along, goal) * w * w * delta) / (1.0 + 2.0 * 0.6 * w * delta + w * w * delta * delta)
+			along += _whip[i] * delta
+		# Egy íz csak ennyire hajolhat.
+		var most := lerpf(0.42, 0.72, s)
+		var bent := angle_difference(before, along)
+		if absf(bent) > most:
+			_whip[i] *= 0.6
+		along = before + clampf(bent, -most, most)
+		var now := _spine[i - 1] - Vector2.from_angle(along) * link
+		if delta > 0.0:
+			_rolls[i] = _spring(_rolls[i], _rolls[i - 1].x, 4.2, 0.75, delta)
+		_spine[i] = now
+		before = along
+
+
+# Mennyire akarja behajlítani az izma a gerinc egy ízét. s: 0 = mellkas, 1 = farokvég; side: 1 = háttal fölfelé jobbra néz.
+func _muscle_bend(i: int, s: float, side: float) -> float:
+	var wave := lerpf(0.13, 0.34, minf(1.0, _pace)) * exp(1.35 * (s - 1.0)) * cos(_beat - i * 0.66)
 	match mood:
 		Mood.WINDUP:
-			goal = Vector2(0.1, -0.34 * _smooth(0.0, 0.4, _t))
+			# S alakban összehúzza magát, mint egy rugó; a végén remeg a feszültségtől.
+			var p := _smooth(0.0, 0.38, _t)
+			return side * p * (0.36 if i < 4 else -0.52) + wave * (1.0 - p) + p * 0.02 * sin(_time * 70.0 + i)
 		Mood.STRIKE:
-			goal = Vector2(0.0, 0.2 * (1.0 - _smooth(0.1, 0.36, _t)))
-			sharp = 24.0
+			return -side * (0.2 if i < 4 else -0.1) * (1.0 - _smooth(0.12, 0.34, _t))
+		Mood.DRAW, Mood.AIM:
+			# Fölegyenesedik: a csípője és a farka alálóg, azzal egyensúlyoz.
+			var p := _smooth(0.0, 0.5, _t) if mood == Mood.DRAW else 1.0
+			return -side * p * (0.34 if i < 4 else -0.12) + wave * 0.8
 		Mood.THROW:
-			goal = Vector2(0.12, 0.22)
-			sharp = 22.0
-		Mood.AIM:
-			goal = Vector2(0.17 * sin(_time * 1.6), -0.1 + 0.06 * sin(_time * 2.3))
-		Mood.DOWN:
-			goal = Vector2(0.04, 0.05)
-			sharp = 2.0
-	var base := hips
-	for i in 8:
-		var before := goal if i == 0 else _swing[i - 1]
-		_swing[i] = _swing[i].lerp(before, 1.0 - exp(-sharp * delta)) if delta > 0.0 else goal
-		# A vége vékonyabb és hajlékonyabb.
-		var give := lerpf(0.8, 1.5, i / 7.0)
-		base = _turn("tail" if i == 0 else "tail%d" % i, base, Basis(Vector3.UP, _swing[i].x * give) * Basis(Vector3.BACK, _swing[i].y * give))
+			return side * lerpf(-0.34, 0.4, _smooth(0.02, 0.15, _t)) * (1.0 - s * 0.6)
+		Mood.LURK:
+			# Lustán összetekeredve lebeg.
+			return wave + side * (1.0 - minf(1.0, _pace * 2.5)) * (0.1 + 0.17 * sin(_time * 0.55 + s * 2.6))
+		Mood.STAGGER:
+			return side * 0.3 * (1.0 - _t / 0.42)
+	return wave
 
 
-# Egy csontot az ízülete körül elfordít, a szülője (base) mozgásával együtt; visszaadja, hová viszi, ami rajta van.
-func _turn(bone: String, base: Transform3D, turn: Basis) -> Transform3D:
-	var joint: Vector3 = _rest[bone]
-	var moved := base * Transform3D(turn, joint - turn * joint)
-	_set_bone(bone, moved)
-	return moved
-
-
-func _set_bone(bone: String, moved: Transform3D) -> void:
-	var which: int = _bones[bone]
-	_frame.set_bone_pose_position(which, moved * (_rest[bone] as Vector3))
-	_frame.set_bone_pose_rotation(which, moved.basis.get_rotation_quaternion())
-
-
-func _arms(chest: Transform3D, soft: float) -> void:
-	var sway := 5.0 * sin(_time * 1.9)
-	# Alaphelyzet: behajlítva, maga előtt lógatja.
-	var near := Vector3(44, -14 + sway, 20)
-	var far := Vector3(40, -18 - sway, -20)
-	var near_way := Vector3(0.8, -0.55, 0)
-	var far_way := Vector3(0.8, -0.6, 0)
-	var quick := soft
-	_in_hand.visible = false
-	if kind == Kind.CLAW:
-		if mood == Mood.HUNT:
-			near = Vector3(48, 2 + sway * 2.0, 22)
-			far = Vector3(44, -8 - sway * 2.0, -22)
-			near_way = Vector3(1, -0.1, 0)
-			far_way = Vector3(1, -0.2, 0)
-		elif mood == Mood.WINDUP:
-			var p := _smooth(0.0, 0.42, _t)
-			near = near.lerp(Vector3(-6, 50, 26), p)
-			far = far.lerp(Vector3(6, 46, -26), p)
-			near_way = Vector3(0.25, 1, 0)
-			far_way = near_way
-			quick = minf(1.0, soft * 1.6)
-		elif mood == Mood.STRIKE:
-			var p := _smooth(0.0, 0.16, _t)
-			near = Vector3(-6, 50, 26).lerp(Vector3(56, 10, 12), p).lerp(Vector3(34, -40, 6), _smooth(0.14, 0.3, _t))
-			far = Vector3(6, 46, -26).lerp(Vector3(58, 4, -10), p).lerp(Vector3(40, -36, -6), _smooth(0.17, 0.33, _t))
-			near_way = Vector3(0.25, 1, 0).lerp(Vector3(1, -0.4, 0), p).lerp(Vector3(-0.1, -1, 0), _smooth(0.14, 0.3, _t))
-			far_way = near_way
-			quick = 1.0
-	elif mood == Mood.DRAW:
-		# Hátranyúl a tegezhez, és előhúzza.
-		var p := _smooth(0.0, 0.28, _t)
-		var q := _smooth(0.3, 0.6, _t)
-		near = near.lerp(Vector3(-14, 36, 6), p).lerp(Vector3(-6, 30, 22), q)
-		near_way = Vector3(-0.3, 1, 0)
-		_in_hand.visible = _t > 0.28
-		quick = minf(1.0, soft * 1.8)
-	elif mood == Mood.AIM:
-		var p := _smooth(0.0, 0.5, _t)
-		near = Vector3(-6, 30, 22).lerp(Vector3(-16, 26, 22), p)
-		near_way = Vector3(0.2, 1, 0)
-		# A másik kezével Lambyre mutat.
-		far = Vector3(60, 8, -14)
-		far_way = Vector3(1, 0.1, 0)
-		_in_hand.visible = true
-	elif mood == Mood.THROW:
-		var p := _smooth(0.0, 0.12, _t)
-		near = Vector3(-16, 26, 22).lerp(Vector3(62, 18, 12), p).lerp(Vector3(44, -22, 8), _smooth(0.14, 0.3, _t))
-		near_way = Vector3(1, 0.2, 0)
-		_in_hand.visible = _t < 0.1
-		quick = 1.0
-	if mood in [Mood.STAGGER, Mood.DOWN]:
-		near = Vector3(20, 44, 26)
-		far = Vector3(8, 40, -26)
-		near_way = Vector3(0.2, 1, 0)
-		far_way = near_way
-	# Ujjak: lendítéskor szétnyílik, csapáskor és a lándzsán összezárul.
-	var curl := 0.12 * sin(_time * 2.1)
-	if mood == Mood.WINDUP:
-		curl = -0.4
+# A lánc ízeire ráülteti a szobor csontjait.
+func _place_bones(delta: float) -> void:
+	_body.position = Vector3(position.x, -position.y, -14.0)
+	var count := LINKS.size()
+	var thin := 1.0 / sqrt(_stretch.x)
+	for i in count + 1:
+		var ahead := _spine[maxi(0, i - 1)] if i > 0 else _spine[0] + Vector2.from_angle(_heading.x) * 20.0
+		var behind := _spine[mini(count, i + 1)]
+		var s := float(i) / count
+		# Kicsit a néző felé fordul, a farka vége pedig oldalra is leng.
+		var turn := lerpf(0.42, 0.04, minf(1.0, s * 2.2)) + 0.3 * s * sin(_beat * 0.5 - i * 0.45)
+		var frame := _frame_at(ahead - behind, _rolls[i].x, turn)
+		var spot := _spine[i] - position
+		_hold(CHAIN[i], frame, Vector3(spot.x, -spot.y, 0.0), Vector3(_stretch.x, thin, thin))
+	# A feje külön él: hirtelen odakapja, megáll, figyel.
+	_glance_wait -= delta
+	if _glance_wait <= 0.0:
+		_glance_wait = _rng.randf_range(0.5, 1.7)
+		_glance = Vector2(_rng.randf_range(-0.55, 0.55), _rng.randf_range(-0.5, 0.35)) if mood in [Mood.LURK, Mood.SEARCH] else Vector2.ZERO
+	var look := clampf(angle_difference(_heading.x, aim), -1.0, 1.0) if not mood in [Mood.LURK, Mood.DOWN, Mood.STAGGER] else 0.0
+	if mood in [Mood.LURK, Mood.SEARCH]:
+		look += _glance.y
+	elif mood == Mood.STAGGER:
+		look = -cos(_rolls[0].x) * 0.8 * (1.0 - _t / 0.42)
 	elif mood == Mood.STRIKE:
-		curl = lerpf(-0.4, 0.6, _smooth(0.08, 0.26, _t))
-	_curl = lerpf(_curl, curl, minf(1.0, soft * 2.0))
-	for side: float in [1.0, -1.0]:
-		var who := "n" if side > 0.0 else "f"
-		var shoulder: Vector3 = _rest["upper_" + who]
-		# A mozdulatok rövidebb karra vannak megadva: a vállához mérve nyújtja meg őket.
-		var to := shoulder + ((near if side > 0.0 else far) - Vector3(15, 6, 14 * side)) * 1.3
-		_limb(["upper_" + who, "fore_" + who, "hand_" + who], chest, to, Vector3(-0.5, -0.8, 0.5 * side), near_way if side > 0.0 else far_way, quick)
-		var palm := _frame.get_bone_global_pose(_bones["hand_" + who])
-		var axis := (_rest["hand_" + who] - _rest["fore_" + who] as Vector3).normalized().cross(Vector3(0.45, 0.75, 0.5 * side)).normalized()
-		var grip := _curl if side < 0.0 or not _in_hand.visible else 1.15
-		_turn("grip_" + who, palm * Transform3D(Basis.IDENTITY, -_rest["hand_" + who]), Basis(axis, -grip))
+		look += cos(_rolls[0].x) * 0.3 * sin(PI * minf(1.0, _t / 0.3))
+	if delta > 0.0:
+		_neck = _spring(_neck, look - 0.4 * _pace * 0.34 * cos(_beat + 0.9), 3.4, 0.55, delta)
+		_shake = _spring(_shake, _glance.x, 3.8, 0.55, delta)
+	var chest: Transform3D = _moved["chest"]
+	var throat := chest * (_rest["neck"] as Vector3)
+	var half := _frame_at(Vector2.from_angle(_heading.x + _neck.x * 0.5), _rolls[0].x, 0.44 + _shake.x * 0.5)
+	_set_moved("neck", Transform3D(half, throat - half * (_rest["neck"] as Vector3)))
+	var full := _frame_at(Vector2.from_angle(_heading.x + _neck.x), _rolls[0].x, 0.46 + _shake.x)
+	var skull := (_moved["neck"] as Transform3D) * (_rest["head"] as Vector3)
+	_set_moved("head", Transform3D(full, skull - full * (_rest["head"] as Vector3)))
+
+	# Szája: liheg, támadáskor kitátja, aztán rácsattan.
+	var gape := 0.12 + 0.07 * sin(_time * 2.2)
+	match mood:
+		Mood.WINDUP: gape = lerpf(0.2, 0.95, _smooth(0.05, 0.4, _t))
+		Mood.STRIKE: gape = lerpf(1.05, -0.02, _smooth(0.15, 0.22, _t))
+		Mood.THROW, Mood.STAGGER: gape = 0.75
+		Mood.HUNT: gape = 0.34 + 0.16 * sin(_beat * 0.5)
+		Mood.AIM: gape = 0.3
+		Mood.DOWN: gape = 0.5
+	_bite = _spring(_bite, gape, 5.5, 0.5, delta) if delta > 0.0 else Vector2(gape, 0)
+	_turn("jaw", _moved["head"], Basis(Vector3.BACK, 0.24 - _bite.x * 0.9))
+	# Fülszerű uszonyai: gyors úszáskor hátrasimulnak, fenyegetéskor szétnyílnak és rezegnek.
+	var flare := lerpf(0.0, -0.55, minf(1.0, _pace)) + 0.09 * sin(_time * 3.1)
+	if mood in [Mood.WINDUP, Mood.AIM, Mood.STAGGER]:
+		flare = 0.5 + 0.06 * sin(_time * 46.0)
+	_flare = _spring(_flare, flare, 4.0, 0.45, delta) if delta > 0.0 else Vector2(flare, 0)
+	for one: float in [1.0, -1.0]:
+		_turn("ear_n" if one > 0.0 else "ear_f", _moved["head"], Basis(Vector3.UP, one * _flare.x))
+	_pack.transform = chest
+
+
+# A test állása egy ponton: merre fut (2D-s irány), mennyire csavarodott a tengelye körül, és mennyire fordul a néző felé.
+static func _frame_at(way: Vector2, roll: float, turn: float) -> Basis:
+	var d := Vector3(way.x, -way.y, 0.0).normalized()
+	var up := Vector3(-d.y, d.x, 0.0) * cos(roll) + Vector3.BACK * sin(roll)
+	d = (d + Vector3.BACK * turn).normalized()
+	up = (up - d * up.dot(d)).normalized()
+	return Basis(d, up, d.cross(up))
+
+
+# Egy gerinccsont: a tengelyén lévő pontja a lánc egy ízére kerül.
+func _hold(bone: String, frame: Basis, spot: Vector3, size: Vector3) -> void:
+	var joint: Vector3 = _rest[bone]
+	var base := frame * Basis.from_scale(size)
+	_set_moved(bone, Transform3D(base, spot - base * Vector3(joint.x, 5.0, 0.0)))
+
+
+# Egy csontot az ízülete körül elfordít, a szülője (base) mozgásával együtt.
+func _turn(bone: String, base: Transform3D, turn: Basis) -> void:
+	var joint: Vector3 = _rest[bone]
+	_set_moved(bone, base * Transform3D(turn, joint - turn * joint))
+
+
+func _set_moved(bone: String, moved: Transform3D) -> void:
+	_moved[bone] = moved
+	var which: int = _bones[bone]
+	_frame.set_bone_pose(which, Transform3D(moved.basis, moved * (_rest[bone] as Vector3)))
+
+
+# Karok. A helyek a mellkashoz képest értendők; a kezek rugón követik őket, ezért forduláskor lemaradnak és túllendülnek.
+func _arms(delta: float) -> void:
+	var chest: Transform3D = _moved["chest"]
+	var hunting := mood == Mood.HUNT and kind == Kind.CLAW and position.distance_to(mark) < 330.0
+	_in_hand.visible = false
+	for one: float in [1.0, -1.0]:
+		var who := "n" if one > 0.0 else "f"
+		var phase := _beat * 0.5 + (0.0 if one > 0.0 else PI)
+		# Lebegve evez a vízben: köröz a keze, tenyérrel tolja a vizet.
+		var slow := Vector3(44 + 16 * cos(phase), -22 + 15 * sin(phase), one * (30 + 8 * sin(phase)))
+		var slow_way := Vector3(0.7 + 0.5 * cos(phase - 0.7), -0.7 + 0.4 * sin(phase - 0.7), one * 0.25)
+		# Gyorsan úszva a testéhez simítja, mint a gőte.
+		var fast := Vector3(-36, -9 + 3 * sin(_beat + one), one * 25)
+		var fast_way := Vector3(-1, -0.12, one * 0.1)
+		var tuck := _smooth(0.42, 0.8, _pace) if not hunting else 0.0
+		var to := slow.lerp(fast, tuck)
+		var way := slow_way.lerp(fast_way, tuck)
+		var curl := Vector2(0.15 + 0.2 * sin(phase + 1.0), 0.2 + 0.2 * sin(phase + 0.4)).lerp(Vector2(0.1, 0.05), tuck)
+		var speed := 3.2
+		if hunting:
+			# Felváltva kap Lamby felé, mintha mászna a vízben.
+			to = Vector3(58 + 26 * cos(phase), 4 + 26 * sin(phase), one * 24)
+			way = Vector3(1.0, 0.5 * sin(phase - 0.9), 0.0)
+			curl = Vector2(-0.25 + 0.6 * _smooth(-0.2, 0.9, sin(phase + 2.4)), 0.1)
+			speed = 4.6
+		match mood:
+			Mood.WINDUP:
+				# A nagy karját messze hátra-föl rántja, a másikkal egyensúlyoz.
+				var p := _smooth(0.0, 0.4, _t)
+				to = to.lerp(Vector3(-26, 66, one * 34) if one > 0.0 or _whirls else Vector3(34, 52, one * 40), p)
+				way = Vector3(-0.35, 1, one * 0.2)
+				curl = Vector2(-0.5, -0.3)
+				speed = 3.4
+			Mood.STRIKE:
+				# Ívben csap: elöl-fönt a leggyorsabb, aztán a hasa alá húzza. A másik keze egy ütemmel később jön.
+				var late := 0.0 if one > 0.0 else 0.07
+				var a := lerpf(2.2, -1.75, _smooth(late, late + 0.2, _t))
+				to = Vector3(17 + cos(a) * 72.0, 14 + sin(a) * 72.0, one * 16)
+				way = Vector3(cos(a - 0.55), sin(a - 0.55), 0)
+				curl = Vector2(-0.4, -0.2).lerp(Vector2(0.75, 0.7), _smooth(late + 0.1, late + 0.24, _t))
+				speed = 9.0
+			Mood.STAGGER:
+				to = Vector3(12 + 16 * sin(_time * 21.0 + one), 48, one * 46)
+				way = Vector3(-0.2, 1, one * 0.5)
+				curl = Vector2(-0.4, 0.5)
+			Mood.DOWN:
+				# Elernyedve a teste fölött lebeg.
+				to = Vector3(26, 34 + 8 * sin(_time * 0.9 + one), one * 34)
+				way = Vector3(0.5, 0.8, 0)
+				curl = Vector2(0.4, 0.5)
+				speed = 0.7
+		if kind == Kind.SPEAR and one > 0.0:
+			match mood:
+				Mood.DRAW:
+					var p := _smooth(0.0, 0.26, _t)
+					var q := _smooth(0.3, 0.6, _t)
+					to = to.lerp(Vector3(6, 56, 14), p).lerp(Vector3(-22, 40, 34), q)
+					way = Vector3(-0.35, 1, 0.1).lerp(Vector3(0.1, 1, 0.1), q)
+					curl = Vector2(1.0, 0.9) if _t > 0.26 else Vector2(-0.3, 0.0)
+					_in_hand.visible = _t > 0.3
+					speed = 5.0
+				Mood.AIM:
+					# Vállból hátrahúzza, és a dobás előtt még egyet feszít rajta.
+					to = Vector3(-30 - 9 * _smooth(0.55, 0.8, _t), 36, 36)
+					way = Vector3(0.15, 1, 0.1)
+					curl = Vector2(1.0, 0.9)
+					_in_hand.visible = true
+					speed = 4.0
+				Mood.THROW:
+					var a := lerpf(2.1, -1.1, _smooth(0.0, 0.2, _t))
+					to = Vector3(17 + cos(a) * 68.0, 14 + sin(a) * 68.0, 20)
+					way = Vector3(cos(a - 0.4), sin(a - 0.4), 0)
+					curl = Vector2(1.0, 0.9).lerp(Vector2(-0.2, 0.0), _smooth(0.08, 0.13, _t))
+					_in_hand.visible = _t < 0.1
+					speed = 10.0
+		elif kind == Kind.SPEAR and mood in [Mood.AIM, Mood.DRAW]:
+			# A másik kezével Lambyre mutat.
+			to = Vector3(76, 16, -20)
+			way = Vector3(1, 0.1, 0)
+			curl = Vector2(-0.1, 0.0)
+		_limb(["upper_" + who, "fore_" + who, "hand_" + who], chest, to, Vector3(-0.6, -0.7, 0.6 * one), way, speed, delta)
+		# Ujjak: két percben hajlanak, a hegye késve követi a tövét.
+		var held: Vector4 = _fingers.get(who, Vector4.ZERO)
+		var root := _spring(Vector2(held.x, held.y), curl.x, 5.5, 0.55, delta) if delta > 0.0 else Vector2(curl.x, 0)
+		var tip := _spring(Vector2(held.z, held.w), curl.y, 4.2, 0.5, delta) if delta > 0.0 else Vector2(curl.y, 0)
+		_fingers[who] = Vector4(root.x, root.y, tip.x, tip.y)
+		var axis := (_rest["hand_" + who] - _rest["fore_" + who] as Vector3).normalized().cross(Vector3(0.45, 0.75, 0.5 * one)).normalized()
+		_turn("grip_" + who, _moved["hand_" + who], Basis(axis, -root.x))
+		_turn("tip_" + who, _moved["grip_" + who], Basis(axis, -tip.x))
 	if _in_hand.visible:
-		# A lándzsa a célra mutat; elővételkor még fölfelé áll.
-		var up := 1.0 - _smooth(0.42, 0.62, _t) if mood == Mood.DRAW else 0.0
-		var hold := _frame.get_bone_global_pose(_bones["grip_n"])
-		_in_hand.transform = Transform3D(Basis(Vector3.UP, 0.12) * Basis(Vector3.BACK, 1.9 * up), hold.origin + hold.basis * Vector3(4, -4, 0))
+		# A lándzsa a célra mutat; elővételkor még a tegez irányában áll.
+		var up := 1.0 - _smooth(0.38, 0.62, _t) if mood == Mood.DRAW else 0.0
+		var flat := Vector2.from_angle(aim)
+		var drawn := chest.basis * CASE_WAY
+		var line := Vector3(flat.x, -flat.y, 0.12).lerp(drawn, up).normalized()
+		var hold: Vector3 = (_moved["grip_n"] as Transform3D) * (_rest["grip_n"] as Vector3)
+		var palm: Vector3 = ((_moved["hand_n"] as Transform3D).basis * Vector3(3, -5, 0))
+		_in_hand.transform = Transform3D(_axes(line, Vector3.UP if absf(line.y) < 0.9 else Vector3.RIGHT), hold + palm)
 
 
-# Két csontból álló végtag: a könyök (térd) a bend irányába hajlik, a vége a toward irányba néz.
-# A szobor nyugalmi tartásához képest fordítja el a csontokat, így a bőre velük nyúlik.
-func _limb(names: Array, base: Transform3D, to: Vector3, bend: Vector3, toward: Vector3, soft: float) -> void:
+# Lábak: gyorsan úszva hátranyúlnak és a hullámmal lengnek; lebegve felváltva tapossák a vizet; nekirugaszkodáskor
+# egyszerre behúzza, aztán kirúgja mindkettőt.
+func _legs(delta: float) -> void:
+	var hips: Transform3D = _moved["pelvis"]
+	for one: float in [1.0, -1.0]:
+		var who := "n" if one > 0.0 else "f"
+		var phase := _beat * 0.55 + (0.0 if one > 0.0 else PI)
+		var slow := Vector3(-66 + 19 * cos(phase), -42 + 12 * sin(phase), one * 28)
+		var slow_way := Vector3(-0.7, -0.75 + 0.55 * sin(phase - 0.9), one * 0.2)
+		var fast := Vector3(-103, -14 + 7 * sin(_beat - 1.6), one * (15 + 3 * sin(_beat)))
+		var fast_way := Vector3(-1, 0.32 * sin(_beat - 2.5), 0)
+		var tuck := _smooth(0.3, 0.75, _pace)
+		var to := slow.lerp(fast, tuck)
+		var way := slow_way.lerp(fast_way, tuck)
+		var speed := 3.0
+		match mood:
+			Mood.WINDUP:
+				var p := _smooth(0.0, 0.36, _t)
+				to = to.lerp(Vector3(-40, -40, one * 31), p)
+				way = Vector3(-0.8, -0.7, one * 0.2)
+			Mood.STRIKE:
+				to = Vector3(-106, -8, one * (13 + 18 * (1.0 - _smooth(0.05, 0.25, _t))))
+				way = Vector3(-1, 0.1, 0)
+				speed = 8.0
+			Mood.THROW:
+				to = Vector3(-84 - 16 * one, -28 * one - 18, one * 24)
+				way = Vector3(-1, -0.2, 0)
+				speed = 5.0
+			Mood.STAGGER:
+				to = Vector3(-50, -46, one * 36)
+			Mood.DOWN:
+				to = Vector3(-84, -30 + 6 * sin(_time + one), one * 26)
+				way = Vector3(-0.8, -0.5, 0)
+				speed = 0.7
+		_limb(["thigh_" + who, "shin_" + who, "foot_" + who], hips, to, Vector3(0.6, -0.6, one * 0.8), way, speed, delta)
+		# Az úszóhártyás ujjai a mozgás ellenében hajlanak.
+		var end: Dictionary = _ends["foot_" + who]
+		var push := clampf((hips.basis.inverse() * (end.speed as Vector3)).y * 0.0022, -0.6, 0.6)
+		_turn("toes_" + who, _moved["foot_" + who], Basis(Vector3.BACK, push))
+
+
+# Két csontból álló végtag: a könyök (térd) a bend irányába hajlik, a vége a toward irányba néz (mind a törzshöz képest).
+# A vége a vízhez képest mozog rugón, ezért a teste mögött lemaradva, ívben követi.
+func _limb(names: Array, base: Transform3D, to: Vector3, bend: Vector3, toward: Vector3, frequency: float, delta: float) -> void:
 	var a: Vector3 = _rest[names[0]]
 	var m: Vector3 = _rest[names[1]]
 	var e: Vector3 = _rest[names[2]]
-	var last: Transform3D = _ends.get(names[2], Transform3D(Basis.IDENTITY, to))
+	var turned := base.basis.orthonormalized()
 	var root := base * a
-	var way := last.origin.lerp(to, soft) - root
 	var one := a.distance_to(m)
 	var two := m.distance_to(e)
-	var far := clampf(way.length(), absf(one - two) + 8.0, one + two - 0.8)
+	# Hova szeretné: a váll körül, a törzzsel együtt fordulva.
+	var goal := root + turned * (to - a)
+	var last: Dictionary = _ends.get(names[2], {"at": goal, "speed": Vector3.ZERO, "turn": Quaternion.IDENTITY, "fresh": true, "body": position})
+	var at: Vector3 = last.at
+	var speed: Vector3 = last.speed
+	if delta > 0.0 and not last.has("fresh"):
+		# A test elmozdult: a kéz a vízben egy kicsit hátramarad.
+		var gone: Vector2 = position - last.body
+		at -= Vector3(gone.x, -gone.y, 0.0) * 0.35
+		var w := TAU * frequency
+		speed = (speed + (goal - at) * w * w * delta) / (1.0 + 2.0 * 0.62 * w * delta + w * w * delta * delta)
+		at += speed * delta
+	var way := at - root
+	var far := clampf(way.length(), absf(one - two) + 9.0, one + two - 0.8)
 	way = way.normalized()
-	var end := root + way * far
+	at = root + way * far
 	var along := (one * one - two * two + far * far) / (2.0 * far)
-	var out := (bend - way * bend.dot(way)).normalized()
+	var hinge := turned * bend
+	var out := (hinge - way * hinge.dot(way)).normalized()
 	var knee := root + way * along + out * sqrt(maxf(0.0, one * one - along * along))
 	var rest_out := (m - a) - (e - a).normalized() * (m - a).dot((e - a).normalized())
 	var upper := _axes(knee - root, out) * _axes(m - a, rest_out).inverse()
-	var fore := _axes(end - knee, out) * _axes(e - m, rest_out).inverse()
-	_set_bone(names[0], Transform3D(upper, root - upper * a))
-	_set_bone(names[1], Transform3D(fore, knee - fore * m))
-	# A kéz (láb) merre néz; a tenyere a mozdulat felé fordul.
-	var rest_way := e - m
-	if (names[2] as String).begins_with("foot"):
-		rest_way = _rest[(names[2] as String).replace("foot", "toes")] - e
-	var side := signf(e.z)
-	var want := _axes(toward, Vector3(-toward.y, toward.x, 0.5 * side)) * _axes(rest_way, Vector3(-rest_way.y, rest_way.x, 0.5 * side)).inverse()
-	var turn := Basis(last.basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), soft))
-	_ends[names[2]] = Transform3D(turn, end)
-	_set_bone(names[2], Transform3D(turn, end - turn * e))
+	var fore := _axes(at - knee, out) * _axes(e - m, rest_out).inverse()
+	_set_moved(names[0], Transform3D(upper, root - upper * a))
+	_set_moved(names[1], Transform3D(fore, knee - fore * m))
+	var foot := (names[2] as String).begins_with("foot")
+	var rest_way: Vector3 = (_rest[(names[2] as String).replace("foot", "toes")] - e) if foot else e - m
+	var one_side := signf(e.z)
+	var want := (turned * _axes(toward, Vector3(-toward.y, toward.x, 0.5 * one_side)) * _axes(rest_way, Vector3(-rest_way.y, rest_way.x, 0.5 * one_side)).inverse()).get_rotation_quaternion()
+	# A csukló az alkarnál is lustábban fordul.
+	var turn: Quaternion = want if last.has("fresh") or delta <= 0.0 else (last.turn as Quaternion).slerp(want, 1.0 - exp(-frequency * 3.6 * delta))
+	_ends[names[2]] = {"at": at, "speed": speed, "turn": turn, "body": position}
+	var palm := Basis(turn)
+	_set_moved(names[2], Transform3D(palm, at - palm * e))
 
 
 static func _axes(way: Vector3, near: Vector3) -> Basis:
@@ -613,7 +849,7 @@ func _build() -> void:
 	hide.material_override = _look
 	hide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Széttárt karral és rúgó lábbal is a képen maradjon.
-	hide.custom_aabb = AABB(Vector3(-270, -210, -120), Vector3(410, 420, 240))
+	hide.custom_aabb = AABB(Vector3(-300, -300, -140), Vector3(600, 600, 280))
 	_frame.add_child(hide)
 	hide.skeleton = NodePath("..")
 	_body.add_child(_pack)
