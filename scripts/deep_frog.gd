@@ -10,9 +10,9 @@ extends RailEnemy
 static var level := 1
 
 # A halála: megfeszül, rángatózik, összegömbölyödik, végül magába roskadva eltűnik (mp).
-const CRAMPED := 2.2
-const CLENCHED := 3.4
-const FADED := 4.7
+const CRAMPED := 1.7
+const CLENCHED := 2.8
+const FADED := 4.0
 
 enum Kind { CLAW, SPEAR }
 enum Mood { LURK, HUNT, SEARCH, WINDUP, STRIKE, DRAW, AIM, THROW, REST, FETCH, STAGGER, DOWN, COIL, BITE, PRY, WATCH }
@@ -56,12 +56,10 @@ var _drift := Vector2.ZERO
 var _was := Vector2.ZERO
 var _t := 0.0
 var _cool := 1.0
-# Haláltusa: mikor rándul legközelebb, merre (+ előre, - hátra), hol tart a törzse és a lemaradó többi, merre vágódnak a végtagjai, és mennyire gömbölyödött már össze.
+# Haláltusa: mikor vált a görcs ereje, mekkora lesz és mekkora most, és mennyire gömbölyödött már össze.
 var _next_jolt := 0.0
-var _pull := 0.0
-var _yank := Vector2.ZERO
-var _drag := Vector2.ZERO
-var _flail: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _jolt := 0.0
+var _shock := 0.0
 var _balled := 0.0
 var _goal := Vector2.ZERO
 var _think := 0.0
@@ -246,9 +244,7 @@ func _go(next: Mood) -> void:
 	_struck = false
 	if next == Mood.DOWN:
 		_next_jolt = 0.0
-		_pull = 0.0
-		_yank = Vector2.ZERO
-		_drag = Vector2.ZERO
+		_shock = 0.0
 		_balled = 0.0
 
 
@@ -637,7 +633,7 @@ func _move(delta: float) -> void:
 
 # Legyőzve elernyed, lesüllyed és elnyeli a sötét; később, ha Lamby messze jár, visszatér.
 func _sink(delta: float, player: Vector2) -> void:
-	_speed = _speed.lerp(Vector2(0, 30), 1.0 - exp(-1.8 * delta))
+	_speed = _speed.lerp(Vector2(0, 12), 1.0 - exp(-9.0 * delta))
 	_convulse(delta)
 	if room.shape.at(position + Vector2(0, 26)) > 10.0:
 		position += _speed * delta
@@ -658,35 +654,22 @@ func _sink(delta: float, player: Vector2) -> void:
 		begin()
 
 
-# Görcsök: a törzse előre-hátra rándul. Előre kivágódva megnyúlik és hátrafeszül, visszarántva összecsuklik; a feje, a karjai
-# és a farka lemaradva, ostorként csapódnak utána. Minden visszarántás után összébb marad, mint a pók, akinek már csak
-# a hajlító izmai húznak; a gombócban még egy-két gyenge rezzenés fut végig rajta.
+# Görcs: egy helyben megfeszül, és sűrűn, aprón remeg, mintha áram rázná. Az ereje szabálytalanul hullámzik, néha egy
+# pillanatra elakad; közben az izmai lassan összehúzzák, végül gombócba szorítják, és a remegés elhal benne.
 func _convulse(delta: float) -> void:
-	var before := _yank.x
-	_yank = _spring(_yank, _pull, 5.2, 0.55, delta)
-	_drag = _spring(_drag, _pull, 3.1, 0.42, delta)
-	var goes := Vector2.from_angle(_heading.x) * (_yank.x - before) * 52.0
-	if room.shape.at(position + goes) > 20.0:
-		position += goes
-	var late := _t > CRAMPED
-	if late:
-		_balled = move_toward(_balled, 1.0, delta / 0.85)
-	if _t < _next_jolt:
-		return
-	if _t > CLENCHED:
-		_pull = 0.0
-		return
-	# Egyre gyengébb és egyre ritkább; néha egy pillanatra megdermed két rántás között.
-	var tired := _smooth(0.0, CRAMPED, _t)
-	var strong := (0.22 if late else lerpf(1.15, 0.6, tired)) * _rng.randf_range(0.85, 1.15)
-	_pull = -strong if _pull > 0.0 else strong
-	_next_jolt = _t + _rng.randf_range(0.13, 0.2) + 0.1 * tired + (_rng.randf_range(0.12, 0.25) if _rng.randf() < 0.22 else 0.0)
-	if not late and _pull < 0.0:
-		_balled = minf(0.4, _balled + _rng.randf_range(0.05, 0.1))
-	for i in _flail.size():
-		_flail[i] = Vector3(_rng.randf_range(-10, 10), _rng.randf_range(-16, 16), _rng.randf_range(-12, 12))
-	if _rng.randf() < 0.3:
+	if _t >= _next_jolt:
+		_next_jolt = _t + _rng.randf_range(0.07, 0.24)
+		_jolt = _rng.randf_range(0.65, 1.25) if _rng.randf() > 0.2 else 0.12
+	var strong := smoothstep(0.0, 0.08, _t) * lerpf(1.0, 0.3, smoothstep(CRAMPED, CLENCHED, _t)) * (1.0 - smoothstep(CLENCHED - 0.1, CLENCHED + 0.5, _t))
+	_shock = lerpf(_shock, _jolt * strong, 1.0 - exp(-32.0 * delta))
+	_balled = 0.3 * _smooth(0.15, CRAMPED, _t) + 0.7 * _smooth(CRAMPED, CLENCHED, _t)
+	if _rng.randf() < _shock * delta * 5.0:
 		room.puff(position + Vector2.from_angle(_heading.x) * 50.0, 1)
+
+
+# A remegés pillanatnyi kilengése; minden testrésze (k) kicsit máskor rándul.
+func _quake(k: float) -> float:
+	return _shock * (0.7 * sin(_time * TAU * 13.0 + k * 1.7) + 0.45 * sin(_time * TAU * 8.3 + k * 2.9))
 
 
 # ------------------------------------------------------------------ mozdulatok
@@ -751,7 +734,7 @@ func _wanted_heading() -> float:
 			return _heading.x
 		Mood.DOWN:
 			# Lassan átfordul, ahogy süllyed.
-			return _heading.x + (0.1 * cos(_rolls[0].x) if _t > CRAMPED else 0.0)
+			return _heading.x
 	return _speed.angle() if _speed.length() > (42.0 if mood != Mood.WATCH else 95.0) else _heading.x + angle_difference(_heading.x, aim) * (0.6 if mood != Mood.WATCH else 0.95)
 
 
@@ -785,7 +768,7 @@ func _bend_spine(delta: float) -> void:
 		long = 1.0 + 0.1 * sin(PI * minf(1.0, _t / 0.34))
 	elif mood == Mood.DOWN:
 		# Előbb ívbe feszül, aztán zsugorodnak az izmai.
-		long = 1.0 + 0.17 * _yank.x - 0.2 * _balled
+		long = 1.0 - 0.2 * _balled
 	_stretch = _spring(_stretch, long, 5.0, 0.5, delta) if delta > 0.0 else Vector2(1, 0)
 
 	# Milyen gyors rugók az izmai (Hz).
@@ -867,24 +850,32 @@ func _muscle_bend(i: int, s: float, side: float) -> float:
 		Mood.STAGGER:
 			return side * 0.3 * (1.0 - _t / 0.42)
 		Mood.DOWN:
-			# Előre rándulva hátrafeszül, hátra rándulva összecsuklik, a farka később; végül a hasa felé csigába tekeredik; a farka a legszorosabb.
-			return side * lerpf(_yank.x, _drag.x, s) * lerpf(0.2, 0.42, s) * (1.0 - 0.6 * _balled) - side * _smooth(0.0, 1.0, _balled) * lerpf(0.46, 0.9, s)
+			# Hátrafeszülve megmerevedik, aztán a hasa felé csigába tekeredik; a farka a legszorosabb.
+			return side * 0.13 * (1.0 - _balled) - side * _smooth(0.0, 1.0, _balled) * lerpf(0.46, 0.9, s)
 	return wave
 
 
 # A lánc ízeire ráülteti a szobor csontjait.
 func _place_bones(delta: float) -> void:
 	_body.position = Vector3(position.x, -position.y, -14.0)
+	var line := _spine
+	if mood == Mood.DOWN and _shock > 0.01:
+		# A görcs a rugókat megkerülve, közvetlenül rázza a gerincét: ízenként csak pár fok.
+		line = _spine.duplicate()
+		var turned := 0.0
+		for i in LINKS.size():
+			turned += 0.075 * _quake(float(i))
+			line[i + 1] = line[i] + (_spine[i + 1] - _spine[i]).rotated(turned)
 	var count := LINKS.size()
 	var thin := 1.0 / sqrt(_stretch.x)
 	for i in count + 1:
-		var ahead := _spine[maxi(0, i - 1)] if i > 0 else _spine[0] + Vector2.from_angle(_heading.x) * 20.0
-		var behind := _spine[mini(count, i + 1)]
+		var ahead := line[maxi(0, i - 1)] if i > 0 else line[0] + Vector2.from_angle(_heading.x) * 20.0
+		var behind := line[mini(count, i + 1)]
 		var s := float(i) / count
 		# Kicsit a néző felé fordul, a farka vége pedig oldalra is leng.
 		var turn := lerpf(0.42, 0.04, minf(1.0, s * 2.2)) + 0.3 * s * sin(_beat * 0.5 - i * 0.45)
 		var frame := _frame_at(ahead - behind, _rolls[i].x, turn)
-		var spot := _spine[i] - position
+		var spot := line[i] - position
 		_hold(CHAIN[i], frame, Vector3(spot.x, -spot.y, 0.0), Vector3(_stretch.x, thin, thin))
 	# A feje külön él: hirtelen odakapja, megáll, figyel.
 	_glance_wait -= delta
@@ -909,7 +900,7 @@ func _place_bones(delta: float) -> void:
 	elif mood == Mood.STAGGER:
 		look = -cos(_rolls[0].x) * 0.8 * (1.0 - _t / 0.42)
 	elif mood == Mood.DOWN:
-		look = cos(_rolls[0].x) * (1.15 * _balled - 0.95 * _drag.x * (1.0 - 0.5 * _balled))
+		look = cos(_rolls[0].x) * (1.15 * _balled - 0.45 * (1.0 - _balled))
 	elif mood == Mood.STRIKE:
 		look += cos(_rolls[0].x) * 0.3 * sin(PI * minf(1.0, _t / 0.3))
 	if delta > 0.0:
@@ -917,9 +908,10 @@ func _place_bones(delta: float) -> void:
 		_shake = _spring(_shake, _glance.x, 3.8, 0.55, delta)
 	var chest: Transform3D = _moved["chest"]
 	var throat := chest * (_rest["neck"] as Vector3)
-	var half := _frame_at(Vector2.from_angle(_heading.x + _neck.x * 0.5), _rolls[0].x, 0.44 + _shake.x * 0.5)
+	var nod := 0.13 * _quake(12.0) if mood == Mood.DOWN else 0.0
+	var half := _frame_at(Vector2.from_angle(_heading.x + (_neck.x + nod) * 0.5), _rolls[0].x, 0.44 + _shake.x * 0.5)
 	_set_moved("neck", Transform3D(half, throat - half * (_rest["neck"] as Vector3)))
-	var full := _frame_at(Vector2.from_angle(_heading.x + _neck.x), _rolls[0].x, 0.46 + _shake.x)
+	var full := _frame_at(Vector2.from_angle(_heading.x + _neck.x + nod), _rolls[0].x, 0.46 + _shake.x)
 	var skull := (_moved["neck"] as Transform3D) * (_rest["head"] as Vector3)
 	_set_moved("head", Transform3D(full, skull - full * (_rest["head"] as Vector3)))
 
@@ -936,13 +928,13 @@ func _place_bones(delta: float) -> void:
 		Mood.THROW, Mood.STAGGER: gape = 0.75
 		Mood.HUNT: gape = 0.34 + 0.16 * sin(_beat * 0.5)
 		Mood.AIM: gape = 0.3
-		Mood.DOWN: gape = maxf(0.0, 0.45 + 0.75 * _drag.x) * (1.0 - 0.8 * _balled) + 0.05
+		Mood.DOWN: gape = 0.6 * (1.0 - _balled) + 0.06
 	if _chew > 0.0:
 		gape = 0.16 + 0.16 * sin(_time * 30.0)
 	if _lick < 1.0:
 		gape = maxf(gape, 0.42 * sin(PI * _lick))
 	_bite = _spring(_bite, gape, 5.5 if not mood in [Mood.BITE, Mood.PRY] else 11.0, 0.5, delta) if delta > 0.0 else Vector2(gape, 0)
-	_turn("jaw", _moved["head"], Basis(Vector3.BACK, 0.24 - _bite.x * 0.9))
+	_turn("jaw", _moved["head"], Basis(Vector3.BACK, 0.24 - _bite.x * 0.9 - (0.16 * _quake(16.0) if mood == Mood.DOWN else 0.0)))
 	# Fülszerű uszonyai: gyors úszáskor hátrasimulnak, fenyegetéskor szétnyílnak és rezegnek.
 	var flare := lerpf(0.0, -0.55, minf(1.0, _pace)) + 0.09 * sin(_time * 3.1)
 	if mood in [Mood.WINDUP, Mood.AIM, Mood.STAGGER, Mood.COIL, Mood.PRY] or (mood == Mood.WATCH and room.slammed > 0.0):
@@ -1118,13 +1110,13 @@ func _arms(delta: float) -> void:
 				way = Vector3(-0.2, 1, one * 0.5)
 				curl = Vector2(-0.4, 0.5)
 			Mood.DOWN:
-				# Szétvágódik, rángatózik, aztán a mellkasára húzza, ökölbe szorult ujjakkal.
+				# Megfeszülve reszket, aztán a mellkasára húzza, ökölbe szorult ujjakkal.
 				var fist := _smooth(0.0, 1.0, _balled)
 				to = Vector3(34, 46, one * 44).lerp(Vector3(30, -14, one * 30), _smooth(0.2, 0.6, _t)).lerp(Vector3(24, -20, one * 13), fist)
-				to += (_flail[0 if one > 0.0 else 1] + Vector3(-46, 16, 0) * _drag.x) * (1.0 - 0.75 * fist)
+				to += Vector3(9.0 * _quake(20.0 + one), 7.0 * _quake(24.0 + one), 3.0 * _quake(28.0)) * (1.0 - 0.5 * fist)
 				way = Vector3(0.6, 0.8, one * 0.4).lerp(Vector3(-0.5, -0.7, -one * 0.3), maxf(fist, _smooth(0.3, 0.9, _t) * 0.6))
 				curl = Vector2(-0.5, -0.3).lerp(Vector2(1.15, 1.2), maxf(fist, 0.55 * _smooth(0.3, 1.2, _t)))
-				speed = lerpf(7.0, 3.0, fist)
+				speed = 13.0
 		if kind == Kind.SPEAR and one > 0.0:
 			match mood:
 				Mood.DRAW:
@@ -1218,12 +1210,12 @@ func _legs(delta: float) -> void:
 			Mood.STAGGER:
 				to = Vector3(-50, -46, one * 36)
 			Mood.DOWN:
-				# Kirúg, aztán a hasa alá húzza.
+				# Kinyújtva reszket, aztán a hasa alá húzza.
 				var fold := _smooth(0.0, 1.0, _balled)
 				to = Vector3(-104, 4, one * 24).lerp(Vector3(-66, -40, one * 30), _smooth(0.2, 0.6, _t)).lerp(Vector3(-22, -30, one * 15), fold)
-				to += (_flail[2 if one > 0.0 else 3] + Vector3(-34, 12, 0) * _drag.x) * (1.0 - 0.75 * fold)
+				to += Vector3(9.0 * _quake(32.0 + one), 7.0 * _quake(36.0 + one), 0) * (1.0 - 0.5 * fold)
 				way = Vector3(-1, -0.2, 0).lerp(Vector3(0.7, -0.5, 0), fold)
-				speed = lerpf(7.0, 3.0, fold)
+				speed = 13.0
 		_limb(["thigh_" + who, "shin_" + who, "foot_" + who], hips, to, Vector3(0.6, -0.6, one * 0.8), way, speed, delta)
 		# Az úszóhártyás ujjai a mozgás ellenében hajlanak.
 		var end: Dictionary = _ends["foot_" + who]
