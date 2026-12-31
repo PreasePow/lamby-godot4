@@ -38,6 +38,10 @@ var doors: Array[Dictionary] = []
 # Olvasható táblák: {x: hol kell megállni, board: a tábla közepe (képpont), words: a felirata}.
 var signs: Array[Dictionary] = []
 
+# Akikkel kint beszélni lehet: {who: a figura (ShopFolk), x, y: a talpa helye, reach: ilyen közelről szólítható meg,
+# lines: a mondatai, again: a mondatai másodszorra}.
+var folk: Array[Dictionary] = []
+
 var _scene := Node3D.new()
 var _made := false
 # Ezt a pályát mindig szemből nézi a kamera (kint igen, a boltban nem).
