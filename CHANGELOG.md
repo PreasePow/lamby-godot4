@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.138 – Gyorsabb úszás
+
+- **Úszás:** Lamby közel másfélszer olyan gyorsan úszik és merül, hamarabb gyorsul, és nagyobbat lök rajta a karcsapás.
+
 ## 0.137 – Gyönyörű úszás
 
 - **Testhullám:** a mozdulat a mellkasából indul, és a csípőjén, a combján, a térdén át egyre később és egyre nagyobbat lendülve ér a spiccelő lábfejéig.

@@ -22,9 +22,9 @@ extends CharacterBody2D
 @export var TODO_wall_push_speed := 380.0
 @export var TODO_wall_push_time := 0.2
 # Úszás minden irányba: oldalra és fölfelé ennyivel halad, lefelé húzva ennyivel merül; az ugrás gomb egy erős karcsapás.
-@export var TODO_swim_speed := 175.0
-@export var TODO_swim_kick := -265.0
-@export var TODO_dive_speed := 210.0
+@export var TODO_swim_speed := 250.0
+@export var TODO_swim_kick := -350.0
+@export var TODO_dive_speed := 300.0
 # Ha nem úszik, ilyen lassan süllyed, a fenéken pedig a futásának ekkora részével jár.
 @export var TODO_sink_speed := 130.0
 @export var TODO_wade := 0.72
@@ -197,8 +197,8 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 		rise = -26.0 if depth < 300.0 else 6.0
 		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x):
 			rise = -TODO_swim_speed * 0.8
-	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.3 * delta)
-	velocity.y = move_toward(velocity.y, rise, (520.0 if velocity.y < rise else 700.0) * delta)
+	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.4 * delta)
+	velocity.y = move_toward(velocity.y, rise, (720.0 if velocity.y < rise else 950.0) * delta)
 
 
 func wall_side() -> float:

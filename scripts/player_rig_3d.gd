@@ -718,7 +718,7 @@ func _feel_water(delta: float) -> void:
 	var player := _body as PlayerController
 	var swims := player != null and player.is_swimming()
 	_swim = move_toward(_swim, float(swims), delta * (4.0 if swims else 5.0))
-	var speed := clampf(_body.velocity.length() / 170.0, 0.0, 1.0)
+	var speed := clampf(_body.velocity.length() / (player.TODO_swim_speed * 0.97 if player != null else 240.0), 0.0, 1.0)
 	if swims and _flow < 0.2 and speed > 0.3:
 		# Indulásnál rögtön húzással kezd.
 		_stroke = TAU * 0.12
@@ -726,7 +726,7 @@ func _feel_water(delta: float) -> void:
 	# A húzás gyors, a siklás kivár: a két fele nem egyforma tempójú.
 	var u := _stroke / TAU
 	var pulling := smoothstep(0.08, 0.2, u) * (1.0 - smoothstep(0.42, 0.56, u))
-	_stroke = fposmod(_stroke + delta * lerpf(2.4, 5.0, speed) * lerpf(0.82, 1.42, pulling), TAU)
+	_stroke = fposmod(_stroke + delta * lerpf(2.4, 5.6, speed) * lerpf(0.82, 1.42, pulling), TAU)
 	# A húzástól megugrik, aztán kisiklik belőle.
 	var way := _body.velocity.limit_length(1.0) * Vector2(1, -1)
 	_glide_by = _glide_by.lerp(way * 4.4 * sin(_stroke - 2.2) * _flow * _swim, 1.0 - exp(-7.0 * delta))

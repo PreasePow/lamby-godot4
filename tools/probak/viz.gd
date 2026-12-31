@@ -19,7 +19,7 @@ func run() -> void:
 		await until(func() -> bool: return depth() < 20.0, 200)
 		key(KEY_W, false)
 		await steps(100)
-		check("úszás a felszínen", player.is_swimming() and absf(depth() - 9.0) < 14.0 and absf(absf(player.velocity.x) - 175.0) < 10.0, "mélység %.0f, %.0f" % [depth(), player.velocity.x])
+		check("úszás a felszínen", player.is_swimming() and absf(depth() - 9.0) < 14.0 and absf(absf(player.velocity.x) - player.TODO_swim_speed) < 10.0, "mélység %.0f, %.0f" % [depth(), player.velocity.x])
 		var out := await until(func() -> bool: return (player.global_position.x - (5100.0 if side > 0.0 else 1500.0)) * side > 0.0, 2600)
 		await steps(30)
 		check("átúszik és kimászik a túlparton, %.0f" % side, out and not player.is_swimming(), player.global_position)
@@ -58,13 +58,15 @@ func run() -> void:
 	check("karcsapásokkal felér", depth() < 30.0, "%.0f" % depth())
 	await until(func() -> bool: return player.velocity.y > 0.0, 60)
 	key(KEY_D, true)
-	await steps(50)
+	await steps(35)
 	key(KEY_D, false)
 	await steps(5)
 	# Kiugrás a felszínről: elég magas-e a rönkre.
 	var jumped := 0.0
 	key(KEY_D, true)
-	await steps(30)
+	# Az erős karcsapástól kibukkant és visszamerült: megvárja, míg magától feljön.
+	await until(func() -> bool: return depth() < 20.0, 200)
+	await steps(8)
 	key(KEY_SPACE, true)
 	key(KEY_SPACE, false)
 	for i in 40:
