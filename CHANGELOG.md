@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.122 – Androidon nem ragad be alacsony FPS-re
+
+- **Képütemezés Androidon:** eddig egy lassabb pillanat (eső, sok fa) után a rendszer 40 vagy 30 FPS-re állította a játékot, és ott is hagyta, amíg jókora tartaléka nem lett a videókártyának. Mostantól mindig a beállított FPS-t célozza, és magától visszaáll.
+- Ha kilépsz a játékból és visszajössz, a beállított FPS-limit pontosan megmarad.
+
 ## 0.121 – 1080p, 1440p, 2160p, és kevesebb egymásra rajzolás
 
 - **Felbontás:** 1080p, 1440p vagy 2160p. A térbeli kép tényleg ennyi soros, akkor is, ha a kijelző kisebb (olyankor simábbak az élek). A teljes FPS-mérő ki is írja a kép méretét.

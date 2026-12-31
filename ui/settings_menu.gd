@@ -39,6 +39,13 @@ func _ready() -> void:
 	_apply_screen.call_deferred()
 
 
+func _notification(what: int) -> void:
+	# Androidon a visszatérés után új felület készül, és az már nem tud a beállított FPS-ről.
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
+		await get_tree().create_timer(0.5).timeout
+		Engine.max_fps = _max_fps
+
+
 func open() -> void:
 	show()
 	get_tree().paused = true

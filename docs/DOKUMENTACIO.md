@@ -89,7 +89,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Térbeli kép:** a játék a z = 0 síkban zajlik, a 3D-s kamera úgy van beállítva, hogy ez pontosan egybeessen a 2D-s ütközőkkel. Lamby képe egy lapon kerül a térbe, ezért a víz és a tárgyak eltakarhatják.
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
-- **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék.
+- **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék. Androidon a képütemezés (`swappy_mode=0`) a beállított FPS-t célozza; az alapértelmezett automatikus mód 120 Hz-en 60-ról 40-re, majd 30-ra váltott, és csak nagy tartalékkal ment vissza.
 - **Terhelés:** egy képkocka kb. 0,5–0,8 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
 ## Fájlok
