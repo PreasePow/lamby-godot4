@@ -12,6 +12,7 @@ const ROOMS := {
 	"forest": preload("res://scripts/rooms/forest_room.gd"),
 	"forest_shore": preload("res://scripts/rooms/forest_shore_room.gd"),
 	"lake": preload("res://scripts/rooms/lake_room.gd"),
+	"cave": preload("res://scripts/rooms/cave_room.gd"),
 	"shop": preload("res://scripts/rooms/shop_room.gd"),
 	"dig": preload("res://scripts/rooms/dig_room.gd"),
 }
@@ -239,6 +240,7 @@ func _place(feet: Vector2, side: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	stage.sore = player.soreness()
 	_mind_signs()
 	_mind_folk()
 	if stage.inside != null:
@@ -253,6 +255,13 @@ func _physics_process(delta: float) -> void:
 			# Ha valahogy kiesne a pályáról, visszakerül az elejére.
 			if player.global_position.y > room.bounds.end.y + 300.0:
 				_place(room.start, 1.0)
+			for gate: Dictionary in room.gates.values():
+				if (gate.area as Rect2).has_point(player.global_position):
+					_exit = gate
+					player.calm_down()
+					iris.close(CLOSE_TIME)
+					_stage = Stage.CLOSING
+					return
 			_exit = _near_exit()
 			if not _exit.is_empty():
 				player.lead(_exit.side)
@@ -390,6 +399,9 @@ func _cross() -> void:
 	_stage = Stage.ENTERING
 	set_physics_process(false)
 	player.set_physics_process(false)
+	if room.gates.has(_exit.door):
+		await _surface(room.gates[_exit.door])
+		return
 	if not room.exits.has(_exit.door):
 		_come_down()
 		return
@@ -404,6 +416,18 @@ func _cross() -> void:
 	player.set_physics_process(true)
 	set_physics_process(true)
 	# Egy kicsit feketén marad, hogy érezhető legyen a váltás.
+	await get_tree().create_timer(0.12).timeout
+	iris.open(OPEN_TIME)
+
+
+# Víz alatti nyíláson érkezik: ott lebeg, ahol a nyílás kivezet, és rögtön úszhat tovább.
+func _surface(gate: Dictionary) -> void:
+	_place(gate.at + Vector2(0, 34), 1.0)
+	await _settle()
+	_exit = {}
+	_stage = Stage.PLAY
+	player.set_physics_process(true)
+	set_physics_process(true)
 	await get_tree().create_timer(0.12).timeout
 	iris.open(OPEN_TIME)
 

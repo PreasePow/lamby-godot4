@@ -11,6 +11,8 @@ const BODY_RADIUS := 20.0
 @export var TODO_hits_to_defeat := 3
 @export var TODO_respawn_seconds := 2.5
 
+# Ilyen közel számít találatnak a penge.
+var reach := BODY_RADIUS
 var _start := Vector2.ZERO
 var _offset := 0.0
 var _direction := 1.0

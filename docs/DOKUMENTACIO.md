@@ -63,6 +63,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `shop_room.gd` | a bolt belseje, a város boltjának ajtaján át: elöl az eladónő, a boltív mögött a kovács; ferde nézet |
 | `forest_edge_room.gd`, `forest_deep_room.gd`, `forest_room.gd`, `forest_shore_room.gd` | a négy erdő a falutól a tóig (`woodland_room.gd` a közös alapjuk); a harmadikban van a megkarmolt fa és az ösvény a dombra |
 | `dig_room.gd` | a dombtető: a sziklával elzárt árok és a vakondember |
+| `cave_room.gd` | víz alatti barlang a falu alatt: járatok (`WAYS`), nagy terem (`HALL`), hínárosok (`THICKETS`), a kút alja; az alakját a `CaveShape` rácsa adja, a gombák fénye a csúcsok színébe van sütve. A lakói: `DeepFrog` (látás, célzás, mozdulatok) és `DeepSpear` (közegellenállás). A testüket a `tools/szornyek/szobor.py` készíti |
 | `lake_room.gd` | part, hosszú, mély tó úszó rönkökkel, a fenekén barlanggal (`BED`, `CAVE`, `ROOF`), hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.

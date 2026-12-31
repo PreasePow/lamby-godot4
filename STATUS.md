@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-31, a 0.127-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-31, a 0.128-as változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -36,7 +36,7 @@ Elkészült, de még nincs a játékban:
 - **Windowson** futott már igazi videokártyán: 2560×1440-ben 175 FPS-sel (egy gép, egy hely a városban).
 
 ## Ismert hiányok
-- A tó fenekén lévő barlang kamrája egyelőre üres.
+- A falu alatti barlangban (`cave_room.gd`) a mélységi békák ütése csak meglöki Lambyt: életerő még nincs. A gyorsaságuk, a találataik száma és a visszatérésük `TODO_` helyőrző, a kút rácsa mögé egyelőre nem lehet jutni.
 - Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
 - Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).

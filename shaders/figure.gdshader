@@ -9,6 +9,8 @@ uniform sampler2D picture : filter_linear, repeat_disable;
 
 // 1 = láthatatlan (tábla olvasásakor).
 uniform float fade = 0.0;
+// Ütés után pirosan felvillan.
+uniform float sore = 0.0;
 // Merről süt a nap vagy a hold a képernyőn (felfelé pozitív y), és milyen színű, erős a peremfénye.
 uniform vec2 sun_side = vec2(-0.7, 0.7);
 uniform vec4 rim : source_color = vec4(1.0, 0.93, 0.78, 0.6);
@@ -44,6 +46,7 @@ void fragment() {
 	// A körvonal nappal sötét, éjjel halvány holdfény-szegély.
 	vec3 line = mix(vec3(0.07, 0.055, 0.09), vec3(0.62, 0.72, 0.95), 0.75 * night_now());
 	plain = mix(line, plain, body);
+	plain = mix(plain, vec3(1.0, 0.3, 0.24), 0.45 * sore);
 	// Az ösvényen a mélybe futva őt is belepi a pára; a játék síkja még előtte van.
 	plain = mix(plain, mist_tone.rgb, mist_at(-VERTEX.z));
 	// OpenGL-en a kép eleve a képernyő színeivel számol.

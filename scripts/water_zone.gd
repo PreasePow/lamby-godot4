@@ -11,6 +11,11 @@ func _init(shape: PackedVector2Array, surface: float) -> void:
 	level = surface
 
 
+## Víz van-e ezen a ponton (a buborékoknak).
+func holds(at: Vector2) -> bool:
+	return depth(at) > 2.0
+
+
 ## Milyen mélyen van ez a pont a felszín alatt. 0 vagy kevesebb: nincs vízben.
 func depth(at: Vector2) -> float:
 	var down := at.y - level

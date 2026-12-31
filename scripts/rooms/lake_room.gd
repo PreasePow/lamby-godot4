@@ -28,14 +28,14 @@ const BED: Array[Vector2] = [
 	Vector2(2900, 1360), Vector2(3200, 1450), Vector2(3500, 1470), Vector2(3800, 1420), Vector2(4040, 1260), Vector2(4230, 1020), Vector2(4380, 760),
 	Vector2(4500, 520), Vector2(4620, 310), Vector2(4760, 160), Vector2(4900, 70), Vector2(4980, 30),
 ]
-# A barlang a tó fenekén: szűk hasadék, abból jobbra egy járat, a végén kis kamra. A CAVE az alja, a ROOF a mennyezete.
+# A barlang a tó fenekén: szűk hasadék, abból jobbra egy járat, kis kamra, a végén pedig a nagy barlangba vezető nyílás. A CAVE az alja, a ROOF a mennyezete.
 const CAVE: Array[Vector2] = [
 	Vector2(3418, 1469), Vector2(3426, 1640), Vector2(3452, 1800), Vector2(3540, 1836), Vector2(3680, 1828), Vector2(3800, 1852),
-	Vector2(3950, 1866), Vector2(4050, 1846), Vector2(4104, 1760), Vector2(4110, 1212),
+	Vector2(3950, 1866), Vector2(4050, 1852), Vector2(4170, 1884), Vector2(4330, 1916), Vector2(4336, 836),
 ]
 const ROOF: Array[Vector2] = [
 	Vector2(3556, 1465), Vector2(3550, 1600), Vector2(3574, 1700), Vector2(3690, 1712), Vector2(3772, 1640), Vector2(3880, 1560),
-	Vector2(3990, 1548), Vector2(4070, 1604), Vector2(4110, 1690),
+	Vector2(3990, 1548), Vector2(4070, 1640), Vector2(4150, 1762), Vector2(4336, 1800),
 ]
 const WATER_BACK := preload("res://shaders/water_back.gdshader")
 
@@ -44,6 +44,7 @@ var _surfaces: Array[ShaderMaterial] = []
 
 func _build() -> void:
 	exits = {"nyugat": {"side": -1.0, "to": "forest_shore", "door": "kelet"}}
+	gates = {"barlang": {"area": Rect2(4210, 1740, 200, 260), "at": Vector2(4090, 1780), "to": "cave", "door": "fel"}}
 	bounds = Rect2(0, TOP - 560, EAST, 2010 - TOP + 560)
 	start = Vector2(260, -34)
 	_rng.seed = 7
@@ -483,7 +484,7 @@ func _cave() -> void:
 				var tone := (stone if k < 2 else dark).darkened(_rng.randf_range(0.0, 0.16))
 				# A metszet a földfallal együtt sötétbe vész.
 				if k >= 2 and k < 8:
-					tone = Color(0.075, 0.075, 0.1).lerp(tone, 0.25)
+					tone = Color(0.05, 0.048, 0.066).lerp(tone, 0.1)
 				ink.quad(before[k + 1], row[k + 1], row[k], before[k], tone, tone, tone, tone)
 		else:
 			# A hasadék felőli oldala.
@@ -497,7 +498,7 @@ func _cave() -> void:
 	for n in 9:
 		var row := PackedVector3Array()
 		for c in 15:
-			row.append(Vector3(lerpf(3380.0, 4150.0, c / 14.0) + _rng.randf_range(-14, 14), -lerpf(1452.0, 1900.0, n / 8.0), -214.0 + (_rng.randf_range(0, 62) if n > 0 else 0.0)))
+			row.append(Vector3(lerpf(3380.0, 4380.0, c / 14.0) + _rng.randf_range(-14, 14), -lerpf(1452.0, 1900.0, n / 8.0), -214.0 + (_rng.randf_range(0, 62) if n > 0 else 0.0)))
 		back.append(row)
 	for n in 8:
 		for c in 14:
@@ -520,6 +521,9 @@ func _cave() -> void:
 		for z: float in [-170.0, -96.0]:
 			var s := _rng.randf_range(34, 64)
 			drips.rock(Vector3(edge.x + side * s * 0.62, -edge.y - s * 0.24, z), Vector3(s * 1.3, s, s), stone.lightened(0.08), _rng, 8, 4)
+	# A nyílás vége koromsötét: onnan már a másik pálya jön.
+	for k in 5:
+		drips.box(Vector3(4300 + k * 10, -1850, -70 + k * 2), Vector3(12, 170, 300), Color(0.02, 0.022, 0.035), Color(0.02, 0.022, 0.035))
 	put(drips, true)
 
 

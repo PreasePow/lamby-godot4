@@ -5,6 +5,16 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.128 – Barlang a falu alatt
+
+- **Kacskaringós víz alatti barlang:** a tó fenekén lévő járat végéből nyílik, és a falu alá vezet. Hol alig fér át rajta Lamby, hol hatalmas teremmé tágul; két út is visz a nagy terembe. Csak gombák, kristályok és egy fölülről leszűrődő fénysáv világít.
+- **A falu alulról:** a terem mennyezetén a házak cölöpei és a gyökerek lógnak, a barlang végén pedig a falu kútjának az alja van, ráccsal elzárva.
+- **Mélységi békák:** félig béka, félig hal lények a nagy teremben. Az egyik fajta hatalmas karmokkal ront rá Lambyre, a másik a hátán hordott tegezből húz elő lándzsát, és elhajítja. Négy van belőlük.
+- **Nem csalnak:** csak azt tudják, amit látnak. Hínárban, sötétben és szikla mögött elveszítik Lambyt, a gyorsan körülöttük mozgót pedig késve követik és elvétik.
+- **Lándzsa a vízben:** a víz a sebessége négyzetével fékezi, a haladás irányába fordítja, aztán a nehéz hegyével lefelé süllyed. A sziklába fúródva ott marad, és a gazdája visszaúszik érte.
+- **Ütés:** ha Lambyt eltalálják, hátrasodródik és rövid ideig sebezhetetlen. Életereje még nincs a játéknak, ezért meghalni nem lehet.
+- **Szebb sziklák** az árok szélén és a tó fenekén.
+
 ## 0.127 – Mély tó, barlang, szabad úszás
 
 - **Nagyobb és mélyebb tó:** kétszer olyan hosszú, és 230 helyett 1450 képpont mély. Felülről nem látszik az alja: a víz lefelé egyre sötétebb, lent csak Lamby közvetlen környéke dereng.

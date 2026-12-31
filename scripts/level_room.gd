@@ -20,6 +20,8 @@ var bounds := Rect2(0, 0, 1152, 648)
 var start := Vector2(200, 0)
 # Átjárók: név -> {side: melyik széle, to: melyik pálya, door: ott melyik átjárónál jön ki}.
 var exits := {}
+# Átjárók a pálya belsejében: név -> {area: ide érve megy át, at: itt jön ki (a teste közepe), to: melyik pálya, door: ott melyiknél}.
+var gates := {}
 # A pálya vize, ha van.
 var water: WaterZone
 # A víz felszíne az esőcseppeknek: {from, to, level} képpontban, felfelé; üres, ha nincs.

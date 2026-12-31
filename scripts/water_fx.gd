@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	for b in _bubbles:
 		b.age += delta
 		b.at += Vector2(sin(b.age * 5.0) * 14.0, -58.0 - b.size * 6.0) * delta
-	_bubbles = _bubbles.filter(func(b: Dictionary) -> bool: return b.at.y > level + 2.0 and b.age < 14.0)
+	_bubbles = _bubbles.filter(func(b: Dictionary) -> bool: return b.age < 14.0 and player.water.holds(b.at))
 	for d in _drops:
 		d.speed.y += 900.0 * delta
 		d.at += d.speed * delta

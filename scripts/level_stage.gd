@@ -79,6 +79,8 @@ var warming := false:
 		rain.warming = value
 # Mennyire halványul el Lamby (0..1), hogy tábla olvasásakor ne takarja el a feliratot.
 var fade := 0.0
+# Mennyire látszik Lambyn, hogy megütötték.
+var sore := 0.0
 
 
 func _ready() -> void:
@@ -164,7 +166,7 @@ func set_mood(mood: Dictionary) -> void:
 # A napszaknak megfelelő fények.
 func _light_up() -> void:
 	# Bent nem süt be a nap és nincs pára; a szoba maga világít.
-	var mood := _mood if inside != null else clock.mood_now(_mood, weather.rain if weather != null else 0.0)
+	var mood := _mood if inside != null or _mood.get("closed", false) else clock.mood_now(_mood, weather.rain if weather != null else 0.0)
 	_sun.rotation_degrees = mood.sun_angle
 	RenderingServer.global_shader_parameter_set("shade_tone", mood.shade)
 	RenderingServer.global_shader_parameter_set("sun_tone", mood.sun)
@@ -278,12 +280,13 @@ func _process(delta: float) -> void:
 	var sunny := float(_mood.get("flecks", 1.0)) * (1.0 - clock.night()) * (1.0 - (weather.rain if weather != null else 0.0))
 	_flecks_look.set_shader_parameter("dust", sunny)
 	_flecks.visible = snow > 0.0 or sunny > 0.01 or warming
+	var dry := 1.0 if _mood.get("closed", false) else snow
 	if weather != null:
-		rain.follow(Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0), weather, snow, 1.0 if rig != null and rig.is_swimming() else 0.0, delta)
+		rain.follow(Vector3(middle.x * UNIT, -middle.y * UNIT, 0.0), weather, dry, 1.0 if rig != null and rig.is_swimming() else 0.0, delta)
 
 	if rig == null:
 		return
-	rig.rained_on = weather.rain * (1.0 - snow) if weather != null else 0.0
+	rig.rained_on = weather.rain * (1.0 - dry) if weather != null else 0.0
 	var place := rig.shown_at()
 	var size := PlayerRig3D.VIEW * UNIT
 	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, rig.shown_depth() * UNIT)
@@ -295,6 +298,7 @@ func _process(delta: float) -> void:
 	_figure.scale = Vector3(size, size, 1.0) * (1.0 - closer)
 	var look := _figure.material_override as ShaderMaterial
 	look.set_shader_parameter("fade", fade)
+	look.set_shader_parameter("sore", sore)
 	look.set_shader_parameter("unit", 1.0 / PlayerRig3D.VIEW)
 	# A fény iránya a képernyőn: a nap felől kap peremfényt.
 	var light := way

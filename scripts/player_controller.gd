@@ -34,6 +34,9 @@ extends CharacterBody2D
 # Ellökte magát a faltól; side = melyik oldalon volt a fal.
 signal pushed_off_wall(side: float)
 
+# Eltalálták. Életereje még nincs a játéknak: az ütés csak meglöki.
+signal struck
+
 # A pálya vize; ha nincs, null.
 var water: WaterZone
 var _swimming := false
@@ -61,6 +64,9 @@ var _dash_left := 0.0
 var _cooldown_left := 0.0
 var _dash_buffer_left := 0.0
 var _stand_height := 0.0
+# Ennyi ideig sodorja az ütés, és ennyi ideig nem lehet újra eltalálni.
+var _reeling := 0.0
+var _safe := 0.0
 
 @onready var _shape: CollisionShape2D = $Shape
 
@@ -111,6 +117,23 @@ func calm_down() -> void:
 	_dash_left = 0.0
 	_last_tap = {-1.0: -INF, 1.0: -INF}
 	_set_crouch(false)
+
+
+## Eltalálja valami, és a push irányába löki. Hamis, ha épp nem sebezhető.
+func strike(push: Vector2) -> bool:
+	if _safe > 0.0 or is_led() or not is_physics_processing():
+		return false
+	_safe = 1.1
+	_reeling = 0.24
+	_dash_left = 0.0
+	velocity = push
+	struck.emit()
+	return true
+
+
+## Mennyire látszik rajta az ütés (0..1, villogva halványul).
+func soreness() -> float:
+	return _safe / 1.1 * (0.65 + 0.35 * sin(_clock * 34.0)) if _safe > 0.0 else 0.0
 
 
 func is_led() -> bool:
@@ -266,6 +289,12 @@ func _register_tap(direction: float) -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	_finish_drop()
+	_safe = maxf(0.0, _safe - delta)
+	if _reeling > 0.0:
+		_reeling -= delta
+		velocity *= exp(-3.0 * delta)
+		move_and_slide()
+		return
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	# A cooldown vége előtt kért Dash rövid ideig megmarad a pufferben.
 	if _dash_buffer_left > 0.0 and _cooldown_left <= 0.0 and not is_led():

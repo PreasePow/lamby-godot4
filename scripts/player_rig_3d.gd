@@ -1197,7 +1197,7 @@ func _slash_hits(t: float) -> void:
 		var at := _trail.to_local(enemy.global_position)
 		for blade in blades:
 			var near := Geometry2D.get_closest_point_to_segment(at, blade[0], blade[1])
-			if near.distance_to(at) <= RailEnemy.BODY_RADIUS:
+			if near.distance_to(at) <= enemy.reach:
 				_slashed.append(enemy)
 				enemy.hit()
 				break
