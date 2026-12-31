@@ -67,6 +67,8 @@ var has_lake := false:
 var _quality := 1
 var _shadows := 2
 var _casting := true
+# Ennyi idő múlva számolja újra a napszak fényeit.
+var _light_wait := 0.0
 var _smoothing := 2
 # Kér-e tükröződő vizet a játékos (Beállítás, Raytracing).
 var traced := false
@@ -240,7 +242,10 @@ func _smooth_edges() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _mood.is_empty():
+	# Az idő lassan halad: másodpercenként tízszer is folyamatosnak látszik.
+	_light_wait -= delta
+	if not _mood.is_empty() and (_light_wait <= 0.0 or warming):
+		_light_wait = 0.1
 		_light_up()
 	if inside != null:
 		_show_inside()

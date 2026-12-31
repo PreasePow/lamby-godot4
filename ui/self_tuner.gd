@@ -1,14 +1,13 @@
 class_name SelfTuner
 extends Node
 ## Az első induláskor megméri, mit bír a gép, és ahhoz választ felbontást, árnyékot és élsimítást.
-## A legnehezebb helyen mér (erdő, esőben), hogy játék közben mindenhol meglegyen legalább 45 FPS.
+## A legnehezebb helyen mér (erdő, esőben), hogy játék közben mindenhol meglegyen a folyamatos 60 FPS.
 
-# Egy kép ennél tovább nem tarthat a mérés helyén (ezredmásodperc); 21 ms = 48 FPS.
-const BUDGET := 21.0
-# Váltás után ennyi képkockát hagy ki, és ennyi másodpercig mér (de legalább LEAST képkockát).
-const SETTLE := 10
-const SECONDS := 0.45
-const LEAST := 8
+# Egy kép ennél tovább nem tarthat a mérés helyén (ezredmásodperc); 14 ms = 71 FPS, hogy a 60-hoz maradjon tartalék.
+const BUDGET := 14.0
+# Váltás után ennyi képkockát hagy ki, és ennyiszer mér.
+const SETTLE := 6
+const ROUNDS := 3
 const WHERE := 1500.0
 
 # Fokozatok a legszebbtől a leggyorsabbig: felbontás, árnyék, élsimítás (a SettingsMenu sorszámai).
@@ -29,11 +28,6 @@ func tune(world: RoomWorld) -> Vector3i:
 	world.camera.snap(1.0)
 	var weather := world.stage.weather
 	var before := Vector2(weather.rain, weather.wet)
-	var limit := Engine.max_fps
-	Engine.max_fps = 0
-	var sync := DisplayServer.window_get_vsync_mode()
-	if OS.has_feature("pc"):
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 	var steps := _steps()
 	var at := steps.find(MIDDLE)
@@ -54,8 +48,6 @@ func tune(world: RoomWorld) -> Vector3i:
 
 	weather.rain = before.x
 	weather.wet = before.y
-	Engine.max_fps = limit
-	DisplayServer.window_set_vsync_mode(sync)
 	return steps[at]
 
 
@@ -70,15 +62,9 @@ func _steps() -> Array[Vector3i]:
 func _time(world: RoomWorld, step: Vector3i) -> float:
 	get_tree().call_group("graphics", "set_quality", step.x)
 	get_tree().call_group("graphics", "set_details", step.y, step.z)
-	for i in SETTLE:
-		world.stage.weather.rain = 1.0
-		await get_tree().process_frame
-	var start := Time.get_ticks_usec()
-	var frames := 0
-	while frames < LEAST or Time.get_ticks_usec() - start < SECONDS * 1000000.0:
-		world.stage.weather.rain = 1.0
-		await get_tree().process_frame
-		frames += 1
-	var spent := (Time.get_ticks_usec() - start) / 1000.0 / frames
+	world.stage.weather.rain = 1.0
+	await get_tree().process_frame
+	world.stage.weather.rain = 1.0
+	var spent := await CostProbe.draw_time(get_viewport(), SETTLE, ROUNDS)
 	print("Mérés: %dp, árnyék %d, élsimítás %d: %.1f ms" % [roundi(PlayerRig3D.TIERS[step.x]), step.y, step.z, spent])
 	return spent

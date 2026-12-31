@@ -704,6 +704,7 @@ func _mole() -> void:
 	mole.stand(near + 2.0 - MOLE.x)
 	mole.position = MOLE
 	_scene.add_child(mole)
+	mole.add_child(ContactShadow.under(88.0, 58.0))
 	folk.append({
 		"who": mole, "x": MOLE.x, "y": FLOOR, "reach": 104.0,
 		"lines": ["Hát, fiam, erre aztán nem mész el.", "A munkálatokba bele se tudok kezdeni, mert a polgármester egyszerűen eltűnt.", "Papírok nélkül lószart se tudok kezdeni ezzel a kővel."],

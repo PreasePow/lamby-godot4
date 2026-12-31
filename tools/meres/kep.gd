@@ -6,7 +6,7 @@ func run():
 	seed(5); RenderingServer.render_loop_enabled = false
 	change_scene_to_file("res://scenes/world.tscn")
 	await process_frame; await process_frame
-	var w = current_scene; w.hud.settings()._tuned = RenderingServer.get_video_adapter_name()
+	var w = current_scene; w.hud.settings()._tuned = SettingsMenu.machine()
 	while w.loading: await process_frame
 	for i in 20: await process_frame
 	for q in a.slice(1):

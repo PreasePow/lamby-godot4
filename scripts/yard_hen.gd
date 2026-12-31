@@ -68,6 +68,7 @@ func build(look: Material, number: int) -> void:
 	_head.material_override = look
 	_head.position = Vector3(10, 20, 0)
 	add_child(_head)
+	add_child(ContactShadow.under(20.0, 20.0))
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	voice.max_distance = 1000.0
 	voice.attenuation = 1.4

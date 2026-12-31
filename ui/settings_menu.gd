@@ -29,6 +29,8 @@ var _vsync := true
 var _behind := true
 var _away := false
 var _windows := WindowModes.new()
+var _pace := FramePace.new()
+var _paced := -1
 # Melyik videókártyához állította be magát a játék; üres, ha még egyikhez sem.
 var _tuned := ""
 var _language := Languages.guess()
@@ -48,6 +50,7 @@ func _ready() -> void:
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Music")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_windows)
+	add_child(_pace)
 	_load()
 	Languages.choose(_language)
 	_build()
@@ -61,7 +64,7 @@ func _notification(what: int) -> void:
 	# Androidon a visszatérés után új felület készül, és az már nem tud a beállított FPS-ről.
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
 		await get_tree().create_timer(0.5).timeout
-		Engine.max_fps = _max_fps
+		_pace.again()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
@@ -69,14 +72,19 @@ func _notification(what: int) -> void:
 		_apply_sound()
 
 
+## Amihez a mérés tartozik: a videókártya és a megjelenítő.
+static func machine() -> String:
+	return RenderingServer.get_video_adapter_name() + ", " + RenderingServer.get_current_rendering_method()
+
+
 ## Kell-e még a géphez igazítani: az első induláskor, vagy ha más videókártya van benne.
 func needs_tuning() -> bool:
-	return _tuned != RenderingServer.get_video_adapter_name()
+	return _tuned != machine()
 
 
 ## A SelfTuner által választott fokozat: felbontás, árnyék, élsimítás. A gombokat is átállítja.
 func tuned(step: Vector3i) -> void:
-	_tuned = RenderingServer.get_video_adapter_name()
+	_tuned = machine()
 	_quality = step.x
 	_shadows = step.y
 	_smoothing = step.z
@@ -220,7 +228,7 @@ func _build() -> void:
 	again.pressed.connect(func() -> void:
 		close()
 		get_tree().call_group("world", "tune"))
-	_row(performance, _title("Beállítás a gépemhez: legalább 45 FPS", 24), again)
+	_row(performance, _title("Beállítás a gépemhez: folyamatos 60 FPS", 24), again)
 	var probe := Button.new()
 	probe.name = "Probe"
 	probe.text = "MÉRÉS"
@@ -451,7 +459,9 @@ func _apply_sound() -> void:
 
 func _apply() -> void:
 	_apply_sound()
-	Engine.max_fps = _max_fps
+	if _paced != _max_fps:
+		_paced = _max_fps
+		_pace.choose(_max_fps)
 	get_tree().call_group("fps_meter", "show_level", _meter)
 	get_tree().call_group("graphics", "set_quality", _quality)
 	get_tree().call_group("graphics", "set_details", _shadows, _smoothing)

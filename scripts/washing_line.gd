@@ -105,6 +105,13 @@ func build(from: Vector3, to: Vector3, clothes: Array) -> void:
 	node.material_override = _look
 	node.custom_aabb = AABB(_from - Vector3(60, 140, 90), Vector3(span + 120, 220, 180))
 	add_child(node)
+	var caster := MeshInstance3D.new()
+	caster.mesh = _mesh
+	caster.custom_aabb = node.custom_aabb
+	caster.material_override = ShadeMap.look()
+	caster.layers = ShadeMap.LAYER
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(caster)
 	_weave()
 	_show()
 

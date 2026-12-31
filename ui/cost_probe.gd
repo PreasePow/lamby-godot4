@@ -1,12 +1,14 @@
 class_name CostProbe
 extends CanvasLayer
 ## Megméri, mi mennyi időt visz el egy képből: sorban kikapcsol egy-egy dolgot, és nézi, mennyivel
-## lesz gyorsabb a videókártya. Minden mérés előtt újraméri a teljes képet is, mert a telefon közben
+## lesz gyorsabb a kirajzolás. Minden mérés előtt újraméri a teljes képet is, mert a telefon közben
 ## állítgatja a sebességét. A játék addig áll. Az eredmény a képernyőn és a vágólapon is ott van.
 
 # Ennyi képkockát hagy ki váltás után, és ennyit mér.
-const SETTLE := 14
-const SAMPLE := 24
+const SETTLE := 4
+const SAMPLE := 6
+# Ennyiszer méri meg; a leggyorsabb számít, mert a rendszer közbeszólása csak lassíthat.
+const ROUNDS := 4
 const FONT_SIZE := 20
 const BACK := Color(0.03, 0.03, 0.05, 0.9)
 const LABEL := Color(1.0, 0.62, 0.25)
@@ -25,7 +27,6 @@ var _world: RoomWorld
 var _panel := PanelContainer.new()
 var _text := Label.new()
 var _values := Label.new()
-var _views: Array[RID] = []
 
 
 func _init() -> void:
@@ -56,10 +57,6 @@ func _ready() -> void:
 ## Lefuttatja a mérést a világ mostani képén, majd koppintásig mutatja az eredményt.
 func run(world: RoomWorld) -> void:
 	_world = world
-	var root := world.get_viewport()
-	_views = [root.get_viewport_rid(), world.stage.rig.view_rid()]
-	for view in _views:
-		RenderingServer.viewport_set_measure_render_time(view, true)
 	get_tree().paused = true
 	var limit := Engine.max_fps
 	# Korlát nélkül a videókártya végig teljes sebességen jár, így összevethetők a számok.
@@ -79,10 +76,7 @@ func run(world: RoomWorld) -> void:
 		found.append([tr(title), with_it - without])
 	Engine.max_fps = limit
 	get_tree().paused = false
-	if whole <= 0.0:
-		_say(tr("Ezen a gépen a videókártya ideje nem mérhető."), "")
-	else:
-		_show(found, whole)
+	_show(found, whole)
 	await get_tree().create_timer(1.0).timeout
 	while not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed("ui_cancel")):
 		await get_tree().process_frame
@@ -112,16 +106,25 @@ func _say(names: String, values: String) -> void:
 	_panel.reset_size()
 
 
-# A videókártya átlagos ideje egy képre, a pálya és Lamby saját képe együtt.
 func _measure() -> float:
-	for i in SETTLE:
-		await get_tree().process_frame
-	var sum := 0.0
-	for i in SAMPLE:
-		await get_tree().process_frame
-		for view in _views:
-			sum += RenderingServer.viewport_get_measured_render_time_gpu(view)
-	return sum / SAMPLE
+	return await draw_time(_world.get_viewport(), SETTLE, ROUNDS)
+
+
+## Egy kép kirajzolásának ideje (ezredmásodperc), a pálya és Lamby saját képe együtt. Az OpenGL a telefonokon nem méri
+## a videókártyát, ezért egymás után többször kirajzolja a képet a kijelző nélkül, és megvárja, amíg az utolsó is kész.
+static func draw_time(view: Viewport, settle: int, rounds: int) -> float:
+	for i in settle:
+		await view.get_tree().process_frame
+	var best := INF
+	for round_ in rounds:
+		var start := Time.get_ticks_usec()
+		for i in SAMPLE:
+			RenderingServer.force_draw(false)
+		# A kész kép visszaolvasása megvárja a videókártyát.
+		view.get_texture().get_image()
+		best = minf(best, (Time.get_ticks_usec() - start) / 1000.0 / SAMPLE)
+		await view.get_tree().process_frame
+	return best
 
 
 # Név → kapcsoló (true = ki). Csak az kerül bele, ami most a képen van.

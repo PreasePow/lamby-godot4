@@ -2,7 +2,7 @@ extends SceneTree
 # Távlati kép: -- pálya bal jobb magasság(m) név
 func _init(): run()
 func run():
-	var a = OS.get_cmdline_user_args(); change_scene_to_file("res://scenes/world.tscn"); await process_frame; await process_frame; var w = current_scene; w.hud.settings()._tuned = RenderingServer.get_video_adapter_name(); RenderingServer.render_loop_enabled = false
+	var a = OS.get_cmdline_user_args(); change_scene_to_file("res://scenes/world.tscn"); await process_frame; await process_frame; var w = current_scene; w.hud.settings()._tuned = SettingsMenu.machine(); RenderingServer.render_loop_enabled = false
 	while w.loading: await process_frame
 	for i in 20: await process_frame
 	w.hud.visible = false; w.enter(a[0]); w.camera.set_physics_process(false); w.player.set_physics_process(false); w.set_physics_process(false)

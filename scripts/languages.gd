@@ -28,12 +28,11 @@ const ENGLISH := {
 	"VISZLÁT": "GOODBYE",
 	"BESZÉLGETÉS": "TALK",
 	# Mérés (CostProbe)
-	"Beállítás a gépemhez: legalább 45 FPS": "Set up for my device: at least 45 FPS",
+	"Beállítás a gépemhez: folyamatos 60 FPS": "Set up for my device: steady 60 FPS",
 	"INDÍTÁS": "START",
 	"MÉRÉS": "MEASURE",
 	"Mi mennyi időt visz el egy képből? (fél perc)": "What takes how long in a frame? (half a minute)",
 	"Mérés… %d / %d": "Measuring… %d / %d",
-	"Ezen a gépen a videókártya ideje nem mérhető.": "GPU time cannot be measured on this device.",
 	"Egy kép összesen": "One frame in total",
 	"Talaj, házak, növények": "Ground, houses, plants",
 	"Körvonalak": "Outlines",

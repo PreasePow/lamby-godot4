@@ -4,7 +4,7 @@ func _init(): run()
 func szam(): return ["CANVAS", "MESH", "SURFACE", "DRAW", "SPECIALIZATION"].map(func(n): return int(Performance.get_monitor(ClassDB.class_get_integer_constant("Performance", "PIPELINE_COMPILATIONS_" + n))))
 func run():
 	var a = OS.get_cmdline_user_args(); change_scene_to_file("res://scenes/world.tscn"); await process_frame; await process_frame
-	var w = current_scene; w.hud.settings()._tuned = RenderingServer.get_video_adapter_name(); call_group("raytracing", "set_raytracing", a[0] == "1"); if w.get("loading") == true: await w.loaded
+	var w = current_scene; w.hud.settings()._tuned = SettingsMenu.machine(); call_group("raytracing", "set_raytracing", a[0] == "1"); if w.get("loading") == true: await w.loaded
 	for i in 3: await process_frame
 	print("KÉP betöltés után fordítva (canvas, mesh, felület, rajz, külön): ", szam())
 	for q in [["town", 1200], ["forest", 1500], ["lake", 1500], ["lake", 1900]]:
