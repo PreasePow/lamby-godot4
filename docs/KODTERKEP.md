@@ -168,10 +168,10 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 79, _load_all 93, tune 103, _tune 116, _cover 125, _uncover 136, _build_all 148, _look 184, probe 190, _exit_tree 199, enter 212, _place 239, _physics_process 249, _mind_signs 302, _mind_folk 321, _mind_finds 338, _end_talk 353, _talk_on 362, act 376, _near_exit 414, _outside 422, _cross 427, _surface 455, _on_scene 467, _bars 488, _climb 508, _come_down 517, _start_walk 529, _follow_path 536, _end_walk 564, steer 572, _go_in 579, _on_left 601, _go_out 608, _settle 631, _process 641
 
-### scripts/rooms/cave_room.gd (1138 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1142 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 78, _cave_look 113, floor_height 121, murk 126, out_of_weeds 139, in_hall 159, light_at 164, _lit 180, _collect_walls 185, _place_lights 204, _depth 225, _wall_tone 241, _rock 245, _front_tone 304, _things 311, _crystals 372, _crystal 388, _facet 409, _set_shards 420, _glow 456, _dripstone 461, _drip 528, _bones 540, _wall_z 574, _fossil 589, _weeds 625, _village 666, _bucket 738, _own_look 749, _frogs 755, _notification 766, _blockage 778, _fish 787, free_spot 797, blow 806, check_cleared 817, _stage_drop 839, puff 880, _wisp 886, cloud 905, may_attack 917, _siege 934, _lift 986, gave_up 995, watch_place 1002, slam 1020, _physics_process 1029, _draw_wisp 1049, _draw 1055, _spears 1091, player 1100, stage_of 1105, throw_spear 1109, loose_spear 1117
+_build 78, _cave_look 113, floor_height 121, murk 126, out_of_weeds 139, in_hall 159, light_at 164, _lit 180, _collect_walls 185, _place_lights 204, _depth 225, _wall_tone 241, _rock 245, _front_tone 304, _things 311, _crystals 372, _crystal 388, _facet 409, _set_shards 420, _glow 456, _dripstone 461, _drip 528, _bones 540, _wall_z 574, _fossil 589, _weeds 625, _village 666, _bucket 738, _own_look 749, _frogs 755, _notification 766, _blockage 778, _fish 787, free_spot 797, blow 806, check_cleared 817, _stage_drop 839, puff 880, _wisp 886, cloud 908, may_attack 920, _siege 937, _lift 989, gave_up 998, watch_place 1005, slam 1023, _physics_process 1032, _draw_wisp 1052, _draw 1058, _spears 1095, player 1104, stage_of 1109, throw_spear 1113, loose_spear 1121
 
 ### scripts/rooms/dig_room.gd (773 sor < OutdoorRoom)
 Dombtető az erdő fölött.
