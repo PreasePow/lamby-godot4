@@ -98,6 +98,13 @@ func trail(at: Vector2, push: Vector2) -> void:
 	_fizz.append({"at": at + Vector2(randf_range(-3, 3), randf_range(-3, 3)), "speed": push + Vector2(randf_range(-14, 14), randf_range(-14, 14)), "size": randf_range(0.5, 1.5), "age": 0.0, "last": randf_range(0.5, 1.4)})
 
 
+## Lamby húzni kezd a karjával: halk karcsapás.
+func pull() -> void:
+	if _next_stroke < 0.55:
+		_next_stroke = 0.7
+		_sound.stroke(0.35)
+
+
 func count_up(got: int, all: int) -> void:
 	_count = "+%d %s  (%d)" % [got, tr("gomba"), all]
 	_count_age = 0.0
@@ -113,9 +120,6 @@ func _paddle(delta: float) -> void:
 	if kicks and _next_stroke < 0.55:
 		_next_stroke = 0.95
 		_sound.stroke(1.0)
-	elif _next_stroke <= 0.0 and absf(player.velocity.x) > 60.0:
-		_next_stroke = 0.95
-		_sound.stroke(0.35)
 
 
 func _splash(at: Vector2, power: float) -> void:

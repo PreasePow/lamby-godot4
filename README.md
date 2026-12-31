@@ -4,10 +4,10 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.140, 52 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.140, 40 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.140, 44 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.140, 36 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.141, 52 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.141, 40 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.141, 44 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.141, 36 MB)"></a>
 </p>
 
 Linuxon terminálból is letöltheted és elindíthatod:

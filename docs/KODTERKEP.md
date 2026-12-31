@@ -99,9 +99,9 @@ update 24, _begin 42, weight 50, any_weight 54, ear_pull 59, hand 64, bow 70, lo
 Térbeli talaj a pálya járható vonalából.
 _init 23, rough 31, lip 36, strip 41, front 80, _sew 118, field 139, rim 168, height_at 200
 
-### scripts/languages.gd (255 sor, Languages < RefCounted)
+### scripts/languages.gd (258 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 230, guess 243, choose 247
+prepare 233, guess 246, choose 250
 
 ### scripts/level_room.gd (299 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
@@ -143,9 +143,9 @@ _enter_tree 45, _exit_tree 51, _ready 55, _notification 91, settings 111, _on_or
 Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
 _ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm 148, _leg 153, _wool 158, _neck 174, _head 181, _draw_dust 207, _dot 217, _limb 222
 
-### scripts/player_rig_3d.gd (2072 sor, PlayerRig3D < Node2D)
+### scripts/player_rig_3d.gd (1998 sor, PlayerRig3D < Node2D)
 3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
-_ready 257, set_quality 319, _fit_resolution 325, select_slot 339, preview_aim 344, hold_attack 352, _led 364, _charging 368, _hold_spell 374, _aim_at 389, reach_out 396, attack 403, _build 428, _mesh_node 458, _process 469, leave_canvas 479, is_swimming 483, picture 487, view_rid 491, rest 496, stand_in 502, light_inside 516, shown_at 524, shown_depth 529, side 534, _glide 538, _physics_process 543, _feel_water 735, _bank 789, _feel_wet 808, _shiver 852, _feel_slope 859, _touch_wall 875, _on_pushed_off_wall 890, _wall_point 898, _hand_on_wall 909, _fit_space 918, _swing_ears 944, _ear_hold_point 1004, _peek_angle 1017, _limit_swing 1023, _animate_dash 1033, _live 1046, _advance_action 1089, _blade_room 1115, _carry_sabre 1129, _scabbard_place 1145, _sabre_hand 1157, _arc 1172, _place_sabre 1178, _hang_sheath 1232, _gather_body 1248, _push_ears 1271, _wall_grip 1308, _held_basis 1315, _slash_hits 1320, _slash_span 1347, _blade_at 1352, _action_hand 1360, _slash_hand 1378, _slash_angle 1397, _slash_weight 1415, _on_screen 1429, _elevation 1435, _draw_trail 1439, _build_sabre 1474, _blade_mesh 1492, _scabbard_mesh 1514, _box 1541, _targets 1552, _ripple 1632, _leg_wave 1641, _swim_foot 1657, _point 1668, _swim_hand 1675, _creep_step 1700, _creep_weight 1713, _stride 1717, _pose 1741, _swing_scarf 1815, _place_in_space 1898, _scarf_rods 1903, _pose_scarf 1916, _draw_scarf 1927, _limb_basis 1975, _joint 1982, _bend 1990, _limb 1998, _limb_mesh 2007, _between 2036, _capsule 2043, _paint 2055, _outline 2066
+_ready 249, set_quality 311, _fit_resolution 317, select_slot 331, preview_aim 336, hold_attack 344, _led 356, _charging 360, _hold_spell 366, _aim_at 381, reach_out 388, attack 395, _build 420, _mesh_node 450, _process 461, leave_canvas 471, is_swimming 475, picture 479, view_rid 483, rest 488, stand_in 494, light_inside 508, shown_at 516, shown_depth 521, side 526, _glide 530, _physics_process 535, _feel_water 722, _bank 771, _feel_wet 790, _shiver 834, _feel_slope 841, _touch_wall 857, _on_pushed_off_wall 872, _wall_point 880, _hand_on_wall 891, _fit_space 900, _swing_ears 926, _ear_hold_point 986, _peek_angle 999, _limit_swing 1005, _animate_dash 1015, _live 1028, _advance_action 1071, _blade_room 1097, _carry_sabre 1111, _scabbard_place 1127, _sabre_hand 1139, _arc 1154, _place_sabre 1160, _hang_sheath 1214, _gather_body 1230, _push_ears 1253, _wall_grip 1290, _held_basis 1297, _slash_hits 1302, _slash_span 1329, _blade_at 1334, _action_hand 1342, _slash_hand 1360, _slash_angle 1379, _slash_weight 1397, _on_screen 1411, _elevation 1417, _draw_trail 1421, _build_sabre 1456, _blade_mesh 1474, _scabbard_mesh 1496, _box 1523, _targets 1534, _trailing 1613, _creep_step 1626, _creep_weight 1639, _stride 1643, _pose 1667, _swing_scarf 1741, _place_in_space 1824, _scarf_rods 1829, _pose_scarf 1842, _draw_scarf 1853, _limb_basis 1901, _joint 1908, _bend 1916, _limb 1924, _limb_mesh 1933, _between 1962, _capsule 1969, _paint 1981, _outline 1992
 
 ### scripts/rail_enemy.gd (83 sor, RailEnemy < Node2D)
 Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
@@ -246,6 +246,10 @@ look 25, leaves 36, trunk 53, tall 67, foot 72, stem 85, _plate 112, _plain_trun
 Nincs két egyforma futólépés: mindegyik kicsit máshová ér le, más magasra lendül, és más az üteme.
 advance 38, _new_step 53, _passed 66
 
+### scripts/swim_motion.gd (220 sor, SwimMotion < RefCounted)
+Lamby úszómozdulatai: mit csinál a törzse, a karja és a lába a víz alatt.
+advance 44, pulling 66, _step 73, _hump 78, _mix 82, lean 87, trunk 92, shift 102, head_shift 106, stretch 111, nod 116, drift 121, _ripple 130, _flutter 138, _leg 145, _tuck 165, foot 170, point 180, hand 189, scarf 204, _along 210
+
 ### scripts/thought_bubble.gd (94 sor, ThoughtBubble < Node2D)
 Gondolatbuborék: Lamby arról ábrándozik, hogy simogatják a plüssét.
 _ready 22, update 36, _draw 48, _pop 66, _draw_dream 71
@@ -270,9 +274,9 @@ build 63, _room 119, _hang 124, _point 163, _bend 169, _tie 175, poles 182, _exi
 A varázslat robbanása a víz alatt: az üreg kitágul, túllendül, a víz nyomása visszaroppantja, aztán még egyet lüktet, ahogy az igazi víz alatti robbanásoknál.
 burst 21, _ready 29, opening 45, _physics_process 53, _spray 78, _draw 84, _exit_tree 91
 
-### scripts/water_fx.gd (147 sor, WaterFx < Node2D)
+### scripts/water_fx.gd (151 sor, WaterFx < Node2D)
 Buborékok a víz alatt, csobbanás és gyűrűk a felszínen, és ezek hangja.
-_ready 21, _physics_process 26, blade 85, trail 95, count_up 101, _paddle 107, _splash 121, _draw 127
+_ready 21, _physics_process 26, blade 85, trail 95, pull 102, count_up 108, _paddle 114, _splash 125, _draw 131
 
 ### scripts/water_sound.gd (59 sor, WaterSound < Node)
 A víz hangjai: zúgás, amíg a feje a víz alatt van, csobbanás beugráskor, zubogás kiugráskor, karcsapás.

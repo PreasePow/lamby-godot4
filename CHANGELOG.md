@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.141 – Kétféle úszás
+
+- **Lábtempó (ez az alap):** Lamby lábai folyamatosan, felváltva pörögnek, a karja a teste mellett siklik, és pár másodpercenként egyet mellúszik: maga alá húzza a lábát, kirúg, előrenyúl, egy nagyot húz, és siklik tovább.
+- **Hullám:** a 0.140-es delfinező úszás is megmaradt. A Beállítások Játék lapján lehet köztük váltani.
+- **Hang:** a karcsapás hangja akkor szól, amikor tényleg húz a karjával.
+
 ## 0.140 – Egyetlen hullám
 
 - **Úszás újraépítve:** Lamby teste egyetlen közös hullámból mozog. A feje nyugodt, a hullám a vállától a lábujjáig egyre nagyobb és egyre később ér oda; eddig fordítva volt, a feje bólogatott, a lába alig mozdult.

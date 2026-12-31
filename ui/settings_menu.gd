@@ -12,6 +12,7 @@ const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
 const SMOOTH_NAMES: Array[String] = ["Ki", "2x", "4x", "8x"]
 const SHADOW_NAMES: Array[String] = ["Ki", "Alacsony", "Közepes", "Magas"]
 const LEVEL_NAMES: Array[String] = ["Könnyű", "Normál", "Nehéz", "Lehetetlen"]
+const SWIM_NAMES: Array[String] = ["Lábtempó", "Hullám"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
 
 var _volume := 1.0
@@ -41,6 +42,7 @@ var _output := SoundOutput.new()
 var _output_button := Button.new()
 # A mélységi lények nehézsége: 0 = könnyű, 1 = normál, 2 = nehéz, 3 = lehetetlen.
 var _level := 1
+var _swim_style := int(SwimMotion.Style.FLUTTER)
 var tabs := TabContainer.new()
 var bottom := HBoxContainer.new()
 var pad_page := PadPage.new()
@@ -257,6 +259,9 @@ func _build() -> void:
 	var game := _tab(tabs, "Játék")
 	_row(game, _title("Nehézség", 24), _choices("Level", LEVEL_NAMES, _level, func(i: int) -> void:
 		_level = i
+		_apply()))
+	_row(game, _title("Lamby úszása", 24), _choices("Swim", SWIM_NAMES, _swim_style, func(i: int) -> void:
+		_swim_style = i
 		_apply()))
 
 	var language := _tab(tabs, "Nyelv")
@@ -495,6 +500,7 @@ func _apply_sound() -> void:
 
 func _apply() -> void:
 	DeepFrog.level = _level
+	SwimMotion.style = _swim_style as SwimMotion.Style
 	_apply_sound()
 	if _paced != _max_fps:
 		_paced = _max_fps
@@ -513,6 +519,7 @@ func _load() -> void:
 	# A 0.122-ig 720p nélkül számozta a felbontásokat, „lines” néven.
 	_quality = clampi(config.get_value("graphics", "size", int(config.get_value("graphics", "lines", 0)) + 1), 0, QUALITY_NAMES.size() - 1)
 	_music = clampf(config.get_value("audio", "music", _music), 0.0, 1.0)
+	_swim_style = clampi(config.get_value("game", "swim", _swim_style), 0, SWIM_NAMES.size() - 1)
 	_level = clampi(config.get_value("game", "level", _level), 0, LEVEL_NAMES.size() - 1)
 	_output.choose(str(config.get_value("audio", "output", SoundOutput.AUTO)))
 	_behind = bool(config.get_value("audio", "behind", _behind))
@@ -538,6 +545,7 @@ func _save() -> void:
 	config.set_value("audio", "behind", _behind)
 	config.set_value("audio", "output", _output.chosen)
 	config.set_value("game", "level", _level)
+	config.set_value("game", "swim", _swim_style)
 	config.set_value("graphics", "size", _quality)
 	config.set_value("graphics", "shadows", _shadows)
 	config.set_value("graphics", "smoothing", _smoothing)
