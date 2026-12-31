@@ -43,9 +43,9 @@ setup 25, update 33, _capture 67, _kick_dust 78, _draw 84
 A játékvilág órája: múlik az idő, és ezzel változik a fény, az ég és a pára.
 _enter_tree 12, _process 16, running_hour 21, night 26, _dusk 31, _sun_power 35, _moon_power 39, mood_now 44
 
-### scripts/deep_frog.gd (1314 sor, DeepFrog < RailEnemy)
+### scripts/deep_frog.gd (1323 sor, DeepFrog < RailEnemy)
 Mélységi béka: a barlang nagy termében tanyázó, csontsovány, dülledt szemű lény, félig béka, félig hal.
-_by 123, life 128, skin 132, _init 143, _ready 148, settle 153, begin 162, is_alive 184, is_over 189, hit 193, shove 217, pry 233, _go 241, _draw 251, _physics_process 255, _watch 274, _act 303, _hunger 450, _on_path 457, _force 468, _look_on 531, _keep_away 546, _steer 552, now_moving 586, _move 590, _sink 635, _convulse 659, _smooth 685, _spring 690, _pose 696, _straighten 715, _wanted_heading 732, _bend_spine 747, _muscle_bend 829, _place_bones 867, _look_at_prey 950, _tongue 976, _frame_at 1009, _hold 1018, _turn 1025, _set_moved 1030, _arms 1037, _legs 1170, _limb 1227, _axes 1271, _build 1279, _spear_node 1307
+_by 125, life 130, skin 134, _init 145, _ready 150, settle 155, begin 164, is_alive 186, is_over 191, hit 195, shove 219, pry 235, _go 243, _draw 255, _physics_process 259, _watch 278, _act 307, _hunger 454, _on_path 461, _force 472, _look_on 535, _keep_away 550, _steer 556, now_moving 590, _move 594, _sink 639, _convulse 664, _smooth 696, _spring 701, _pose 707, _straighten 726, _wanted_heading 743, _bend_spine 758, _muscle_bend 840, _place_bones 876, _look_at_prey 959, _tongue 985, _frame_at 1018, _hold 1027, _turn 1034, _set_moved 1039, _arms 1046, _legs 1179, _limb 1236, _axes 1280, _build 1288, _spear_node 1316
 
 ### scripts/deep_spear.gd (139 sor, DeepSpear < Node2D)
 A mélységi békák lándzsája a vízben.

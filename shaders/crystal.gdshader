@@ -70,7 +70,7 @@ float pane(vec3 d, vec3 to, vec3 across, vec2 size) {
 	float c = dot(d, to);
 	if (c < 0.05) return 0.0;
 	vec2 at = abs(vec2(dot(d, across), dot(d, cross(to, across)))) / c;
-	vec2 rim = smoothstep(size, size * 0.82, at);
+	vec2 rim = smoothstep(size * 1.15, size * 0.45, at);
 	return rim.x * rim.y;
 }
 
@@ -195,15 +195,15 @@ void fragment() {
 		}
 	}
 	// Finom növekedési lépcsők a lapon: kicsit megbillentik a tükröt.
-	vec3 rough = normalize(n + vec3(0.0, 0.0, 0.03 * sin(o.z * 23.0 + sin(o.z * 7.0 + seed) * 2.0) * step(0.55, dice(vec2(floor(o.z * 2.0), seed + float(face))))));
+	vec3 rough = normalize(n + vec3(0.0, 0.0, 0.012 * sin(o.z * 23.0 + sin(o.z * 7.0 + seed) * 2.0) * step(0.55, dice(vec2(floor(o.z * 2.0), seed + float(face))))));
 	float grazing = 1.0 - clamp(-dot(d, rough), 0.0, 1.0);
 	float mirror = 0.09 + 0.91 * pow(grazing, 5.0);
 	vec3 sum = mirror * outside(spot, frame * reflect(d, rough), me, first, many, true, heart, out_, tone, bunch.z);
 
-	// Belül a három alapszín külön sugáron megy, mindegyik kicsit másképp törik: ettől szivárványos, mint a prizma.
+	// Belül a három alapszín külön sugáron megy, mindegyik egy hajszálnyit másképp törik: ettől halvány színes szélük van a fényeknek.
 	vec3 thirst = (1.0 - tone) * 0.3;
 	for (int c = 0; c < 3; c++) {
-		float dense = 1.5 + 0.055 * float(c);
+		float dense = 1.53 + 0.011 * float(c);
 		vec3 at = o;
 		vec3 way = refract(d, rough, 1.0 / dense);
 		float left = 1.0 - mirror;
@@ -250,9 +250,12 @@ void fragment() {
 		}
 		sum[c] += got + left * tone[c] * 0.1;
 	}
+	// A színbontás csak a fények szélén látszik: egyik alapszín sem szaladhat el a kristály saját színétől.
+	float bright = max(sum.r, max(sum.g, sum.b));
+	sum = max(sum, mix(tone / max(tone.r, max(tone.g, tone.b)), vec3(1.0), 0.75 * smoothstep(0.4, 2.2, bright)) * bright * 0.72);
 	// A csiszolt élek hajszálvékonyan elkapják a fényt.
 	sum += mix(tone, vec3(1.0), 0.6) * smoothstep(0.035, 0.0, edge) * 0.3 * dice(vec2(seed, float(face)));
 	// A nagyon erős csillanás nem vág le, hanem fehérbe fut.
-	sum = sum / (1.0 + max(vec3(0.0), sum - 0.6) * 0.7);
+	sum = min(sum, 0.55) + max(vec3(0.0), sum - 0.55) / (1.0 + max(vec3(0.0), sum - 0.55) * 2.6);
 	ALBEDO = to_screen(sum, OUTPUT_IS_SRGB);
 }

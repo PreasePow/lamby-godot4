@@ -5,6 +5,11 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.133 – Előre-hátra
+
+- **Mélységi békák halála:** a testük előre-hátra rándul, a fejük, a karjaik és a farkuk lemaradva csapódik utána; minden visszarántással összébb húzódnak, végül összegömbölyödve eltűnnek.
+- **Kristályok:** eltűnt a rikító piros-sárga-zöld folt a lapjaikról, a csillanások a kristály színéhez igazodnak.
+
 ## 0.132 – Sugárkövetett kristályok
 
 - **Kristályok:** minden képpontjukból valódi sugár indul. Visszaverődik, megtörik, a kristályban lapról lapra pattan, és színekre bomlik, mint a prizmában. Látszik bennük a szikla, a többi kristály és Lamby is. Nagyobbak lettek.
