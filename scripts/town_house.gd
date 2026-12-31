@@ -322,7 +322,7 @@ static func balcony(ink: SolidMesh, at: Vector3, w: float) -> void:
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
-## Óratorony boszorkánykalap-tetővel. A mutatóit a ClockHands adja, a helyük a clock_face().
+## Óratorony zsindelyes toronysisakkal. A mutatóit a ClockHands adja, a helyük a clock_face().
 static func clock_face(at: Vector3, tall: float) -> Vector3:
 	return at + Vector3(0, tall - 92, 76)
 
@@ -347,15 +347,78 @@ static func clock_tower(ink: SolidMesh, at: Vector3, tall: float) -> void:
 		var long := 13.0 if i % 3 == 0 else 8.0
 		ink.box(face + Vector3(sin(a) * 47.0, cos(a) * 47.0, 9.4) - Basis(Vector3.BACK, -a) * Vector3(0, long * 0.5, 0), Vector3(4, long, 2), INK, INK, Basis(Vector3.BACK, -a))
 	ink.tube(PackedVector3Array([face + Vector3(0, 0, 11), face + Vector3(0, 0, 17)]), PackedFloat32Array([6, 5]), Color(0.8, 0.6, 0.3), Color(0.8, 0.6, 0.3), 10)
-	# Kalaptető: széles karima, aztán egyre keskenyebb, a csúcsa elhajlik.
-	var tile := Color(0.42, 0.37, 0.52)
-	var foot := at + Vector3(0, tall, 0)
-	var line := PackedVector3Array()
-	var radii := PackedFloat32Array()
-	for step: Array in [[0, -6, 126], [0, 6, 122], [2, 26, 96], [6, 70, 74], [4, 130, 55], [-6, 190, 38], [-4, 236, 25], [14, 276, 13], [40, 300, 3]]:
-		line.append(foot + Vector3(step[0], step[1], 0))
-		radii.append(step[2])
-	ink.tube(line, radii, tile.darkened(0.12), tile.lightened(0.16), 14)
+	spire(ink, at + Vector3(0, tall + 2.0, 4), Color(0.42, 0.37, 0.52))
+
+
+## Toronysisak: négyoldalú, meredek zsindelytető, az eresznél kicsit kihajlik. A csúcsán réz gomb és tüske.
+static func spire(ink: SolidMesh, at: Vector3, tile: Color, wide := 106.0, tall := 262.0) -> void:
+	# A felület a csúcstól lefelé: magasság és félszélesség.
+	var shape := [Vector2(tall, 3), Vector2(46, wide * 0.72), Vector2(16, wide * 0.87), Vector2(0, wide)]
+	ink.stuff = SolidMesh.Stuff.WOOD
+	ink.box(at + Vector3(0, -7, 0), Vector3(wide * 1.93, 8, wide * 1.93), WOOD, WOOD.darkened(0.2))
+	ink.stuff = SolidMesh.Stuff.STONE
+	var own := RandomNumberGenerator.new()
+	own.seed = 16
+	for turn in 4:
+		var way := Basis(Vector3.UP, turn * PI * 0.5)
+		# A zsindelyek alatt sötétebb sík; hátul ennyi is elég.
+		for i in shape.size() - 1:
+			var up: Vector2 = shape[i]
+			var low: Vector2 = shape[i + 1]
+			ink.face(at + way * Vector3(-up.y, up.x, up.y), at + way * Vector3(up.y, up.x, up.y), at + way * Vector3(low.y, low.x, low.y), at + way * Vector3(-low.y, low.x, low.y), way * Vector3(0, 0.3, 1), tile.darkened(0.3), tile.darkened(0.34))
+		if turn != 2:
+			_shingles(ink, at, way, shape, tile, own)
+	ink.done()
+	# Élcserepek a négy sarkon.
+	for corner: Vector3 in [Vector3(-1, 0, 1), Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
+		var line := PackedVector3Array()
+		var radii := PackedFloat32Array()
+		for spot: Vector2 in shape:
+			line.append(at + corner * (spot.y + 1.0) + Vector3(0, spot.x + 1.5, 0))
+			radii.append(lerpf(6.0, 3.0, spot.x / tall))
+		ink.tube(line, radii, tile.darkened(0.16), tile.darkened(0.24), 6)
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	var copper := Color(0.8, 0.6, 0.3)
+	var top := at + Vector3(0, tall, 0)
+	ink.tube(PackedVector3Array([top - Vector3(0, 12, 0), top + Vector3(0, 6, 0)]), PackedFloat32Array([11, 5]), tile.darkened(0.3), tile.darkened(0.2), 10)
+	ink.ball(top + Vector3(0, 14, 0), Vector3(20, 20, 20), copper, 12, 7)
+	ink.tube(PackedVector3Array([top + Vector3(0, 20, 0), top + Vector3(0, 60, 0)]), PackedFloat32Array([2.6, 0.9]), copper, copper.lightened(0.15), 6)
+
+
+# Félig eltolt sorokban fekvő, levágott sarkú zsindelyek egy oldalon.
+static func _shingles(ink: SolidMesh, at: Vector3, way: Basis, shape: Array, tile: Color, rng: RandomNumberGenerator) -> void:
+	var half := func(y: float) -> float:
+		for i in shape.size() - 1:
+			if y >= shape[i + 1].x:
+				return remap(y, shape[i + 1].x, shape[i].x, shape[i + 1].y, shape[i].y)
+		return shape[-1].y
+	var tall: float = shape[0].x
+	var rows := 14
+	for r in rows:
+		# Alul nagyobb, fölfelé egyre kisebb sorok.
+		var low := tall * 0.94 * pow(float(r) / rows, 0.94)
+		var high := tall * 0.94 * pow(float(r + 1) / rows, 0.94) + 4.0
+		var reach: float = half.call(low)
+		var many := maxi(2, roundi(reach * 2.0 / 25.0))
+		var part := reach * 2.0 / many
+		for k in many + r % 2:
+			var from := -reach + part * (k - 0.5 * (r % 2))
+			var left := maxf(from + 0.7, -reach)
+			var right := minf(from + part - 0.7, reach)
+			if right - left < 3.0:
+				continue
+			var tone := tile.lightened(rng.randf_range(0.0, 0.13)) if rng.randf() < 0.7 else tile.darkened(rng.randf_range(0.0, 0.1))
+			# Fölfelé a sorral együtt keskenyedik.
+			var thin: float = float(half.call(high)) / reach
+			var bend := low + (high - low) * 0.3
+			var spot := func(x: float, y: float, lift: float) -> Vector3:
+				return at + way * Vector3(x, y, float(half.call(y)) + lift)
+			var cut := (right - left) * 0.24
+			var squeeze := lerpf(1.0, thin, 0.3)
+			ink.face(spot.call(left * thin, high, 0.6), spot.call(right * thin, high, 0.6), spot.call(right * squeeze, bend, 3.8), spot.call(left * squeeze, bend, 3.8), way * Vector3(0, 0.3, 1), tone.darkened(0.12), tone)
+			ink.face(spot.call(left * squeeze, bend, 3.8), spot.call(right * squeeze, bend, 3.8), spot.call(right - cut, low, 5.0), spot.call(left + cut, low, 5.0), way * Vector3(0, 0.3, 1), tone, tone.lightened(0.05))
+			# Az alsó éle vastagságot mutat.
+			ink.face(spot.call(left + cut, low, 5.0), spot.call(right - cut, low, 5.0), spot.call(right - cut, low, 0.8), spot.call(left + cut, low, 0.8), way * Vector3(0, -1, 0.2), tone.darkened(0.3), tone.darkened(0.36))
 
 
 static func fence(ink: SolidMesh, from: Vector3, to: Vector3) -> void:

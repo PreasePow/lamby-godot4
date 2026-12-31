@@ -169,9 +169,9 @@ advance 38, _new_step 53, _passed 66
 Gondolatbuborék: Lamby arról ábrándozik, hogy simogatják a plüssét.
 _ready 22, update 36, _draw 48, _pop 66, _draw_dream 71
 
-### scripts/town_house.gd (482 sor, TownHouse < RefCounted)
+### scripts/town_house.gd (545 sor, TownHouse < RefCounted)
 A város házai: vakolt fal favázzal, meredek tető, boltíves ajtó, kis ablakok.
-shell 14, chimney_span 76, chimney 89, _verge 106, tiles 115, _wash 178, _ridge 185, door 222, window 236, flower_box 268, balcony 290, clock_face 326, clock_tower 330, fence 361, wall 372, post 402, gate 416, gate_leaf 431, dummy 459, sign_text 472
+shell 14, chimney_span 76, chimney 89, _verge 106, tiles 115, _wash 178, _ridge 185, door 222, window 236, flower_box 268, balcony 290, clock_face 326, clock_tower 330, spire 354, _shingles 389, fence 424, wall 435, post 465, gate 479, gate_leaf 494, dummy 522, sign_text 535
 
 ### scripts/town_things.gd (315 sor, TownThings < RefCounted)
 Az utca és az udvarok tárgyai: lámpa, kút, vödör, hordó, zöldséges láda, kaptár, virágok.

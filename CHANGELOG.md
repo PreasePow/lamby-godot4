@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.124 – Rendes tető az óratoronyra
+
+- **Óratorony:** a görbe, kalapszerű tető helyett négyoldalú, meredek toronysisak, ugyanabban a lila színben: soronként eltolt zsindelyek, élcserepek a sarkokon, a csúcsán rézgomb és tüske.
+
 ## 0.123 – Előre betöltött pályák, önbeállítás, valósághű felhők
 
 - **Nincs akadás pályaváltáskor:** induláskor minden pálya egyszerre, külön szálakon épül meg, és a shaderek is ekkor fordulnak le. Belépni egy pályára 1,1 mp helyett 0,02 mp. Ha a gép lassabb, közben a futó Lamby látszik fekete háttéren; gyors gépen ez kimarad.
