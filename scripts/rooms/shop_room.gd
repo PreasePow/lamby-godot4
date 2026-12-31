@@ -401,9 +401,6 @@ func _process(delta: float) -> void:
 	var goal := 0.1 if spot.y < -6.0 or (not _talk.is_empty() and _talk.who == _smith) else 1.0
 	_clear = move_toward(_clear, goal, delta * 2.6)
 	_arch.material_override = _arch_solid if _clear > 0.995 else _arch_clear
-	# A nagy hálók szeletekben állnak, azoké is váltson.
-	for slab: MeshInstance3D in _arch.get_children():
-		slab.material_override = _arch.material_override
 	_arch_clear.set_shader_parameter("solid", _clear)
 
 

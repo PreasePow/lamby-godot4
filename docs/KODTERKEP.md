@@ -55,9 +55,9 @@ _init 23, rough 31, lip 36, strip 41, front 80, _sew 118, field 139, rim 168, he
 A játék nyelvei.
 prepare 108, guess 121, choose 125
 
-### scripts/level_room.gd (241 sor, LevelRoom < Node2D)
+### scripts/level_room.gd (260 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
-_ready 47, _with_line 62, _build 74, floor_height 79, set_raytracing 84, ground 89, platform 99, _solid 105, door_point 117, _smoke 126, sign_post 150, _notification 158, put 172, glass_look 207, scatter 215
+_ready 49, _with_line 64, _build 76, floor_height 81, set_raytracing 86, ground 91, platform 101, _solid 107, door_point 119, _smoke 128, sign_post 152, _notification 160, put 174, _piece 210, glass_look 221, scatter 229
 
 ### scripts/level_stage.gd (242 sor, LevelStage < Node3D)
 A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
@@ -74,9 +74,9 @@ _ready 18, start_shield 25, _on_heal_requested 30
 Menedékház, valódi hegyi házak mintájára: kőből rakott alsó szint, fölötte deszkafal, meredek tető, kis ablakok piros spalettával, terasz, és acélsodrony, ami a sziklához köti.
 build 14, _ccw 85, _arch 94, _window 101, _cable 117, _yard 128, sign_text 169
 
-### scripts/outdoor_room.gd (468 sor, OutdoorRoom < LevelRoom)
+### scripts/outdoor_room.gd (497 sor, OutdoorRoom < LevelRoom)
 Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
-_prepare 40, _paint 54, _grain 59, _earth_color 64, _turf 79, _bulge 84, _ground_height 94, floor_height 99, _floor 104, _bank 112, _trail 121, _round 126, _trail_gap 138, _ground_material 152, _trail_stones 186, _meadow 202, _peaks 231, _woods 246, _shadows 293, _grass 302, _far_grass 317, _tuft 335, _sow 340, _flowers 354, _shrubs 392, _bushes 436, _mushrooms 445, _pebbles 456
+_prepare 40, _paint 55, _grain 60, _earth_color 65, _turf 80, _bulge 85, _ground_height 95, floor_height 100, _floor 105, _bank 113, _trail 122, _round 127, _trail_gap 139, _ground_material 153, _trail_stones 187, _meadow 203, _peaks 232, _woods 247, _card 312, _shadows 321, _grass 330, _far_grass 345, _tuft 363, _sow 368, _flowers 383, _shrubs 421, _bushes 465, _mushrooms 474, _pebbles 485
 
 ### scripts/player_controller.gd (309 sor, PlayerController < CharacterBody2D)
 Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
@@ -99,9 +99,9 @@ _ready 217, set_quality 279, _fit_resolution 285, select_slot 299, preview_aim 3
 Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
 _ready 23, is_alive 28, hit 32, _physics_process 41, _draw 57
 
-### scripts/rain_gutter.gd (107 sor, RainGutter < RefCounted)
+### scripts/rain_gutter.gd (111 sor, RainGutter < RefCounted)
 Ereszcsatorna: félkör alakú bádogvályú az eresz alatt, tölcsér, falhoz bilincselt ejtőcső, a végén könyök, alatta kőlap.
-gable 14, trough 26, pipe 59, _rounded 96
+gable 14, trough 26, pipe 61, _rounded 100
 
 ### scripts/rain_view.gd (176 sor, RainView < Node3D)
 Az eső látványa és hangja: dőlt csíkokban hulló cseppek, és becsapódások a földön.
@@ -119,16 +119,16 @@ _ready 48, _exit_tree 60, enter 67, _place 85, _physics_process 93, _mind_signs 
 Fenyves a város és a tó között.
 _build 8, _ground_height 49, _sunray 54, _steps 69, _undergrowth 120
 
-### scripts/rooms/lake_room.gd (561 sor < OutdoorRoom)
+### scripts/rooms/lake_room.gd (559 sor < OutdoorRoom)
 Tavas pálya: part az erdő szélén, hosszú tó úszó rönkökkel, alatta egy lefelé vezető akna, a túlsó oldalon egy hatalmas hegy, félúton menedékházzal.
-_build 30, _cliff 73, _slope_at 88, _paint 95, _turf 113, _rock_color 117, _terrain 132, _bulge 173, _mountain 193, _ground_height 234, _far_lands 245, _forest 254, _ledge_flowers 268, _far_shore 282, _edging 344, _growth 364, _shaft_ledges 433, _logs 449, _perches 473, _perch_tufts 495, _water 504, set_raytracing 543, _water_part 548
+_build 30, _cliff 73, _slope_at 88, _paint 95, _turf 113, _rock_color 117, _terrain 132, _bulge 173, _mountain 193, _ground_height 234, _far_lands 245, _forest 254, _ledge_flowers 266, _far_shore 280, _edging 342, _growth 362, _shaft_ledges 431, _logs 447, _perches 471, _perch_tufts 493, _water 502, set_raytracing 541, _water_part 546
 
-### scripts/rooms/shop_room.gd (998 sor, ShopRoom < LevelRoom)
+### scripts/rooms/shop_room.gd (995 sor, ShopRoom < LevelRoom)
 A bolt belseje.
 Jelek: left
-_build 100, _own_look 128, arrive 137, steer 161, offer 166, act 176, speech 190, _near 194, view 202, foot 207, shown_heading 214, stand 219, glance 224, light_on_figure 231, step 242, _free_way 285, _follow_path 299, _is_free 314, _height 322, _map 327, _cell 337, _walk_to 349, _is_clear 364, _aim 374, _process 386, _play 410, _beat_now 417, _smith_works 426, _light 445, _people 471, _shell 501, _workshop 601, _horseshoe 715, _counter 724, _goods 760, _shelf_thing 789, _bottle 815, _jar 823, _pot 831, _cheese 839, _scales 851, _box_crate 868, _sack 891, _pumpkin 900, _floor_things 911, _lamp 951, _rug 968, _diamond 996
+_build 100, _own_look 128, arrive 137, steer 161, offer 166, act 176, speech 190, _near 194, view 202, foot 207, shown_heading 214, stand 219, glance 224, light_on_figure 231, step 242, _free_way 285, _follow_path 299, _is_free 314, _height 322, _map 327, _cell 337, _walk_to 349, _is_clear 364, _aim 374, _process 386, _play 407, _beat_now 414, _smith_works 423, _light 442, _people 468, _shell 498, _workshop 598, _horseshoe 712, _counter 721, _goods 757, _shelf_thing 786, _bottle 812, _jar 820, _pot 828, _cheese 836, _scales 848, _box_crate 865, _sack 888, _pumpkin 897, _floor_things 908, _lamp 948, _rug 965, _diamond 993
 
-### scripts/rooms/town_room.gd (409 sor < OutdoorRoom)
+### scripts/rooms/town_room.gd (412 sor < OutdoorRoom)
 Lamby városa: békés kisváros óratoronnyal, bolttal és gyakorlótérrel, körülötte alacsony kőfal.
 _build 29, _plan 68, _level 117, _slope 122, _ground_height 130, _is_free 142, _is_taken 153, _houses 164, _yards 252, _shop_front 321, _city_gate 336, _street 364
 
@@ -148,13 +148,17 @@ start_shield 30, cancel_shield 66, _process 72, _end_shield 87
 A bolt két embere: az eladónő és a férje, a dagi kovács.
 _init 36, crown 42, _process 46, swing 69, _part 78, _turned 87, _apron 103, _rod 121, _face_eyes 126, be_seller 138, be_smith 194, _build_arm 251
 
-### scripts/solid_mesh.gd (579 sor, SolidMesh < RefCounted)
+### scripts/solid_mesh.gd (617 sor, SolidMesh < RefCounted)
 Térbeli formákat gyűjt egyetlen hálóba: dobozt, csövet, sziklát, talajt.
-sway 53, tri 60, _on_surface 78, cell 91, flutter 96, card 102, quad 118, face 124, beam 132, done 139, box 154, prism 169, tube 191, ball 218, rock 236, ledge 261, shrub 298, bloom 359, spruce 395, tuft 430, pane 452, shine 474, _corner 483, count 493, points 498, puff 503, mesh 509, slices 516, _surface 551, _arrays 563
+sway 61, tri 68, _on_surface 91, cell 104, flutter 109, card 115, quad 131, face 137, beam 145, done 152, box 167, prism 182, tube 204, ball 231, rock 249, ledge 274, shrub 311, bloom 372, spruce 408, tuft 443, pane 465, shine 487, _corner 496, count 506, points 511, puff 516, mesh 522, slices 530, front 553, _picked 567, _surface 589, _arrays 601
 
-### scripts/spruce_tree.gd (209 sor, SpruceTree < RefCounted)
+### scripts/spruce_card.gd (75 sor, SpruceCard < RefCounted)
+Távoli fenyők: fánként egy keskeny lap, rajta a részletes fa képe.
+forest 21, _card 48
+
+### scripts/spruce_tree.gd (229 sor, SpruceTree < RefCounted)
 Lucfenyő, az igazi fa felépítését követve: örvökben álló, közel vízszintes ágak felkunkorodó véggel és rövid, előreálló hajtásokkal, az örvök között kisebb ágak; a felső ágak a csúcs felé törnek.
-look 21, leaves 30, trunk 45, tall 59, stem 64, _plate 91, _plain_trunk 109, grow 117, _branch 163, _spray 185
+look 23, leaves 32, trunk 49, tall 63, foot 68, stem 81, _plate 108, _plain_trunk 126, grow 134, _branch 180, _spray 205
 
 ### scripts/step_variety.gd (68 sor, StepVariety < RefCounted)
 Nincs két egyforma futólépés: mindegyik kicsit máshová ér le, más magasra lendül, és más az üteme.
@@ -164,13 +168,13 @@ advance 38, _new_step 53, _passed 66
 Gondolatbuborék: Lamby arról ábrándozik, hogy simogatják a plüssét.
 _ready 22, update 36, _draw 48, _pop 66, _draw_dream 71
 
-### scripts/town_house.gd (479 sor, TownHouse < RefCounted)
+### scripts/town_house.gd (482 sor, TownHouse < RefCounted)
 A város házai: vakolt fal favázzal, meredek tető, boltíves ajtó, kis ablakok.
-shell 14, chimney_span 76, chimney 89, _verge 106, tiles 115, _wash 175, _ridge 182, door 219, window 233, flower_box 265, balcony 287, clock_face 323, clock_tower 327, fence 358, wall 369, post 399, gate 413, gate_leaf 428, dummy 456, sign_text 469
+shell 14, chimney_span 76, chimney 89, _verge 106, tiles 115, _wash 178, _ridge 185, door 222, window 236, flower_box 268, balcony 290, clock_face 326, clock_tower 330, fence 361, wall 372, post 402, gate 416, gate_leaf 431, dummy 459, sign_text 472
 
-### scripts/town_things.gd (313 sor, TownThings < RefCounted)
+### scripts/town_things.gd (315 sor, TownThings < RefCounted)
 Az utca és az udvarok tárgyai: lámpa, kút, vödör, hordó, zöldséges láda, kaptár, virágok.
-lamp 16, barrel 52, bucket 62, _same 95, well 103, _well_roof 152, crate 171, _goods 213, geranium 246, hive 263, apiary 291
+lamp 16, barrel 52, bucket 62, _same 95, well 103, _well_roof 152, crate 171, _goods 215, geranium 248, hive 265, apiary 293
 
 ### scripts/turning_part.gd (13 sor, TurningPart < MeshInstance3D)
 Lassan forgó alkatrész, például a szélmalom vitorlája.

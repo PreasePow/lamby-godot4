@@ -90,7 +90,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Kamera:** `look_ahead` (120), `ground_line` (0.7 = hol áll a talaj a képen), `jump_room`, `fall_look`.
 - **Átjáró ideje:** `CLOSE_TIME` (0.5 s), `OPEN_TIME` (0.6 s).
 - **Sebesség mérése:** kapcsold be a részletes FPS-mérőt, és állítsd az FPS-limitet Nincsre. A „1% low” az utolsó 1000 képkocka leglassabb századából számol: ha ez jóval kisebb az FPS-nél, akadozik a játék.
-- **Terhelés:** a fák és füvek 700 képpontos szeletekben kerülnek ki, így csak a látható rész rajzolódik. Egy képkocka kb. 1,3–2 millió háromszög (az erdő a legtöbb). A fenyőkből három részletesség van a távolság szerint, az árnyékukat egyszerűbb forma veti.
+- **Terhelés:** egy képkocka kb. 0,5–0,8 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
 ## Fájlok
 | Fájl | Szerep |
@@ -125,6 +125,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `assets/lamby/`, `shaders/` | Lamby hálói és festő shaderei |
 | `tools/bake_lamby.gd` | a hálók újrasütése: `godot --headless --path . -s tools/bake_lamby.gd` |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
+| `scripts/spruce_card.gd`, `shaders/tree_card.gdshader` | a távoli fenyők lapjai |
 | `ui/fps_meter.gd` | FPS-mérő a bal felső sarokban (`FpsMeter`) |
 | `ui/machine_load.gd` | a teljes mérőhöz a processzor, a szálak és a memória mérése (`MachineLoad`) |
 | `scripts/languages.gd` | a nyelvek és a szótáraik (`Languages`) |

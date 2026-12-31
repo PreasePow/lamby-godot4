@@ -38,6 +38,8 @@ var doors: Array[Dictionary] = []
 var signs: Array[Dictionary] = []
 
 var _scene := Node3D.new()
+# Ezt a pályát mindig szemből nézi a kamera (kint igen, a boltban nem).
+var _facing := false
 var _plain: ShaderMaterial
 var _inked: ShaderMaterial
 # Vékonyabb körvonal a sűrű formáknak (fák, nád).
@@ -171,16 +173,18 @@ func _notification(what: int) -> void:
 ## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.
 func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	var parts := ink.slices(SLICE)
-	node.mesh = parts[0]
-	node.material_override = look if look != null else (_inked if inked else _plain)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for i in range(1, parts.size()):
-		var more := MeshInstance3D.new()
-		more.mesh = parts[i]
-		more.material_override = node.material_override
-		more.cast_shadow = node.cast_shadow
-		node.add_child(more)
+	if _facing:
+		# Külön háló a képhez, a körvonalhoz és az árnyékhoz: mindegyikbe csak az kerül, ami ott látszhat.
+		for part: Array in ink.slices(SLICE, true):
+			_piece(node, part[0], look if look != null else _plain, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			if inked and look == null:
+				_piece(node, part[1], _inked.next_pass, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			if shadow:
+				_piece(node, part[2], _plain, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	else:
+		node.mesh = ink.mesh()
+		node.material_override = look if look != null else (_inked if inked else _plain)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(node)
 	if ink.glass != null and ink.glass.points() > 0:
 		put(ink.glass, false, false, glass_look())
@@ -203,6 +207,16 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 	return node
 
 
+func _piece(node: Node3D, mesh: ArrayMesh, look: Material, shadow: GeometryInstance3D.ShadowCastingSetting) -> void:
+	if mesh == null:
+		return
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = look
+	piece.cast_shadow = shadow
+	node.add_child(piece)
+
+
 ## Az ablakok közös anyaga; a tükröződő ég színeit a LevelStage adja meg.
 static func glass_look() -> ShaderMaterial:
 	if _glass == null:
@@ -214,7 +228,12 @@ static func glass_look() -> ShaderMaterial:
 ## Ugyanaz a forma sok helyen (fák, füvek). Szeletekre bontja, így csak a képernyőn látszó rész rajzolódik ki.
 func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArray(), inked := false, shadow := true, look: Material = null) -> Array[MultiMeshInstance3D]:
 	var made: Array[MultiMeshInstance3D] = []
-	var mesh := ink.mesh()
+	# Az alig elfordított, árnyék és körvonal nélküli dolgoknak (fű, virág) a háta sosem látszik.
+	var most := 0.0
+	for spot in places:
+		var way := spot.basis.get_euler()
+		most = maxf(most, absf(way.y) + absf(way.x) + absf(way.z))
+	var mesh := ink.front(most) if _facing and not inked and not shadow and look == null and most < 0.75 else ink.mesh()
 	var slices := {}
 	for i in places.size():
 		var key := floori(places[i].origin.x / SLICE)

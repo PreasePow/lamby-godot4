@@ -11,6 +11,8 @@ const SAND := Color(0.73, 0.65, 0.51)
 const ROCK := Color(0.56, 0.56, 0.62)
 const WHITE := Color(0.88, 0.92, 0.98)
 
+# Ennél távolabb a fenyők lapra rajzolva állnak (SpruceCard).
+const CARDS_FROM := -300.0
 # A járható sáv mögött itt kezdődik a háttér.
 const BACK := -330.0
 
@@ -33,11 +35,10 @@ var _drops := PackedInt32Array()
 var _clearing := 88.0
 # Itt (x, z) sűrűbb a talaj hálója, hogy a rajta álló dolgok ne süllyedjenek el és ne lebegjenek.
 var _detailed := Rect2()
-# Eddig a mélységig közepesen részletesek a fák.
-var _middle := -1500.0
 
 
 func _prepare(line: PackedVector2Array, start_from: int) -> void:
+	_facing = true
 	_rng.seed = start_from
 	_spot.seed = start_from
 	_spot.frequency = 0.004
@@ -249,10 +250,20 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 	for i in 5:
 		var tree := SolidMesh.new()
 		tree.spruce(400.0 + i * 22.0, dark, light, _rng)
-		kinds.append(tree)
+		# Az árnyékhoz elég egy jóval egyszerűbb fa.
+		var plain := SolidMesh.new()
+		var own := RandomNumberGenerator.new()
+		own.seed = 70 + i
+		plain.spruce(400.0 + i * 22.0, dark, light, own, 0.14, 6, 8)
+		kinds.append(plain)
 	# A növények helye ebből a véletlensorból jön, ezért ennek a hossza nem változhat.
 	for i in 5:
 		SolidMesh.new().spruce(400.0 + i * 22.0, dark, light, _rng, 0.14, 7, 8)
+	var cards: Array[Transform3D] = []
+	var tones := PackedColorArray()
+	var which := PackedInt32Array()
+	# A lapok az alapszínekkel készültek, a sötétebb erdő ennyivel tér el tőlük.
+	var cast := Color((dark.r + light.r) / 0.62, (dark.g + light.g) / 0.92, (dark.b + light.b) / 0.79)
 	var near: Array = [[], [], [], [], []]
 	var distant: Array = [[], [], [], [], []]
 	for i in count:
@@ -274,19 +285,36 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 				var t := _rng.randf_range(0.86, 1.08)
 				tints.append(Color(t, t * _rng.randf_range(0.97, 1.03), t))
 			if group[1]:
-				scatter(SpruceTree.leaves(i, dark, light, 2), places, tints, false, false, SpruceTree.look())
-				scatter(SpruceTree.trunk(i), places, tints, true, true)
+				# A közeliek részletesek, és csak kicsit fordulnak el, mert a hátsó ágaik hiányoznak.
+				var close: Array[Transform3D] = []
+				var close_tints := PackedColorArray()
+				var middle: Array[Transform3D] = []
+				for n in places.size():
+					if places[n].origin.z > CARDS_FROM:
+						var size := places[n].basis.get_scale()
+						close.append(Transform3D(Basis(Vector3.UP, places[n].basis.get_euler().y * 0.14).scaled(size), places[n].origin))
+						close_tints.append(tints[n])
+					else:
+						middle.append(places[n])
+						_card(cards, tones, which, places[n], tints[n] * cast, i)
+				scatter(SpruceTree.leaves(i, dark, light, 2), close, close_tints, false, false, SpruceTree.look())
+				scatter(SpruceTree.trunk(i), close, close_tints, true, true)
+				scatter(SpruceTree.foot(i), middle, PackedColorArray(), true, false)
 				_shadows(kinds[i], places)
 				continue
-			# Hátrébb kevesebb ággal.
-			for band: Array in [[_middle, -620.0, 1], [-INF, _middle, 0]]:
-				var some: Array[Transform3D] = []
-				var tones := PackedColorArray()
-				for n in places.size():
-					if places[n].origin.z > band[0] and places[n].origin.z <= band[1]:
-						some.append(places[n])
-						tones.append(tints[n])
-				scatter(SpruceTree.leaves(i, dark, light, band[2]), some, tones, false, false, SpruceTree.look())
+			for n in places.size():
+				_card(cards, tones, which, places[n], tints[n] * cast, i)
+	if not cards.is_empty():
+		_scene.add_child(SpruceCard.forest(cards, tones, which))
+
+
+# Egy lapra rajzolt fa. A lap nem fordulhat el: helyette kétféle nézet közül választ, és tükröződhet.
+static func _card(cards: Array[Transform3D], tones: PackedColorArray, which: PackedInt32Array, place: Transform3D, tone: Color, kind: int) -> void:
+	var turn := posmod(floori(place.basis.get_euler().y / TAU * 40.0), 4)
+	var size := place.basis.get_scale()
+	cards.append(Transform3D(Basis.from_scale(Vector3(size.x * (1.0 if turn % 2 == 0 else -1.0), size.y, size.z)), place.origin))
+	tones.append(tone)
+	which.append(kind + 5 * (turn / 2))
 
 
 # Csak árnyékot vető, kicsit karcsúbb fák.
@@ -339,7 +367,8 @@ func _tuft(at: Vector3, size: float) -> void:
 ## Kirakja az összegyűjtött füvet és hókupacokat.
 func _sow() -> void:
 	var tuft := SolidMesh.new()
-	tuft.tuft(26.0, 8, Color(0.66, 0.76, 0.46), Color(0.36, 0.5, 0.32), _rng)
+	# A hátoldala sosem látszik, mert a fűcsomók alig vannak elfordítva.
+	tuft.tuft(26.0, 8, Color(0.66, 0.76, 0.46), Color(0.36, 0.5, 0.32), _rng, 1.0, false)
 	var tints := PackedColorArray()
 	for i in _tufts.size():
 		var t := _rng.randf_range(0.82, 1.1)

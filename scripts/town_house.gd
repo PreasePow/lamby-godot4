@@ -116,6 +116,8 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 	var own := RandomNumberGenerator.new()
 	own.seed = int(absf(top.x * 7.0 + top.y * 3.0 + end.x))
 	ink.stuff = SolidMesh.Stuff.STONE
+	# A cserepek alatt ott a tető sima síkja, az árnyékhoz az is elég.
+	ink.casts = false
 	var way := (end - top).normalized()
 	var long := top.distance_to(end)
 	var rows := maxi(3, roundi(long / (19.0 if fine else 30.0)))
@@ -168,6 +170,7 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 			else:
 				ink.tri(high, low, peak, dark, dark, edge)
 	ink.done()
+	ink.casts = true
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 

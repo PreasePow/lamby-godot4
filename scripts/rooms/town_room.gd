@@ -384,8 +384,11 @@ func _street() -> void:
 		var x := _rng.randf_range(100, 2420)
 		var z := _rng.randf_range(-60, 78)
 		var s := _rng.randf_range(9, 17)
-		cobble.rock(Vector3(x, _floor(x, z) - 2.6, z), Vector3(s * 1.25, 4.4, s), Color(0.67, 0.62, 0.58).lightened(_rng.randf_range(-0.06, 0.1)), _rng, 7, 2)
-	put(cobble)
+		cobble.rock(Vector3(x, _floor(x, z) - 2.6, z), Vector3(s * 1.25, 4.4, s), Color(0.67, 0.62, 0.58).lightened(_rng.randf_range(-0.06, 0.1)), _rng, 6, 2)
+		# Hogy a többi dolog a helyén maradjon: a hetedik oldal ennyi véletlenszámot kért.
+		for n in 6:
+			_rng.randf()
+	put(cobble, false, false)
 	var stones := SolidMesh.new()
 	_pebbles(stones, 200.0, 3400.0, 60, func(x: float, z: float) -> bool: return z > 40.0 or (_is_free(x, z, 26.0) and _trail_gap(x, z) > 24.0))
 	put(stones, true)

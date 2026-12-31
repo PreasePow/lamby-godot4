@@ -25,7 +25,7 @@ static func gable(ink: SolidMesh, lip: Vector2, side: float, front: float, back:
 ## A vályú két pont között; az out vízszintesen kifelé mutat a háztól.
 static func trough(ink: SolidMesh, from: Vector3, to: Vector3, out: Vector3, fine := true) -> void:
 	ink.stuff = SolidMesh.Stuff.SMOOTH
-	var arc := 8 if fine else 5
+	var arc := 6 if fine else 4
 	var rim := func(k: int, r: float) -> Vector3:
 		var a := PI + PI * k / arc
 		return out * cos(a) * r + Vector3(0, sin(a) * r, 0)
@@ -45,14 +45,16 @@ static func trough(ink: SolidMesh, from: Vector3, to: Vector3, out: Vector3, fin
 	if not fine:
 		return
 	# Visszahajtott perem a külső szélén, és kampók, amik tartják.
-	ink.tube(PackedVector3Array([from + out * WIDE, to + out * WIDE]), PackedFloat32Array([1.5, 1.5]), TIN.lightened(0.24), TIN.lightened(0.24), 6)
+	ink.tube(PackedVector3Array([from + out * WIDE, to + out * WIDE]), PackedFloat32Array([1.5, 1.5]), TIN.lightened(0.24), TIN.lightened(0.24), 4)
+	ink.casts = false
 	var hooks := maxi(2, roundi(from.distance_to(to) / 48.0))
 	for i in hooks:
 		var at := from.lerp(to, (i + 0.5) / hooks)
 		var strap := PackedVector3Array()
 		for k in arc + 1:
 			strap.append(at + rim.call(k, WIDE + 0.7))
-		ink.tube(strap, TownThings._same(strap.size(), 1.1), TIN.darkened(0.3), TIN.darkened(0.3), 4)
+		ink.tube(strap, TownThings._same(strap.size(), 1.1), TIN.darkened(0.3), TIN.darkened(0.3), 3)
+	ink.casts = true
 
 
 ## Ejtőcső a megadott töréspontokon át, az utolsótól egyenesen le a talajig. A side oldal felé fordul ki a vége.
@@ -65,12 +67,13 @@ static func pipe(ink: SolidMesh, line: Array[Vector3], side: float, fine := true
 	var mouth := Vector3(last.x + side * 2.4, ground + 9.0, last.z + 11.0)
 	line.append(mouth)
 	var smooth := _rounded(line, 7.0)
-	ink.tube(smooth, TownThings._same(smooth.size(), PIPE), TIN.lightened(0.08), TIN.lightened(0.04), 10 if fine else 6)
+	ink.tube(smooth, TownThings._same(smooth.size(), PIPE), TIN.lightened(0.08), TIN.lightened(0.04), 7 if fine else 5)
 	# Sötét nyílás a végén.
+	ink.casts = false
 	var way := (smooth[smooth.size() - 1] - smooth[smooth.size() - 2]).normalized()
-	ink.tube(PackedVector3Array([mouth, mouth + way * 0.6]), PackedFloat32Array([PIPE * 0.74, PIPE * 0.74]), TIN.darkened(0.7), TIN.darkened(0.7), 8)
+	ink.tube(PackedVector3Array([mouth, mouth + way * 0.6]), PackedFloat32Array([PIPE * 0.74, PIPE * 0.74]), TIN.darkened(0.7), TIN.darkened(0.7), 6)
 	# Tölcsér a vályú alatt.
-	ink.tube(PackedVector3Array([line[0] + Vector3(0, 2.4, 0), line[0] - Vector3(0, 7, 0)]), PackedFloat32Array([6.0, PIPE + 0.5]), TIN.lightened(0.16), TIN, 10 if fine else 6)
+	ink.tube(PackedVector3Array([line[0] + Vector3(0, 2.4, 0), line[0] - Vector3(0, 7, 0)]), PackedFloat32Array([6.0, PIPE + 0.5]), TIN.lightened(0.16), TIN, 7 if fine else 5)
 	# Bilincsek a függőleges szakaszokon.
 	for i in line.size() - 1:
 		var a := line[i]
@@ -80,8 +83,9 @@ static func pipe(ink: SolidMesh, line: Array[Vector3], side: float, fine := true
 		var many := maxi(1, roundi((a.y - b.y) / 62.0))
 		for k in many:
 			var at := a.lerp(b, (k + 0.5) / many)
-			ink.tube(PackedVector3Array([at, at - Vector3(0, 3.4, 0)]), PackedFloat32Array([PIPE + 1.1, PIPE + 1.1]), TIN.darkened(0.24), TIN.darkened(0.3), 10 if fine else 6)
+			ink.tube(PackedVector3Array([at, at - Vector3(0, 3.4, 0)]), PackedFloat32Array([PIPE + 1.1, PIPE + 1.1]), TIN.darkened(0.24), TIN.darkened(0.3), 7 if fine else 5)
 			ink.box(at + Vector3(0, -3.4, -PIPE - 1.6), Vector3(3.2, 3.4, 5.0), TIN.darkened(0.24), TIN.darkened(0.34))
+	ink.casts = true
 	# Vájt kőlap, ami elvezeti a vizet a faltól.
 	ink.stuff = SolidMesh.Stuff.STONE
 	var slab := Vector3(mouth.x + side * 0.6, ground - 4.0, mouth.z + 11.0)
@@ -99,8 +103,8 @@ static func _rounded(line: Array[Vector3], reach: float) -> PackedVector3Array:
 		var here := line[i]
 		var before := here + (line[i - 1] - here).limit_length(minf(reach, here.distance_to(line[i - 1]) * 0.48))
 		var after := here + (line[i + 1] - here).limit_length(minf(reach, here.distance_to(line[i + 1]) * 0.48))
-		for k in 5:
-			var t := k / 4.0
+		for k in 4:
+			var t := k / 3.0
 			result.append(before.lerp(here, t).lerp(here.lerp(after, t), t))
 	result.append(line[line.size() - 1])
 	return result

@@ -16,6 +16,8 @@ const PLAIN := Vector2(0.06, 0.94)
 # A kész formák; a pályák közösen használják őket.
 static var _made := {}
 static var _look: ShaderMaterial
+# A közeli fák mindig nagyjából ugyanazzal az oldalukkal néznek a kamerára; a hátsó ágaik kimaradnak.
+static var _facing := false
 
 
 static func look() -> ShaderMaterial:
@@ -34,7 +36,9 @@ static func leaves(which: int, dark: Color, light: Color, fine: int) -> SolidMes
 		rng.seed = 90 + which
 		var ink := SolidMesh.new()
 		var shape: Array = SHAPES[which % 5]
+		_facing = fine == 2
 		grow(ink, tall(which), dark, light, rng, 0.15 if fine == 2 else 0.1, shape[0] * (1.0 if fine == 2 else 1.16), fine, shape[1], shape[2], shape[3])
+		_facing = false
 		if fine < 2:
 			_plain_trunk(ink, tall(which))
 		_made[key] = ink
@@ -58,6 +62,19 @@ static func trunk(which: int) -> SolidMesh:
 
 static func tall(which: int) -> float:
 	return 400.0 + which * 22.0
+
+
+## Csak a törzs alja, a lapra rajzolt fák alá.
+static func foot(which: int) -> SolidMesh:
+	if not _made.has(which + 100):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 40 + which
+		var ink := SolidMesh.new()
+		var fat := tall(which) * 0.03
+		stem(ink, PackedVector3Array([Vector3(0, -12, 0), Vector3(0, 16, 0), Vector3(0.5, 52, 0)]), PackedFloat32Array([fat * 1.5, fat, fat * 0.92]), 48.0, 16, rng)
+		ink.done()
+		_made[which + 100] = ink
+	return _made[which + 100]
 
 
 ## Törzs gyökérfőkkel, a tövétől a to magasságig vékony, pikkelyes kéreglapokkal.
@@ -165,18 +182,21 @@ static func _branch(ink: SolidMesh, root: Vector3, turn: float, long: float, t: 
 	var rise := lerpf(0.0, 0.8, smoothstep(0.25, 1.0, t)) + tilt
 	var sag := lerpf(0.42, 0.1, t)
 	var lift := lerpf(0.34, 0.2, t)
+	# Ami a fa túloldalán nő, azt az elülső ágak eltakarják. Szélen kicsit hátrébbról is kell, az adja a körvonalát.
+	if _facing and sin(turn) < (-0.5 if outer else 0.0):
+		return
 	# Messziről a főág íve már nem látszik, ott egy darab is elég.
-	var parts: int = [1, 2 if outer else 1, 3][fine]
+	var parts: int = [1, 2 if outer else 1, 2 if outer else 1][fine]
 	var spine := _spray(ink, root, turn, long, Vector3(rise, sag, lift), parts, lerpf(0.42, 0.34, t), lerpf(0.42, 0.28, t), dark, dark, tone, rng)
 	if t < 0.88 and outer:
 		for way: float in [-1.0, 1.0]:
 			var u := rng.randf_range(0.26, 0.42)
 			var from := root + Vector3(cos(turn), 0, sin(turn)) * long * u + Vector3(0, long * (rise * u - sag * u * u + lift * u * u * u), 0)
-			_spray(ink, from, turn + way * rng.randf_range(0.6, 0.85), long * rng.randf_range(0.5, 0.62), Vector3(rise - 0.16, sag * 0.4, lift * 0.6), 2 if fine == 2 and outer else 1, 0.4, 0.4, dark, dark.lerp(tone, 0.4), tone, rng)
+			_spray(ink, from, turn + way * rng.randf_range(0.6, 0.85), long * rng.randf_range(0.5, 0.62), Vector3(rise - 0.16, sag * 0.4, lift * 0.6), 1, 0.4, 0.4, dark, dark.lerp(tone, 0.4), tone, rng)
 	# Tobozok a felső ágak végén.
 	if outer and fine == 2 and t > 0.42 and t < 0.86 and rng.randf() < 0.16:
 		ink.cell(PLAIN)
-		var tip := spine[2] - Vector3(0, long * 0.08, 0)
+		var tip := spine[-2].lerp(spine[-1], 0.33) - Vector3(0, long * 0.08, 0)
 		ink.tube(PackedVector3Array([tip, tip - Vector3(0, 4, 0), tip - Vector3(0, 14, 0), tip - Vector3(0, 19, 0)]), PackedFloat32Array([1.0, 3.1, 2.7, 0.8]), CONE.lightened(0.1), CONE.darkened(0.12), 6)
 
 

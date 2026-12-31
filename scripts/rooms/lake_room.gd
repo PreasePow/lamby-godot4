@@ -252,8 +252,6 @@ func _far_lands() -> void:
 
 
 func _forest() -> void:
-	# A túlparti fák jól látszanak, ezért hátrébb is részletesebbek.
-	_middle = -2300.0
 	_woods(620, -2600.0, 5200.0, -3720.0, func(x: float, z: float) -> float:
 		if z > -1500.0:
 			# A közeli erdő a pálya bal szélén áll, a tó felé ritkul.

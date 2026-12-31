@@ -7,6 +7,10 @@ extends RefCounted
 # A sarkoknál is folytonos normál: ezzel nő ki a körvonal a formából.
 # Ennyi sarokpont alatt nem éri meg szeletelni.
 const SLICED_FROM := 9000
+# A háromszögek fajtái: szemből látszhat, hátulról látszhat (a körvonalhoz), árnyékot vet.
+const FRONT := 1
+const BACK := 2
+const CASTS := 4
 const OUT := Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
 # Sima felület (igaz) vagy szögletes lapok (hamis).
@@ -19,6 +23,10 @@ var _uvs := PackedVector2Array()
 var _outs := PackedVector3Array()
 # Hely a rajzlapon (UV2); csak a rajzolt lomb használja.
 var _cells := PackedVector2Array()
+# Háromszögenként: FRONT, BACK, CASTS.
+var _kinds := PackedByteArray()
+# A következő formák vetnek-e árnyékot. Az apró, felületre simuló részletekhez nem kell.
+var casts := true
 var _cell := Vector2.ZERO
 var _flutter := Vector2.ZERO
 
@@ -63,6 +71,11 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		return
 	normal = normal.normalized()
 	var turned := place.basis * normal
+	# Merre fordulhat a kamerához képest: az legfeljebb ennyire néz oldalról, fölülről és alulról.
+	var side := absf(turned.x)
+	_kinds.append((FRONT if turned.z + side + maxf(turned.y * 0.5, turned.y * -0.2) > 0.0 else 0)
+		| (BACK if -turned.z + side + maxf(turned.y * -0.5, turned.y * 0.2) > 0.0 else 0)
+		| (CASTS if casts else 0))
 	for pair: Array in ([[a, ca], [b, cb], [c, cc]] if _mirrored else [[a, ca], [c, cc], [b, cb]]):
 		var at: Vector3 = pair[0]
 		_points.append(place * at)
@@ -511,40 +524,65 @@ func mesh() -> ArrayMesh:
 	return _surface(_arrays())
 
 
-## Ugyanaz a háló width széles függőleges szeletekre bontva, hogy a képernyőn kívüli részt
-## ne kelljen kirajzolni. A kis hálók egyben maradnak. A kép pontosan ugyanaz.
-func slices(width: float) -> Array[ArrayMesh]:
+## Ugyanaz a háló width széles függőleges szeletekre bontva, hogy a képernyőn kívüli részt ne kelljen kirajzolni.
+## Szeletenként három háló: [ami szemből látszhat, ami a körvonalhoz kell, ami árnyékot vet].
+## Ahol a kamera mindig szemből néz (facing), ott kimarad, ami sosem fordulhat felé; a kép így is ugyanaz.
+func slices(width: float, facing: bool) -> Array[Array]:
 	done()
 	var arrays := _arrays()
-	if _points.size() < SLICED_FROM:
-		return [_surface(arrays)]
+	var count := _points.size() / 3
+	var known := _kinds.size() == count
 	var parts := {}
-	# Az egymás utáni háromszögek többnyire egy szeletbe esnek, ezért szakaszokban másol.
-	var begun := 0
-	var key := floori((_points[0].x + _points[1].x + _points[2].x) / 3.0 / width)
-	for i in range(3, _points.size() + 3, 3):
-		var next := key
-		if i < _points.size():
-			next = floori((_points[i].x + _points[i + 1].x + _points[i + 2].x) / 3.0 / width)
-			if next == key:
-				continue
+	var whole := _points.size() < SLICED_FROM
+	for i in count:
+		var key := 0 if whole else floori((_points[i * 3].x + _points[i * 3 + 1].x + _points[i * 3 + 2].x) / 3.0 / width)
 		if not parts.has(key):
-			var empty := []
-			empty.resize(Mesh.ARRAY_MAX)
-			for kind in arrays.size():
-				if arrays[kind] != null:
-					empty[kind] = arrays[kind].slice(0, 0)
-			parts[key] = empty
+			parts[key] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+		var kind: int = _kinds[i] if known else FRONT | BACK | CASTS
+		var lists: Array = parts[key]
+		for which in 3:
+			if kind & (1 << which) or (which < 2 and not facing):
+				lists[which].append(i)
+	var made: Array[Array] = []
+	for lists: Array in parts.values():
+		made.append([_picked(arrays, lists[0]), _picked(arrays, lists[1]), _picked(arrays, lists[2])])
+	return made
+
+
+## Csak azok a lapok, amik legfeljebb turn szöggel elfordítva is látszhatnak szemből.
+func front(turn: float) -> ArrayMesh:
+	done()
+	# A képernyő szélén ennyire oldalról látszanak a dolgok.
+	var side := tan(minf(turn + 0.72, 1.5))
+	var kept := PackedInt32Array()
+	for i in _points.size() / 3:
+		var normal := (_points[i * 3 + 2] - _points[i * 3]).cross(_points[i * 3 + 1] - _points[i * 3]).normalized()
+		if normal.z + absf(normal.x) * side + maxf(normal.y * 0.5, normal.y * -0.2) * (1.0 + side * 0.4) > 0.0:
+			kept.append(i)
+	var some := _picked(_arrays(), kept)
+	return some if some != null else ArrayMesh.new()
+
+
+# A felsorolt háromszögekből álló háló.
+static func _picked(arrays: Array, which: PackedInt32Array) -> ArrayMesh:
+	if which.is_empty():
+		return null
+	var some := []
+	some.resize(Mesh.ARRAY_MAX)
+	for kind in arrays.size():
+		if arrays[kind] != null:
+			some[kind] = arrays[kind].slice(0, 0)
+	# Az egymás utáni háromszögeket egyben másolja.
+	var begun := 0
+	for i in range(1, which.size() + 1):
+		if i < which.size() and which[i] == which[i - 1] + 1:
+			continue
 		for kind in arrays.size():
 			if arrays[kind] != null:
-				var step := 3 if kind == Mesh.ARRAY_CUSTOM0 else 1
-				parts[key][kind].append_array(arrays[kind].slice(begun * step, i * step))
+				var step := 9 if kind == Mesh.ARRAY_CUSTOM0 else 3
+				some[kind].append_array(arrays[kind].slice(which[begun] * step, (which[i - 1] + 1) * step))
 		begun = i
-		key = next
-	var made: Array[ArrayMesh] = []
-	for part: Array in parts.values():
-		made.append(_surface(part))
-	return made
+	return _surface(some)
 
 
 # Az egyforma sarokpontokat összevonja, így a videókártyának kevesebbet kell számolnia; a kép nem változik.

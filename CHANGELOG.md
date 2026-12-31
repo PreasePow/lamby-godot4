@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.120 – Harmadannyi háromszög
+
+- **Erdő: 2,46 millió helyett 0,70 millió, város: 1,61 helyett 0,61, tó: 1,87 helyett 0,78 millió háromszög** (a 0.118-hoz mérve), ugyanazzal a látvánnyal.
+- **Fenyők:** a távoliak lapra rajzolva állnak, a mostani részletes fákról készült képpel, fánként 2-3 ezer helyett 6 háromszögből. A közelieknek kimaradnak a hátsó, takarásban lévő ágai.
+- **Házak és tárgyak:** ami sosem fordul a kamera felé, ki sem kerül a pályára. Az árnyékhoz egyszerűbb formák mennek, cserepek és apróságok nélkül. Az ereszcsövek, a zöldségek és az utcakövek kevesebb lapból állnak.
+
 ## 0.119 – Teljes mérő, kevesebb poligon, Android
 
 - **Androidra is letölthető** ([Lamby.apk](letoltes/Lamby.apk)). A vissza gomb a Beállításokat nyitja, a kép mindkét fekvő irányba elfordul, a hangok és betűk forrása a Névjegy fülön olvasható.
