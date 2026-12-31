@@ -5,6 +5,14 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.137 – Gyönyörű úszás
+
+- **Testhullám:** a mozdulat a mellkasából indul, és a csípőjén, a combján, a térdén át egyre később és egyre nagyobbat lendülve ér a spiccelő lábfejéig.
+- **Ritmus:** a húzás gyors, a siklás kivár, ezért minden karcsapástól meglódul, aztán kisiklik belőle.
+- **Kanyar:** a feje előre arra néz, amerre fordul, a teste beledől, a lába a régi irányban marad le utána.
+- **Orsófordulat:** hosszú, nyugodt úszás közben néha átfordul a hossztengelye körül. Harc közben és fal előtt nem.
+- **Buborékok:** gyöngysor marad a húzó keze és a csapó lába nyomában.
+
 ## 0.136 – Rajzolt füst
 
 - **Füst:** a békák eltűnésekor valósághű köd helyett rajzfilmes pamacsok pöffennek ki, aztán összemennek és eltűnnek.

@@ -143,9 +143,9 @@ _enter_tree 45, _exit_tree 51, _ready 55, _notification 91, settings 111, _on_or
 Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
 _ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm 148, _leg 153, _wool 158, _neck 174, _head 181, _draw_dust 207, _dot 217, _limb 222
 
-### scripts/player_rig_3d.gd (1956 sor, PlayerRig3D < Node2D)
+### scripts/player_rig_3d.gd (2017 sor, PlayerRig3D < Node2D)
 3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
-_ready 241, set_quality 303, _fit_resolution 309, select_slot 323, preview_aim 328, hold_attack 336, _led 348, _charging 352, _hold_spell 358, _aim_at 373, reach_out 380, attack 387, _build 412, _mesh_node 442, _process 453, leave_canvas 463, is_swimming 467, picture 471, view_rid 475, rest 480, stand_in 486, light_inside 500, shown_at 508, shown_depth 513, side 518, _glide 522, _physics_process 527, _feel_water 703, _feel_wet 727, _shiver 771, _feel_slope 778, _touch_wall 794, _on_pushed_off_wall 809, _wall_point 817, _hand_on_wall 828, _fit_space 837, _swing_ears 863, _ear_hold_point 923, _peek_angle 936, _limit_swing 942, _animate_dash 952, _live 965, _advance_action 1008, _blade_room 1034, _carry_sabre 1048, _scabbard_place 1064, _sabre_hand 1076, _arc 1091, _place_sabre 1097, _hang_sheath 1151, _gather_body 1167, _push_ears 1190, _wall_grip 1227, _held_basis 1234, _slash_hits 1239, _slash_span 1266, _blade_at 1271, _action_hand 1279, _slash_hand 1297, _slash_angle 1316, _slash_weight 1334, _on_screen 1348, _elevation 1354, _draw_trail 1358, _build_sabre 1393, _blade_mesh 1411, _scabbard_mesh 1433, _box 1460, _targets 1471, _swim_foot 1549, _swim_hand 1561, _creep_step 1586, _creep_weight 1599, _stride 1603, _pose 1627, _swing_scarf 1699, _place_in_space 1782, _scarf_rods 1787, _pose_scarf 1800, _draw_scarf 1811, _limb_basis 1859, _joint 1866, _bend 1874, _limb 1882, _limb_mesh 1891, _between 1920, _capsule 1927, _paint 1939, _outline 1950
+_ready 248, set_quality 310, _fit_resolution 316, select_slot 330, preview_aim 335, hold_attack 343, _led 355, _charging 359, _hold_spell 365, _aim_at 380, reach_out 387, attack 394, _build 419, _mesh_node 449, _process 460, leave_canvas 470, is_swimming 474, picture 478, view_rid 482, rest 487, stand_in 493, light_inside 507, shown_at 515, shown_depth 520, side 525, _glide 529, _physics_process 534, _feel_water 717, _bank 756, _feel_wet 772, _shiver 816, _feel_slope 823, _touch_wall 839, _on_pushed_off_wall 854, _wall_point 862, _hand_on_wall 873, _fit_space 882, _swing_ears 908, _ear_hold_point 968, _peek_angle 981, _limit_swing 987, _animate_dash 997, _live 1010, _advance_action 1053, _blade_room 1079, _carry_sabre 1093, _scabbard_place 1109, _sabre_hand 1121, _arc 1136, _place_sabre 1142, _hang_sheath 1196, _gather_body 1212, _push_ears 1235, _wall_grip 1272, _held_basis 1279, _slash_hits 1284, _slash_span 1311, _blade_at 1316, _action_hand 1324, _slash_hand 1342, _slash_angle 1361, _slash_weight 1379, _on_screen 1393, _elevation 1399, _draw_trail 1403, _build_sabre 1438, _blade_mesh 1456, _scabbard_mesh 1478, _box 1505, _targets 1516, _swim_foot 1595, _kick_beat 1611, _point 1616, _swim_hand 1622, _creep_step 1647, _creep_weight 1660, _stride 1664, _pose 1688, _swing_scarf 1760, _place_in_space 1843, _scarf_rods 1848, _pose_scarf 1861, _draw_scarf 1872, _limb_basis 1920, _joint 1927, _bend 1935, _limb 1943, _limb_mesh 1952, _between 1981, _capsule 1988, _paint 2000, _outline 2011
 
 ### scripts/rail_enemy.gd (83 sor, RailEnemy < Node2D)
 Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
@@ -270,9 +270,9 @@ build 63, _room 119, _hang 124, _point 163, _bend 169, _tie 175, poles 182, _exi
 A varázslat robbanása a víz alatt: az üreg kitágul, túllendül, a víz nyomása visszaroppantja, aztán még egyet lüktet, ahogy az igazi víz alatti robbanásoknál.
 burst 21, _ready 29, opening 45, _physics_process 53, _spray 78, _draw 84, _exit_tree 91
 
-### scripts/water_fx.gd (140 sor, WaterFx < Node2D)
+### scripts/water_fx.gd (147 sor, WaterFx < Node2D)
 Buborékok a víz alatt, csobbanás és gyűrűk a felszínen, és ezek hangja.
-_ready 21, _physics_process 26, blade 85, count_up 94, _paddle 100, _splash 114, _draw 120
+_ready 21, _physics_process 26, blade 85, trail 95, count_up 101, _paddle 107, _splash 121, _draw 127
 
 ### scripts/water_sound.gd (59 sor, WaterSound < Node)
 A víz hangjai: zúgás, amíg a feje a víz alatt van, csobbanás beugráskor, zubogás kiugráskor, karcsapás.

@@ -91,6 +91,13 @@ func blade(from: Vector2, to: Vector2, push: Vector2) -> void:
 			_fizz.append({"at": at, "speed": push * randf_range(0.05, 0.3) + Vector2(randf_range(-22, 22), randf_range(-22, 22)), "size": randf_range(0.5, 1.7), "age": 0.0, "last": randf_range(0.45, 1.5)})
 
 
+## Egyetlen apró buborék Lamby keze vagy lába nyomában.
+func trail(at: Vector2, push: Vector2) -> void:
+	if player == null or player.water == null or _fizz.size() > 200 or not player.water.holds(at):
+		return
+	_fizz.append({"at": at + Vector2(randf_range(-3, 3), randf_range(-3, 3)), "speed": push + Vector2(randf_range(-14, 14), randf_range(-14, 14)), "size": randf_range(0.5, 1.5), "age": 0.0, "last": randf_range(0.5, 1.4)})
+
+
 func count_up(got: int, all: int) -> void:
 	_count = "+%d %s  (%d)" % [got, tr("gomba"), all]
 	_count_age = 0.0
