@@ -48,3 +48,18 @@ A telefon 29–36 °C között maradt, a rendszer nem lassította a meleg miatt.
 - Lamby figurája 56 ezer háromszög, és külön képbe rajzolódik.
 - Az árnyék és a sűrű aljnövényzet ára: szoftveres rajzolással ez a kettő a legdrágább az erdőben.
 - A tálca előhozása dedikált módban és az ablakméretek valódi Windowson.
+
+## Tablet, Adreno 830 (SM8750P), város, MÉRÉS gomb, 2026-12-31
+
+| | 720p | 1440p | 2160p |
+|---|---|---|---|
+| Egy kép összesen | 5,9 ms | 5,9 ms | 7,6 ms |
+| Az egész 3D | 5,0 ms | 5,0 ms | 7,1 ms |
+| Talaj, házak, növények | 2,8 ms | 3,4 ms | 4,9 ms |
+| Árnyékok | 1,2 ms | 0,5 ms | 1,5 ms |
+| FPS (a mérő szerint) | 120 | 60 | 84 |
+| 1% low | 56 | 41 | 41 |
+
+- A felbontás ezen a gépen alig számít. A legtöbbet a talaj, a házak és a növények viszik el.
+- A mérés zaja kb. ±1 ms (mínuszos sorok is vannak), valószínűleg a videókártya változó órajele miatt. Az 1 ms alatti sorokból nem lehet következtetni.
+- Az 1% low nem a felbontástól függ. Még nem tudni, hogy a mérés vagy a játék okozza-e.
