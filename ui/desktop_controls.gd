@@ -3,21 +3,8 @@ extends Node
 ## Billentyűzet és egér számítógépen. Csak a PlayerHUD jeleit küldi, játéklogika nincs benne.
 ## Az érintős vezérlőket elrejti, de érintőképernyőnél az első érintésre visszahozza őket.
 
-const HELP := {
-	"A / D vagy ← →": "futás, kétszer gyorsan: Dash",
-	"S vagy ↓": "guggolás, platformon leugrás",
-	"W / S vagy ↑ ↓": "a boltban befelé és kifelé",
-	"Szóköz": "ugrás",
-	"Shift": "Dash",
-	"Bal egérgomb": "támadás az egér felé, mágiánál nyomva tartva tölt",
-	"Q": "fegyverváltás",
-	"E": "olvasás, belépés, beszélgetés",
-	"Esc": "beállítások",
-}
-const LEFT: Array[Key] = [KEY_A, KEY_LEFT]
-const RIGHT: Array[Key] = [KEY_D, KEY_RIGHT]
-const DOWN: Array[Key] = [KEY_S, KEY_DOWN]
-const UP: Array[Key] = [KEY_W, KEY_UP]
+# A nyilak mindig ugyanazt teszik, mint a beállított mozgatóbillentyűk.
+const ARROWS := {"left": KEY_LEFT, "right": KEY_RIGHT, "down": KEY_DOWN, "up": KEY_UP}
 # Ennyi ideig látszik induláskor a súgósor.
 const HINT_SECONDS := 12.0
 
@@ -29,7 +16,7 @@ var _down := false
 var _last_side := 1.0
 var _attacking := false
 var _hint := Label.new()
-var _weapon_place := Vector2.ZERO
+var _bindings := ControlBindings.shared()
 
 
 func _ready() -> void:
@@ -37,12 +24,13 @@ func _ready() -> void:
 	_menu = _hud.get_node("%SettingsMenu")
 	# Nyitott menü mellett is él, hogy az Esc be tudja zárni.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var weapon: Button = _hud.get_node("%WeaponButton")
-	_weapon_place = weapon.position
-	for button: Button in [weapon, _hud.get_node("%JumpButton"), _hud.get_node("%HealButton")]:
+	for button: Button in [_hud.get_node("%WeaponButton"), _hud.get_node("%JumpButton"), _hud.get_node("%HealButton")]:
 		# A Szóköz ne az utoljára megkattintott gombot nyomja meg.
 		button.focus_mode = Control.FOCUS_NONE
-	_hint.text = "A/D futás    S guggolás    Szóköz ugrás    Shift Dash    Egér támadás    Q fegyver    Esc beállítások"
+	_hint.add_to_group("key_hint")
+	_hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_say_keys()
+	_bindings.changed.connect(_say_keys)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint.add_theme_font_size_override("font_size", 18)
@@ -57,14 +45,16 @@ func _ready() -> void:
 
 
 func _show_touch(on: bool) -> void:
-	# A beállítások gépen az Esc billentyűvel nyílnak, nem kell hozzá gomb.
-	for path: String in ["%MoveStick", "%AttackStick", "%JumpButton", "%SettingsButton"]:
-		(_hud.get_node(path) as Control).visible = on
-	var weapon: Button = _hud.get_node("%WeaponButton")
-	# Joystick nélkül a sarokba kerül, ahol nincs útban.
-	weapon.position = _weapon_place if on else (weapon.get_parent() as Control).size - weapon.size
+	_hud.show_touch(on)
 	if on:
 		_hint.hide()
+
+
+func _say_keys() -> void:
+	var names := []
+	for action: String in ["left", "right", "down", "jump", "dash", "weapon"]:
+		names.append(ControlBindings.key_label(_bindings.code(ControlBindings.KEYS, action)))
+	_hint.text = tr("%s/%s futás    %s guggolás    %s ugrás    %s Dash    Egér támadás    %s fegyver    Esc beállítások") % names
 
 
 func _input(event: InputEvent) -> void:
@@ -97,11 +87,17 @@ func _process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
 		_release()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_say_keys()
 
 
 func _key(event: InputEventKey) -> void:
 	# A billentyű helye számít, nem a felirata, így más kiosztással is ugyanott van.
 	var key := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	# Az átállításhoz lenyomott billentyűt a lista kapja.
+	if BindList.listening != null:
+		return
+	var action := _bindings.action(ControlBindings.KEYS, key)
 	if event.pressed:
 		if key == KEY_ESCAPE:
 			if _menu.visible:
@@ -111,13 +107,13 @@ func _key(event: InputEventKey) -> void:
 		if get_tree().paused:
 			return
 		_held[key] = true
-		if key == KEY_SPACE:
+		if action == "jump":
 			_hud.jump_requested.emit()
-		elif key == KEY_SHIFT:
+		elif action == "dash":
 			_dash()
-		elif key == KEY_Q:
+		elif action == "weapon":
 			_hud.next_weapon()
-		elif key == KEY_E:
+		elif action == "act":
 			_hud.act_requested.emit()
 	else:
 		_held.erase(key)
@@ -126,13 +122,13 @@ func _key(event: InputEventKey) -> void:
 
 # Ha mindkét irány le van nyomva, a később lenyomott nyer.
 func _update_move(pressed: Key) -> void:
-	var left := _any_held(LEFT)
-	var right := _any_held(RIGHT)
+	var left := _any_held("left")
+	var right := _any_held("right")
 	var side := float(right) - float(left)
 	if left and right:
-		side = -1.0 if pressed in LEFT else 1.0 if pressed in RIGHT else _side
-	var down := _any_held(DOWN)
-	_hud.move_changed.emit(Vector2(side, float(down) - float(_any_held(UP))).limit_length(1.0))
+		side = -1.0 if _moves(pressed, "left") else 1.0 if _moves(pressed, "right") else _side
+	var down := _any_held("down")
+	_hud.move_changed.emit(Vector2(side, float(down) - float(_any_held("up"))).limit_length(1.0))
 	if down != _down:
 		_down = down
 		_hud.move_down_changed.emit(down)
@@ -144,8 +140,12 @@ func _update_move(pressed: Key) -> void:
 		_push(side, true)
 
 
-func _any_held(keys: Array[Key]) -> bool:
-	return keys.any(func(key: Key) -> bool: return _held.has(key))
+func _any_held(action: String) -> bool:
+	return _held.has(ARROWS[action]) or _held.has(_bindings.code(ControlBindings.KEYS, action))
+
+
+func _moves(key: Key, action: String) -> bool:
+	return key == ARROWS[action] or key == _bindings.code(ControlBindings.KEYS, action)
 
 
 func _push(side: float, pressed: bool) -> void:
