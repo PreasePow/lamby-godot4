@@ -25,6 +25,8 @@ static func look() -> ShaderMaterial:
 		_look = ShaderMaterial.new()
 		_look.shader = NEEDLES
 		_look.set_shader_parameter("sheet", SHEET)
+		# Az átlátszó szélű ágak a tömör dolgok után jönnek, így a takarásban lévő részük nem kerül semmibe.
+		_look.render_priority = 1
 	return _look
 
 

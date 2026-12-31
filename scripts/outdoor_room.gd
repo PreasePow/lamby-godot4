@@ -155,6 +155,7 @@ func _ground_material(from: float, to: float, tone := PATH) -> ShaderMaterial:
 		return _ground_look
 	_ground_look = ShaderMaterial.new()
 	_ground_look.shader = LAND
+	_ground_look.set_shader_parameter("noise_map", NOISE)
 	_ground_look.set_shader_parameter("earth", EARTH)
 	if _trails.is_empty():
 		return _ground_look

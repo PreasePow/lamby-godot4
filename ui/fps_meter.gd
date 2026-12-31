@@ -197,6 +197,8 @@ func _write_load() -> void:
 	if memory.get("physical", -1) > 0 and memory.get("available", -1) > 0:
 		var used: float = (memory["physical"] - memory["available"]) / 1073741824.0
 		_load_rows.append([tr("RAM, gép"), "%.1f / %.1f GB" % [used, memory["physical"] / 1073741824.0], VALUE])
+	var drawn := Vector2(get_viewport().get_visible_rect().size * get_viewport().get_final_transform().get_scale()) * get_viewport().scaling_3d_scale
+	_load_rows.append([tr("Kép"), "%d × %d" % [roundi(drawn.x), roundi(drawn.y)], VALUE])
 	_feel_heat()
 	if _heat > 0.0:
 		_load_rows.append([tr("Akku hőfoka"), "%.1f °C" % _heat, GOOD if _heat < 39.0 else FAIR if _heat < 44.0 else BAD])

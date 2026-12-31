@@ -51,17 +51,17 @@ update 24, _begin 42, weight 50, any_weight 54, ear_pull 59, hand 64, bow 70, lo
 Térbeli talaj a pálya járható vonalából.
 _init 23, rough 31, lip 36, strip 41, front 80, _sew 118, field 139, rim 168, height_at 200
 
-### scripts/languages.gd (133 sor, Languages < RefCounted)
+### scripts/languages.gd (134 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 108, guess 121, choose 125
+prepare 109, guess 122, choose 126
 
-### scripts/level_room.gd (260 sor, LevelRoom < Node2D)
+### scripts/level_room.gd (263 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
-_ready 49, _with_line 64, _build 76, floor_height 81, set_raytracing 86, ground 91, platform 101, _solid 107, door_point 119, _smoke 128, sign_post 152, _notification 160, put 174, _piece 210, glass_look 221, scatter 229
+_ready 50, _with_line 66, _build 79, floor_height 84, set_raytracing 89, ground 94, platform 104, _solid 110, door_point 122, _smoke 131, sign_post 155, _notification 163, put 177, _piece 213, glass_look 224, scatter 232
 
-### scripts/level_stage.gd (242 sor, LevelStage < Node3D)
+### scripts/level_stage.gd (244 sor, LevelStage < Node3D)
 A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
-_ready 57, show_rig 116, set_mood 125, _light_up 132, aim_at 157, set_quality 163, _process 168, _show_inside 226, on_screen 240
+_ready 57, show_rig 117, set_mood 126, _light_up 133, aim_at 158, set_quality 165, _process 170, _show_inside 228, on_screen 242
 
 ### scripts/magic_burst.gd (197 sor, MagicBurst < Node2D)
 Látványos varázslat: töltés, repülés, robbanás.
@@ -74,9 +74,9 @@ _ready 18, start_shield 25, _on_heal_requested 30
 Menedékház, valódi hegyi házak mintájára: kőből rakott alsó szint, fölötte deszkafal, meredek tető, kis ablakok piros spalettával, terasz, és acélsodrony, ami a sziklához köti.
 build 14, _ccw 85, _arch 94, _window 101, _cable 117, _yard 128, sign_text 169
 
-### scripts/outdoor_room.gd (497 sor, OutdoorRoom < LevelRoom)
+### scripts/outdoor_room.gd (498 sor, OutdoorRoom < LevelRoom)
 Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
-_prepare 40, _paint 55, _grain 60, _earth_color 65, _turf 80, _bulge 85, _ground_height 95, floor_height 100, _floor 105, _bank 113, _trail 122, _round 127, _trail_gap 139, _ground_material 153, _trail_stones 187, _meadow 203, _peaks 232, _woods 247, _card 312, _shadows 321, _grass 330, _far_grass 345, _tuft 363, _sow 368, _flowers 383, _shrubs 421, _bushes 465, _mushrooms 474, _pebbles 485
+_prepare 40, _paint 55, _grain 60, _earth_color 65, _turf 80, _bulge 85, _ground_height 95, floor_height 100, _floor 105, _bank 113, _trail 122, _round 127, _trail_gap 139, _ground_material 153, _trail_stones 188, _meadow 204, _peaks 233, _woods 248, _card 313, _shadows 322, _grass 331, _far_grass 346, _tuft 364, _sow 369, _flowers 384, _shrubs 422, _bushes 466, _mushrooms 475, _pebbles 486
 
 ### scripts/player_controller.gd (309 sor, PlayerController < CharacterBody2D)
 Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
@@ -152,13 +152,13 @@ _init 36, crown 42, _process 46, swing 69, _part 78, _turned 87, _apron 103, _ro
 Térbeli formákat gyűjt egyetlen hálóba: dobozt, csövet, sziklát, talajt.
 sway 61, tri 68, _on_surface 91, cell 104, flutter 109, card 115, quad 131, face 137, beam 145, done 152, box 167, prism 182, tube 204, ball 231, rock 249, ledge 274, shrub 311, bloom 372, spruce 408, tuft 443, pane 465, shine 487, _corner 496, count 506, points 511, puff 516, mesh 522, slices 530, front 553, _picked 567, _surface 589, _arrays 601
 
-### scripts/spruce_card.gd (75 sor, SpruceCard < RefCounted)
+### scripts/spruce_card.gd (101 sor, SpruceCard < RefCounted)
 Távoli fenyők: fánként egy keskeny lap, rajta a részletes fa képe.
-forest 21, _card 48
+forest 27, _make 54, _card 79, _hull 96
 
-### scripts/spruce_tree.gd (229 sor, SpruceTree < RefCounted)
+### scripts/spruce_tree.gd (231 sor, SpruceTree < RefCounted)
 Lucfenyő, az igazi fa felépítését követve: örvökben álló, közel vízszintes ágak felkunkorodó véggel és rövid, előreálló hajtásokkal, az örvök között kisebb ágak; a felső ágak a csúcs felé törnek.
-look 23, leaves 32, trunk 49, tall 63, foot 68, stem 81, _plate 108, _plain_trunk 126, grow 134, _branch 180, _spray 205
+look 23, leaves 34, trunk 51, tall 65, foot 70, stem 83, _plate 110, _plain_trunk 128, grow 136, _branch 182, _spray 207
 
 ### scripts/step_variety.gd (68 sor, StepVariety < RefCounted)
 Nincs két egyforma futólépés: mindegyik kicsit máshová ér le, más magasra lendül, és más az üteme.

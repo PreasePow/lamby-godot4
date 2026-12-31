@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled;
 #include "land_wind.gdshaderinc"
 #include "land_mist.gdshaderinc"
+#include "noise.gdshaderinc"
 
 // Az árnyék színe, és amennyit a nap hozzátesz.
 global uniform vec4 shade_tone;
@@ -27,17 +28,6 @@ varying vec2 place;
 varying vec3 spot;
 varying vec3 facing;
 varying vec3 paint;
-
-float speck(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float grain(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(speck(i), speck(i + vec2(1, 0)), f.x), mix(speck(i + vec2(0, 1)), speck(i + vec2(1, 1)), f.x), f.y);
-}
 
 void vertex() {
 	VERTEX.x += gust(UV.x, NODE_POSITION_WORLD.x);

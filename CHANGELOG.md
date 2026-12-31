@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.121 – 1080p, 1440p, 2160p, és kevesebb egymásra rajzolás
+
+- **Felbontás:** 1080p, 1440p vagy 2160p. A térbeli kép tényleg ennyi soros, akkor is, ha a kijelző kisebb (olyankor simábbak az élek). A teljes FPS-mérő ki is írja a kép méretét.
+- **Távoli fenyők:** a tömör belsejük átlátszóság nélkül rajzolódik, így eltakarja a mögötte állókat, és azokat a videókártya ki se színezi. Csak a szélük átlátszó.
+- **Talaj és ég:** a foltok egy kis zajrajzból jönnek, nem képpontonként számolódnak. A színek átszámolása Vulkanon hatványozás nélkül megy, legfeljebb fél árnyalatnyi eltéréssel.
+
 ## 0.120 – Harmadannyi háromszög
 
 - **Erdő: 2,46 millió helyett 0,70 millió, város: 1,61 helyett 0,61, tó: 1,87 helyett 0,78 millió háromszög** (a 0.118-hoz mérve), ugyanazzal a látvánnyal.

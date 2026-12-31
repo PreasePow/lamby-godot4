@@ -11,5 +11,6 @@ float mist_at(float away) {
 
 vec3 to_screen(vec3 color, bool ready) {
 	color = clamp(color, 0.0, 1.0);
-	return ready ? color : mix(pow((color + 0.055) / 1.055, vec3(2.4)), color / 12.92, lessThan(color, vec3(0.04045)));
+	// Az sRGB görbe hatványozás nélkül; a képernyőn legfeljebb fél árnyalattal tér el a pontostól (255-ből).
+	return ready ? color : color * (0.066443 + color * (0.195224 + color * (1.767925 + color * (-1.775468 + color * 0.749646))));
 }

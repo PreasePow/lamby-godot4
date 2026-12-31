@@ -21,7 +21,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | GYÓGYÍTÁS | még nem csinál semmit |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
-| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (HD / Full HD / 4K), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), nyelv (magyar, angol); nyitva a játék megáll |
+| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, felbontás (1080p / 1440p / 2160p), raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |

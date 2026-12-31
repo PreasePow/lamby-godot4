@@ -79,6 +79,7 @@ func _ready() -> void:
 	add_child(world)
 
 	_sky_look.shader = SKY
+	_sky_look.set_shader_parameter("noise_map", LevelRoom.NOISE)
 	var plane := QuadMesh.new()
 	_sky.mesh = plane
 	_sky.material_override = _sky_look
@@ -159,10 +160,11 @@ func aim_at(point: Vector3) -> Vector2:
 	return Vector2(point.x, -point.y - (raise / closer - raise) / UNIT)
 
 
-## 0 = HD, 1 = Full HD, 2 = 4K: a térbeli kép legfeljebb ekkora felbontással készül.
+## 0 = 1080p, 1 = 1440p, 2 = 2160p: ennyi soros felbontással készül a térbeli kép, akkor is,
+## ha a kijelző ennél kisebb (olyankor simábbak az élek) vagy nagyobb.
 func set_quality(level: int) -> void:
-	var height := float(get_window().size.y)
-	get_viewport().scaling_3d_scale = clampf(([720.0, 1080.0, 2160.0][level] as float) / maxf(1.0, height), 0.25, 1.0)
+	var height := maxf(1.0, float(get_window().size.y))
+	get_viewport().scaling_3d_scale = clampf(PlayerRig3D.TIERS[level] / height, 0.25, 2.0)
 
 
 func _process(delta: float) -> void:

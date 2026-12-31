@@ -5,7 +5,7 @@ extends Control
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
-const QUALITY_NAMES: Array[String] = ["HD", "Full HD", "4K"]
+const QUALITY_NAMES: Array[String] = ["1080p", "1440p", "2160p"]
 const MOBILE_FPS: Array[int] = [30, 45, 60, 75, 90, 120, 144, 0]
 const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
 const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
@@ -16,7 +16,7 @@ const SCREEN_MODES: Array[Window.Mode] = [
 ]
 
 var _volume := 1.0
-var _quality := 1
+var _quality := 0
 var _raytracing := false
 var _desktop := OS.has_feature("pc")
 var _fps_values := DESKTOP_FPS if _desktop else MOBILE_FPS
@@ -301,8 +301,9 @@ func _load() -> void:
 	if config.load(PATH) != OK:
 		return
 	_volume = clampf(config.get_value("audio", "volume", _volume), 0.0, 1.0)
-	# A régi "quality" még HD nélkül számozott: 0 = Full HD, 1 = 4K.
-	_quality = clampi(config.get_value("graphics", "resolution", int(config.get_value("graphics", "quality", 0)) + 1), 0, 2)
+	# A korábbi beállításokból csak a 4K marad meg, a többi 1080p.
+	var before := 2 if int(config.get_value("graphics", "resolution", int(config.get_value("graphics", "quality", 0)) + 1)) == 2 else 0
+	_quality = clampi(config.get_value("graphics", "lines", before), 0, 2)
 	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
@@ -315,7 +316,7 @@ func _load() -> void:
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("audio", "volume", _volume)
-	config.set_value("graphics", "resolution", _quality)
+	config.set_value("graphics", "lines", _quality)
 	config.set_value("graphics", "raytracing", _raytracing)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "fps_meter", _meter)

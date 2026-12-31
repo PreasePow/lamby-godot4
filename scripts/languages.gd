@@ -51,6 +51,7 @@ const ENGLISH := {
 	"Dolgozó szál": "Busy threads",
 	"RAM, játék": "RAM, game",
 	"RAM, gép": "RAM, device",
+	"Kép": "Picture",
 	"Videómemória": "Video memory",
 	"Akku hőfoka": "Battery temp",
 	"Melegedés": "Throttling",

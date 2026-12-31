@@ -11,6 +11,7 @@ const GLASS := preload("res://shaders/glass.gdshader")
 const HALO := preload("res://shaders/halo.gdshader")
 const SURFACES := preload("res://assets/world/feluletek.png")
 const EARTH := preload("res://assets/world/talaj.png")
+const NOISE := preload("res://assets/world/zaj.png")
 const SMOKE := preload("res://shaders/smoke.gdshader")
 
 # Ezen kívülre a kamera nem lát ki.
@@ -51,6 +52,7 @@ func _ready() -> void:
 	_plain.shader = LAND
 	_plain.set_shader_parameter("surfaces", SURFACES)
 	_plain.set_shader_parameter("earth", EARTH)
+	_plain.set_shader_parameter("noise_map", NOISE)
 	_inked = _with_line(1.3)
 	_fine = _with_line(0.7)
 	# A térbeli formák is képpontban vannak megadva.
@@ -66,6 +68,7 @@ func _with_line(width: float) -> ShaderMaterial:
 	look.shader = LAND
 	look.set_shader_parameter("surfaces", SURFACES)
 	look.set_shader_parameter("earth", EARTH)
+	look.set_shader_parameter("noise_map", NOISE)
 	var line := ShaderMaterial.new()
 	line.shader = OUTLINE
 	line.set_shader_parameter("width", width)

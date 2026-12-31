@@ -1,6 +1,7 @@
 // Ég: egy távoli lap a kamera mögött, három színből álló átmenettel, fénnyel és lassú felhőkkel.
 shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
+#include "noise.gdshaderinc"
 
 uniform vec4 high : source_color;
 uniform vec4 middle : source_color;
@@ -21,13 +22,6 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
 }
 
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-
 void fragment() {
 	float down = UV.y + drift.y * 0.12;
 	vec3 sky = mix(high.rgb, middle.rgb, smoothstep(0.0, 0.42, down));
@@ -45,10 +39,10 @@ void fragment() {
 		vec2 round = (UV - vec2(0.8, 0.15)) * vec2(aspect, 1.0);
 		float moon = smoothstep(0.034, 0.031, length(round));
 		sky += vec3(0.35, 0.42, 0.55) * exp(-length(round) * 11.0) * 0.6 * night * (1.0 - 0.8 * overcast);
-		sky = mix(sky, vec3(0.95, 0.94, 0.86) - 0.09 * smoothstep(0.4, 0.7, noise(round * 90.0 + 5.0)), moon * night * (1.0 - overcast));
+		sky = mix(sky, vec3(0.95, 0.94, 0.86) - 0.09 * smoothstep(0.4, 0.7, grain(round * 90.0 + 5.0)), moon * night * (1.0 - overcast));
 	}
 	vec2 at = vec2(UV.x * aspect * 1.5 + drift.x + TIME * 0.004, (UV.y + drift.y * 0.25) * 6.5);
-	float puff = noise(at) * 0.6 + noise(at * 2.3 + 7.1) * 0.28 + noise(at * 5.1 + 3.7) * 0.12;
+	float puff = grain(at) * 0.6 + grain(at * 2.3 + 7.1) * 0.28 + grain(at * 5.1 + 3.7) * 0.12;
 	float cover = smoothstep(mix(0.52, 0.2, overcast), mix(0.72, 0.62, overcast), puff) * smoothstep(0.75, 0.25, UV.y);
 	sky = mix(sky, cloud.rgb, cover * cloud.a);
 	sky += (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
