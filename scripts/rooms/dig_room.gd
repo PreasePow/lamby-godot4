@@ -5,8 +5,8 @@ extends OutdoorRoom
 const EAST := 2240.0
 # Az árok alja (képpont, lefelé), és hol kezdődik a szikla.
 const FLOOR := 210.0
-const STONE_AT := Vector3(1728, -FLOOR + 128.0, -34)
-const STONE_SIZE := Vector3(176, 176, 128)
+const STONE_AT := Vector3(1806, -FLOOR + 104.0, 34)
+const STONE_SIZE := Vector3(250, 216, 186)
 # Hol kezd mélyülni az út, és milyen messze van tőle hátrafelé az árok fala.
 const CUT := 770.0
 const WALL := 112.0
@@ -50,7 +50,7 @@ func _build() -> void:
 	_hill = Landscape.new(PackedVector2Array([Vector2(-700, -36), Vector2(0, -62), Vector2(260, -84), Vector2(520, -84), Vector2(770, -88), Vector2(1200, -84), Vector2(1700, -72), Vector2(2300, -90), Vector2(3000, -84)]), _paint)
 	_prepare(way + PackedVector2Array([Vector2(3000, FLOOR)]), 57)
 	_walk = _land
-	# Elöl jobbra a part visszaemelkedik: a szikla mögött folytatódó árok eleje.
+	# Elöl jobbra a part visszaemelkedik: a szikla mögött folytatódó árok eleje. A szikla ezt is kitölti, így elöl sem lehet megkerülni.
 	_land = Landscape.new(way + PackedVector2Array([Vector2(1790, 168), Vector2(1880, 104), Vector2(1980, 52), Vector2(2120, 26), Vector2(2300, 14), Vector2(3000, 6)]), _paint)
 	_land.jitter = 0.0
 	_shape_stone()
