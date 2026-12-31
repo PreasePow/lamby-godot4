@@ -26,6 +26,7 @@ const ENGLISH := {
 	"MEGSZÓLÍTOM": "TALK",
 	"TOVÁBB": "NEXT",
 	"VISZLÁT": "GOODBYE",
+	"BESZÉLGETÉS": "TALK",
 	# Mérés (CostProbe)
 	"Beállítás a gépemhez: legalább 45 FPS": "Set up for my device: at least 45 FPS",
 	"INDÍTÁS": "START",
@@ -198,6 +199,11 @@ const ENGLISH := {
 	"Hm? Várj, leteszem a kalapácsot.": "Hm? Wait, let me put down the hammer.",
 	"Na, most már rád nézek. Mondjad!": "There, now I'm looking at you. Go on!",
 	"Ha végeztünk, ütöm tovább, mert kihűl.": "When we're done I'll keep hammering, before it cools down.",
+	# A vakondember az ároknál
+	"Hát, fiam, erre aztán nem mész el.": "Well, kid, you sure aren't getting through here.",
+	"A munkálatokba bele se tudok kezdeni, mert a polgármester egyszerűen eltűnt.": "I can't even start the work, because the mayor has simply vanished.",
+	"Papírok nélkül lószart se tudok kezdeni ezzel a kővel.": "Without the papers I can't do jack shit about this rock.",
+	"Mondtam már, fiam: papírok nélkül ez a kő itt marad.": "I told you already, kid: without the papers this rock stays right here.",
 }
 const BOOKS := {"en": ENGLISH}
 

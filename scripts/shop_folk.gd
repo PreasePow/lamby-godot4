@@ -16,6 +16,8 @@ const TURN := 1.25
 var gaze := Vector3.ZERO
 var heed := 0.0
 var listening := false
+# Hányadik mondatát mondja épp (-1 = hallgat); a kinti emberek ehhez gesztikulálnak.
+var phrase := -1
 
 var _head := Node3D.new()
 var _eyes := MeshInstance3D.new()

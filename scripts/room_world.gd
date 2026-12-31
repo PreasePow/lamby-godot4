@@ -10,6 +10,7 @@ const ROOMS := {
 	"forest": preload("res://scripts/rooms/forest_room.gd"),
 	"lake": preload("res://scripts/rooms/lake_room.gd"),
 	"shop": preload("res://scripts/rooms/shop_room.gd"),
+	"dig": preload("res://scripts/rooms/dig_room.gd"),
 }
 # Ennyire a pálya szélétől veszi át a futást, és ennyivel a szélén túl tűnik el teljesen a képről.
 const REACH := 110.0
@@ -22,6 +23,9 @@ const READ_REACH := 74.0
 const READ_CLOSE := 6.2
 # Ilyen közel kell állni egy ajtóhoz.
 const DOOR_REACH := 44.0
+# Ennyivel messzebb még tart a beszélgetés, és ilyen messziről figyelnek fel Lambyre a kinti emberek.
+const TALK_SLACK := 50.0
+const NOTICE := 330.0
 
 # Betöltéskor ekkora lépésekben néz végig egy pályát.
 const LOOK_STEP := 1100.0
@@ -45,6 +49,10 @@ var _reading := false
 # A közelben lévő ajtó, és az, amelyiken bement (ott jön majd ki).
 var _door := {}
 var _came_from := {}
+# Akihez kint hozzá lehet szólni, akivel épp beszél, és hányadik mondatnál tart.
+var _person := {}
+var _talk := {}
+var _line := 0
 # A már megépített pályák: visszatéréskor azonnal megvannak.
 var _built := {}
 
@@ -189,6 +197,7 @@ func _exit_tree() -> void:
 
 ## Betölti a pályát. Átjáró nélkül a kezdőhelyére teszi a játékost.
 func enter(which: String, door := "") -> void:
+	_end_talk()
 	if room != null:
 		remove_child(room)
 	if not _built.has(which):
@@ -222,6 +231,7 @@ func _place(feet: Vector2, side: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_mind_signs()
+	_mind_folk()
 	if stage.inside != null:
 		stage.inside.step(delta)
 		# A játékos teste a helyén marad: a figura a lépéseihez a sebességet, a sálához a helyét kapja meg.
@@ -277,13 +287,55 @@ func _mind_signs() -> void:
 		camera.let_go()
 
 
-## A lebegő gomb (vagy az E): bent beszélget, ajtónál bemegy, táblánál ráközelít vagy vissza.
+# Ki van a közelben a pálya emberei közül; aki látja Lambyt, az felé fordul. Elsétálva vége a beszélgetésnek.
+func _mind_folk() -> void:
+	_person = {}
+	if stage.inside != null or room.folk.is_empty():
+		return
+	var here := player.global_position
+	for one in room.folk:
+		var who: ShopFolk = one.who
+		var away := absf(here.x - one.x)
+		who.gaze = Vector3(here.x - one.x, 0, -who.position.z)
+		who.listening = away < NOTICE
+		if _stage == Stage.PLAY and player.is_on_floor() and away < one.reach and absf(here.y - one.y) < 110.0:
+			_person = one
+	if not _talk.is_empty() and (_stage != Stage.PLAY or absf(here.x - _talk.x) > float(_talk.reach) + TALK_SLACK):
+		_end_talk()
+
+
+func _end_talk() -> void:
+	if _talk.is_empty():
+		return
+	(_talk.who as ShopFolk).phrase = -1
+	_talk = {}
+	hud.say("")
+
+
+# Megszólítja, aki a közelben van, vagy a következő mondatára lép. Másodszorra már rövidebben felel.
+func _talk_on() -> void:
+	if _talk.is_empty():
+		_talk = {"who": _person.who, "x": _person.x, "reach": _person.reach, "lines": _person.again if _person.has("met") else _person.lines}
+		_person.met = true
+		_line = 0
+	else:
+		_line += 1
+	if _line >= (_talk.lines as Array).size():
+		_end_talk()
+	else:
+		(_talk.who as ShopFolk).phrase = _line
+
+
+## A lebegő gomb (vagy az E): beszélget, ajtónál bemegy, táblánál ráközelít vagy vissza.
 func act() -> void:
 	# Önbeállítás közben is eljut ide a billentyű.
 	if loading:
 		return
 	if _stage == Stage.INSIDE:
 		stage.inside.act()
+		return
+	if not _talk.is_empty() or not _person.is_empty():
+		_talk_on()
 		return
 	if _sign.is_empty():
 		if not _door.is_empty():
@@ -414,8 +466,14 @@ func _process(_delta: float) -> void:
 		if not iris.is_open():
 			iris.aim(stage.on_screen(stage.inside.foot() + Vector3(0, 34, 0)))
 		return
+	if not _talk.is_empty():
+		var top := stage.on_screen((_talk.who as ShopFolk).crown())
+		hud.say(_talk.lines[_line], top)
+		hud.offer("TOVÁBB" if _line < (_talk.lines as Array).size() - 1 else "VISZLÁT", top)
+	elif not _person.is_empty():
+		hud.offer("BESZÉLGETÉS", stage.on_screen((_person.who as ShopFolk).crown()))
 	# Kint a tábla vagy az ajtó fölött lebeg a gomb; olvasás közben a kép alján, hogy ne takarja a betűket.
-	if not _sign.is_empty():
+	elif not _sign.is_empty():
 		var size_ := get_viewport_rect().size
 		hud.offer("VISSZA" if _reading else "OLVASÁS", Vector2(size_.x * 0.5, size_.y - 40.0) if _reading else stage.on_screen(_sign.board + Vector3(0, 42, 0)))
 	elif not _door.is_empty():
