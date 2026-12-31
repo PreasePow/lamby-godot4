@@ -12,6 +12,10 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Egymásba csúszó tárgyak:** az utcai lámpák nem állnak bele az ereszekbe, a tetőablakok tövét bádogszegély takarja, a menedékház drótkötele nem megy át a korláton és az útjelzőn, a zászlaja nem ér a tetőbe.
 - **Valósághűbb részletek:** az erdő két földlépcsőjének oldala kövekből van, a hegycsúcs sziklája havas.
 - **Bolt:** ha belépéskor nyomva tartottad az irányt, Lamby azonnal kiment, vagy oldalra a falon át kicsúszott. Már bent marad.
+- **Mozgás:** ha leugrasz egy platformról és rögtön visszaugrasz alulról, újra megtart. Alatta, talajt érve azonnal lehet guggolni és ugrani.
+- **Ajtók:** a félbemaradt Dash, guggolás vagy ugrás nem folytatódik be- és kilépés után. Pályaváltáskor a kamera elengedi az épp olvasott táblát.
+- **Beállítás:** betöltés, önbeállítás és mérés közben nem nyílik ki, így nem rontja el az eredményt.
+- **Próbák:** 566 önműködő ellenőrzés mozgásra, harcra, vízre, boltra, átjárókra és menüre: `tools/probak/futtat.sh`.
 - **Erdei táblák:** nyelvváltás után nem maradnak ott a régi nyelv betűi az új felirat alatt.
 
 ## 0.124 – Rendes tető az óratoronyra

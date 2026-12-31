@@ -102,6 +102,15 @@ func lead(side: float) -> void:
 	_dash_buffer_left = 0.0
 
 
+## Megáll, feláll, és elfelejti a félbemaradt Dasht, ugrást és koppintást (ajtón be- és kilépéskor).
+func calm_down() -> void:
+	lead(0.0)
+	velocity = Vector2.ZERO
+	_dash_left = 0.0
+	_last_tap = {-1.0: -INF, 1.0: -INF}
+	_set_crouch(false)
+
+
 func is_led() -> bool:
 	return _led != 0.0
 
@@ -203,9 +212,13 @@ func _drop_through(platform: PhysicsBody2D) -> void:
 	velocity.y = maxf(velocity.y, 0.0)
 
 
-# Amint a teste már nem ér a platformhoz, az újra szilárd lesz.
+# Amint a teste már nem ér a platformhoz, az újra szilárd lesz, akkor is, ha alulról ugrott vissza fölé.
 func _finish_drop() -> void:
-	if _dropping == null or global_position.y < _drop_from + 8.0:
+	if _dropping == null:
+		return
+	# Az első pár képponton még épp csak érinti, ott nem lehet a mérésre hagyatkozni.
+	var fallen := global_position.y - _drop_from
+	if fallen >= 0.0 and fallen < 8.0 and not is_on_floor():
 		return
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _shape.shape
@@ -267,11 +280,14 @@ func _physics_process(delta: float) -> void:
 
 	var direction := _led if is_led() else float(_right) - float(_left)
 	var down := _down and not is_led()
-	if down and direction == 0.0 and is_on_floor() and _dropping == null:
+	# A leugrás lépésében még a platformon áll; utána, ha talajt ért, alatta is guggolhat és ugorhat.
+	var grounded := is_on_floor()
+	if down and direction == 0.0 and grounded and _dropping == null:
 		var platform := _platform_below()
 		if platform != null:
 			_drop_through(platform)
-	_set_crouch(down and is_on_floor() and _dropping == null)
+			grounded = false
+	_set_crouch(down and grounded)
 
 	var depth := _depth()
 	# Úszás közben a felszínen egy kicsit a vízvonal fölé is emelkedhet.
@@ -290,7 +306,7 @@ func _physics_process(delta: float) -> void:
 		speed *= TODO_wade
 	velocity.x = move_toward(velocity.x, direction * speed, TODO_acceleration * delta)
 
-	if is_on_floor() and _dropping == null:
+	if grounded:
 		_coyote_left = TODO_coyote_time
 	else:
 		_coyote_left = maxf(0.0, _coyote_left - delta)

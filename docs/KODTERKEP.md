@@ -78,10 +78,10 @@ build 14, _ccw 89, _arch 98, _window 105, _cable 121, _yard 132, sign_text 173
 Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
 _prepare 40, _paint 55, _grain 60, _earth_color 65, _turf 80, _bulge 85, _ground_height 95, floor_height 100, _floor 105, _bank 113, _trail 122, _round 127, _trail_gap 139, _ground_material 153, _trail_stones 188, _meadow 204, _peaks 233, _woods 248, _card 316, _shadows 325, _grass 334, _far_grass 349, _tuft 367, _sow 372, _flowers 387, _shrubs 425, _bushes 469, _mushrooms 478, _pebbles 489
 
-### scripts/player_controller.gd (309 sor, PlayerController < CharacterBody2D)
+### scripts/player_controller.gd (325 sor, PlayerController < CharacterBody2D)
 Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
 Jelek: pushed_off_wall
-_ready 66, set_move_left 75, set_move_right 81, set_move_down 88, request_jump 92, lead 99, is_led 105, is_dashing 109, is_crouching 113, is_swimming 117, is_wet 122, _depth 127, _bottom_near 131, _swim 137, wall_side 165, _touch_wall 170, _push_off_wall 178, _platform_below 189, _drop_through 197, _finish_drop 207, _set_crouch 222, _register_tap 233, _physics_process 246
+_ready 66, set_move_left 75, set_move_right 81, set_move_down 88, request_jump 92, lead 99, calm_down 106, is_led 114, is_dashing 118, is_crouching 122, is_swimming 126, is_wet 131, _depth 136, _bottom_near 140, _swim 146, wall_side 174, _touch_wall 179, _push_off_wall 187, _platform_below 198, _drop_through 206, _finish_drop 216, _set_crouch 235, _register_tap 246, _physics_process 259
 
 ### scripts/player_hud.gd (286 sor, PlayerHUD < CanvasLayer)
 Jelek: move_left_changed, move_right_changed, move_down_changed, move_changed, jump_requested, attack_held_changed, attack_requested, aim_changed, slot_selected, heal_requested, act_requested
@@ -111,10 +111,10 @@ _ready 42, _show 79, follow 87, muffle 133, _splash 143, _run 150, _pour 155, _t
 Az esővíz útja a házakon: lefut a tetőn, az ejtőcső végén kiömlik, és a földön elfolyik.
 _init 22, roof 27, pour 35, _quad 77, is_empty 85, mesh 89
 
-### scripts/room_world.gd (423 sor, RoomWorld < Node2D)
+### scripts/room_world.gd (429 sor, RoomWorld < Node2D)
 A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
-_ready 58, _load_all 72, tune 82, _tune 95, _cover 104, _uncover 115, _build_all 127, _look 163, probe 169, _exit_tree 178, enter 191, _place 211, _physics_process 219, _mind_signs 258, act 277, _near_exit 298, _outside 306, _cross 311, steer 331, _go_in 337, _on_left 359, _go_out 366, _settle 389, _process 399
+_ready 58, _load_all 72, tune 82, _tune 95, _cover 104, _uncover 115, _build_all 127, _look 163, probe 169, _exit_tree 178, enter 191, _place 211, _physics_process 221, _mind_signs 260, act 279, _near_exit 304, _outside 312, _cross 317, steer 337, _go_in 343, _on_left 365, _go_out 372, _settle 395, _process 405
 
 ### scripts/rooms/forest_room.gd (176 sor < OutdoorRoom)
 Fenyves a város és a tó között.

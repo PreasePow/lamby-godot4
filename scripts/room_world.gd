@@ -214,6 +214,8 @@ func _place(feet: Vector2, side: float) -> void:
 	player.velocity = Vector2(player.velocity.x, 0.0)
 	player.reset_physics_interpolation()
 	camera.snap(side)
+	# A kamera ilyenkor elengedi a táblát is, amit épp olvasott.
+	_reading = false
 
 
 func _physics_process(delta: float) -> void:
@@ -275,6 +277,9 @@ func _mind_signs() -> void:
 
 ## A lebegő gomb (vagy az E): bent beszélget, ajtónál bemegy, táblánál ráközelít vagy vissza.
 func act() -> void:
+	# Önbeállítás közben is eljut ide a billentyű.
+	if loading:
+		return
 	if _stage == Stage.INSIDE:
 		stage.inside.act()
 		return
@@ -283,7 +288,8 @@ func act() -> void:
 			_came_from = _door
 			_exit = {"to": _door.to, "inside": true}
 			player.set_physics_process(false)
-			player.velocity = Vector2.ZERO
+			# Bent nem guggolhat és nem Dashelhet tovább.
+			player.calm_down()
 			iris.close(CLOSE_TIME)
 			_stage = Stage.CLOSING
 		return
@@ -377,7 +383,7 @@ func _go_out() -> void:
 	rig.at_ease = false
 	rig.visible = true
 	# Ami bent gyűlt fel (koppintás, ugrás), azt elfelejti.
-	player.lead(0.0)
+	player.calm_down()
 	player.set_physics_process(true)
 	_stage = Stage.PLAY
 	set_physics_process(true)

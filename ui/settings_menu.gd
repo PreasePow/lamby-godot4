@@ -85,6 +85,9 @@ func tuned(step: Vector3i) -> void:
 
 
 func open() -> void:
+	# Betöltés, önbeállítás és mérés közben nem nyílik ki: azt is megállítaná, és hamis lenne az eredménye.
+	if get_tree().paused or not (get_parent() as CanvasLayer).visible:
+		return
 	show()
 	get_tree().paused = true
 
