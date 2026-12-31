@@ -93,6 +93,16 @@ func _steps() -> void:
 			var x := at.x + end * wide
 			var floor_y := _land.height_at(x)
 			ink.rock(Vector3(x, floor_y - 8, -34), Vector3(70, -at.y - fat * 2.0 - floor_y + 26, 66), ROCK.lightened(0.03), _rng, 9, 5)
+	# A két földlépcső oldala kiálló, mohás kövekből van, nem simára vágott gyep.
+	var chips := RandomNumberGenerator.new()
+	chips.seed = 12
+	for edge: Vector3 in [Vector3(1246, -172, 56), Vector3(2206, -292, 60)]:
+		for z: float in [84.0, 62.0, 40.0, 24.0, -26.0, -48.0, -72.0, -98.0]:
+			var high := edge.z * chips.randf_range(0.62, 0.98)
+			var foot := Vector3(edge.x + chips.randf_range(-3, 5), edge.y - 6.0, z)
+			ink.rock(foot, Vector3(chips.randf_range(24, 34), high, chips.randf_range(26, 34)), ROCK.lerp(MOSS, chips.randf_range(0.0, 0.3)), chips, 8, 4)
+			if chips.randf() < 0.6:
+				ink.rock(foot + Vector3(chips.randf_range(12, 22), 0, chips.randf_range(-6, 6)), Vector3(18, high * 0.36, 16), ROCK.lightened(0.05), chips, 7, 3)
 	# Az öreg fenyő a tisztáson, a medve karmolásával.
 	var trunk := Vector3(1700, _floor(1700, -120) - 8.0, -120)
 	var own := RandomNumberGenerator.new()

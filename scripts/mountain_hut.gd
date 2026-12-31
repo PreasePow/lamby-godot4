@@ -77,7 +77,11 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock:
 	# Cégér; a felirata a sign_text().
 	ink.box(at + Vector3(0, 98, 16), Vector3(124, 21, 6), Color(0.46, 0.33, 0.26), Color(0.4, 0.28, 0.22))
 	_cable(ink, at + Vector3(120, 226, -60), rock, 14.0)
-	_cable(ink, at + Vector3(-156, 170, -10), at + Vector3(-262, 0, 20), 5.0)
+	# A sziklába vert vaskarika, ami a kötelet tartja.
+	var iron := Color(0.3, 0.31, 0.37)
+	ink.box(rock + Vector3(2, -8, -2), Vector3(5, 16, 14), iron.lightened(0.15), iron)
+	ink.ball(rock - Vector3(0, 3.5, 3.5), Vector3(7, 7, 7), iron.lightened(0.1), 8, 5)
+	_cable(ink, at + Vector3(-156, 170, -70), at + Vector3(-250, 0, -96), 5.0)
 	_yard(ink, rng, at)
 
 
@@ -159,9 +163,9 @@ static func _yard(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> vo
 		ink.prism(_ccw(arrow), at.z + 13, at.z + 9, yellow, yellow.darkened(0.25))
 		ink.box(at + Vector3(-196 + 12 * side, y + 6.6, 13.4), Vector3(38, 2.8, 0.8), Color(0.25, 0.2, 0.16), Color(0.25, 0.2, 0.16))
 	# Zászló.
-	ink.tube(PackedVector3Array([at + Vector3(-238, 0, -60), at + Vector3(-238, 206, -60)]), PackedFloat32Array([2.6, 1.8]), Color(0.6, 0.59, 0.6), Color(0.8, 0.79, 0.78), 7)
+	ink.tube(PackedVector3Array([at + Vector3(-292, 0, -60), at + Vector3(-292, 206, -60)]), PackedFloat32Array([2.6, 1.8]), Color(0.6, 0.59, 0.6), Color(0.8, 0.79, 0.78), 7)
 	ink.sway(at.y + 150.0, 50.0, 1.6)
-	ink.prism(_ccw(PackedVector2Array([Vector2(at.x - 236, at.y + 204), Vector2(at.x - 208, at.y + 199), Vector2(at.x - 180, at.y + 205), Vector2(at.x - 188, at.y + 190), Vector2(at.x - 178, at.y + 176), Vector2(at.x - 208, at.y + 171), Vector2(at.x - 236, at.y + 176)])), at.z - 59, at.z - 61, RED, RED.darkened(0.15))
+	ink.prism(_ccw(PackedVector2Array([Vector2(at.x - 290, at.y + 204), Vector2(at.x - 262, at.y + 199), Vector2(at.x - 234, at.y + 205), Vector2(at.x - 242, at.y + 190), Vector2(at.x - 232, at.y + 176), Vector2(at.x - 262, at.y + 171), Vector2(at.x - 290, at.y + 176)])), at.z - 59, at.z - 61, RED, RED.darkened(0.15))
 	ink.sway(0, 0, 0)
 
 

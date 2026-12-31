@@ -37,6 +37,8 @@ const TODO_CAST_TIME := MagicBurst.CHARGE_TIME + 0.2
 # Ennyi idő alatt ázik át az esőben, és ennyi alatt szárad meg (másodperc). Ideiglenes próbaértékek.
 @export var TODO_soak_seconds := 16.0
 @export var TODO_dry_seconds := 50.0
+# Bent, a fedél alatt ennyi idő után rázza le magáról az esőt.
+@export var TODO_shake_inside_seconds := 2.5
 
 const PAINT := preload("res://shaders/lamby.gdshader")
 const OUTLINE := preload("res://shaders/lamby_outline.gdshader")
@@ -207,9 +209,12 @@ var rained_on := 0.0
 var _wet := 0.0
 var _wet_shown := 0.0
 var _drips := DripFx.new()
+# A bent szétrepülő cseppek; a szoba terébe kerül.
+var _spray := ShakeSpray.new()
 # Mikor kezdte megrázni magát (0..1), és mióta van a szárazon; 1 fölött nem ráz.
 var _shake := 2.0
 var _on_land := 0.0
+var _sheltered := 0.0
 
 @onready var _body: CharacterBody2D = get_parent()
 
@@ -456,6 +461,9 @@ func stand_in(stand: Node3D) -> void:
 	_model.get_parent().remove_child(_model)
 	_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	(_view if stand == null else stand).add_child(_model)
+	if stand != null and _spray.get_parent() == null:
+		_spray.scale = Vector3.ONE * LevelStage.UNIT
+		stand.get_parent().add_child(_spray)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if stand == null else SubViewport.UPDATE_DISABLED
 	for skin in _skins:
 		skin.set_shader_parameter("unit", 1.0 if stand == null else LevelStage.UNIT)
@@ -662,8 +670,13 @@ func _feel_wet(delta: float) -> void:
 		_wet = move_toward(_wet, maxf(_wet, rained_on), delta * rained_on / TODO_soak_seconds)
 	else:
 		_wet = move_toward(_wet, 0.0, delta / TODO_dry_seconds)
-	if _wet > 0.7 and _shake > 1.0 and rained_on < 0.05 and _on_land > 0.8 and _on_land < 60.0 and _idle > 0.7 and _action == -1:
+	# Ennyi ideje van fedél alatt; pár másodperc után, amint megáll, lerázza magáról az esőt.
+	_sheltered = _sheltered + delta if at_ease else 0.0
+	var out_of_rain := _sheltered > TODO_shake_inside_seconds and _wet > 0.3 and _idle > 0.2
+	var ashore := _wet > 0.7 and rained_on < 0.05 and _on_land > 0.8 and _on_land < 60.0 and _idle > 0.7 and not at_ease
+	if (out_of_rain or ashore) and _shake > 1.0 and _action == -1:
 		_shake = 0.0
+		_sheltered = 0.0
 	if _shake <= 1.0:
 		var before := _shake
 		_shake += delta / 0.95
@@ -671,8 +684,12 @@ func _feel_wet(delta: float) -> void:
 		for i in 2:
 			_ear_speed[i].x += 9.0 * power * cos(_shake * 40.0) * (1.0 if i == 0 else -1.0)
 		if fmod(_shake, 0.12) < fmod(before, 0.12):
-			_drips.spray(_body.global_position, int(9.0 * power * _wet))
-		_wet = maxf(0.0, _wet - 0.42 * delta / 0.95)
+			if at_ease:
+				_spray.burst(inside_at.origin, inside_at.origin.y - 32.0, int(12.0 * power))
+			else:
+				_drips.spray(_body.global_position, int(9.0 * power * _wet))
+		# Bent a legnagyját lerázza, a parton csak egy részét.
+		_wet = maxf(0.0, _wet - (0.75 if at_ease else 0.42) * delta / 0.95)
 	_drips.floor_y = _body.global_position.y + 32.0 + _dip if _body.is_on_floor() else INF
 	if _wet > 0.12 and bath < 0.5:
 		# A vízből kilépve ömlik róla, később már csak csöpög.
@@ -686,7 +703,8 @@ func _feel_wet(delta: float) -> void:
 
 # Rázkódás ide-oda, amikor megrázza magát (-1..1).
 func _shiver(late: float) -> float:
-	return sin((_shake - late) * 40.0) * sin(PI * clampf(_shake, 0.0, 1.0)) if _shake < 1.0 else 0.0
+	var power := 1.5 if at_ease else 1.0
+	return power * sin((_shake - late) * 40.0) * sin(PI * clampf(_shake, 0.0, 1.0)) if _shake < 1.0 else 0.0
 
 
 # A teste egyenes aljú doboz, ezért lejtőn csak a sarka ér le. A figura ennyivel lejjebb kerül,

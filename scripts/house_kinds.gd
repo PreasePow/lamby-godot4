@@ -441,6 +441,9 @@ static func _long(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		var seat := at + Vector3(long * x, skin - 16.0, front)
 		TownHouse.shell(ink, rng, seat, small)
 		TownHouse.window(ink, seat + Vector3(0, 25, 0), 24, 21)
+		# Bádogszegély: ráfekszik a cserepekre, és eltakarja, ahol a fal belemegy a tetőbe.
+		ink.stuff = SolidMesh.Stuff.SMOOTH
+		ink.box(seat + Vector3(0, 13.0, 3.0), Vector3(56, 3.2, 17), RainGutter.TIN.lightened(0.05), RainGutter.TIN.darkened(0.2), Basis(Vector3.RIGHT, PI * 0.5 - atan2(1.0, slope)))
 
 
 # Jetty: kő földszint, fölötte gerendavégeken kiugró emelet. Visszaadja az emelet falának az alját.

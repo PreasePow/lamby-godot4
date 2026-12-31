@@ -367,7 +367,7 @@ func _street() -> void:
 	# Városkapu a bal szélen.
 	_city_gate(ink)
 	# Az utcai lámpák a házak sarkánál, az utak mellett állnak.
-	for x: float in [482.0, 1035.0, 1372.0, 1708.0, 2408.0]:
+	for x: float in [494.0, 1074.0, 1398.0, 1708.0, 2392.0]:
 		TownThings.lamp(ink, Vector3(x, _floor(x, -58), -58))
 	TownThings.well(ink, _rng, Vector3(1610, _floor(1610, -150) + 3.0, -150))
 	# Gyakorlótér a szalmabábukkal, a városkapu mellett.

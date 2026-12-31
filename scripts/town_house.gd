@@ -39,6 +39,8 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		ink.box(at + Vector3(shift * 0.5, h, 1), Vector3(7, roof * 0.55, 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, atan2(-shift * 0.5, roof)))
 	# Melyik oldalán van ereszcsatorna: alapból mindkettőn.
 	var gutters: Array = spec.get("gutters", [-1.0, 1.0]) if ink.water != null else []
+	# Elöl csak az egyik sarkán fut le ejtőcső (hogy melyiken, a ház helye dönti el); a nagy háznak kettő kell.
+	var pipes: Array = spec.get("pipes", gutters if gutters.size() < 2 or w > 300.0 else [1.0 if posmod(int(absf(at.x)) / 7, 2) == 0 else -1.0])
 	# Tető két síkból: sötét aljzat, rajta egyenként a cserepek, elöl deszkaszegély, a gerincen kúpcserepek.
 	var top := Vector2(at.x + shift, at.y + h + roof)
 	for side: float in [-1.0, 1.0]:
@@ -59,7 +61,7 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 			var drop: Array = []
 			for point: Vector3 in spec.get("drop", []):
 				drop.append(at + point * Vector3(side, 1, 1))
-			RainGutter.gable(ink, end + way * 5.0 + up * 8.5, side, at.z + 26, back - 16, at + Vector3(side * (half - 5.0), 0, 9.6), drop, spec.get("fine", true))
+			RainGutter.gable(ink, end + way * 5.0 + up * 8.5, side, at.z + 26, back - 16, at + Vector3(side * (half - 5.0), 0, 9.6), drop, spec.get("fine", true), pipes.has(side))
 		# A régi tetősorok véletlenszámai: így a falu többi része a helyén marad.
 		for i in int(top.distance_to(end) / 26.0):
 			rng.randf_range(0.0, 0.1)

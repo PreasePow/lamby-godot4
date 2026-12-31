@@ -64,6 +64,7 @@ var _heading_before := heading
 var _lift_before := 0.0
 # Az ajtón kifelé vagy befelé tart, ilyenkor magától megy.
 var leaving := false
+var _came_in := false
 
 # Bent is ugyanúgy fut, mint kint: a RoomWorld a játékos saját futósebességét és gyorsulását adja át.
 var run_speed := 260.0
@@ -144,6 +145,7 @@ func arrive() -> void:
 	_heading_before = heading
 	_lift_before = lift
 	leaving = false
+	_came_in = false
 	_pull = Vector2.ZERO
 	_talk = {}
 	_goal = {}
@@ -249,7 +251,8 @@ func step(delta: float) -> void:
 	var fastest := run_speed
 	if leaving:
 		move = Vector2(clampf(((DOOR_X.x + DOOR_X.y) * 0.5 - spot.x) / 30.0, -0.7, 0.7), 1.0).normalized()
-	elif _talk.is_empty() and _pull.length() > 0.3:
+	# Befutás közben még nem irányítható: az ajtónyílásból oldalra a falon át jutna ki.
+	elif (_came_in or _path.is_empty()) and _talk.is_empty() and _pull.length() > 0.3:
 		_path = PackedVector2Array()
 		_goal = {}
 		# A joystick a képernyőhöz igazodik, a szoba pedig el van fordulva. Akármennyire tolja, fut.
@@ -276,7 +279,10 @@ func step(delta: float) -> void:
 		var who: ShopFolk = _talk.who
 		heading = lerp_angle(heading, atan2(who.position.x - spot.x, who.position.z - spot.y), 1.0 - exp(-10.0 * delta))
 	lift = lerpf(lift, _height(spot), 1.0 - exp(-14.0 * delta))
-	if not leaving and _path.is_empty() and spot.y > DOOR_Z - 14.0 and spot.x > DOOR_X.x and spot.x < DOOR_X.y:
+	# Csak akkor megy ki, ha már bent járt: a belépéskor nyomva tartott irány ne dobja rögtön vissza.
+	if spot.y < DOOR_Z - 40.0:
+		_came_in = true
+	if not leaving and _came_in and _path.is_empty() and spot.y > DOOR_Z - 14.0 and spot.x > DOOR_X.x and spot.x < DOOR_X.y:
 		leaving = true
 		_goal = {}
 		left.emit()

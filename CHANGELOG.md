@@ -5,6 +5,15 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.125 – Átnézett pályák, hibajavítások
+
+- **Esőből a boltba:** Lamby két és fél másodperc után, amint megáll, röviden megrázza magát, és szétszórja a vizet a padlón.
+- **Ereszcsatornák:** a házaknak elöl csak az egyik sarkán fut le cső; kettő a széles bolton maradt.
+- **Egymásba csúszó tárgyak:** az utcai lámpák nem állnak bele az ereszekbe, a tetőablakok tövét bádogszegély takarja, a menedékház drótkötele nem megy át a korláton és az útjelzőn, a zászlaja nem ér a tetőbe.
+- **Valósághűbb részletek:** az erdő két földlépcsőjének oldala kövekből van, a hegycsúcs sziklája havas.
+- **Bolt:** ha belépéskor nyomva tartottad az irányt, Lamby azonnal kiment, vagy oldalra a falon át kicsúszott. Már bent marad.
+- **Erdei táblák:** nyelvváltás után nem maradnak ott a régi nyelv betűi az új felirat alatt.
+
 ## 0.124 – Rendes tető az óratoronyra
 
 - **Óratorony:** a görbe, kalapszerű tető helyett négyoldalú, meredek toronysisak, ugyanabban a lila színben: soronként eltolt zsindelyek, élcserepek a sarkokon, a csúcsán rézgomb és tüske.

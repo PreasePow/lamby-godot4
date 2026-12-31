@@ -384,7 +384,14 @@ func _growth() -> void:
 	var stones := SolidMesh.new()
 	stones.rock(Vector3(1015, -6, -118), Vector3(136, 70, 110), ROCK.lightened(0.06), _rng, 11, 5)
 	stones.rock(Vector3(1102, -6, -92), Vector3(72, 40, 62), ROCK.lightened(0.12), _rng, 9)
+	stones.stuff = SolidMesh.Stuff.CRAG
 	stones.rock(Vector3(EAST - 30, -TOP - 12, -30), Vector3(270, 230, 260), ROCK.lightened(0.18), _rng, 12, 6)
+	# A csúcson hósipka ül a nagy sziklán, és a tövében is hó gyűlt össze.
+	var frost := RandomNumberGenerator.new()
+	frost.seed = 3
+	stones.rock(Vector3(EAST - 32, -TOP + 128, -30), Vector3(226, 104, 214), WHITE.lightened(0.25), frost, 12, 5)
+	stones.rock(Vector3(EAST - 150, -TOP - 14, 16), Vector3(130, 40, 90), WHITE.lightened(0.2), frost, 10, 4)
+	stones.stuff = SolidMesh.Stuff.SMOOTH
 	_pebbles(stones, -200.0, 1460.0, 90)
 	_edging(stones)
 	put(stones, true)

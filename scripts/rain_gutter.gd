@@ -11,9 +11,12 @@ const PIPE := 3.6
 
 ## Nyeregtető egyik ereszén. A lip az utolsó cserép széle elölnézetben, a side merre lejt a tető (-1 vagy 1),
 ## a front és a back a tető két vége. A corner a falsarok, ahol a cső lefut; a drop további töréspontok lefelé, ha a fal nem egyenes.
-static func gable(ink: SolidMesh, lip: Vector2, side: float, front: float, back: float, corner: Vector3, drop: Array, fine: bool) -> void:
+## Ha a pipe_here hamis, a cső a ház hátsó sarkán megy le, ami sosem látszik.
+static func gable(ink: SolidMesh, lip: Vector2, side: float, front: float, back: float, corner: Vector3, drop: Array, fine: bool, pipe_here := true) -> void:
 	var middle := lip + Vector2(side * 1.4, -3.2)
 	trough(ink, Vector3(middle.x, middle.y - 1.5, front), Vector3(middle.x, middle.y, back), Vector3(side, 0, 0), fine)
+	if not pipe_here:
+		return
 	var hole := Vector3(middle.x, middle.y - 1.0 - WIDE, corner.z)
 	var line: Array[Vector3] = [hole, hole - Vector3(0, 9, 0)]
 	line.append(Vector3(corner.x, line[1].y - absf(middle.x - corner.x) * 0.85, corner.z))

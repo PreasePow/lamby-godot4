@@ -179,7 +179,10 @@ func _notification(what: int) -> void:
 		post.shown = tr(post.words)
 		var letters := SolidMesh.new()
 		WoodSign.build(SolidMesh.new(), letters, post.foot, post.shown.split("\n"), number)
-		(post.node as MeshInstance3D).mesh = letters.mesh()
+		# A régi betűk több darabból állnak: mind menjen, különben a két nyelv egymásra kerül.
+		(post.node as Node3D).hide()
+		(post.node as Node3D).queue_free()
+		post.node = put(letters)
 
 
 ## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.
