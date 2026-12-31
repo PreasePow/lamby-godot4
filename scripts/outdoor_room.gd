@@ -326,8 +326,7 @@ func _shadows(shape: SolidMesh, places: Array[Transform3D]) -> void:
 	var slim: Array[Transform3D] = []
 	for place in places:
 		slim.append(Transform3D(place.basis * Basis.from_scale(Vector3(0.84, 1.0, 0.84)), place.origin))
-	for node in scatter(shape, slim):
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	scatter(shape, slim, PackedColorArray(), false, false, ShadeMap.look())
 
 
 ## Fűcsomók: az ösvény mellett, a peremen és a part elején.

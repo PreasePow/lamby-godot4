@@ -7,7 +7,6 @@ extends Node3D
 # Egy képpont ennyi a térben.
 const UNIT := 0.01
 const FIGURE := preload("res://shaders/figure.gdshader")
-const FIGURE_SHADOW := preload("res://shaders/figure_shadow.gdshader")
 const SKY := preload("res://shaders/sky.gdshader")
 const FLECKS := preload("res://shaders/flecks.gdshader")
 const CLOUDS := preload("res://assets/world/felhok.png")
@@ -27,6 +26,8 @@ var weather: Weather
 var rain := RainView.new()
 
 var _camera := Camera3D.new()
+var _shade := ShadeMap.new()
+# A nap a boltban világít és vet árnyékot; kint a felületek maguk számolják (sunlight.gdshaderinc).
 var _sun := DirectionalLight3D.new()
 var _environment := Environment.new()
 var _sky := MeshInstance3D.new()
@@ -38,7 +39,6 @@ var _mood := {}
 # E fölött a magasság fölött (méter) havazik; ha nincs ilyen, sosem.
 var _snow_line := INF
 var _figure := MeshInstance3D.new()
-var _shadow := MeshInstance3D.new()
 # Milyen közel van a nézőhöz: úszás közben a rönkök előtt halad el.
 var _depth := 0.14
 # Bent ezen áll Lamby modellje; kint a képe (_figure) látszik.
@@ -48,18 +48,25 @@ var inside: ShopRoom:
 	set(value):
 		inside = value
 		var out := inside == null
-		for node: Node3D in [_sky, _flecks, rain, _figure, _shadow]:
+		for node: Node3D in [_sky, _flecks, rain, _figure]:
 			node.visible = out
 		_camera.basis = Basis.IDENTITY
+		_sun.visible = not out
 		_environment.background_color = Color.BLACK if out else Color(0.085, 0.07, 0.1)
 		rig.stand_in(null if out else _stand)
 # Van-e tó az épp látható pályán.
+# A pálya területe (méter, felfelé), az árnyéktérképhez.
+var area := Rect2(-1000, -1000, 2000, 2000):
+	set(value):
+		area = value
+		_shade.refresh()
 var has_lake := false:
 	set(value):
 		has_lake = value
 		_smooth_edges()
 var _quality := 1
 var _shadows := 2
+var _casting := true
 var _smoothing := 2
 # Kér-e tükröződő vizet a játékos (Beállítás, Raytracing).
 var traced := false
@@ -82,7 +89,9 @@ func _ready() -> void:
 	process_priority = 100
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	add_child(_camera)
+	_camera.cull_mask &= ~ShadeMap.LAYER
 	_camera.make_current()
+	add_child(_shade)
 
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -90,6 +99,7 @@ func _ready() -> void:
 	_sun.directional_shadow_split_1 = 0.45
 	_sun.shadow_bias = 0.1
 	_sun.shadow_normal_bias = 2.6
+	_sun.visible = false
 	add_child(_sun)
 
 	_environment.background_mode = Environment.BG_COLOR
@@ -125,22 +135,20 @@ func _ready() -> void:
 	_stand.scale = Vector3.ONE * UNIT
 	add_child(_stand)
 
-	for node: MeshInstance3D in [_figure, _shadow]:
-		node.mesh = QuadMesh.new()
-		var look := ShaderMaterial.new()
-		look.shader = FIGURE if node == _figure else FIGURE_SHADOW
-		node.material_override = look
-		add_child(node)
+	_figure.mesh = QuadMesh.new()
+	var look := ShaderMaterial.new()
+	look.shader = FIGURE
+	_figure.material_override = look
 	_figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(_figure)
 
 
 ## Átveszi Lamby képét: innentől a térben látszik, nem a síkban.
 func show_rig(which: PlayerRig3D) -> void:
 	rig = which
 	rig.leave_canvas()
-	for node: MeshInstance3D in [_figure, _shadow]:
-		(node.material_override as ShaderMaterial).set_shader_parameter("picture", rig.picture())
+	(_figure.material_override as ShaderMaterial).set_shader_parameter("picture", rig.picture())
+	RenderingServer.global_shader_parameter_set("figure_map", rig.picture().get_rid())
 	LevelRoom.glass_look().set_shader_parameter("picture", rig.picture())
 
 
@@ -196,19 +204,13 @@ func set_details(shadows: int, smoothing: int) -> void:
 	_shadows = shadows
 	_smoothing = smoothing
 	shade(true)
-	var mobile := int(OS.has_feature("mobile"))
-	RenderingServer.directional_shadow_atlas_set_size([2048, 2048, 4096, 8192][shadows] >> mobile, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality([0, 0, 2, 4][shadows] if mobile == 0 else [0, 0, 0, 2][shadows])
+	_shade.set_detail(shadows)
 	_smooth_edges()
 
 
 ## A nap árnyékainak ki- és bekapcsolása (a CostProbe méréséhez is).
 func shade(on: bool) -> void:
-	var cast := on and _shadows > 0
-	# OpenGL-en az árnyék nélküli nap más úton világítana, és elveszne a fénye (lásd land.gdshader); ott az
-	# árnyék bekapcsolva marad, csak nem ér el semmit.
-	_sun.shadow_enabled = cast or RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	_sun.directional_shadow_max_distance = SHADE_REACH if cast else 1.05
+	_casting = on and _shadows > 0
 
 
 func has_shade() -> bool:
@@ -227,7 +229,7 @@ func _smooth_edges() -> void:
 	if not is_inside_tree():
 		return
 	var view := get_viewport()
-	if RenderingServer.get_current_rendering_method() != "mobile":
+	if not OS.has_feature("mobile"):
 		view.msaa_3d = _smoothing as Viewport.MSAA
 		view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 		return
@@ -257,6 +259,10 @@ func _process(delta: float) -> void:
 	var wide := height * view.x / view.y
 	_sky.scale = Vector3(wide * back / distance, height * back / distance, 1.0)
 	_sky.position = _camera.position + Vector3(0, -raise * back / distance, -back)
+	var way := _sun.global_basis.z
+	RenderingServer.global_shader_parameter_set("sun_way", Vector4(way.x, way.y, way.z, 1.0 if _casting else 0.0))
+	if _casting:
+		_shade.follow(way, Vector2(_camera.position.x, _camera.position.y - raise), area)
 	_sky_look.set_shader_parameter("aspect", view.x / view.y)
 	_sky_look.set_shader_parameter("drift", Vector2(middle.x * 0.00006, clampf(-middle.y / 4200.0, -0.1, 1.0)))
 
@@ -277,21 +283,19 @@ func _process(delta: float) -> void:
 	var size := PlayerRig3D.VIEW * UNIT
 	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)
 	LevelRoom.glass_look().set_shader_parameter("figure", Vector4(at.x, at.y, size, 1.0))
-	_shadow.position = at
-	_shadow.scale = Vector3(size, size, 1.0)
 	# Kicsit közelebb hozva, hogy a talaj ne vágjon bele a patájába; a képernyőn ugyanott marad.
 	_depth = move_toward(_depth, 0.66 if rig.is_swimming() else 0.14, delta * 2.4)
 	var closer := _depth / distance
 	_figure.position = at.lerp(_camera.position, closer)
-	_figure.scale = _shadow.scale * (1.0 - closer)
+	_figure.scale = Vector3(size, size, 1.0) * (1.0 - closer)
 	var look := _figure.material_override as ShaderMaterial
 	look.set_shader_parameter("fade", fade)
 	look.set_shader_parameter("unit", 1.0 / PlayerRig3D.VIEW)
 	# A fény iránya a képernyőn: a nap felől kap peremfényt.
-	var light := _sun.global_basis.z
+	var light := way
 	look.set_shader_parameter("sun_side", Vector2(light.x, light.y).normalized())
 	look.set_shader_parameter("rim", Color(1.0, 0.94, 0.8, 0.75).lerp(Color(0.72, 0.84, 1.0, 0.9), clock.night()))
-	_shadow.visible = fade < 0.5
+	RenderingServer.global_shader_parameter_set("figure_spot", Vector4(at.x, at.y, size, 1.0 if fade < 0.5 and _casting else 0.0))
 
 
 # A szoba képe: ferde, fölülről néző kamera, és benne Lamby modellje, amerre épp fordul.

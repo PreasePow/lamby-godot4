@@ -59,6 +59,34 @@ sun_tone={
 "type": "vec4",
 "value": Vector4(0.46, 0.38, 0.26, 0)
 }
+sun_way={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+shade_right={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shade_up={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shade_deep={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+figure_spot={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+shade_map={
+"type": "sampler2D",
+"value": ""
+}
+figure_map={
+"type": "sampler2D",
+"value": ""
+}
 
 [internationalization]
 
@@ -67,5 +95,6 @@ locale/fallback="hu"
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
-renderer/rendering_method.pc="gl_compatibility"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

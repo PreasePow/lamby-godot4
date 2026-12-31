@@ -197,6 +197,8 @@ func enter(which: String, door := "") -> void:
 	add_child(room)
 	move_child(room, 0)
 	stage.set_mood(room.mood)
+	stage.area = Rect2(room.bounds.position.x, -room.bounds.end.y, room.bounds.size.x, room.bounds.size.y)
+	stage.area = Rect2(stage.area.position * LevelStage.UNIT, stage.area.size * LevelStage.UNIT)
 	stage.has_lake = not room.pond.is_empty()
 	room.set_raytracing(stage.traced)
 	stage.rain.floor_at = room.floor_height

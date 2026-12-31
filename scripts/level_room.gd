@@ -191,11 +191,11 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 	if _facing:
 		# Külön háló a képhez, a körvonalhoz és az árnyékhoz: mindegyikbe csak az kerül, ami ott látszhat.
 		for part: Array in ink.slices(SLICE, true):
-			_piece(node, part[0], look if look != null else _plain, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			_piece(node, part[0], look if look != null else _plain)
 			if inked and look == null:
-				_piece(node, part[1], _inked.next_pass, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+				_piece(node, part[1], _inked.next_pass)
 			if shadow:
-				_piece(node, part[2], _plain, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+				_piece(node, part[2], ShadeMap.look())
 	else:
 		node.mesh = ink.mesh()
 		node.material_override = look if look != null else (_inked if inked else _plain)
@@ -222,14 +222,21 @@ func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) 
 	return node
 
 
-func _piece(node: Node3D, mesh: ArrayMesh, look: Material, shadow: GeometryInstance3D.ShadowCastingSetting) -> void:
+func _piece(node: Node3D, mesh: ArrayMesh, look: Material) -> void:
 	if mesh == null:
 		return
 	var piece := MeshInstance3D.new()
 	piece.mesh = mesh
 	piece.material_override = look
-	piece.cast_shadow = shadow
+	_flat(piece)
 	node.add_child(piece)
+
+
+# Kint a megjelenítő saját árnyékait semmi nem használja; az árnyékvetőket csak az árnyéktérkép kamerája látja.
+static func _flat(node: GeometryInstance3D) -> void:
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if node.material_override == ShadeMap.look():
+		node.layers = ShadeMap.LAYER
 
 
 ## Az ablakok közös anyaga; a tükröződő ég színeit a LevelStage adja meg.
@@ -268,7 +275,13 @@ func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArr
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.material_override = look if look != null else (_fine if inked else _plain)
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_flat(node)
 		_scene.add_child(node)
 		made.append(node)
+		if shadow:
+			var caster := MultiMeshInstance3D.new()
+			caster.multimesh = many
+			caster.material_override = ShadeMap.look()
+			_flat(caster)
+			_scene.add_child(caster)
 	return made
