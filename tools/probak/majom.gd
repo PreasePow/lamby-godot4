@@ -2,7 +2,7 @@ extends "res://tools/probak/proba.gd"
 # Majompróba: véletlen gombnyomások minden pályán (futtat.sh majom MAG LÉPÉSEK), közben figyeli, hogy nem kerül-e a talaj alá,
 # nem lesz-e érvénytelen szám, nem ragad-e be, és elengedett gombok után újra irányítható-e.
 const KEYS: Array[Key] = [KEY_A, KEY_D, KEY_A, KEY_D, KEY_S, KEY_W, KEY_SPACE, KEY_SPACE, KEY_SHIFT, KEY_Q, KEY_E, KEY_ESCAPE]
-const PLACES := [["town", 200.0], ["town", 1600.0], ["town", -300.0], ["forest", 250.0], ["forest", 1010.0], ["forest", 2470.0], ["forest", -300.0], ["lake", 300.0], ["lake", 1600.0], ["lake", 2530.0], ["lake", 3500.0]]
+const PLACES := [["town", 200.0], ["town", 1600.0], ["town", -300.0], ["forest_edge", 1900.0], ["forest_deep", 1600.0], ["forest_deep", 2700.0], ["forest_shore", 1000.0], ["forest", 3060.0], ["forest", 250.0], ["forest", 1010.0], ["forest", 2470.0], ["forest", -300.0], ["lake", 300.0], ["lake", 1600.0], ["lake", 2530.0], ["lake", 3500.0]]
 var chance := RandomNumberGenerator.new()
 var held := {}
 var faults := {}

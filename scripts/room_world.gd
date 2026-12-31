@@ -7,7 +7,10 @@ extends Node2D
 
 const ROOMS := {
 	"town": preload("res://scripts/rooms/town_room.gd"),
+	"forest_edge": preload("res://scripts/rooms/forest_edge_room.gd"),
+	"forest_deep": preload("res://scripts/rooms/forest_deep_room.gd"),
 	"forest": preload("res://scripts/rooms/forest_room.gd"),
+	"forest_shore": preload("res://scripts/rooms/forest_shore_room.gd"),
 	"lake": preload("res://scripts/rooms/lake_room.gd"),
 	"shop": preload("res://scripts/rooms/shop_room.gd"),
 }
@@ -23,10 +26,14 @@ const READ_CLOSE := 6.2
 # Ilyen közel kell állni egy ajtóhoz.
 const DOOR_REACH := 44.0
 
+# Az ösvényen ennyire megy közelebb hozzá a kép, és ennyivel néz a feje fölé, a domb felé.
+const WALK_CLOSE := 1.22
+const WALK_VIEW := 96.0
+
 # Betöltéskor ekkora lépésekben néz végig egy pályát.
 const LOOK_STEP := 1100.0
 
-enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE }
+enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE, WALKING }
 
 @export var first_room := "town"
 
@@ -45,6 +52,8 @@ var _reading := false
 # A közelben lévő ajtó, és az, amelyiken bement (ott jön majd ki).
 var _door := {}
 var _came_from := {}
+# Futás a dombra vezető ösvényen; a végén addig marad meg, amíg a kamera vissza nem ér.
+var _walk: HillWalk
 # A már megépített pályák: visszatéréskor azonnal megvannak.
 var _built := {}
 
@@ -254,6 +263,10 @@ func _physics_process(delta: float) -> void:
 				player.lead(0.0)
 				if iris.is_open():
 					_stage = Stage.PLAY
+		Stage.WALKING:
+			_follow_path(delta)
+	if _walk != null and _stage != Stage.WALKING and camera.closeness() <= 0.0:
+		_walk = null
 
 
 # Melyik tábla vagy ajtó van a közelben. Ha olvasás közben elindul, magától visszanagyít.
@@ -264,7 +277,7 @@ func _mind_signs() -> void:
 	_door = {}
 	if _stage == Stage.PLAY and player.is_on_floor():
 		for door in room.doors:
-			if absf(player.global_position.x - door.x) < DOOR_REACH and absf(player.global_position.y - door.y) < 90.0:
+			if ROOMS.has(door.to) and absf(player.global_position.x - door.x) < DOOR_REACH and absf(player.global_position.y - door.y) < 90.0:
 				_door = door
 		for post in room.signs:
 			if absf(player.global_position.x - post.x) < READ_REACH and absf(player.global_position.y - post.y) < 110.0:
@@ -284,7 +297,9 @@ func act() -> void:
 		stage.inside.act()
 		return
 	if _sign.is_empty():
-		if not _door.is_empty():
+		if _door.has("path"):
+			_climb(_door)
+		elif not _door.is_empty():
 			_came_from = _door
 			_exit = {"to": _door.to, "inside": true}
 			player.set_physics_process(false)
@@ -295,6 +310,7 @@ func act() -> void:
 		return
 	_reading = not _reading
 	if _reading:
+		_walk = null
 		camera.look_at_point(stage.aim_at(_sign.board), READ_CLOSE)
 	else:
 		camera.let_go()
@@ -320,9 +336,14 @@ func _cross() -> void:
 	_stage = Stage.ENTERING
 	set_physics_process(false)
 	player.set_physics_process(false)
+	if not room.exits.has(_exit.door):
+		_come_down()
+		return
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var side: float = room.exits[_exit.door].side
+	# Az ösvényről érkezve is tudja, merre fut befelé.
+	_exit = {"to": _exit.to, "door": _exit.door, "side": -side}
 	player.velocity = Vector2(-side * player.TODO_run_speed, 0)
 	_place(room.door_point(_exit.door, GONE + 6.0), -side)
 	player.lead(-side)
@@ -331,6 +352,70 @@ func _cross() -> void:
 	# Egy kicsit feketén marad, hogy érezhető legyen a váltás.
 	await get_tree().create_timer(0.12).timeout
 	iris.open(OPEN_TIME)
+
+
+# Elindul az ösvényen a mélybe; fönt a kép bezárul, és a túloldali pályára érkezik.
+func _climb(door: Dictionary) -> void:
+	_exit = {"to": door.to, "door": door.door}
+	($Player/Rig as PlayerRig3D).hold_attack(false)
+	player.calm_down()
+	player.set_physics_process(false)
+	_start_walk(HillWalk.new(door.path, room.floor_height, false, player.global_position.x))
+
+
+# Az ösvényen érkezik: a domb tetejéről lefut a játék síkjáig, és ott visszakapja az irányítást.
+func _come_down() -> void:
+	var door: Dictionary = room.doors.filter(func(one: Dictionary) -> bool: return one.get("name", "") == _exit.door)[0]
+	player.calm_down()
+	_place(Vector2(door.x, door.y), 1.0)
+	await _settle()
+	_start_walk(HillWalk.new(door.path, room.floor_height, true, door.x))
+	_follow_path(0.0, true)
+	set_physics_process(true)
+	await get_tree().create_timer(0.12).timeout
+	iris.open(OPEN_TIME)
+
+
+func _start_walk(walk: HillWalk) -> void:
+	_walk = walk
+	_stage = Stage.WALKING
+	# Ami a síkban követi (csöpögés, gondolatbuborék), az a mélyben nem lenne a helyén.
+	$Player/Rig.visible = false
+
+
+func _follow_path(delta: float, at_once := false) -> void:
+	var rig: PlayerRig3D = $Player/Rig
+	_walk.step(delta)
+	var at := _walk.at()
+	player.global_position = Vector2(at.x, -at.y - 32.0)
+	player.velocity = Vector2(_walk.pace * rig.side(), 0.0)
+	rig.depth = at.z
+	rig.heading = _walk.heading()
+	var ends := _walk.left()
+	if not _walk.down:
+		camera.look_at_point(stage.aim_at(at + Vector3(0, WALK_VIEW, 0)), WALK_CLOSE)
+		if ends <= CLOSE_TIME:
+			iris.close(CLOSE_TIME)
+		if iris.is_closed():
+			_end_walk()
+			_cross()
+		return
+	if ends > 0.7:
+		camera.look_at_point(stage.aim_at(at + Vector3(0, WALK_VIEW, 0)), WALK_CLOSE, at_once)
+	else:
+		camera.let_go()
+	if ends <= 0.0:
+		_end_walk()
+		player.velocity = Vector2.ZERO
+		player.set_physics_process(true)
+		_stage = Stage.PLAY
+
+
+func _end_walk() -> void:
+	var rig: PlayerRig3D = $Player/Rig
+	rig.heading = NAN
+	rig.depth = 0.0
+	rig.visible = true
 
 
 ## A joystick állása; csak bent számít, kint a jobbra-balra jelek irányítanak.
@@ -403,7 +488,8 @@ func _settle() -> void:
 
 
 func _process(_delta: float) -> void:
-	stage.fade = camera.closeness()
+	# Csak tábla olvasásakor halványul el, az ösvényen futva nem.
+	stage.fade = camera.closeness() if _walk == null else 0.0
 	if stage.inside != null:
 		var speech := stage.inside.speech()
 		hud.say(speech.words if not speech.is_empty() else "", stage.on_screen(speech.at) if not speech.is_empty() else Vector2.ZERO)
@@ -417,7 +503,7 @@ func _process(_delta: float) -> void:
 		var size_ := get_viewport_rect().size
 		hud.offer("VISSZA" if _reading else "OLVASÁS", Vector2(size_.x * 0.5, size_.y - 40.0) if _reading else stage.on_screen(_sign.board + Vector3(0, 42, 0)))
 	elif not _door.is_empty():
-		hud.offer("BEMEGYEK", stage.on_screen(Vector3(_door.x, _door.high - _door.y, _door.deep)))
+		hud.offer(_door.get("words", "BEMEGYEK"), stage.on_screen(Vector3(_door.x, _door.high - _door.y, _door.deep)))
 	else:
 		hud.offer("")
 	if _stage == Stage.PLAY and iris.is_open():
@@ -425,4 +511,6 @@ func _process(_delta: float) -> void:
 	# A kör Lambyt követi, de nem megy ki a képből.
 	var size := get_viewport_rect().size
 	var at := get_viewport().get_canvas_transform() * (player.global_position - Vector2(0, 6))
+	if _stage == Stage.WALKING:
+		at = stage.on_screen(_walk.at() + Vector3(0, 38, 0))
 	iris.aim(at.clamp(Vector2(0, 40), size - Vector2(0, 40)))

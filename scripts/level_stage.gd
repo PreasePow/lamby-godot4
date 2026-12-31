@@ -275,7 +275,7 @@ func _process(delta: float) -> void:
 	rig.rained_on = weather.rain * (1.0 - snow) if weather != null else 0.0
 	var place := rig.shown_at()
 	var size := PlayerRig3D.VIEW * UNIT
-	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, 0.0)
+	var at := Vector3(place.x * UNIT, (-place.y + PlayerRig3D.LOOK_UP) * UNIT, rig.shown_depth() * UNIT)
 	LevelRoom.glass_look().set_shader_parameter("figure", Vector4(at.x, at.y, size, 1.0))
 	_shadow.position = at
 	_shadow.scale = Vector3(size, size, 1.0)

@@ -32,7 +32,8 @@ var mood := {}
 static var _glass: ShaderMaterial
 
 # Ajtók, amiken be lehet menni: {x, y: hol áll előttük Lamby talpa, to: melyik szoba,
-# high, deep: milyen magasan és mélyen lebeg fölötte a gomb}.
+# high, deep: milyen magasan és mélyen lebeg fölötte a gomb}. Ösvénynél még: name: ezen a néven lehet ide érkezni,
+# door: ott melyik átjárónál jön ki, words: a gomb felirata, path: az út (x, z) pontjai a mélybe.
 var doors: Array[Dictionary] = []
 
 # Olvasható táblák: {x: hol kell megállni, board: a tábla közepe (képpont), words: a felirata}.

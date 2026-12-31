@@ -7,7 +7,7 @@ func run() -> void:
 		var code := KEY_A if side < 0.0 else KEY_D
 		var other := KEY_D if side < 0.0 else KEY_A
 		var name_ := "balra" if side < 0.0 else "jobbra"
-		for spot: Array in [["town", 1200.0], ["town", 2600.0], ["forest", 1700.0], ["forest", 3000.0], ["lake", 700.0]]:
+		for spot: Array in [["town", 1200.0], ["town", 2600.0], ["forest", 1700.0], ["forest", 3000.0], ["forest_edge", 700.0], ["forest_deep", 1750.0], ["forest_shore", 2700.0], ["lake", 700.0]]:
 			await put(spot[0], spot[1])
 			var from := player.global_position.x
 			key(code, true)
@@ -139,7 +139,7 @@ func run() -> void:
 	key(KEY_D, false)
 
 	# Kiesés: visszakerül a pálya elejére.
-	for room: String in ["town", "forest", "lake"]:
+	for room: String in ["town", "forest_edge", "forest_deep", "forest", "forest_shore", "lake"]:
 		await put(room, 900.0)
 		player.global_position = Vector2(900.0, world.room.bounds.end.y + 250.0)
 		await steps(120)
