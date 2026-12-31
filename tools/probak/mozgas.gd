@@ -130,12 +130,12 @@ func run() -> void:
 	await steps(40)
 	key(KEY_A, false)
 	check("Dash az erdő lépcsőjének", player.global_position.x > 1260.0, "x=%.0f" % player.global_position.x)
-	await put("lake", 3500.0)
+	await put("lake", 5000.0)
 	await tap(KEY_D, 2)
 	await steps(2)
 	key(KEY_D, true)
 	await steps(80)
-	check("Dash a hegynek", player.global_position.x < 3900.0 and player.global_position.y > -400.0, player.global_position)
+	check("Dash a hegynek", player.global_position.x < 5400.0 and player.global_position.y > -400.0, player.global_position)
 	key(KEY_D, false)
 
 	# Kiesés: visszakerül a pálya elejére.

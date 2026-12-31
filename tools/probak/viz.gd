@@ -11,15 +11,16 @@ func run() -> void:
 	# Beugrás mindkét partról, úszás át, kimászás a túlsón.
 	for side: float in [1.0, -1.0]:
 		var code := KEY_D if side > 0.0 else KEY_A
-		await put("lake", 1300.0 if side > 0.0 else 3640.0)
+		await put("lake", 1300.0 if side > 0.0 else 5140.0)
 		key(code, true)
 		# Oldalra tartva a fenéken gázol; a vízben egy ugrás indítja az úszást.
 		await until(func() -> bool: return depth() > 60.0, 400)
-		await tap(KEY_SPACE)
-		await until(func() -> bool: return depth() < 26.0, 60)
+		key(KEY_W, true)
+		await until(func() -> bool: return depth() < 20.0, 200)
+		key(KEY_W, false)
 		await steps(100)
 		check("úszás a felszínen", player.is_swimming() and absf(depth() - 9.0) < 14.0 and absf(absf(player.velocity.x) - 175.0) < 10.0, "mélység %.0f, %.0f" % [depth(), player.velocity.x])
-		var out := await until(func() -> bool: return (player.global_position.x - (3600.0 if side > 0.0 else 1500.0)) * side > 0.0, 1500)
+		var out := await until(func() -> bool: return (player.global_position.x - (5100.0 if side > 0.0 else 1500.0)) * side > 0.0, 2600)
 		await steps(30)
 		check("átúszik és kimászik a túlparton, %.0f" % side, out and not player.is_swimming(), player.global_position)
 		key(code, false)
@@ -27,18 +28,18 @@ func run() -> void:
 	# Dash a vízbe, és a víz alatt.
 	for side: float in [1.0, -1.0]:
 		var code := KEY_D if side > 0.0 else KEY_A
-		await put("lake", 1470.0 if side > 0.0 else 3560.0)
+		await put("lake", 1470.0 if side > 0.0 else 5060.0)
 		await tap(code, 2)
 		await steps(2)
 		key(code, true)
 		await steps(40)
-		check("Dash a vízbe", player.global_position.y < 200.0 and (player.global_position.x - (1470.0 if side > 0.0 else 3560.0)) * side > 100.0, player.global_position)
+		check("Dash a vízbe", player.global_position.y < 200.0 and (player.global_position.x - (1470.0 if side > 0.0 else 5060.0)) * side > 100.0, player.global_position)
 		key(code, false)
-	# Merülés az akna fenekére, állás, járás, ugrás a fenékről, fel a felszínig, végig úszva.
-	await put("lake", 2530.0, 100.0)
+	# Merülés a tó fenekére, állás, járás, ugrás a fenékről, fel a felszínig, végig úszva.
+	await put("lake", 3100.0, 100.0)
 	key(KEY_S, true)
 	await until(func() -> bool: return player.is_on_floor(), 1200)
-	check("merülés az akna aljára", player.is_on_floor() and player.global_position.y > 940.0, player.global_position)
+	check("merülés a tó aljára", player.is_on_floor() and player.global_position.y > 1380.0, player.global_position)
 	key(KEY_S, false)
 	await steps(20)
 	check("a fenéken áll, nem úszik, nem guggol", not player.is_swimming() and not player.is_crouching() and player.is_on_floor())
@@ -47,7 +48,7 @@ func run() -> void:
 	await steps(30)
 	check("a fenéken jár", player.is_on_floor() and player.global_position.x - from > 50.0, "%.0f" % player.velocity.x)
 	key(KEY_D, false)
-	for i in 400:
+	for i in 700:
 		if i % 14 == 0:
 			key(KEY_SPACE, true)
 			key(KEY_SPACE, false)
@@ -73,8 +74,8 @@ func run() -> void:
 	check("kiugrás a felszínről", jumped > 50.0, "%.0f" % jumped)
 
 	# Minden rönk: rááll, leugrik, alulról visszaugrik, és a mellette lévőről újra tud ugrani.
-	for i in 8:
-		var at := 1690.0 + i * 236.0
+	for i in 14:
+		var at := 1690.0 + i * 245.0
 		var top := 6.0 if i % 2 == 0 else 2.0
 		await put("lake", at, top)
 		check("%d. rönk: megáll rajta" % i, player.is_on_floor() and absf(player.global_position.y + 32.0 - top) < 1.0, player.global_position)
@@ -92,7 +93,7 @@ func run() -> void:
 		await steps(110)
 		check("%d. rönk: alulról vissza tud ugrani rá" % i, player.is_on_floor() and player.global_position.y < top, player.global_position)
 	# Leugrás a rönkről, aztán kiugrás a partra: ott is kell tudni ugrani és guggolni.
-	for case: Array in [[1690.0, 6.0, KEY_A, -1.0], [3342.0, 2.0, KEY_D, 1.0]]:
+	for case: Array in [[1690.0, 6.0, KEY_A, -1.0], [4875.0, 2.0, KEY_D, 1.0]]:
 		await put("lake", case[0] + 60.0 * case[3], case[1])
 		key(KEY_S, true)
 		await steps(22)
@@ -115,33 +116,66 @@ func run() -> void:
 		await steps(10)
 		check("a rönkről a partra jutva is tud guggolni", player.is_crouching())
 		key(KEY_S, false)
-	# Az akna párkányai: lefelé egyik a másik után.
-	await put("lake", 2665.0, 312.0)
-	check("párkányon áll a víz alatt", player.is_on_floor(), player.global_position)
+	# A mélyben kiálló sziklákon meg lehet állni, és le lehet róluk menni.
+	await put("lake", 2325.0, 700.0)
+	check("párkányon áll a víz alatt", player.is_on_floor() and absf(player.global_position.y + 32.0 - 700.0) < 2.0, player.global_position)
 	var y := player.global_position.y
 	key(KEY_S, true)
 	await steps(60)
 	key(KEY_S, false)
 	check("párkányról le tud menni", player.global_position.y > y + 40.0, player.global_position)
-	# A párkányok 78 képpontra vannak egymás alatt: a felső alatt állva is lehet ugrani és guggolni.
-	await put("lake", 2665.0, 312.0)
-	await tap(KEY_S, 3)
-	await until(func() -> bool: return player.is_on_floor(), 200)
-	await steps(5)
+	# Szabad úszás a mélyben, minden irányba.
+	for way: Array in [[[KEY_W], Vector2(0, -1)], [[KEY_S], Vector2(0, 1)], [[KEY_D], Vector2(1, 0)], [[KEY_A], Vector2(-1, 0)], [[KEY_W, KEY_D], Vector2(1, -1)], [[KEY_S, KEY_A], Vector2(-1, 1)]]:
+		await put("lake", 3300.0, 700.0)
+		await steps(5)
+		for code: Key in way[0]:
+			key(code, true)
+		await steps(70)
+		var went := player.velocity
+		for code: Key in way[0]:
+			key(code, false)
+		check("úszik: %s" % way[1], player.is_swimming() and went.normalized().dot((way[1] as Vector2).normalized()) > 0.96 and went.length() > 160.0, went)
+	await steps(90)
+	check("elengedve lebeg", player.is_swimming() and player.velocity.length() < 25.0, player.velocity)
+	# Végig fölfelé húzva felér, és ott marad.
+	await put("lake", 3300.0, 1100.0)
+	key(KEY_W, true)
+	await until(func() -> bool: return depth() < 20.0, 900)
+	await steps(120)
+	check("fölfelé húzva felér, és a felszínen marad", player.is_swimming() and absf(depth() - 9.0) < 14.0, "%.0f" % depth())
+	key(KEY_W, false)
+	# A barlang: a hasadékon le, a járaton végig a kamráig, és vissza.
+	await put("lake", 3487.0, 1420.0)
 	key(KEY_S, true)
-	key(KEY_D, true)
-	await steps(6)
-	var ducked := player.is_crouching()
-	key(KEY_D, false)
+	await until(func() -> bool: return player.global_position.y > 1765.0, 400)
 	key(KEY_S, false)
-	await put("lake", 2665.0, 312.0)
-	await tap(KEY_S, 3)
+	check("a hasadékon leúszik a barlangba", player.global_position.y > 1765.0, player.global_position)
+	key(KEY_D, true)
+	await until(func() -> bool: return player.global_position.x > 4040.0, 600)
+	key(KEY_D, false)
+	check("a járaton végig a kamráig", player.global_position.x > 4030.0 and depth() > 1500.0, player.global_position)
+	key(KEY_W, true)
+	await steps(150)
+	check("a mennyezeten nem megy át", player.global_position.y > 1570.0, player.global_position)
+	key(KEY_W, false)
+	key(KEY_S, true)
+	await steps(90)
+	key(KEY_S, false)
+	key(KEY_A, true)
+	await until(func() -> bool: return player.global_position.x < 3500.0, 700)
+	key(KEY_A, false)
+	key(KEY_W, true)
+	await until(func() -> bool: return player.global_position.y < 1380.0, 400)
+	key(KEY_W, false)
+	check("kiúszik a barlangból", player.global_position.y < 1380.0, player.global_position)
+	# A fenékről is el lehet rugaszkodni.
+	await put("lake", 3200.0, 1420.0)
 	await until(func() -> bool: return player.is_on_floor(), 200)
-	await steps(5)
-	y = player.global_position.y
-	await tap(KEY_SPACE)
-	await steps(8)
-	check("az alsó párkányon is tud guggolni és ugrani", ducked and player.global_position.y < y - 15.0, "%s, %.0f -> %.0f" % [ducked, y, player.global_position.y])
+	var floor_y := player.global_position.y
+	key(KEY_W, true)
+	await steps(60)
+	key(KEY_W, false)
+	check("a fenékről fölfelé húzva elindul", player.global_position.y < floor_y - 80.0, player.global_position)
 
 	# Az erdő kidőlt fái: leugrás, azonnali visszaugrás, és elmegy alóla.
 	for log_: Array in [[1010.0, 2.0], [2470.0, 194.0], [3500.0, 230.0]]:

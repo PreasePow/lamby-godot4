@@ -472,8 +472,9 @@ func _end_walk() -> void:
 	rig.visible = true
 
 
-## A joystick állása; csak bent számít, kint a jobbra-balra jelek irányítanak.
+## A joystick állása: bent és a vízben minden iránya számít, kint a jobbra-balra jelek irányítanak.
 func steer(pull: Vector2) -> void:
+	player.pull = pull if stage.inside == null else Vector2.ZERO
 	if stage.inside != null:
 		stage.inside.steer(pull)
 

@@ -21,7 +21,7 @@ extends CharacterBody2D
 # A faltól elfordulva egy rövid ideig ennyivel gyorsabban indul.
 @export var TODO_wall_push_speed := 380.0
 @export var TODO_wall_push_time := 0.2
-# Úszás: oldalra ennyivel halad, egy karcsapás ennyivel emeli, lefelé húzva ennyivel merül.
+# Úszás minden irányba: oldalra és fölfelé ennyivel halad, lefelé húzva ennyivel merül; az ugrás gomb egy erős karcsapás.
 @export var TODO_swim_speed := 175.0
 @export var TODO_swim_kick := -265.0
 @export var TODO_dive_speed := 210.0
@@ -37,6 +37,8 @@ signal pushed_off_wall(side: float)
 # A pálya vize; ha nincs, null.
 var water: WaterZone
 var _swimming := false
+## A joystick állása: a vízben ez mondja meg, merre úszik.
+var pull := Vector2.ZERO
 # Pályaváltáskor magától fut: -1 = balra, 1 = jobbra, 0 = a játékos irányít.
 var _led := 0.0
 var _left := false
@@ -141,11 +143,12 @@ func _bottom_near() -> bool:
 	return test_move(global_transform, Vector2(0, TODO_stand_gap))
 
 
-# Úszás és süllyedés. Akkor úszik, ha akar: ugrás gombbal karcsapás, oldalra húzva tempózik, lehúzva merül.
-# A fenék közelében magától visszaáll a lábára.
+# Úszás: arra halad, amerre a joystick húzza, föl, le és ferdén is; elengedve lassan süllyedve lebeg.
+# A fenék közelében magától leteszi a lábát, fölfelé húzva elrugaszkodik.
 func _swim(direction: float, depth: float, delta: float) -> void:
 	_set_crouch(false)
 	_coyote_left = 0.0
+	var want := Vector2(direction, float(_down)) if is_led() or pull.length() < 0.25 else pull
 	if _buffer_left > 0.0:
 		_buffer_left = 0.0
 		_swimming = true
@@ -153,22 +156,26 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 		velocity.y = TODO_jump_velocity if depth < 26.0 else TODO_swim_kick
 	else:
 		_buffer_left = maxf(0.0, _buffer_left - delta)
-	var near := velocity.y >= 0.0 and _bottom_near()
-	if near:
+	if velocity.y >= 0.0 and want.y > -0.3 and _bottom_near():
 		_swimming = false
-	elif direction != 0.0 or _down:
+	elif want != Vector2.ZERO:
 		_swimming = true
-	var sideways := direction * (TODO_swim_speed if _swimming else TODO_run_speed * TODO_wade)
-	velocity.x = move_toward(velocity.x, sideways, TODO_acceleration * 0.3 * delta)
-	var sink := TODO_sink_speed
-	if _swimming:
-		sink = 22.0
-		if _down:
-			sink = TODO_dive_speed
-		elif depth < 34.0 and velocity.y > -60.0:
-			# A felszínen fennmarad, a feje kint van a vízből.
-			sink = (9.0 - depth) * 7.0
-	velocity.y = move_toward(velocity.y, sink, (520.0 if velocity.y < sink else 1500.0) * delta)
+	if not _swimming:
+		velocity.x = move_toward(velocity.x, direction * TODO_run_speed * TODO_wade, TODO_acceleration * 0.3 * delta)
+		velocity.y = move_toward(velocity.y, TODO_sink_speed, (520.0 if velocity.y < TODO_sink_speed else 1500.0) * delta)
+		return
+	want = want.limit_length(1.0)
+	var rise := want.y * (TODO_dive_speed if want.y > 0.0 else TODO_swim_speed)
+	if want.y < 0.3 and depth < 34.0 and velocity.y > -60.0 - TODO_swim_speed:
+		# A felszínen fennmarad, a feje kint van a vízből.
+		rise = (9.0 - depth) * 7.0
+	elif absf(want.y) < 0.12:
+		# A felszín közelében magától emelkedik, a mélyben lebeg; lejtőnek úszva követi a medret.
+		rise = -26.0 if depth < 300.0 else 6.0
+		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x):
+			rise = -TODO_swim_speed * 0.8
+	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.3 * delta)
+	velocity.y = move_toward(velocity.y, rise, (520.0 if velocity.y < rise else 700.0) * delta)
 
 
 func wall_side() -> float:
@@ -291,7 +298,9 @@ func _physics_process(delta: float) -> void:
 
 	var depth := _depth()
 	# Úszás közben a felszínen egy kicsit a vízvonal fölé is emelkedhet.
-	if not is_on_floor() and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
+	# A fenékről fölfelé húzva is elindul úszni.
+	var lifts := pull.y < -0.4 and depth > 20.0 and not is_led()
+	if (not is_on_floor() or lifts) and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
 		_swim(direction, depth, delta)
 		move_and_slide()
 		_touch_wall(0.0)

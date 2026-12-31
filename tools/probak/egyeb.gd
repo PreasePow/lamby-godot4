@@ -40,7 +40,7 @@ func run() -> void:
 		await across(pair[0], far, pair[1])
 
 	# Lejtőn megállva nem csúszik.
-	for spot: Array in [["forest", 130.0], ["forest", 980.0], ["forest", 2150.0], ["forest", 2460.0], ["lake", 420.0], ["lake", 3620.0], ["town", 700.0]]:
+	for spot: Array in [["forest", 130.0], ["forest", 980.0], ["forest", 2150.0], ["forest", 2460.0], ["lake", 420.0], ["lake", 5120.0], ["town", 700.0]]:
 		await put(spot[0], spot[1])
 		await steps(20)
 		var x := player.global_position.x

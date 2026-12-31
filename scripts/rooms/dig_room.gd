@@ -450,11 +450,20 @@ func _wall_details() -> void:
 		var s := own.randf_range(7, 17) * (1.7 if i % 5 == 0 else 1.0)
 		ink.rock(_on_wall(x, 1.0 - deep / cut, -s * 0.12) - Vector3(0, s * 0.35, 0), Vector3(s * 1.4, s * 0.9, s), ROCK.lerp(LAYERS[2][1], own.randf_range(0.1, 0.8)), own, 7, 3)
 	# A perem bal vége sziklás letörés: a rét felől sem lehet fölsétálni a fal tetejére.
-	for z: float in [-128.0, -166.0, -206.0, -248.0, -292.0]:
-		for step: Vector3 in [Vector3(800, 70, 0), Vector3(836, 112, 40), Vector3(868, 96, 118)]:
-			var s := own.randf_range(0.88, 1.16)
-			var x := step.x + own.randf_range(-12, 12)
-			ink.rock(Vector3(x, _hill.height_at(790) - 14.0 + step.z, z + own.randf_range(-10, 10)), Vector3(74 * s, step.y * s, 62 * s), ROCK.lerp(LAYERS[2][1], own.randf_range(0.0, 0.3)).lerp(MOSS, own.randf_range(0.0, 0.25)), own, 9, 5)
+	var z := -112.0
+	while z > -330.0:
+		var deep := own.randf_range(56, 82)
+		var tone := ROCK.lerp(LAYERS[2][1], own.randf_range(0.05, 0.3)).lightened(own.randf_range(0.0, 0.07))
+		var green := MOSS.lerp(GRASS, own.randf_range(0.2, 0.7))
+		# Fölül a gyep alól kiálló tömb, alatta a párja: függőleges fal, nincs rajta lépcső, a lábánál pár kisebb kő.
+		var high := _hill.height_at(905) + own.randf_range(-8, 7)
+		ForestThings.boulder(ink, own, Vector3(878 + own.randf_range(-5, 5), high, z - deep * 0.5), Vector3(own.randf_range(78, 98), own.randf_range(112, 136), deep * 1.18), tone, green, 10, own.randf_range(0.0, 0.14))
+		var middle := high - own.randf_range(66, 100)
+		ForestThings.boulder(ink, own, Vector3(873 + own.randf_range(-5, 4), middle, z - deep * 0.5 + own.randf_range(-6, 6)), Vector3(own.randf_range(92, 104), middle - 60.0, deep * 1.1), tone.darkened(0.04), green, 10, own.randf_range(0.05, 0.25))
+		if own.randf() < 0.75:
+			var s := own.randf_range(13, 22)
+			ForestThings.boulder(ink, own, Vector3(806 + own.randf_range(-22, 6), _hill.height_at(780) + s * 0.6, z - deep * 0.5), Vector3(s * 1.4, s, s * 1.1), tone, green, 8, 0.3)
+		z -= deep
 	put(ink, true)
 	var roots := SolidMesh.new()
 	roots.smooth = true

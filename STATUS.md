@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2026-12-31, a 0.126-os változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2026-12-31, a 0.127-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -9,7 +9,7 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Napszakok:** múlik az idő, este kigyulladnak az ablakok és a lámpák, a bolt 21 óráig világít.
 - **Időjárás:** időnként esik, ilyenkor erősebb a szél, vizes a talaj, a tetőkről az ereszcsatornán folyik le a víz.
 - **Kamera:** követi Lambyt, előrenéz, és a pályák szélén megáll.
-- **Mozgás:** futás (minden lépés egy kicsit más), ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, úszás.
+- **Mozgás:** futás (minden lépés egy kicsit más), ugrás, duplakoppos Dash, guggolás, guggolva járás, leugrás a platformról, ellökés a faltól, szabad úszás minden irányba.
 - **Szablya:** a háta mögül húzza elő, mindenkit eltalál, akihez a csapás hozzáér. A penge kikerüli Lambyt.
 - **Varázslat:** nyomva tartva tölt, közben futhat, ugorhat és célozhat.
 - **Lamby:** 3D-s figura (31 ezer háromszög a körvonalával együtt), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
@@ -36,6 +36,7 @@ Elkészült, de még nincs a játékban:
 - **Windowson** futott már igazi videokártyán: 2560×1440-ben 175 FPS-sel (egy gép, egy hely a városban).
 
 ## Ismert hiányok
+- A tó fenekén lévő barlang kamrája egyelőre üres.
 - Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
 - Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).

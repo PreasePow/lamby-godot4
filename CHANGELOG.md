@@ -5,6 +5,13 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.127 – Mély tó, barlang, szabad úszás
+
+- **Nagyobb és mélyebb tó:** kétszer olyan hosszú, és 230 helyett 1450 képpont mély. Felülről nem látszik az alja: a víz lefelé egyre sötétebb, lent csak Lamby közvetlen környéke dereng.
+- **Barlang a tó fenekén:** egy szűk hasadék visz le egy cseppköves járatba, ami kis kamrában végződik.
+- **Rendes úszás:** a joystick (vagy a billentyűk, a kontroller) minden irányba viszi Lambyt, föl, le és ferdén is, és arra dől, amerre úszik. Elengedve lebeg, a felszín közelében magától feljön, a part felé úszva követi a medret.
+- **Az árok kikerülhetetlen:** a fala magasabb és meredekebb, a bal végét függőleges sziklafal zárja le, a nagy kő pedig a két fal közé szorult, elöl sem fér el mellette senki.
+
 ## 0.126 – Gyorsabb játék, nagyobb erdő, a vakondember és a kontroller
 
 - **Gyorsabb rajzolás:** a telefonokon is OpenGL rajzol. A napfény és az árnyék a felületekkel együtt, egyetlen rajzolással készül el, eddig minden napsütötte dolog kétszer rajzolódott ki.

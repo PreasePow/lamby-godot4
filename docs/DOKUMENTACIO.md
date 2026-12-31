@@ -63,7 +63,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `shop_room.gd` | a bolt belseje, a város boltjának ajtaján át: elöl az eladónő, a boltív mögött a kovács; ferde nézet |
 | `forest_edge_room.gd`, `forest_deep_room.gd`, `forest_room.gd`, `forest_shore_room.gd` | a négy erdő a falutól a tóig (`woodland_room.gd` a közös alapjuk); a harmadikban van a megkarmolt fa és az ösvény a dombra |
 | `dig_room.gd` | a dombtető: a sziklával elzárt árok és a vakondember |
-| `lake_room.gd` | part, tó úszó rönkökkel, akna, hatalmas hegy félúton menedékházzal; balra az erdő |
+| `lake_room.gd` | part, hosszú, mély tó úszó rönkökkel, a fenekén barlanggal (`BED`, `CAVE`, `ROOF`), hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
 - **Átjáró:** `"kelet": {"side": 1.0, "to": "lake", "door": "nyugat"}` = a jobb szélén a tóhoz vezet, ott a `nyugat` nevű átjárónál jön ki.
@@ -103,6 +103,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Kinti beszélgetés:** a pálya `folk` listája `{who, x, y, reach, lines, again}`; a `RoomWorld` kezeli a gombot és a buborékot.
 - **Képütemezés:** a `FramePace` Androidon a beállított FPS-hez illő frissítést kér a kijelzőtől; ha az átáll, a motor korlátja kikapcsol.
 - **Kontroller:** a `PadControls` a `PlayerHUD` jeleit küldi. A kiosztás és a betanított leképezések a `user://controls.cfg`-ben vannak (`ControlBindings`).
+- **Víz:** a `water_cut.gdshader` sötétíti a mélységet, és Lamby körül (`figure_spot`) átlátszóbb marad; a nyílt víz háttere a `water_back.gdshader`. Úszni a `PlayerController.pull` irányába lehet.
 - **Terhelés:** egy képkocka kb. 0,2–0,35 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
 ## Fájlok

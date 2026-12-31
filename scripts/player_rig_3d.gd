@@ -667,9 +667,10 @@ func _feel_water(delta: float) -> void:
 	var player := _body as PlayerController
 	var swims := player != null and player.is_swimming()
 	_swim = move_toward(_swim, float(swims), delta * (4.0 if swims else 5.0))
-	var speed := clampf(absf(_body.velocity.x) / 170.0, 0.0, 1.0)
-	_stroke = fposmod(_stroke + delta * lerpf(3.2, 6.6, maxf(speed, clampf(-_body.velocity.y / 260.0, 0.0, 1.0))), TAU)
-	var goal := lerpf(0.28, 1.18, speed) + clampf(_body.velocity.y / 210.0, -0.45, 0.55) * speed
+	var speed := clampf(_body.velocity.length() / 170.0, 0.0, 1.0)
+	_stroke = fposmod(_stroke + delta * lerpf(3.2, 6.6, speed), TAU)
+	# Arra dől, amerre úszik: fölfelé egyenes, oldalra vízszintes, merüléskor fejjel lefelé megy.
+	var goal := lerpf(0.28, 0.1 + 0.72 * atan2(absf(_body.velocity.x), -_body.velocity.y), speed)
 	# Fal előtt felegyenesedik, hogy a feje ne lógjon bele.
 	goal *= smoothstep(24.0, 46.0, _space.ahead(_facing))
 	_pitch = lerpf(_pitch, goal * float(swims), 1.0 - exp(-(6.0 if swims else 11.0) * delta))
@@ -1535,7 +1536,7 @@ func _pose() -> void:
 	_head.position = head
 	# Futás közben az arcát kicsit a néző felé tartja.
 	var show := (glance if at_ease else 0.24 * _facing) * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
-	_head.rotation = Vector3(-_look.y - 0.78 * _pitch, _look.x - show * (1.0 - _swim), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
+	_head.rotation = Vector3(-_look.y - 0.78 * minf(_pitch, 1.3), _look.x - show * (1.0 - _swim), _look.x * 0.2 + _fidgets.roll(_facing) + 0.24 * _shiver(0.0))
 	var wag := sin(_time * 14.0) * maxf(0.0, sin(_time * 1.7)) * 3.0
 	_tail.position = TAIL + Vector3(wag, 0, 0) + _jiggle * 1.5
 	_between(_neck, _torso.transform * Vector3(0, 4, 2), head + Vector3(0, -6, -1))
