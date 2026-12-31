@@ -63,6 +63,10 @@ var _pack := Node3D.new()
 var _nod := 0.0
 var _gaze := 0.0
 var _curl := 0.0
+# A farkának ízületenkénti hajlása (oldalra, föl-le): a tövénél kormányoz, a mozdulat onnan fut hátra.
+var _swing := PackedVector2Array()
+var _was_tilt := 0.0
+var _was_turned := 0.0
 var _in_hand: MeshInstance3D
 var _stock: Array[MeshInstance3D] = []
 var _look := skin()
@@ -400,7 +404,7 @@ func _pose(delta: float) -> void:
 	# A szobor szája félig nyitva van: innen csukódik vagy tátul tovább.
 	_turn("jaw", head, Basis(Vector3.BACK, 0.24 - _bite * 0.9))
 	var hips := _turn("pelvis", Transform3D.IDENTITY, Basis(Vector3.BACK, -arch * 0.4))
-	_turn("tail", hips, Basis(Vector3.UP, 0.34 * sin(_kick * 1.0 + 1.0)) * Basis(Vector3.BACK, 0.22 * sin(_time * 2.3)))
+	_tail(hips, delta)
 	_pack.transform = chest
 
 	# Lábak: behúzza, rúg, siklik.
@@ -422,6 +426,42 @@ func _pose(delta: float) -> void:
 	_arms(chest, soft)
 	for i in _stock.size():
 		_stock[i].visible = i < _quiver - (1 if _in_hand.visible else 0)
+
+
+# A farka hajtja és kormányozza: úszás közben hullámzik, kanyarban ellenkező irányba csap, célzáskor lassan egyensúlyoz,
+# ütés előtt fölcsavarja, ütéskor kivágja. Minden íze az előtte lévőt követi, egy kis késéssel.
+func _tail(hips: Transform3D, delta: float) -> void:
+	if _swing.is_empty():
+		_swing.resize(8)
+	var pace := clampf(_speed.length() / 215.0, 0.0, 1.0)
+	var step := maxf(delta, 0.0001)
+	var steer := Vector2(clampf((_turned - _was_turned) / step * 0.11, -0.5, 0.5), clampf((_tilt - _was_tilt) / step * 0.2, -0.34, 0.34))
+	_was_turned = _turned
+	_was_tilt = _tilt
+	var beat := _time * lerpf(1.7, 5.4, pace)
+	var goal := steer + Vector2(lerpf(0.13, 0.2, pace) * sin(beat), lerpf(0.09, 0.13, pace) * sin(beat * 0.5 + 0.8) - 0.05 * (1.0 - pace))
+	var sharp := 11.0
+	match mood:
+		Mood.WINDUP:
+			goal = Vector2(0.1, -0.34 * _smooth(0.0, 0.4, _t))
+		Mood.STRIKE:
+			goal = Vector2(0.0, 0.2 * (1.0 - _smooth(0.1, 0.36, _t)))
+			sharp = 24.0
+		Mood.THROW:
+			goal = Vector2(0.12, 0.22)
+			sharp = 22.0
+		Mood.AIM:
+			goal = Vector2(0.17 * sin(_time * 1.6), -0.1 + 0.06 * sin(_time * 2.3))
+		Mood.DOWN:
+			goal = Vector2(0.04, 0.05)
+			sharp = 2.0
+	var base := hips
+	for i in 8:
+		var before := goal if i == 0 else _swing[i - 1]
+		_swing[i] = _swing[i].lerp(before, 1.0 - exp(-sharp * delta)) if delta > 0.0 else goal
+		# A vége vékonyabb és hajlékonyabb.
+		var give := lerpf(0.8, 1.5, i / 7.0)
+		base = _turn("tail" if i == 0 else "tail%d" % i, base, Basis(Vector3.UP, _swing[i].x * give) * Basis(Vector3.BACK, _swing[i].y * give))
 
 
 # Egy csontot az ízülete körül elfordít, a szülője (base) mozgásával együtt; visszaadja, hová viszi, ami rajta van.
@@ -573,7 +613,7 @@ func _build() -> void:
 	hide.material_override = _look
 	hide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Széttárt karral és rúgó lábbal is a képen maradjon.
-	hide.custom_aabb = AABB(Vector3(-190, -140, -90), Vector3(330, 280, 180))
+	hide.custom_aabb = AABB(Vector3(-270, -210, -120), Vector3(410, 420, 240))
 	_frame.add_child(hide)
 	hide.skeleton = NodePath("..")
 	_body.add_child(_pack)

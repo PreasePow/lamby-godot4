@@ -27,9 +27,9 @@ setup 25, update 33, _capture 67, _kick_dust 78, _draw 84
 A játékvilág órája: múlik az idő, és ezzel változik a fény, az ég és a pára.
 _enter_tree 12, _process 16, running_hour 21, night 26, _dusk 31, _sun_power 35, _moon_power 39, mood_now 44
 
-### scripts/deep_frog.gd (597 sor, DeepFrog < RailEnemy)
+### scripts/deep_frog.gd (637 sor, DeepFrog < RailEnemy)
 Mélységi béka: a barlang nagy termében tanyázó, csontsovány, dülledt szemű lény, félig béka, félig hal.
-skin 72, _init 82, _ready 88, settle 93, begin 102, is_alive 117, hit 121, _go 135, _draw 141, _physics_process 145, _watch 163, _act 192, _keep_away 301, _steer 308, _move 322, _sink 341, _smooth 354, _pose 358, _turn 428, _set_bone 435, _arms 441, _limb 523, _axes 554, _build 562, _spear_node 590
+skin 76, _init 86, _ready 92, settle 97, begin 106, is_alive 121, hit 125, _go 139, _draw 145, _physics_process 149, _watch 167, _act 196, _keep_away 305, _steer 312, _move 326, _sink 345, _smooth 358, _pose 362, _tail 433, _turn 468, _set_bone 475, _arms 481, _limb 563, _axes 594, _build 602, _spear_node 630
 
 ### scripts/deep_spear.gd (139 sor, DeepSpear < Node2D)
 A mélységi békák lándzsája a vízben.

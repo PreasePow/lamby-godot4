@@ -29,7 +29,7 @@ func run() -> void:
 			look.next_pass = line
 			node.material_override = look
 			node.scale = Vector3.ONE * 0.01
-			node.position = Vector3([-2.5, 0.05, 2.35][k], -row * 1.75, 0)
+			node.position = Vector3([-2.0, 0.75, 2.6][k], -row * 1.75, 0)
 			node.rotation.y = [-0.5, 0.0, -1.25][k]
 			world.add_child(node)
 		row += 1

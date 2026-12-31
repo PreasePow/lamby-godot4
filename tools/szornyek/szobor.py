@@ -11,7 +11,7 @@ import fast_simplification as fs
 kind = sys.argv[1]; claw = kind == "karmos"
 rng = np.random.default_rng(7 if claw else 12)
 STEP = 0.75
-LOW = np.array([-150., -92., -64.]); HIGH = np.array([92., 74., 64.])
+LOW = np.array([-236., -92., -64.]); HIGH = np.array([92., 74., 64.])
 N = np.ceil((HIGH - LOW) / STEP).astype(int)
 field = np.full(N, 40.0, np.float32)
 V = lambda *a: np.array(a, float)
@@ -62,6 +62,10 @@ def chain(bone, points, radii, k=3.0):
 # ------------------------------------------------------------ csontok
 slim = 1.0 if claw else 0.88
 BONES.update(pelvis=V(-36, -3, 0), waist=V(-16, 5, 0), chest=V(8, 11, 0), neck=V(27, 15, 0), head=V(35, 15, 0), jaw=V(33, 2, 0), tail=V(-45, 0, 0))
+# Hosszú, izmos kormányfarok, sok csonttal: a mozdulat hullámként fut végig rajta.
+TAIL = [V(-45 - 23 * i, .5 + 7 * np.sin(i * .42), 0) for i in range(9)]; FAT = [8.6, 7.4, 6.4, 5.5, 4.6, 3.7, 2.8, 1.9, 1.0]
+for i in range(1, 8): BONES[f"tail{i}"] = TAIL[i]
+tail_bone = lambda x: "tail" if x > TAIL[1][0] else f"tail{min(7, int((-45 - x) / 23))}"
 ARM = {1: 1.5 if claw else 1.0, -1: 1.1 if claw else 1.0}   # a közelebbi karja hatalmas
 for s, n in ((1, "n"), (-1, "f")):
     g = ARM[s]
@@ -77,7 +81,9 @@ add("chest", ell((9, 9, 0), (25 , 17.5, 16.5 * slim), [(1, 0.18, 0), (-0.18, 1, 
 add("chest", ell((6, 22, 0), (23, 10, 14 * slim), [(1, 0.1, 0), (-0.1, 1, 0), (0, 0, 1)]), 9)          # púp
 add("waist", rod((-8, 6, 0), (-24, 1, 0), 9.5 * slim, 5.8 * slim), 9)
 add("pelvis", ell((-36, -3, 0), (13, 8.5, 11.5)), 7)
-add("tail", rod((-44, 0, 0), (-64, 7, 0), 5.5, 1.6), 5)
+for i in range(8):
+    b = "tail" if i == 0 else f"tail{i}"; add(b, rod(TAIL[i], TAIL[i + 1], FAT[i], FAT[i + 1]), 7 if i == 0 else 3)
+    if i < 7: add(b, ell((TAIL[i] + TAIL[i + 1]) / 2 + V(0, FAT[i] * .8, 0), (3.2, 2.8, 2.2)), 2.4)      # csigolyák a farkán
 for s, n in ((1, "n"), (-1, "f")):
     add("chest", ell((4, 24, 10.5 * s), (14, 5, 6.5), [(1, -0.35, 0), (0.35, 1, 0.3 * s), (0, -0.3 * s, 1)]), 3.5)   # lapocka
     add("chest", rod((29, 9, 3 * s), (19, 19, 18 * s), 2.0, 2.6), 3)                                       # kulcscsont
@@ -195,7 +201,7 @@ field = nd.gaussian_filter(field, .55)
 # ------------------------------------------------------------ háló
 verts, faces, _, _ = measure.marching_cubes(field, 0.0, spacing=(STEP,) * 3)
 lab = measure.label(field < 0); big = np.bincount(lab.ravel())[1:].argmax() + 1
-target = 11000
+target = 12000
 verts, faces = fs.simplify(verts.astype(np.float32), faces.astype(np.int64), target_count=target, agg=7)
 for _ in range(4):
     if len(faces) > target * 1.1: verts, faces = fs.simplify(verts, faces, target_count=target, agg=9, lossless=False)
@@ -356,7 +362,11 @@ def fan(bone_of, roots, tips, notch=.3, tear=.12, fat=1.3, bend=V(-3, 2, 0)):
 top = lambda x: 5.5 + 27.5 * np.sin(np.clip(((x + 46) / 74 - .02) * 1.25, 0, 1) * np.pi * .62) ** 1.4 - 1
 xs = np.linspace(-36, 25, 8); tall = [12, 19, 25, 31, 33, 29, 21, 12] if claw else [13, 24, 36, 44, 41, 32, 22, 12]
 fan(lambda i: "pelvis" if xs[i] < -28 else "waist" if xs[i] < -10 else "chest", [V(x, top(x), 0) for x in xs], [V(x - h * .78, top(x) + h * .72, 0) for x, h in zip(xs, tall)], .34, .16, 1.5, V(-1, 3.5, 0))
-an = np.linspace(-1.0, 1.15, 6); fan(lambda i: "tail", [V(-58 + abs(a) * 3, 5 + a * 2, 0) for a in an], [V(-60 - np.cos(a) * (34 - 5 * abs(a)), 6 + np.sin(a) * 34, 0) for a in an], .3, .15, 1.2, V(0, 1.5, 0))
+line_y = lambda x: .5 + 7 * np.sin((-45 - x) / 23 * .42)
+for side, high in ((1, 1.0), (-1, .72)):   # végigfutó úszószegély fölül és alul, a végén levél alakú vitorla
+    xs = np.linspace(-66 if side > 0 else -92, -226, 13 if side > 0 else 11); u = np.linspace(0, 1, len(xs))
+    tall = (7 + 9 * np.sin(u * 2.4) + 24 * np.exp(-((u - .84) / .13) ** 2)) * high
+    fan(lambda i: tail_bone(xs[i]), [V(x, line_y(x) + side * max(0, 6.8 - 6.2 * (-45 - x) / 184), 0) for x in xs], [V(x - h * .75, line_y(x) + side * (h + 5.5 - 5 * (-45 - x) / 184), 0) for x, h in zip(xs, tall)], .3, .14, .95, V(-1, side * 1.5, 0))
 for s, n in ((1, "n"), (-1, "f")):
     an = np.linspace(-.5, 1.25, 5); ln = [17, 25, 31, 29, 20]
     fan(lambda i: "head", [V(33 + i * .8, 6 + i * 4, (17.5 - i * .8) * s) for i in range(5)], [V(33 - np.cos(a) * l * .86, 8 + i * 3 + np.sin(a) * l * .9, (19 + l * .52) * s) for i, (a, l) in enumerate(zip(an, ln))], .36, .12, 1.3, V(0, 1, 2.5 * s))

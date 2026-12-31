@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.129 – Kormányfarok
+
+- **Hosszú farok a mélységi békáknak:** nyolc ízből álló, úszószegélyes farokkal hajtják és kormányozzák magukat. Úszás közben hullámzik, kanyarban ellenkező irányba csap, ütés előtt fölcsavarodik, ütéskor kivágódik.
+
 ## 0.128 – Barlang a falu alatt
 
 - **Kacskaringós víz alatti barlang:** a tó fenekén lévő járat végéből nyílik, és a falu alá vezet. Hol alig fér át rajta Lamby, hol hatalmas teremmé tágul; két út is visz a nagy terembe. Csak gombák, kristályok és egy fölülről leszűrődő fénysáv világít.
