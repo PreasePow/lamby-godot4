@@ -110,7 +110,7 @@ func run() -> void:
 	player.struck.connect(func() -> void: hits[0] += 1)
 	var score := {}
 	var hard := {}
-	for level in [1, 2]:
+	for level in [1, 3]:
 		DeepFrog.level = level
 		for which in [DeepFrog.Kind.SPEAR, DeepFrog.Kind.CLAW]:
 			for circles: bool in [false, true]:
@@ -134,9 +134,9 @@ func run() -> void:
 				(score if level == 1 else hard)[[which, circles]] = hits[0]
 				one.set_physics_process(false)
 	DeepFrog.level = 1
-	print("nehéz fokozaton: ", hard)
-	check("nehéz fokozaton többet találnak", hard[[0, false]] + hard[[1, false]] > score[[0, false]] + score[[1, false]], hard)
-	check("de nehezen is el lehet kerülni", hard[[0, true]] < hard[[0, false]] * 0.7 and hard[[1, true]] < hard[[1, false]] * 0.7, hard)
+	print("lehetetlen fokozaton: ", hard)
+	check("lehetetlen fokozaton többet találnak", hard[[0, false]] + hard[[1, false]] > score[[0, false]] + score[[1, false]], hard)
+	check("de lehetetlenen is el lehet kerülni", hard[[0, true]] < hard[[0, false]] * 0.7 and hard[[1, true]] < hard[[1, false]] * 0.7, hard)
 	print("találatok 25 mp alatt: ", score)
 	check("a lándzsás eltalálja az állót", score[[1, false]] >= 3, score)
 	check("a karmos eltalálja az állót", score[[0, false]] >= 3, score)
@@ -228,7 +228,9 @@ func run() -> void:
 	for i in DeepFrog.life():
 		scout.hit()
 	check("legyőzhető", not scout.is_alive())
-	await steps(220)
+	await steps(150)
+	check("összegömbölyödik", scout._body.visible and scout._balled > 0.5, scout._balled)
+	await steps(150)
 	check("eltűnik a sötétben", not scout._body.visible)
 	check("addig nem számít célpontnak", not scout.is_alive())
 
@@ -237,7 +239,7 @@ func run() -> void:
 		frog.set_physics_process(true)
 		while frog.is_alive():
 			frog.hit()
-	await steps(140)
+	await steps(400)
 	check("átvezető indul", world._stage == RoomWorld.Stage.SCENE and not hud.visible)
 	await steps(420)
 	check("vége az átvezetőnek", world._stage == RoomWorld.Stage.PLAY and hud.visible and player.is_physics_processing(), world._stage)

@@ -11,7 +11,7 @@ const DESKTOP_FPS: Array[int] = [30, 60, 75, 120, 144, 165, 240, 360, 0]
 const METER_NAMES: Array[String] = ["Ki", "Egyszerű", "Részletes", "Teljes"]
 const SMOOTH_NAMES: Array[String] = ["Ki", "2x", "4x", "8x"]
 const SHADOW_NAMES: Array[String] = ["Ki", "Alacsony", "Közepes", "Magas"]
-const LEVEL_NAMES: Array[String] = ["Könnyű", "Normál", "Nehéz"]
+const LEVEL_NAMES: Array[String] = ["Könnyű", "Normál", "Nehéz", "Lehetetlen"]
 const SCREEN_NAMES: Array[String] = ["Teljes kijelző", "Dedikált", "Ablak"]
 
 var _volume := 1.0
@@ -39,7 +39,7 @@ var _volume_label := Label.new()
 var _music_label := Label.new()
 var _output := SoundOutput.new()
 var _output_button := Button.new()
-# A mélységi lények nehézsége: 0 = könnyű, 1 = normál, 2 = nehéz.
+# A mélységi lények nehézsége: 0 = könnyű, 1 = normál, 2 = nehéz, 3 = lehetetlen.
 var _level := 1
 var tabs := TabContainer.new()
 var bottom := HBoxContainer.new()

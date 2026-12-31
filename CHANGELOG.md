@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.132 – Sugárkövetett kristályok
+
+- **Kristályok:** minden képpontjukból valódi sugár indul. Visszaverődik, megtörik, a kristályban lapról lapra pattan, és színekre bomlik, mint a prizmában. Látszik bennük a szikla, a többi kristály és Lamby is. Nagyobbak lettek.
+- **Mélységi békák halála:** ívbe feszülnek, szabálytalanul rángatóznak, összegömbölyödnek, aztán magukba roskadva eltűnnek. A láda átvezetője megvárja, amíg az utolsó is eltűnik.
+- **Negyedik fokozat:** könnyű, normál, nehéz és lehetetlen. A lehetetlen az eddigi nehéz, több életerővel; az új nehéz félúton van.
+
 ## 0.131 – Éhes mélység
 
 - **Nagyobb, sötétebb barlang:** közel másfélszer akkora, jóval kevesebb fénnyel és apró tárggyal. A járatok szűkek maradtak.

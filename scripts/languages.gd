@@ -60,6 +60,7 @@ const ENGLISH := {
 	"Könnyű": "Easy",
 	"Normál": "Normal",
 	"Nehéz": "Hard",
+	"Lehetetlen": "Impossible",
 	"Hol szóljon (koppints a váltáshoz)": "Sound output (tap to change)",
 	"Automatikus": "Automatic",
 	"Telefon hangszórója": "Phone speaker",

@@ -43,9 +43,9 @@ setup 25, update 33, _capture 67, _kick_dust 78, _draw 84
 A játékvilág órája: múlik az idő, és ezzel változik a fény, az ég és a pára.
 _enter_tree 12, _process 16, running_hour 21, night 26, _dusk 31, _sun_power 35, _moon_power 39, mood_now 44
 
-### scripts/deep_frog.gd (1243 sor, DeepFrog < RailEnemy)
+### scripts/deep_frog.gd (1314 sor, DeepFrog < RailEnemy)
 Mélységi béka: a barlang nagy termében tanyázó, csontsovány, dülledt szemű lény, félig béka, félig hal.
-_by 113, life 118, skin 122, _init 133, _ready 138, settle 143, begin 152, is_alive 173, hit 177, shove 203, pry 219, _go 227, _draw 233, _physics_process 237, _watch 256, _act 285, _hunger 432, _on_path 439, _force 450, _look_on 513, _keep_away 528, _steer 534, now_moving 568, _move 572, _sink 617, _smooth 632, _spring 637, _pose 643, _straighten 662, _wanted_heading 679, _bend_spine 691, _muscle_bend 770, _place_bones 803, _look_at_prey 884, _tongue 910, _frame_at 943, _hold 952, _turn 959, _set_moved 964, _arms 971, _legs 1102, _limb 1156, _axes 1200, _build 1208, _spear_node 1236
+_by 123, life 128, skin 132, _init 143, _ready 148, settle 153, begin 162, is_alive 184, is_over 189, hit 193, shove 217, pry 233, _go 241, _draw 251, _physics_process 255, _watch 274, _act 303, _hunger 450, _on_path 457, _force 468, _look_on 531, _keep_away 546, _steer 552, now_moving 586, _move 590, _sink 635, _convulse 659, _smooth 685, _spring 690, _pose 696, _straighten 715, _wanted_heading 732, _bend_spine 747, _muscle_bend 829, _place_bones 867, _look_at_prey 950, _tongue 976, _frame_at 1009, _hold 1018, _turn 1025, _set_moved 1030, _arms 1037, _legs 1170, _limb 1227, _axes 1271, _build 1279, _spear_node 1307
 
 ### scripts/deep_spear.gd (139 sor, DeepSpear < Node2D)
 A mélységi békák lándzsája a vízben.
@@ -99,9 +99,9 @@ update 24, _begin 42, weight 50, any_weight 54, ear_pull 59, hand 64, bow 70, lo
 Térbeli talaj a pálya járható vonalából.
 _init 23, rough 31, lip 36, strip 41, front 80, _sew 118, field 139, rim 168, height_at 200
 
-### scripts/languages.gd (254 sor, Languages < RefCounted)
+### scripts/languages.gd (255 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 229, guess 242, choose 246
+prepare 230, guess 243, choose 247
 
 ### scripts/level_room.gd (299 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
@@ -168,10 +168,10 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 79, _load_all 93, tune 103, _tune 116, _cover 125, _uncover 136, _build_all 148, _look 184, probe 190, _exit_tree 199, enter 212, _place 239, _physics_process 249, _mind_signs 302, _mind_folk 321, _mind_finds 338, _end_talk 353, _talk_on 362, act 376, _near_exit 414, _outside 422, _cross 427, _surface 455, _on_scene 467, _bars 488, _climb 508, _come_down 517, _start_walk 529, _follow_path 536, _end_walk 564, steer 572, _go_in 579, _on_left 601, _go_out 608, _settle 631, _process 641
 
-### scripts/rooms/cave_room.gd (1083 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1092 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 75, _cave_look 110, floor_height 118, murk 123, out_of_weeds 136, in_hall 156, light_at 161, _lit 177, _collect_walls 182, _place_lights 201, _depth 222, _wall_tone 238, _rock 242, _front_tone 301, _things 308, _crystals 369, _crystal 383, _facet 407, _set_shards 425, _glow 447, _dripstone 452, _drip 519, _bones 531, _wall_z 565, _fossil 580, _weeds 616, _village 657, _bucket 728, _own_look 739, _frogs 745, _notification 756, _blockage 768, _fish 777, free_spot 787, blow 796, check_cleared 807, _stage_drop 829, puff 870, may_attack 876, _siege 893, _lift 945, gave_up 954, watch_place 961, slam 979, _physics_process 988, _draw 1007, _spears 1036, player 1045, stage_of 1050, throw_spear 1054, loose_spear 1062
+_build 77, _cave_look 112, floor_height 120, murk 125, out_of_weeds 138, in_hall 158, light_at 163, _lit 179, _collect_walls 184, _place_lights 203, _depth 224, _wall_tone 240, _rock 244, _front_tone 303, _things 310, _crystals 371, _crystal 387, _facet 408, _set_shards 419, _glow 455, _dripstone 460, _drip 527, _bones 539, _wall_z 573, _fossil 588, _weeds 624, _village 665, _bucket 737, _own_look 748, _frogs 754, _notification 765, _blockage 777, _fish 786, free_spot 796, blow 805, check_cleared 816, _stage_drop 838, puff 879, may_attack 885, _siege 902, _lift 954, gave_up 963, watch_place 970, slam 988, _physics_process 997, _draw 1016, _spears 1045, player 1054, stage_of 1059, throw_spear 1063, loose_spear 1071
 
 ### scripts/rooms/dig_room.gd (773 sor < OutdoorRoom)
 Dombtető az erdő fölött.

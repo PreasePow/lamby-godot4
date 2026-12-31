@@ -66,8 +66,10 @@ var _bump := FastNoiseLite.new()
 var _lights: Array[Dictionary] = []
 var _look: ShaderMaterial
 var _deep_look: ShaderMaterial
-# A kristályok csúcsai, amíg össze nem állnak egyetlen hálóvá.
-var _shards := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "ways": PackedFloat32Array(), "colors": PackedColorArray(), "places": PackedVector2Array(), "heights": PackedVector2Array()}
+# A kristályok adatai és csúcsai, amíg össze nem állnak egyetlen hálóvá.
+var _gems: Array[Dictionary] = []
+var _shards := PackedVector3Array()
+var _owners := PackedVector2Array()
 # A falak pontjai: {at, out: a szabad víz felé}.
 var _walls: Array[Dictionary] = []
 
@@ -360,7 +362,7 @@ func _things() -> void:
 			var big: float = one[2]
 			var q: Vector2 = p + (Vector2.ZERO if k == 0 else Vector2.from_angle(k * 1.26 + p.x) * big * _rng.randf_range(0.25, 0.5))
 			var way := Vector3((q.x - p.x) / big + 0.12, -(q.y - p.y) / big + 0.35, 0.75).normalized()
-			_crystal(Vector3(q.x, -q.y, _wall_z(q)) - way * tall * 0.2, way, tall, tall * _rng.randf_range(0.14, 0.2), tone.darkened(0.3))
+			_crystal(Vector3(q.x, -q.y, _wall_z(q)) - way * tall * 0.2, way, tall, tall * _rng.randf_range(0.14, 0.2), tone.darkened(0.3), -1 - WALL_GEMS.find(one))
 	_set_shards()
 	_fossil(Vector2(2420, 1130))
 
@@ -368,80 +370,86 @@ func _things() -> void:
 # Kristálycsoport: középen egy nagy, a tövében kifelé dőlő kisebbek és szilánkok. Kisebb helyen kisebb a nagy is.
 func _crystals(at: Vector3, out: Vector3, side: Vector3, tone: Color) -> void:
 	var space := shape.reach(Vector2(at.x, -at.y) + Vector2(out.x, -out.y) * 14.0, Vector2(out.x, -out.y).normalized(), 420.0).distance_to(Vector2(at.x, -at.y))
-	var big := clampf(space * 0.45, 40.0, _rng.randf_range(110, 185))
-	var depth := -36.0
-	_crystal(at + Vector3(0, 0, depth) - out * big * 0.12, (out + side * _rng.randf_range(-0.22, 0.22)).normalized(), big, big * _rng.randf_range(0.125, 0.16), tone)
+	var big := clampf(space * 0.55, 48.0, _rng.randf_range(150, 250))
+	# Annyival hátrébb áll, hogy Lamby előtte ússzon el, ne rajta keresztül.
+	var depth := -30.0 - big * 0.2
+	var bunch := 0 if _gems.is_empty() else int(_gems[-1].bunch) + 1
+	_crystal(at + Vector3(0, 0, depth) - out * big * 0.12, (out + side * _rng.randf_range(-0.22, 0.22)).normalized(), big, big * _rng.randf_range(0.14, 0.175), tone, bunch)
 	for k in _rng.randi_range(4, 6):
 		var a := lerpf(-1.0, 1.0, _rng.randf())
 		var small := big * _rng.randf_range(0.2, 0.56) * (1.0 - 0.3 * absf(a))
-		var root := at + side * a * big * 0.44 + Vector3(0, 0, depth + _rng.randf_range(-16, 34)) - out * small * 0.14
-		_crystal(root, (out + side * (a * 0.95 + _rng.randf_range(-0.2, 0.2)) + Vector3(0, 0, _rng.randf_range(-0.1, 0.35))).normalized(), small, small * _rng.randf_range(0.12, 0.19), tone.lerp(Color.WHITE, 0.12 * _rng.randf()).darkened(0.25 * _rng.randf()))
+		var root := at + side * a * big * 0.44 + Vector3(0, 0, depth + _rng.randf_range(-16, 26)) - out * small * 0.14
+		_crystal(root, (out + side * (a * 0.95 + _rng.randf_range(-0.2, 0.2)) + Vector3(0, 0, _rng.randf_range(-0.1, 0.35))).normalized(), small, small * _rng.randf_range(0.12, 0.19), tone.lerp(Color.WHITE, 0.12 * _rng.randf()).darkened(0.25 * _rng.randf()), bunch)
 
 
-# Hatszögletű kristály ferdén csiszolt heggyel. A belsejét a crystal.gdshader rajzolja: ehhez minden csúcs tudja,
-# hol van a lapján, milyen magasan jár, és merre áll a kristály tengelye.
-func _crystal(root: Vector3, way: Vector3, tall: float, fat: float, tone: Color) -> void:
-	var x := way.cross(Vector3.BACK).normalized()
+# Hatszögletű kristály ferdén csiszolt heggyel. A képét a crystal.gdshader sugárkövetéssel számolja, ezért a pontos alakja
+# egy kis táblázatba (_table) is bekerül; a háló csak azt jelöli ki, hol kell számolni. A bunch az egész csokor sorszáma.
+func _crystal(root: Vector3, way: Vector3, tall: float, fat: float, tone: Color, bunch: int) -> void:
+	var x := way.cross(Vector3.BACK).normalized().rotated(way, _rng.randf() * TAU)
 	var y := way.cross(x)
-	var spin := _rng.randf() * TAU
-	var tip := root + way * tall + x * fat * _rng.randf_range(-0.35, 0.35)
+	var lean := _rng.randf_range(-0.35, 0.35)
 	var shoulder := tall * _rng.randf_range(0.68, 0.8)
-	var paint := Color(tone, _rng.randi_range(1, 254) / 255.0)
+	var tip := root + way * tall + x * fat * lean
+	_gems.append({"root": root, "fat": fat, "way": way, "tall": tall / fat, "x": x, "shoulder": shoulder / fat, "tone": tone, "lean": lean, "bunch": bunch})
+	var which := float(_gems.size() - 1)
 	for k in 6:
-		var a := spin + TAU * k / 6.0
-		var b := spin + TAU * (k + 1) / 6.0
-		var from := x * cos(a) + y * sin(a)
-		var to := x * cos(b) + y * sin(b)
-		var slope := shoulder * (1.0 + 0.1 * sin(a * 2.0))
-		var slope_b := shoulder * (1.0 + 0.1 * sin(b * 2.0))
-		var low_a := root + from * fat * 0.84
-		var low_b := root + to * fat * 0.84
-		var high_a := root + way * slope + from * fat
-		var high_b := root + way * slope_b + to * fat
-		_facet([low_a, low_b, high_b], [0.73, 0.73, 0.866], root, way, from + to, tall, fat, paint)
-		_facet([low_a, high_b, high_a], [0.73, 0.866, 0.866], root, way, from + to, tall, fat, paint)
-		_facet([high_a, high_b, tip], [0.866, 0.866, 0.06], root, way, from + to, tall, fat, paint)
+		var a := TAU * k / 6.0
+		var b := TAU * (k + 1) / 6.0
+		var from := (x * cos(a) + y * sin(a)) * fat
+		var to := (x * cos(b) + y * sin(b)) * fat
+		var high_a := root + way * shoulder + from
+		var high_b := root + way * shoulder + to
+		_facet([root + from, root + to, high_b], from + to, which)
+		_facet([root + from, high_b, high_a], from + to, which)
+		_facet([high_a, high_b, tip], from + to, which)
 
 
-# Egy lap a kristály közös hálójába.
-func _facet(at: Array[Vector3], wide: Array[float], root: Vector3, way: Vector3, out: Vector3, tall: float, fat: float, paint: Color) -> void:
-	var normal := (at[1] - at[0]).cross(at[2] - at[0]).normalized()
-	var turned := normal.dot(out) < 0.0
-	if turned:
-		normal = -normal
-	var side := (way - normal * way.dot(normal)).normalized().cross(normal)
-	for k in 3:
-		# A Godot az óramutató járása szerinti lapokat rajzolja ki.
-		var i := k if turned else 2 - k
-		_shards.points.append(at[i])
-		_shards.normals.append(normal)
-		_shards.ways.append_array([way.x, way.y, way.z, 1.0])
-		_shards.colors.append(paint)
-		_shards.places.append(Vector2((at[i] - root).dot(side) / fat, wide[i]))
-		_shards.heights.append(Vector2((at[i] - root).dot(way), tall) / fat)
+# Egy lap a kristályok közös hálójába.
+func _facet(at: Array[Vector3], out: Vector3, which: float) -> void:
+	# A Godot az óramutató járása szerinti lapokat rajzolja ki.
+	if (at[1] - at[0]).cross(at[2] - at[0]).dot(out) > 0.0:
+		at.reverse()
+	for one in at:
+		_shards.append(one)
+		_owners.append(Vector2(which, 0))
 
 
-# Az összes kristály egyetlen hálóként, a saját anyagával.
+# Az összes kristály egyetlen hálóként. A táblázat soronként egy kristály, négy képponttal: tő és vastagság; tengely és
+# magasság; oldalirány és a váll magassága; szín és a hegy ferdesége; ötödikként a csokra (első, darab) és a fénye helye.
 func _set_shards() -> void:
+	var table := Image.create_empty(6, _gems.size(), false, Image.FORMAT_RGBAF)
+	for i in _gems.size():
+		var one: Dictionary = _gems[i]
+		var first := i
+		while first > 0 and _gems[first - 1].bunch == one.bunch:
+			first -= 1
+		var last := i
+		while last < _gems.size() - 1 and _gems[last + 1].bunch == one.bunch:
+			last += 1
+		var heart: Dictionary = _gems[first]
+		var row: Array[Color] = [Color(one.root.x, one.root.y, one.root.z, one.fat), Color(one.way.x, one.way.y, one.way.z, one.tall),
+				Color(one.x.x, one.x.y, one.x.z, one.shoulder), Color(one.tone, one.lean),
+				Color(first, last - first + 1, float(heart.tall) * float(heart.fat), 0), Color(heart.way.x, heart.way.y, heart.way.z, 0)]
+		for k in row.size():
+			table.set_pixel(k, i, row[k])
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _shards.points
-	arrays[Mesh.ARRAY_NORMAL] = _shards.normals
-	arrays[Mesh.ARRAY_TANGENT] = _shards.ways
-	arrays[Mesh.ARRAY_COLOR] = _shards.colors
-	arrays[Mesh.ARRAY_TEX_UV] = _shards.places
-	arrays[Mesh.ARRAY_TEX_UV2] = _shards.heights
+	arrays[Mesh.ARRAY_VERTEX] = _shards
+	arrays[Mesh.ARRAY_TEX_UV] = _owners
 	var node := MeshInstance3D.new()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	node.mesh = mesh
 	var look := ShaderMaterial.new()
 	look.shader = preload("res://shaders/crystal.gdshader")
-	look.set_shader_parameter("earth", _look.get_shader_parameter("earth"))
+	look.set_shader_parameter("earth", EARTH)
+	look.set_shader_parameter("table", ImageTexture.create_from_image(table))
 	node.material_override = look
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(node)
-	_shards = {}
+	_gems.clear()
+	_shards.clear()
+	_owners.clear()
 
 
 static func _glow(tone: Color) -> Color:
@@ -460,8 +468,8 @@ func _dripstone(ink: SolidMesh) -> void:
 		var big := smoothstep(50.0, 220.0, open)
 		for k in _rng.randi_range(1, 3 if big < 0.3 else 5):
 			var long := _rng.randf_range(18, 52) * (1.0 + 2.8 * big * _rng.randf()) * (1.0 if hangs else 0.55)
-			var z := _rng.randf_range(-190, -34) if open > 40.0 else _rng.randf_range(-60, -36)
-			_drip(ink, Vector3(wall.at.x + _rng.randf_range(-15, 15), -wall.at.y + signf(up) * 9.0, z), -signf(up) * long, long * _rng.randf_range(0.1, 0.17))
+			var z := _rng.randf_range(-90, -34) if open > 40.0 else _rng.randf_range(-60, -36)
+			_drip(ink, Vector3(wall.at.x + _rng.randf_range(-15, 15), -wall.at.y + signf(up) * 26.0, z), -signf(up) * long, long * _rng.randf_range(0.1, 0.17))
 	# Sötét cseppkövek egészen elöl: keretet adnak a képnek, de az utat nem takarják.
 	for i in 10:
 		var wall := _walls[_rng.randi() % _walls.size()]
@@ -657,7 +665,7 @@ func _weeds() -> void:
 func _village() -> void:
 	var ink := SolidMesh.new()
 	var wood := Color(0.5, 0.39, 0.3)
-	for x: float in [1700, 1800, 2230, 2320, 3010, 3110, 3480]:
+	for x: float in [1700, 1800, 2230, 2320, 3480, 3570]:
 		var top := shape.reach(Vector2(x, 1305), Vector2.UP)
 		if shape.at(Vector2(x, 1305)) < 0.0:
 			continue
@@ -670,7 +678,8 @@ func _village() -> void:
 	# Gyökerek.
 	for i in 26:
 		var x := _rng.randf_range(1520, 3710)
-		if shape.at(Vector2(x, 1305)) < 0.0:
+		# A lógó sziklán nincs mibe kapaszkodniuk.
+		if absf(x - 3060.0) < 170.0 or shape.at(Vector2(x, 1305)) < 0.0:
 			continue
 		var top := shape.reach(Vector2(x, 1305), Vector2.UP)
 		var long := _rng.randf_range(40, 170)
@@ -805,7 +814,7 @@ func blow(at: Vector2, wide: float, pace: float) -> void:
 
 # Ha mind legyőzve hever, megszakad a mennyezet, és lezuhan egy láda; onnantól nem térnek vissza, amíg Lamby el nem hagyja a barlangot.
 func check_cleared() -> void:
-	if chest != null or _drop_time >= 0.0 or frogs.any(func(frog: DeepFrog) -> bool: return frog.is_alive()):
+	if chest != null or _drop_time >= 0.0 or frogs.any(func(frog: DeepFrog) -> bool: return not frog.is_over()):
 		return
 	var here := player()
 	var x := clampf(here.global_position.x + 120.0 if here != null else 2610.0, 1710.0, 3450.0)
@@ -875,7 +884,7 @@ func puff(at: Vector2, count: int) -> void:
 ## Egyszerre csak egy karmos támad.
 func may_attack(who: DeepFrog) -> bool:
 	# Nehéz fokozaton ketten is rárontanak egyszerre.
-	if DeepFrog.level == 2:
+	if DeepFrog.level >= 2:
 		return true
 	return not frogs.any(func(one: DeepFrog) -> bool: return one != who and one.kind == DeepFrog.Kind.CLAW and one.mood in [DeepFrog.Mood.WINDUP, DeepFrog.Mood.STRIKE, DeepFrog.Mood.COIL, DeepFrog.Mood.BITE])
 
