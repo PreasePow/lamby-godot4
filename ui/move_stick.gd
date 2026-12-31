@@ -29,18 +29,24 @@ var all_ways := false:
 func _move(at: Vector2) -> void:
 	_knob = (at - size * 0.5).limit_length(_radius())
 	var pull := _knob / _radius()
+	var state := read(pull, _side, _down)
+	_set_state(state.x, state.y > 0.0)
+	moved.emit(pull)
+	queue_redraw()
+
+
+## Mit jelent a kar állása az előzőhöz képest: x = oldalra (-1, 0, 1), y = lehúzva (0, 1). A kontroller is ezt használja.
+static func read(pull: Vector2, side_before: float, down_before: bool) -> Vector2:
 	var wide := absf(pull.x)
-	var down := pull.y > _limit(DOWN, _down) and pull.y > wide * _limit(DOWN_SLOPE, _down)
+	var down := pull.y > _limit(DOWN, down_before) and pull.y > wide * _limit(DOWN_SLOPE, down_before)
 	var side := signf(pull.x)
-	var kept := side == _side
+	var kept := side == side_before
 	if down:
 		if wide < pull.y * _limit(CREEP_SLOPE, kept):
 			side = 0.0
 	elif wide < _limit(SIDE, kept):
 		side = 0.0
-	_set_state(side, down)
-	moved.emit(pull)
-	queue_redraw()
+	return Vector2(side, float(down))
 
 
 func _finish(completed: bool) -> void:
@@ -49,7 +55,7 @@ func _finish(completed: bool) -> void:
 	moved.emit(Vector2.ZERO)
 
 
-func _limit(pair: Vector2, active: bool) -> float:
+static func _limit(pair: Vector2, active: bool) -> float:
 	return pair.y if active else pair.x
 
 

@@ -39,6 +39,7 @@ var _slot_index := 0
 var _bubble := SpeechBubble.new()
 var _prompt := ActPrompt.new()
 var _peaceful := false
+var _weapon_place := Vector2.ZERO
 
 
 func _enter_tree() -> void:
@@ -78,11 +79,13 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(%SettingsMenu.open)
 	# A menü a többi vezérlő fölött legyen.
 	move_child(%SettingsMenu, -1)
+	_weapon_place = %WeaponButton.position
 	if OS.has_feature("pc"):
 		add_child(DesktopControls.new())
 	else:
 		# Megfordított tableten a kamera kivágása a másik oldalra kerül.
 		DisplayServer.orientation_changed.connect(_on_orientation_changed)
+	add_child(PadControls.new())
 
 
 func _notification(what: int) -> void:
@@ -182,6 +185,19 @@ func offer(words: String, at := Vector2.ZERO) -> void:
 		_prompt.offer(words, at)
 
 
+## A lebegő gombon a cselekvés gombjának jele: kontrollernél a gombé, billentyűzetnél a billentyűé, érintésnél semmi.
+func show_sign(pad_code := ControlBindings.NONE, brand := ControlBindings.Brand.XBOX) -> void:
+	_prompt.show_sign(pad_code, brand)
+
+
+## A képernyő vezérlői: érintésre látszanak, billentyűzetnél és kontrollernél eltűnnek.
+func show_touch(on: bool) -> void:
+	for control: Control in [%MoveStick, %AttackStick, %JumpButton, %SettingsButton]:
+		control.visible = on
+	# Joystick nélkül a sarokba kerül, ahol nincs útban.
+	%WeaponButton.position = _weapon_place if on else (%WeaponButton.get_parent() as Control).size - %WeaponButton.size
+
+
 ## Bent nincs harc: eltűnnek a támadás, az ugrás és a fegyver gombjai, a joystick pedig minden irányba mutat.
 func set_peaceful(on: bool) -> void:
 	if on == _peaceful:
@@ -242,6 +258,10 @@ func set_resource(current: float, maximum: float) -> void:
 func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
 	bar.max_value = maxf(0.0, maximum)
 	bar.value = clampf(current, 0.0, bar.max_value)
+
+
+func weapon() -> int:
+	return _slot_index
 
 
 func next_weapon() -> void:

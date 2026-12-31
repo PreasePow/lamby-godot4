@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends Control
-## Beállításpanel: hangerő, grafikai minőség, FPS-limit, nyelv. Nincs benne játéklogika.
-## Számítógépen több minden állítható: élsimítás, kijelzőmód, monitor, VSync, háttérhang; van billentyűsúgó és kilépés is.
+## Beállításpanel: hangerő, grafikai minőség, FPS-limit, nyelv, kontroller. Nincs benne játéklogika.
+## Számítógépen több minden állítható: élsimítás, kijelzőmód, monitor, VSync, háttérhang; átállítható billentyűzet és kilépés is.
 ## Amíg nyitva van, a játék áll. A választás a user://settings.cfg-be kerül.
 
 const PATH := "user://settings.cfg"
@@ -34,6 +34,11 @@ var _tuned := ""
 var _language := Languages.guess()
 var _volume_label := Label.new()
 var _music_label := Label.new()
+var tabs := TabContainer.new()
+var bottom := HBoxContainer.new()
+var pad_page := PadPage.new()
+var navigator := PadMenu.new(self)
+var _pad_hint := Control.new()
 
 
 func _ready() -> void:
@@ -92,6 +97,17 @@ func open() -> void:
 	get_tree().paused = true
 
 
+## A Kontroller lapra vált.
+func show_pad_page() -> void:
+	tabs.current_tab = tabs.get_tab_idx_from_control(pad_page)
+
+
+## Kontrollernél a menü alján látszik, melyik gomb mit csinál.
+func show_pad_hint(on: bool) -> void:
+	_pad_hint.visible = on
+	_pad_hint.queue_redraw()
+
+
 func close() -> void:
 	hide()
 	get_tree().paused = false
@@ -121,7 +137,6 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 14)
 	margin.add_child(column)
 
-	var tabs := TabContainer.new()
 	tabs.name = "Tabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", 26)
@@ -137,6 +152,8 @@ func _build() -> void:
 	body.bg_color = PANEL
 	body.set_corner_radius_all(18)
 	body.set_content_margin_all(28)
+	body.content_margin_top = 20
+	body.content_margin_bottom = 14
 	tabs.add_theme_stylebox_override("panel", body)
 	column.add_child(tabs)
 
@@ -229,10 +246,17 @@ func _build() -> void:
 	done.custom_minimum_size = Vector2(220, 72)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_END
 	done.pressed.connect(close)
-	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	bottom.add_theme_constant_override("separation", 14)
 	column.add_child(bottom)
+	_pad_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pad_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pad_hint.draw.connect(_draw_pad_hint)
+	bottom.add_child(_pad_hint)
+	pad_page.name = "Kontroller"
+	pad_page.add_theme_constant_override("separation", 6)
+	tabs.add_child(pad_page)
+	pad_page.build(self)
 	if _desktop:
 		_build_help(_tab(tabs, "Irányítás"))
 		var quit := Button.new()
@@ -246,19 +270,47 @@ func _build() -> void:
 	else:
 		_build_credits(_tab(tabs, "Névjegy"))
 	bottom.add_child(done)
+	add_child(navigator)
 
 
 func _build_help(page: VBoxContainer) -> void:
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 40)
-	grid.add_theme_constant_override("v_separation", 8)
-	page.add_child(grid)
-	for keys: String in DesktopControls.HELP:
-		var name_label := _title(keys, 20)
-		name_label.add_theme_color_override("font_color", ACCENT)
-		grid.add_child(name_label)
-		grid.add_child(_title(DesktopControls.HELP[keys], 20))
+	var head := HBoxContainer.new()
+	page.add_child(head)
+	var words := _title("", 18)
+	words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	words.add_theme_color_override("font_color", BindList.SWAP_COLOR)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(words)
+	var reset := Button.new()
+	reset.name = "KeyReset"
+	reset.text = "ALAPHELYZET"
+	reset.custom_minimum_size = Vector2(170, _button_height())
+	reset.pressed.connect(func() -> void: ControlBindings.shared().reset(ControlBindings.KEYS))
+	head.add_child(reset)
+	var list := BindList.new()
+	list.build(ControlBindings.KEYS, _button_height())
+	list.said.connect(words.set_text)
+	page.add_child(list)
+	for line: String in [
+		"Bal egérgomb: támadás az egér felé, mágiánál nyomva tartva tölt.",
+		"A nyilak is mozgatnak. Kétszer gyorsan oldalra: Dash. Beállítások: Esc.",
+	]:
+		page.add_child(_title(line, 20))
+
+
+# LB RB: fülek, választó és visszalépő gomb, a kontroller jeleivel.
+func _draw_pad_hint() -> void:
+	if navigator.pads == null:
+		return
+	var brand := navigator.pads.brand()
+	var x := 6.0
+	var font := get_theme_default_font()
+	for part: Array in [[[JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], "Lapok"], [[navigator.pads.accept_code()], "Választ"], [[navigator.pads.cancel_code()], "Bezár"]]:
+		for code: int in part[0]:
+			PadGlyph.paint(_pad_hint, Vector2(x, 21), 30.0, code, brand)
+			x += PadGlyph.width(code, 30.0) + 6.0
+		_pad_hint.draw_string(font, Vector2(x + 2, 43), tr(part[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.8, 0.8, 0.82))
+		x += font.get_string_size(tr(part[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 26.0
 
 
 # Androidon nincs a játék mellett licencfájl, ezért itt olvasható.
@@ -299,8 +351,8 @@ func _tab_style(color: Color, selected: bool) -> StyleBoxFlat:
 	style.bg_color = color
 	style.corner_radius_top_left = 18
 	style.corner_radius_top_right = 18
-	style.content_margin_left = 40
-	style.content_margin_right = 40
+	style.content_margin_left = 22
+	style.content_margin_right = 22
 	style.content_margin_top = 20
 	style.content_margin_bottom = 20
 	if selected:
