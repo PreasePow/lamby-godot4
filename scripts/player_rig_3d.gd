@@ -29,6 +29,11 @@ const BLADE_LENGTH := 44.0
 const BLADE_CURVE := 10.0
 # Ennyi ideig tart előhúzni vagy eltenni a szablyát. Csak látvány: ütni közben is azonnal lehet.
 const DRAW_TIME := 0.5
+# Ennyi ideig tart föltenni vagy levenni a búvármaszkot. Csak látvány: közben is ugyanúgy úszik.
+const MASK_TIME := 0.7
+# Megvan-e már a búvármaszkja. A durbincs kopoltyújából készül majd, ezért később a legyőzésekor kapja meg;
+# amíg az a harc nincs a játékban, mindig nála van, hogy ki lehessen próbálni.
+static var TODO_has_mask := true
 # Ennyit tud a tok irányában kihúzni belőle a karjával.
 const PULL := 13.0
 # A farok helye: a hüvely fölötte fér el.
@@ -53,8 +58,12 @@ const SCARF_MESH := preload("res://assets/lamby/scarf.res")
 const FOOT_MESH := preload("res://assets/lamby/foot.res")
 const HAND_MESH := preload("res://assets/lamby/hand.res")
 const TAIL_MESH := preload("res://assets/lamby/tail.res")
+const MASK_MESH := preload("res://assets/lamby/mask.res")
+const LENS_MESH := preload("res://assets/lamby/mask_lens.res")
+const GILLS_MESH := preload("res://assets/lamby/gills.res")
+const LENS := preload("res://shaders/lamby_lens.gdshader")
 # A festő shader "part" értékei.
-enum Paint { HEAD, TORSO, FOOT, HAND, PLAIN, LEG, ARM }
+enum Paint { HEAD, TORSO, FOOT, HAND, PLAIN, LEG, ARM, SCARF, MASK, GILLS }
 # A comb és a lábszár, illetve a felkar és az alkar hossza.
 const LEG_BONE := 9.5
 const ARM_BONE := 8.4
@@ -88,8 +97,8 @@ var _model := Node3D.new()
 var _torso := Node3D.new()
 var _head := MeshInstance3D.new()
 var _neck: MeshInstance3D
-var _scarf := MeshInstance3D.new()
-var _scarf_mesh := ArrayMesh.new()
+# A sál két lobogó végének anyagai; az alakjukat a lamby_cloth.gdshaderinc hajlítja.
+var _scarf_skins: Array[ShaderMaterial] = []
 var _limbs := {}
 var _ends := {}
 
@@ -196,6 +205,12 @@ var _roof_before := PackedFloat32Array()
 var _glides := {}
 var _scarf_from: Array[PackedVector3Array] = []
 var _scarf_to: Array[PackedVector3Array] = []
+# Merre áll a szövet szélessége az egyes pontjain (a térben, illetve a figurához képest).
+var _scarf_flat: Array[PackedVector3Array] = []
+var _scarf_flat_from: Array[PackedVector3Array] = []
+var _scarf_flat_to: Array[PackedVector3Array] = []
+# Mennyire van a sál vízben (0..1).
+var _afloat := 0.0
 # Melyik oldalon támaszkodik a falnak, mennyire, és hol a keze a pályán.
 var _wall_side := 0.0
 var _wall_hold := 0.0
@@ -206,6 +221,15 @@ var _slope := 0.0
 var _dip := 0.0
 # Úszás: mennyire úszik éppen (0..1), mennyire dől előre a teste, és hol tart a tempója.
 var _swim := 0.0
+# A búvármaszk: 0 = nincs nála, 1 = rajta van.
+var _mask: MeshInstance3D
+var _masked := 0.0
+var _dive := DiveSense.new()
+var _mask_keep := 0.0
+var _gills: MeshInstance3D
+var _glass: ShaderMaterial
+# Mennyire nyílt ki a maszk kopoltyúja.
+var _unfurled := 0.0
 var _pitch := 0.0
 var _pitch_vel := 0.0
 var _yaw_vel := 0.0
@@ -420,13 +444,22 @@ func attack(direction := Vector2.ZERO) -> void:
 func _build() -> void:
 	_model.add_child(_torso)
 	_mesh_node(_torso, TORSO_MESH, Vector3.ZERO, _paint(Paint.TORSO))
-	_mesh_node(_torso, SCARF_MESH, Vector3.ZERO, _paint(Paint.PLAIN, SCARF))
+	var wrap := _paint(Paint.SCARF, SCARF)
+	for skin: ShaderMaterial in [wrap, wrap.next_pass]:
+		skin.set_shader_parameter("cloth_wrap", true)
+	_mesh_node(_torso, SCARF_MESH, Vector3.ZERO, wrap)
 	_tail = _mesh_node(_torso, TAIL_MESH, TAIL, _paint(Paint.PLAIN, FLEECE))
 	_neck = _capsule(3.6, _paint(Paint.PLAIN, SKIN))
 
-	_scarf.mesh = _scarf_mesh
-	_scarf.material_override = _paint(Paint.PLAIN, SCARF)
-	_model.add_child(_scarf)
+	var strip := _scarf_strip()
+	for tail in 2:
+		var wool := _paint(Paint.SCARF, SCARF, 1.0, 0.75)
+		(wool.next_pass as ShaderMaterial).set_shader_parameter("cloth_strip", true)
+		for skin: ShaderMaterial in [wool, wool.next_pass]:
+			skin.set_shader_parameter("cloth_kind", float(tail))
+		_scarf_skins.append(wool)
+		_mesh_node(_model, strip, Vector3.ZERO, wool)
+	_scarf_skins.append(wrap)
 
 	# A fej, a fülek, az üstök és az arc egyetlen háló; az arcot a shader festi rá.
 	_head.mesh = HEAD_MESH
@@ -436,10 +469,26 @@ func _build() -> void:
 	_head.material_override.next_pass.set_shader_parameter("head", true)
 	_model.add_child(_head)
 
+	_mask = _mesh_node(_model, MASK_MESH, Vector3.ZERO, _paint(Paint.MASK))
+	_mask.visible = false
+	_mask.material_override.next_pass.set_shader_parameter("mask_shell", true)
+	_mask.material_override.next_pass.set_shader_parameter("push", 1.0)
+	_glass = ShaderMaterial.new()
+	_glass.shader = LENS
+	_skins.append(_glass)
+	_mesh_node(_mask, LENS_MESH, Vector3.ZERO, _glass)
+	_gills = _mesh_node(_mask, GILLS_MESH, Vector3.ZERO, _paint(Paint.GILLS))
+	# A lemezkék a maszkon fekszenek, körvonal nélkül puhábbak.
+	_skins.erase(_gills.material_override.next_pass)
+	_gills.material_override.next_pass = null
+
 	for key: String in ["hand_l", "hand_r", "foot_l", "foot_r"]:
 		var side := -1.0 if key.ends_with("l") else 1.0
 		if key.begins_with("foot"):
-			_limbs[key] = _limb(Vector2(4.6, 4.0), _paint(Paint.LEG, CLOTH, side))
+			var leg := _paint(Paint.LEG, CLOTH, side)
+			for skin: ShaderMaterial in [leg, leg.next_pass]:
+				skin.set_shader_parameter("limb_tuck", 0.16)
+			_limbs[key] = _limb(Vector2(5.0, 4.6), leg)
 			_ends[key] = _mesh_node(_model, FOOT_MESH, Vector3.ZERO, _paint(Paint.FOOT, CLOTH, side))
 		else:
 			_limbs[key] = _limb(Vector2(3.8, 3.5), _paint(Paint.ARM, CLOTH))
@@ -546,6 +595,7 @@ func _physics_process(delta: float) -> void:
 	_feel_slope(delta)
 	_feel_water(delta)
 	_feel_wet(delta)
+	_wear_mask(delta)
 	_animate_dash(delta)
 	_time += delta
 	_hold_spell()
@@ -767,6 +817,61 @@ func _feel_water(delta: float) -> void:
 		_pitch = lerpf(_pitch, 0.0, 1.0 - exp(-11.0 * delta))
 
 
+# Merüléskor az övéről előveszi és az arcára húzza a maszkot, a partra érve leveszi és elteszi.
+# Ha a vízbe ugrik, a DiveSense előre szól, és annyira siet vele, hogy a csobbanáskor már rajta legyen.
+func _wear_mask(delta: float) -> void:
+	var player := _body as PlayerController
+	var dives := false
+	var haste := 1.0 / MASK_TIME
+	if TODO_has_mask and player != null and not at_ease:
+		_dive.watch(player, player.wish())
+		dives = player.is_swimming() or player.is_under() or _masked > 0.5 and player.is_wet()
+		# Amíg a talajon fut, még átugorhatja a vizet (rönkről rönkre), ezért ott csak az utolsó pillanatban kap hozzá.
+		if not dives and _dive.left >= 0.0 and _dive.left < (0.36 if player.is_on_floor() else MASK_TIME):
+			dives = true
+			haste = maxf(haste, (1.0 - _masked) / maxf(_dive.left - 0.06, delta))
+	# Ha mégsem csobban (például rönkre érkezik), nem kapkodja rögtön le.
+	_mask_keep = 0.45 if dives else maxf(0.0, _mask_keep - delta)
+	_masked = 0.0 if at_ease else move_toward(_masked, float(_mask_keep > 0.0 and _masked > 0.0 or dives), delta * haste)
+	_mask.visible = _masked > 0.06
+	if not _mask.visible:
+		return
+	# A víztől nyílik ki a kopoltyúja; kiérve becsukódik.
+	_unfurled = clampf(_unfurled + delta / (0.6 if _masked >= 0.9 and player.is_wet() else -0.25), 0.0, 1.0)
+	# Gyorsan nyílik, lassan csukódik, és kilégzéskor buborék száll belőle.
+	var breath := fmod(_time * (0.42 + 0.25 * _motion.flow), 1.0)
+	var open := smoothstep(0.0, 0.18, breath) * smoothstep(0.95, 0.35, breath) * _unfurled
+	var shell: ShaderMaterial = _mask.material_override
+	var combs: ShaderMaterial = _gills.material_override
+	_glide("gills", [shell, shell.next_pass, combs], "gill_breath", open)
+	_glide("gill_open", [combs], "gill_open", _unfurled)
+	_glide("gill_time", [combs], "gill_time", _time)
+	_glide("sweep", [_glass], "sweep", _unfurled)
+	_glide("shine", [_glass], "shine", _unfurled * (0.12 + 0.4 * open))
+	if open > 0.7 and randf() < 0.3:
+		var cheek: Vector3 = _model.basis * (_mask.transform * Vector3(11.0 * signf(_model.basis.x.z + 0.001), -8.0, 5.5))
+		get_tree().call_group("water_fx", "trail", _body.global_position + Vector2(cheek.x, -cheek.y), _body.velocity * 0.3 + Vector2(0, -20))
+
+
+# Hol van épp a maszk: előbb a kezében, aztán az arcán, végül a helyére pattan.
+func _pose_mask() -> void:
+	if not _mask.visible:
+		return
+	var held: Vector3 = _pos["hand_l" if _facing < 0.0 else "hand_r"]
+	var on := smoothstep(0.38, 0.78, _masked)
+	var snap := 1.0 + 0.07 * sin(PI * smoothstep(0.62, 0.95, _masked))
+	var size := lerpf(0.3, 1.0, smoothstep(0.05, 0.6, _masked)) * snap
+	# A kezében a maszk alját fogja, ezért az arca elé emelve előbb az álla ér a helyére.
+	var turn := _head.transform.basis * Basis(Vector3.RIGHT, lerpf(-1.1, 0.0, on))
+	var from := held - turn * Vector3(0, -9.0, 11.0) * size
+	_mask.transform = Transform3D(turn * size, from.lerp(_head.position, on))
+
+
+# Mennyire van a szabad keze a maszkkal elfoglalva.
+func _mask_hold() -> float:
+	return smoothstep(0.0, 0.2, _masked) * smoothstep(0.98, 0.78, _masked)
+
+
 # Dőlés: a két karja egyszerre húz, ezért egyenes úszásnál alig billen. Kanyarban beledől, és hosszú, nyugodt úszás közben néha átfordul a hossztengelye körül.
 func _bank(swims: bool, speed: float, delta: float) -> void:
 	var steady := swims and speed > 0.75 and _action == -1 and _combat <= 0.0 and absf(_pitch_vel) < 0.6 and absf(_yaw_vel) < 0.6 and _space.ahead(_facing) > 60.0
@@ -820,6 +925,9 @@ func _feel_wet(delta: float) -> void:
 		# Bent a legnagyját lerázza, a parton csak egy részét.
 		_wet = maxf(0.0, _wet - (0.75 if at_ease else 0.42) * delta / 0.95)
 	_drips.floor_y = _body.global_position.y + 32.0 + _dip if _body.is_on_floor() else INF
+	var lake := (_body as PlayerController).water if _body is PlayerController else null
+	if lake != null and lake.depth(Vector2(_body.global_position.x, lake.level + 3.0)) > 0.0:
+		_drips.floor_y = minf(_drips.floor_y, lake.level)
 	if _wet > 0.12 and bath < 0.5:
 		# A vízből kilépve ömlik róla, később már csak csöpög.
 		var fresh := exp(-_on_land * 1.6) if rained_on < 0.05 else 0.0
@@ -1494,14 +1602,15 @@ func _blade_mesh() -> ArrayMesh:
 
 # Ívelt, lapított cső a penge körül; from és to a penge hosszának aránya.
 func _scabbard_mesh(from: float, to: float, grow: float) -> ArrayMesh:
-	const STEPS := 14
 	const RING := 12
+	# Csak annyi gyűrű, amennyi az ívéhez kell: a rövid vasalásokhoz egy is elég.
+	var steps := ceili((to - from) * 11.0)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in STEPS + 3:
+	for i in steps + 3:
 		# Az első és az utolsó gyűrű egy pontba húzódva zárja le a végét.
-		var cap := i == 0 or i == STEPS + 2
-		var f := lerpf(from, to, clampf((i - 1) / float(STEPS), 0.0, 1.0))
+		var cap := i == 0 or i == steps + 2
+		var f := lerpf(from, to, clampf((i - 1) / float(steps), 0.0, 1.0))
 		var middle := Vector3(0, BLADE_CURVE * f * f, 4 + BLADE_LENGTH * f)
 		var across := Vector3(0, BLADE_LENGTH, -2.0 * BLADE_CURVE * f).normalized()
 		var narrow := lerpf(1.0, 0.72, f * f) * grow
@@ -1511,7 +1620,7 @@ func _scabbard_mesh(from: float, to: float, grow: float) -> ArrayMesh:
 			var end := Vector3(0, 0, -1.0 if i == 0 else 1.0)
 			tool.set_normal(end if cap else (across * cos(a) / 2.9 + Vector3(sin(a) / 1.7, 0, 0)).normalized())
 			tool.add_vertex(middle + out * (0.05 if cap else narrow))
-	for i in STEPS + 2:
+	for i in steps + 2:
 		for k in RING:
 			var a := i * RING + k
 			var b := i * RING + (k + 1) % RING
@@ -1606,6 +1715,11 @@ func _targets() -> Dictionary:
 		if _action != -1:
 			hand = _action_hand(side, hand)
 		t["hand_" + s] = _torso.transform * hand
+		if side == _facing and _masked > 0.0 and _action == -1:
+			# Az övétől az arcáig viszi a maszkot.
+			var hip := _torso.transform * Vector3(11.0 * side, -11.0, 5.0)
+			var chin := _head.transform * Vector3(3.0 * side, -10.5, 13.5)
+			t["hand_" + s] = (t["hand_" + s] as Vector3).lerp(hip.lerp(chin, smoothstep(0.1, 0.6, _masked)), _mask_hold())
 	return t
 
 
@@ -1695,13 +1809,16 @@ func _pose() -> void:
 			var ankle := hip + (target + Vector3(0, 2.2, 0) - hip).limit_length(LEG_BONE * 2.15)
 			target = ankle - Vector3(0, 2.2, 0)
 			var knee := _joint(hip, ankle, LEG_BONE, Vector3(0.12 * side, 0, 1))
-			# A szár a passzé fölött ér véget, hogy ne takarja el.
-			_bend(limb, hip, knee, ankle + (knee - ankle).normalized() * 2.4)
+			# A nadrágszár a patáig ér, a bokája nem lóg ki alóla.
+			_bend(limb, hip, knee, ankle - (knee - ankle).normalized() * 0.8)
 			_bones[key] = PackedVector3Array([hip, knee, target])
 			# A talajon laposan áll, a levegőben a lábszárral együtt billen.
 			var planted := smoothstep(-24.0, -27.0, target.y - rise) if _body.is_on_floor() else 0.0
-			var up := (knee - ankle).normalized().lerp(_model.basis.inverse() * Vector3(-_slope, 1, 0).normalized(), 0.15 + 0.8 * planted)
-			end.transform = Transform3D(_limb_basis(up) * Basis(Vector3.RIGHT, _motion.point(side, _facing, _trailing()) * _swim), target)
+			var shin := (knee - ankle).normalized()
+			var up := shin.lerp(_model.basis.inverse() * Vector3(-_slope, 1, 0).normalized(), lerpf(0.15, 0.0, _swim) + 0.8 * planted)
+			# Úszva a passzé a lábszár egyenes folytatása, csak a patája feszül hátra.
+			end.transform = Transform3D(_limb_basis(up), target.lerp(ankle - shin * 2.2, _swim))
+			_glide(key + "_point", [end.material_override, end.material_override.next_pass], "foot_point", _motion.point(side, _facing, _trailing()) * _swim)
 		else:
 			var shoulder: Vector3 = _torso.transform * Vector3(9.0 * side, -2, 0)
 			var elbow := _joint(shoulder, target, ARM_BONE, Vector3(0.5 * side, -0.4, -1))
@@ -1715,6 +1832,7 @@ func _pose() -> void:
 	_lift = move_toward(_lift, 7.0 if lifting else 0.0, 0.6)
 	_model.position.y = _lift - _dip + _glide_by.y
 
+	_pose_mask()
 	_pose_scarf()
 	_push_ears()
 
@@ -1732,23 +1850,28 @@ func _pose() -> void:
 	_glide("blink", [paint], "blink", maxf(blink, _fidgets.eyes_closed()))
 
 
-# Két sálvég: valódi kötélként lógnak. Súlyuk van, a levegő fékezi őket, ezért futáskor
-# maguktól lobognak hátra, megálláskor pedig puhán visszahullanak a hátára.
+# Két sálvég: a középvonaluk pontokból álló lánc. Szárazon súlyuk van, a levegő fékezi őket, futáskor maguktól lobognak hátra,
+# megálláskor puhán visszahullanak. Vízben szinte súlytalanok: lapjával alig, élével könnyen szelik a vizet, ezért a sál a
+# nyakának útját követi, lassú hullámokban úszik utána, és kiterül.
 const SCARF_POINTS := 13
-const SCARF_LINK: Array[float] = [2.3, 1.9]
+const SCARF_LINK: Array[float] = [2.35, 1.95]
+const SCARF_AFLOAT: Array[float] = [3.5, 2.9]
 
 
 func _swing_scarf(run: float, delta: float) -> void:
 	var place := _place_in_space()
 	var wet := float(_body is PlayerController and (_body as PlayerController).is_wet())
+	_afloat = move_toward(_afloat, wet * _swim, delta * 1.6)
 	var frame := place * Transform3D(_model.basis, _model.position)
 	var back := frame.basis * Vector3(0, -0.55, -0.83)
 	var head: Vector3 = frame * (_pos["head"] + Vector3(0, 2, 0))
 	const PARTS := 2
 	var step := delta / PARTS
 	for tail in 2:
-		var link := SCARF_LINK[tail]
-		var root := frame * (_torso.transform * Vector3(-5.0 + 3.5 * tail, 1.5, -5.0))
+		var link := lerpf(SCARF_LINK[tail], SCARF_AFLOAT[tail], _afloat)
+		# Úszva a néző felőli válla fölött lép ki, hogy a hüvely ne takarja el.
+		var from := Vector3(-5.0 + 3.5 * tail, 1.5, -5.0).lerp(Vector3((-6.5 + 3.5 * tail) * _side, 3.0, -5.5), _afloat)
+		var root := frame * (_torso.transform * from)
 		if _scarf_now.size() <= tail or _scarf_now[tail][0].distance_to(root) > 80.0:
 			# Induláskor és áthelyezéskor nyugodtan lóg.
 			var line := PackedVector3Array()
@@ -1757,9 +1880,11 @@ func _swing_scarf(run: float, delta: float) -> void:
 			if _scarf_now.size() <= tail:
 				_scarf_now.append(line)
 				_scarf_was.append(line.duplicate())
+				_scarf_flat.append(PackedVector3Array())
 			else:
 				_scarf_now[tail] = line
 				_scarf_was[tail] = line.duplicate()
+			_scarf_flat[tail].clear()
 		var now := _scarf_now[tail]
 		var was := _scarf_was[tail]
 		var start := now[0]
@@ -1767,23 +1892,27 @@ func _swing_scarf(run: float, delta: float) -> void:
 			for i in range(1, SCARF_POINTS):
 				var f := i / (SCARF_POINTS - 1.0)
 				var speed := (now[i] - was[i]) / step
-				# Álló helyzetben alig érezhető szellő, futás közben lágy hullám fut végig rajta.
-				var air := Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
-					sin(_time * 9.0 - i * 0.45 + tail * 1.7) * 60.0 * f * run * (1.0 - _swim)
-					+ _motion.scarf(i, tail) * f * _swim)
-				# Függőlegesen kevésbé kap bele a szél, így eséskor nem csapódik az arcába.
-				# Vízben lebeg: alig húzza a súlya, és jobban fékezi a víz.
-				speed += Vector3(0, -520.0 + 480.0 * wet, 0) * step
-				speed += (air - speed) * Vector3(1, 0.45, 1) * minf(1.0, (9.0 - 3.0 * tail) * (1.0 - 0.4 * wet) * step)
+				if _afloat < 1.0:
+					# Álló helyzetben alig érezhető szellő, futás közben lágy hullám fut végig rajta.
+					var air := Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
+						sin(_time * 9.0 - i * 0.45 + tail * 1.7) * 60.0 * f * run * (1.0 - _swim))
+					# Függőlegesen kevésbé kap bele a szél, így eséskor nem csapódik az arcába.
+					var dry := speed + Vector3(0, -520.0 + 480.0 * wet, 0) * step
+					dry += (air - dry) * Vector3(1, 0.45, 1) * minf(1.0, (9.0 - 3.0 * tail) * (1.0 - 0.4 * wet) * step)
+					speed = dry.lerp(_float_speed(speed, now, i, tail, step), _afloat)
+				else:
+					speed = _float_speed(speed, now, i, tail, step)
 				was[i] = now[i]
 				now[i] += speed.limit_length(900.0) * step
 			now[0] = start.lerp(root, (part + 1.0) / PARTS)
+			# A szövet hajlékonyabb egy kötélnél: vízben szűkebb ívekbe is behajlik.
+			var stiff := lerpf(1.92, 1.72, _afloat)
 			for pass_ in 8:
-				now[1] = now[1].lerp(now[0] + back * link, 0.35)
+				now[1] = now[1].lerp(now[0] + back * link, lerpf(0.35, 0.16, _afloat))
 				for i in range(2, SCARF_POINTS):
 					# Nem törik meg élesen: a másodszomszédok nem kerülhetnek túl közel.
 					var bend := now[i] - now[i - 2]
-					var short := link * 1.94 - bend.length()
+					var short := link * stiff - bend.length()
 					if short > 0.0:
 						var push := bend.normalized() * short * 0.5
 						now[i] += push
@@ -1818,6 +1947,39 @@ func _swing_scarf(run: float, delta: float) -> void:
 			now[0] = start.lerp(root, (part + 1.0) / PARTS)
 		_scarf_now[tail] = now
 		_scarf_was[tail] = was
+		_turn_scarf(tail, frame, delta)
+
+
+# Egy pont sebessége a vízben: a víz lassan örvénylik, a sál lapjára merőlegesen erősen visz, hosszában alig fog.
+func _float_speed(speed: Vector3, line: PackedVector3Array, i: int, tail: int, step: float) -> Vector3:
+	var f := i / (SCARF_POINTS - 1.0)
+	var axis := (line[i] - line[i - 1]).normalized()
+	var at := line[i]
+	var swirl := Vector3(sin(_time * 0.9 + at.y * 0.05 + tail), sin(_time * 1.2 + at.x * 0.045 + tail * 2.0), 0.7 * sin(_time * 0.8 + at.x * 0.03)) * 13.0 * f
+	# A teste mögött leváló örvények hullámot küldenek végig rajta.
+	var water := swirl + Vector3(-axis.y, axis.x, 0.25 * sin(_time + tail)) * _motion.scarf(i, tail) * f
+	var beside := speed - water
+	var along := axis * beside.dot(axis)
+	return water + along * exp(-2.4 * step) + (beside - along) * exp(-12.0 * step) + Vector3(0, 9.0 * step, 0)
+
+
+# Merre néz a szövet lapja: a nyakánál a testéhez igazodik, lejjebb egyre később fordul utána, ezért pördüléskor megcsavarodik.
+func _turn_scarf(tail: int, frame: Transform3D, delta: float) -> void:
+	var line := _scarf_now[tail]
+	var flat := _scarf_flat[tail]
+	var fresh := flat.is_empty()
+	if fresh:
+		flat.resize(SCARF_POINTS)
+	var rate := 1.0 - exp(-lerpf(40.0, 11.0, _afloat) * delta)
+	var lead := frame.basis.x
+	for i in SCARF_POINTS:
+		var axis := (line[mini(i + 1, SCARF_POINTS - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var want := axis.cross(lead) if i == 0 else flat[i - 1]
+		want = (want - axis * want.dot(axis)).normalized()
+		var now := want if fresh or i == 0 else flat[i].lerp(want, rate)
+		now -= axis * now.dot(axis)
+		flat[i] = now.normalized() if now.length_squared() > 0.02 else want
+	_scarf_flat[tail] = flat
 
 
 # Hol áll a térben (y fölfelé). Bent a szoba mozgatja, ezért onnan jön a helye és az iránya.
@@ -1838,63 +2000,101 @@ func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
 	return rods
 
 
-# A sál helye a figurához képest, ebben a lépésben.
+# A sál helye a figurához képest, ebben a lépésben. Vízben a szövet hosszában lassan ide-oda csavarodik.
 func _pose_scarf() -> void:
 	var inverse := (_place_in_space() * Transform3D(_model.basis, _model.position)).affine_inverse()
 	_scarf_from = _scarf_to
+	_scarf_flat_from = _scarf_flat_to
 	_scarf_to = []
-	for line in _scarf_now:
-		_scarf_to.append(inverse * line)
-	if _scarf_from.is_empty():
+	_scarf_flat_to = []
+	var run := clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0) * (1.0 - _swim)
+	for tail in _scarf_now.size():
+		var line := inverse * _scarf_now[tail]
+		var flat := PackedVector3Array()
+		for i in SCARF_POINTS:
+			var f := i / (SCARF_POINTS - 1.0)
+			var axis := (line[mini(i + 1, SCARF_POINTS - 1)] - line[maxi(i - 1, 0)]).normalized()
+			var twist := lerpf(0.16 * run * sin(_time * 7.0 - i * 0.5), 0.85 * sin(_time * 1.25 - i * 0.3 + tail * 2.1), _afloat) * f
+			flat.append((inverse.basis * _scarf_flat[tail][i]).rotated(axis, twist))
+		_scarf_to.append(line)
+		_scarf_flat_to.append(flat)
+	if _scarf_from.size() != _scarf_to.size():
 		_scarf_from = _scarf_to
+		_scarf_flat_from = _scarf_flat_to
+	var wave := lerpf(0.12 + 0.35 * run, 0.75, _afloat)
+	for tail in _scarf_skins.size():
+		var skins := [_scarf_skins[tail], _scarf_skins[tail].next_pass]
+		_glide("scarf_wave%d" % tail, skins, "cloth_wave", wave)
+		_glide("scarf_wide%d" % tail, skins, "cloth_wide", lerpf(0.86, 1.12, _afloat))
+		_glide("scarf_phase%d" % tail, skins, "cloth_phase", _time * lerpf(lerpf(1.6, 9.0, run), 3.4, _afloat))
 
 
-# Végenként egyetlen, elvékonyodó szalag, hogy ne látszódjanak illesztések.
+# A két fizikai lépés közti helye; az alakját a shader számolja ki belőle.
 func _draw_scarf(part: float) -> void:
-	const RING := 10
-	var steps := SCARF_POINTS
-	if _scarf_to.is_empty():
-		return
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var triangles := PackedInt32Array()
-	for tail in 2:
+	for tail in mini(_scarf_to.size(), _scarf_skins.size()):
 		var line := _scarf_to[tail].duplicate()
-		for i in steps:
+		var flat := _scarf_flat_to[tail].duplicate()
+		for i in SCARF_POINTS:
 			line[i] = _scarf_from[tail][i].lerp(line[i], part)
-		var first := points.size()
-		var across := Vector3.UP
-		for i in steps:
-			var f := i / (steps - 1.0)
-			var axis := (line[mini(i + 1, steps - 1)] - line[maxi(i - 1, 0)]).normalized()
-			# A szalag síkja pontról pontra továbbfut, ezért hajláskor nem csavarodik meg.
-			across = (axis.cross(Vector3.RIGHT) if i == 0 else across - axis * across.dot(axis)).normalized()
-			var out := across.cross(axis)
-			# Lapos szalag, a közepén a legszélesebb, a vége lekerekítve.
-			var round_end := sqrt(1.0 - pow(maxf(0.0, (f - 0.78) / 0.23), 2.0))
-			var width := lerpf(2.2, 4.0, sqrt(f)) * round_end
-			var thick := lerpf(0.5, 1.4, round_end)
-			for k in RING:
-				var a := TAU * k / RING
-				points.append(line[i] + across * cos(a) * width + out * sin(a) * thick)
-				normals.append((across * cos(a) / width + out * sin(a) / thick).normalized())
-		for i in steps - 1:
-			for k in RING:
-				var a := first + i * RING + k
-				var b := first + i * RING + (k + 1) % RING
-				for corner: int in [a, b, a + RING, b, b + RING, a + RING]:
-					triangles.append(corner)
-		for k in range(1, RING - 1):
-			var last := first + (steps - 1) * RING
-			for corner: int in [last, last + k, last + k + 1]:
-				triangles.append(corner)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_INDEX] = triangles
-	_scarf_mesh.clear_surfaces()
-	_scarf_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			flat[i] = _scarf_flat_from[tail][i].lerp(flat[i], part)
+		for skin: ShaderMaterial in [_scarf_skins[tail], _scarf_skins[tail].next_pass]:
+			skin.set_shader_parameter("cloth_line", line)
+			skin.set_shader_parameter("cloth_across", flat)
+
+
+# Vékony, széles csík, a végén rojtokkal. Csak a helyüket jelöli ki (UV, UV2), az alakját a lamby_cloth.gdshaderinc adja.
+func _scarf_strip() -> ArrayMesh:
+	const ROWS := 20
+	const COLUMNS := 9
+	const TASSELS := 6
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ring: Array[Vector3] = []
+	for k in COLUMNS:
+		ring.append(Vector3(lerpf(-0.97, 0.97, k / (COLUMNS - 1.0)), 1, 0))
+	ring.append(Vector3(1, 0, 1))
+	for k in COLUMNS:
+		ring.append(Vector3(lerpf(0.97, -0.97, k / (COLUMNS - 1.0)), -1, 0))
+	ring.append(Vector3(-1, 0, -1))
+	var rows: Array[Array] = []
+	for row in ROWS + 1:
+		rows.append(ring.map(func(one: Vector3) -> Array: return [Vector2(row / float(ROWS), one.x), Vector2(one.y, one.z)]))
+	var count := _strip_rows(tool, rows, 0)
+	for k in TASSELS:
+		var middle := lerpf(-0.86, 0.86, k / (TASSELS - 1.0))
+		var strand: Array[Array] = []
+		for row in 3:
+			var thin := 0.085 * (1.0 - 0.45 * row / 2.0)
+			var far := 0.985 + 0.075 * row
+			strand.append([[Vector2(far, middle - thin), Vector2(0, -1)], [Vector2(far, middle), Vector2(1, 0)],
+					[Vector2(far, middle + thin), Vector2(0, 1)], [Vector2(far, middle), Vector2(-1, 0)]])
+		count = _strip_rows(tool, strand, count)
+	var mesh := tool.commit()
+	# A shader mozgatja a csúcsokat, ezért a látható tartományt kézzel adjuk meg.
+	mesh.custom_aabb = AABB(Vector3.ONE * -90.0, Vector3.ONE * 180.0)
+	return mesh
+
+
+# Egymás utáni gyűrűk összekötve és két végükön lezárva. Visszaadja, hány csúcs van már a hálóban.
+func _strip_rows(tool: SurfaceTool, rows: Array[Array], first: int) -> int:
+	var ring: int = rows[0].size()
+	for row: Array in rows:
+		for one: Array in row:
+			tool.set_uv(one[0])
+			tool.set_uv2(one[1])
+			tool.set_normal(Vector3.UP)
+			tool.add_vertex(Vector3.ZERO)
+	for row in rows.size() - 1:
+		for k in ring:
+			var a := first + row * ring + k
+			var b := first + row * ring + (k + 1) % ring
+			for corner: int in [a, a + ring, b, b, a + ring, b + ring]:
+				tool.add_index(corner)
+	var last := first + (rows.size() - 1) * ring
+	for k in range(1, ring - 1):
+		for corner: int in [first, first + k, first + k + 1, last, last + k + 1, last + k]:
+			tool.add_index(corner)
+	return last + ring
 
 
 # Függőleges tengelye az "up" irány, az eleje előrefelé marad.
@@ -1932,14 +2132,15 @@ func _limb(radius: Vector2, mat: ShaderMaterial) -> MeshInstance3D:
 # Lekerekített végű egységcső; a hajlítást a shader végzi.
 func _limb_mesh() -> ArrayMesh:
 	const SIDES := 12
-	const CAP := 3
-	const RINGS := 11
+	const CAP := 2
+	# A hajlatnál sűrűbb, máshol elég a ritka.
+	const AT: Array[float] = [0.0, 0.15, 0.3, 0.4, 0.5, 0.6, 0.7, 0.85, 1.0]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows := RINGS + 2 * CAP + 1
+	var rows := AT.size() + 2 * CAP
 	for row in rows:
-		var t := clampf((row - CAP) / float(RINGS), 0.0, 1.0)
-		var over := (row - CAP if row < CAP else maxi(0, row - CAP - RINGS)) / float(CAP)
+		var t := AT[clampi(row - CAP, 0, AT.size() - 1)]
+		var over := (row - CAP if row < CAP else maxi(0, row - CAP - AT.size() + 1)) / float(CAP)
 		var cap := sin(over * PI / 2.0)
 		var width := cos(over * PI / 2.0)
 		for k in SIDES + 1:
@@ -1969,8 +2170,8 @@ func _between(limb: MeshInstance3D, from: Vector3, to: Vector3) -> void:
 func _capsule(radius: float, mat: Material) -> MeshInstance3D:
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
-	mesh.radial_segments = 14
-	mesh.rings = 4
+	mesh.radial_segments = 10
+	mesh.rings = 1
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat

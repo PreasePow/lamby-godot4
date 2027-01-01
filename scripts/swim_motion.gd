@@ -134,10 +134,10 @@ func _ripple(y: float, late := 0.0) -> float:
 	return (0.6 + 2.0 * f + 11.0 * pow(f, 2.6)) * power * sin(beat * 2.0 + BEAT - 3.9 * f - late)
 
 
-# Lábtempó: ugyanez csak a csípőjétől lefelé, a két lábán ellentétesen.
+# Lábtempó: ugyanez csak a csípőjétől lefelé, a két lábán ellentétesen. Gyors, de kicsi: a lába a teste vonalában marad.
 func _flutter(y: float, side: float) -> float:
 	var f := clampf((-12.0 - y) / 24.0, 0.0, 1.0)
-	return (0.5 + 3.8 * f + 7.4 * pow(f, 1.6)) * sin(_kick + (0.0 if side < 0.0 else PI) - 1.8 * f)
+	return (0.3 + 1.9 * f + 3.5 * pow(f, 1.6)) * sin(_kick + (0.0 if side < 0.0 else PI) - 1.8 * f)
 
 
 # A combja, a lábszára és a lábfeje szöge (0 = a törzse meghosszabbítása, + = előre). A csípője vált irányt először,
@@ -157,7 +157,7 @@ func _leg(side: float, facing: float, trail: float) -> Vector3:
 		# Mellúszó lábtempó: maga alá húzza a lábát, széthúzva kirúgja, aztán összezárva siklik, amíg a karja húz.
 		var tuck := _tuck()
 		var glide := Vector3(-0.06, -0.12, -0.1) + Vector3.ONE * trail
-		var folded := glide.lerp(Vector3(0.95, -1.05, -0.6), tuck)
+		var folded := glide.lerp(Vector3(0.62, -0.72, -0.6), tuck)
 		leg = leg.lerp(folded, _step(0.0, 0.1) * (1.0 - _step(0.56, 0.78)))
 	return leg
 
@@ -169,7 +169,7 @@ func _tuck() -> float:
 ## A lábfeje helye a hip csípőponthoz képest.
 func foot(side: float, facing: float, hip: Vector3, trail: float) -> Vector3:
 	var leg := _leg(side, facing, trail)
-	var open := 5.5 * _step(0.1, 0.24) * (1.0 - _step(0.28, 0.4)) if style == Style.FLUTTER else 0.0
+	var open := 3.2 * _step(0.1, 0.24) * (1.0 - _step(0.28, 0.4)) if style == Style.FLUTTER else 0.0
 	var kicks := Vector3((4.9 + open) * side, hip.y - BONE * (cos(leg.x) + cos(leg.y)) - 2.2, hip.z + BONE * (sin(leg.x) + sin(leg.y)))
 	# Egy helyben lebegve lassan, körözve tapossa a vizet.
 	var slow := _calm * 2.1 + (0.0 if side < 0.0 else PI)

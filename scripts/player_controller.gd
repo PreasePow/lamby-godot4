@@ -157,6 +157,21 @@ func is_wet() -> bool:
 	return _depth() > 4.0
 
 
+## A feje is a víz alatt van.
+func is_under() -> bool:
+	return _depth() > 24.0
+
+
+## A teste magasságának fele.
+func half_height() -> float:
+	return _stand_height * 0.5
+
+
+## Merre akar menni: -1 balra, 1 jobbra, 0 sehová.
+func wish() -> float:
+	return _led if is_led() else float(_right) - float(_left)
+
+
 # Milyen mélyen van a teste közepe; 0 vagy kevesebb, ha a víz fölött.
 func _depth() -> float:
 	return water.depth(global_position) if water != null else -INF

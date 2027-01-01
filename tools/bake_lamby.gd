@@ -1,13 +1,13 @@
 extends SceneTree
 ## Lamby testrészeinek elkészítése egybefüggő, összeolvasztott felületként.
 ## Futtatás: godot --headless --path . -s tools/bake_lamby.gd
-## Az eredmény az assets/lamby mappába kerül, a játék csak azt tölti be.
+## Az eredmény az assets/lamby mappába kerül, a játék csak azt tölti be. A sálat és a maszkot a tools/kellekek.gd készíti.
 ##
 ## A csúcsok színe maszk: R = bunda, G = fülsúly, B = fül belseje, A = mélyedés.
 
 const EPS := 0.12
 # Ennyi háromszögre egyszerűsíti a részeket: a sima felületek ritkulnak, a tincsek és élek maradnak.
-const TRIANGLES := {"head": 13000, "torso": 3000, "scarf": 1800, "foot": 1000, "hand": 900, "tail": 1000}
+const TRIANGLES := {"head": 13000, "torso": 3000, "foot": 1000, "hand": 900, "tail": 1000}
 
 var _part := ""
 # [középpont, sugár]
@@ -32,7 +32,6 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("res://assets/lamby")
 	_bake("head", AABB(Vector3(-25, -15, -17), Vector3(50, 39, 33)), 0.5)
 	_bake("torso", AABB(Vector3(-15, -22, -14), Vector3(30, 28, 28)), 0.6)
-	_bake("scarf", AABB(Vector3(-13, -5, -13), Vector3(26, 14, 28)), 0.5)
 	_bake("foot", AABB(Vector3(-7, -7, -8), Vector3(14, 18, 17)), 0.5)
 	_bake("hand", AABB(Vector3(-7, -7, -7), Vector3(14, 17, 14)), 0.5)
 	_bake("tail", AABB(Vector3(-8, -8, -8), Vector3(16, 16, 16)), 0.5)
@@ -54,10 +53,6 @@ func _sdf(p: Vector3) -> float:
 				d = _smin(d, p.distance_to(Vector3(8.4 * side, -1.8, 0)) - 4.0, 2.5)
 			# Alul egyenes szegély, hogy a nadrágszárak simán induljanak alóla.
 			return -_smin(-d, p.y + 15.9, 1.6)
-		"scarf":
-			# Kétszer körbetekert, puha sál.
-			var d := _ring(p - Vector3(0, 0.4, 0.4), 7.6, 2.7, 0.10)
-			return _smin(d, _ring(p - Vector3(0, 3.4, 0.6), 6.4, 2.4, -0.12), 0.5)
 		"foot":
 			# Behúzott passzé, alatta a pata. A nadrágszár külön, hajlékony cső.
 			var d := _cone(p, Vector3(0, 2.4, 0), Vector3(0, -1.2, 0.2), 3.2, 3.3)
@@ -152,11 +147,6 @@ func _cone(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: float) -> float:
 	var axis := b - a
 	var h := clampf((p - a).dot(axis) / axis.length_squared(), 0.0, 1.0)
 	return p.distance_to(a + axis * h) - lerpf(ra, rb, h)
-
-
-func _ring(p: Vector3, radius: float, thick: float, tilt: float) -> float:
-	var y := p.y - p.x * tilt
-	return Vector2(Vector2(p.x, p.z).length() - radius, y * 1.1).length() - thick
 
 
 func _normal(p: Vector3) -> Vector3:

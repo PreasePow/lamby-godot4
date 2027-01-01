@@ -25,6 +25,26 @@ func run() -> void:
 		check("átúszik és kimászik a túlparton, %.0f" % side, out and not player.is_swimming(), player.global_position)
 		key(code, false)
 		await steps(30)
+	# Vízbe ugorva a csobbanásra már rajta a maszk; a parton nincs.
+	var rig := player.get_node("Rig") as PlayerRig3D
+	await put("lake", 1250.0)
+	await steps(150)
+	check("a parton nincs rajta maszk", rig._masked == 0.0 and not rig._mask.visible, rig._masked)
+	key(KEY_D, true)
+	var early := 1.0
+	for jumps in 6:
+		await tap(KEY_SPACE, 1)
+		var wet := await until(func() -> bool: return depth() > 0.0, 70)
+		if wet:
+			early = rig._masked
+			break
+	check("a csobbanás előtt fölveszi a maszkot", depth() > 0.0 and early > 0.95, "%.2f" % early)
+	check("csobban", world.get_node("WaterFx").get_child_count() > 1)
+	key(KEY_D, false)
+	await steps(30)
+	await put("lake", 1250.0)
+	await steps(120)
+	check("a partra érve leveszi", rig._masked == 0.0, rig._masked)
 	# Dash a vízbe, és a víz alatt.
 	for side: float in [1.0, -1.0]:
 		var code := KEY_D if side > 0.0 else KEY_A

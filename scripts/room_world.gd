@@ -47,6 +47,8 @@ signal loaded
 var loading := true
 # A még épülő pályák munkái.
 var _works := {}
+# Amelyek még sorra várnak.
+var _queue: Array = []
 
 var room: LevelRoom
 var _stage := Stage.PLAY
@@ -150,15 +152,16 @@ func _build_all(cover: LoadingScreen) -> void:
 	var names: Array = ROOMS.keys()
 	names.erase(first_room)
 	names.push_front(first_room)
-	# Mind egyszerre épül, külön szálakon.
 	for which: String in names:
 		_built[which] = ROOMS[which].new()
-		_works[which] = WorkerThreadPool.add_task((_built[which] as LevelRoom).prepare, true)
+	_queue = names.duplicate()
+	_build_more()
 	for i in names.size():
 		var which: String = names[i]
 		# Amíg nincs mit nézni, a takarás mögött ne rajzoljon semmit.
 		get_viewport().disable_3d = true
-		while not WorkerThreadPool.is_task_completed(_works[which]):
+		while not _works.has(which) or not WorkerThreadPool.is_task_completed(_works[which]):
+			_build_more()
 			# Az első pálya a leghosszabb; utána már csak a végignézés van hátra.
 			cover.expect(0.5 + 0.12 * i)
 			await get_tree().process_frame
@@ -181,7 +184,20 @@ func _build_all(cover: LoadingScreen) -> void:
 	stage.warming = false
 
 
+# Egyszerre több pálya épül, külön szálakon, de egy szál mindig szabad marad: az építők a kirajzolóra várnak,
+# a motor pedig képkocka közben a szálakra, ezért ha mindet elfoglalnák, egymásra várva örökre beragadna a betöltés.
+func _build_more() -> void:
+	var busy := 0
+	for work: int in _works.values():
+		busy += int(not WorkerThreadPool.is_task_completed(work))
+	while busy < maxi(1, OS.get_processor_count() - 1) and not _queue.is_empty():
+		var which: String = _queue.pop_front()
+		_works[which] = WorkerThreadPool.add_task((_built[which] as LevelRoom).prepare, true)
+		busy += 1
+
+
 func _look() -> void:
+	_build_more()
 	await get_tree().process_frame
 	await get_tree().process_frame
 

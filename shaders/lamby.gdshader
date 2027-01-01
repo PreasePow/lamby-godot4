@@ -4,10 +4,13 @@ render_mode diffuse_toon, specular_disabled;
 // festve, nem külön tárgyak, ezért sehol nincs köztük lépcső vagy rés.
 #include "lamby_ears.gdshaderinc"
 #include "lamby_limb.gdshaderinc"
+#include "lamby_cloth.gdshaderinc"
 #include "lamby_space.gdshaderinc"
 #include "lamby_wet.gdshaderinc"
+#include "lamby_mask.gdshaderinc"
+#include "lamby_gills.gdshaderinc"
 
-// 0 = fej, 1 = felsőtest, 2 = láb, 3 = kéz, 4 = egyszínű, 5 = nadrágszár, 6 = ruhaujj
+// 0 = fej, 1 = felsőtest, 2 = láb, 3 = kéz, 4 = egyszínű, 5 = nadrágszár, 6 = ruhaujj, 7 = sál, 8 = búvármaszk, 9 = a maszk kopoltyúja
 uniform int part = 4;
 uniform float side = 1.0;
 uniform float blink = 0.0;
@@ -38,7 +41,21 @@ void vertex() {
 	at = VERTEX;
 	mask = COLOR;
 	bend_ears(VERTEX, NORMAL, part == 0 ? COLOR.g : 0.0);
-	if (part >= 5) {
+	if (part == 9) {
+		flutter_gills(VERTEX, COLOR, vec3(UV, UV2.x));
+	} else if (part == 8) {
+		open_gills(VERTEX, COLOR.r);
+	} else if (cloth_wrap) {
+		loosen_wrap(VERTEX, UV2);
+		// A hossza negatív: ide nem kerül szegélycsík.
+		at = vec3(-UV.x - 0.01, UV.y, 1.0);
+	} else if (part == 7) {
+		float deep = bend_cloth(VERTEX, NORMAL, UV, UV2);
+		at = vec3(UV, UV2.x);
+		mask = vec4(0.0, 0.0, 0.0, 1.0 - 0.75 * deep);
+	} else if (part == 2) {
+		point_foot(VERTEX, NORMAL);
+	} else if (part >= 5) {
 		bend_limb(VERTEX, NORMAL, UV);
 		at = vec3(at.x * limb_radius.x, UV.x, at.z * limb_radius.x);
 		mask = vec4(0.0, 0.0, 0.0, 1.0);
@@ -114,7 +131,7 @@ vec4 paint_head() {
 	drip = min(drip, segment(run, vec2(-0.29, -0.1), vec2(-0.3, -0.34)) - 0.022);
 	drip = min(drip, length(run - vec2(-0.3, -0.35)) - 0.034);
 	color = mix(color, blood, fill(drip));
-	color = mix(color, blood * 1.7 + 0.06, 0.6 * smoothstep(-0.014, -0.03, drip));
+	color = mix(color, blood * 1.7 + 0.06, 0.6 * (1.0 - smoothstep(-0.03, -0.014, drip)));
 
 	// Tapasz: puha varrott párna.
 	vec2 q = face - vec2(-0.45, 0.08);
@@ -132,7 +149,7 @@ vec4 paint_head() {
 	float lid = mix(0.25, -0.12, blink) + e.x * -0.1 - e.x * e.x * mix(0.55, -0.6, blink);
 	float eye = max((length(e / vec2(0.3, 0.37)) - 1.0) * 0.3, e.y - lid);
 	float open = 1.0 - smoothstep(0.75, 0.95, blink);
-	vec3 iris = mix(vec3(0.012, 0.008, 0.025), vec3(0.2, 0.09, 0.36), smoothstep(0.02, -0.36, e.y));
+	vec3 iris = mix(vec3(0.012, 0.008, 0.025), vec3(0.2, 0.09, 0.36), (1.0 - smoothstep(-0.36, 0.02, e.y)));
 	iris += vec3(0.16, 0.08, 0.24) * exp(-dot((e - vec2(0.02, -0.26)) / vec2(0.15, 0.08), (e - vec2(0.02, -0.26)) / vec2(0.15, 0.08)));
 	float shine = fill(star(e - vec2(-0.09, 0.07), 0.15));
 	shine = max(shine, fill(star(e - vec2(0.12, -0.09), 0.1)));
@@ -171,7 +188,8 @@ vec4 paint_head() {
 vec3 paint_torso() {
 	vec3 color = cloth;
 	float stripe = abs(at.z + 0.5) - 1.3;
-	color = mix(color, trim, fill(stripe) * step(4.0, abs(at.x)));
+	// A vállán nem fut föl, mert ott a ruhaujj mellől kilátszana.
+	color = mix(color, trim, fill(stripe) * step(4.0, abs(at.x)) * fill(at.y + 4.2));
 	float front = step(0.0, at.z);
 	color = mix(color, trim * 0.55, fill(abs(at.x) - 0.75) * front);
 	color = mix(color, trim * 1.25, fill(abs(at.x) - 0.32) * front);
@@ -181,16 +199,67 @@ vec3 paint_torso() {
 	return mix(color, cloth, fill(at.y + 14.7));
 }
 
-vec3 paint_trousers(float outer) {
-	return mix(cloth, trim, fill(abs(at.z) - 0.8) * step(0.0, outer));
-}
-
 float ribbing() {
 	return 0.88 + 0.12 * smoothstep(-0.4, 0.4, sin(atan(at.x, at.z) * 18.0));
 }
 
+// Oldalt csík fut végig rajta, alul keskeny, bordás szegély.
+vec3 paint_trousers(float outer) {
+	vec3 color = mix(cloth, trim, fill(abs(at.z) - 0.8) * step(0.0, outer));
+	return mix(color, trim * 0.5 * ribbing(), fill(0.972 - at.y));
+}
+
+// Kötött gyapjú: hosszanti bordák, a vége előtt két sötétebb csík; a rojtja a csíkok színét kapja.
+vec3 paint_scarf() {
+	// Kötött bordák, bennük V alakú szemek; messziről kisimulnak, hogy ne vibráljanak.
+	float rows = at.y * 26.0;
+	float stitch = at.x * 190.0 + 2.2 * abs(sin(rows * 0.5));
+	float knit = 1.0 + 0.1 * sin(rows) * (1.0 - smoothstep(0.7, 2.0, fwidth(rows)))
+		+ 0.07 * sin(stitch) * (1.0 - smoothstep(0.7, 2.0, fwidth(stitch)));
+	vec3 color = plain * knit;
+	vec3 dark = plain * vec3(0.55, 0.5, 0.55);
+	color = mix(color, dark, fill(abs(at.x - 0.83) - 0.018));
+	color = mix(color, dark, fill(abs(at.x - 0.905) - 0.018));
+	// A visszája egy árnyalattal sötétebb.
+	return color * (at.z < 0.0 ? 0.84 : 1.0);
+}
+
+// Szürkésfekete, egy darabból álló búvármaszk: szövött oldal, fekete szegély, lencsekeret, két kerek szelep és kopoltyúrések.
+// A visszaadott w: mennyire fényes ott az anyaga.
+vec4 paint_mask() {
+	vec2 p = mask_angles(at);
+	vec2 weave = vec2(p.x * 7.0, p.y * 7.0);
+	float near_ = 1.0 - smoothstep(0.25, 0.6, fwidth(weave.x) + fwidth(weave.y));
+	vec3 color = mix(vec3(0.2, 0.205, 0.22), mix(vec3(0.095, 0.098, 0.108), vec3(0.32, 0.328, 0.35), mask_tooth(weave)), near_);
+	float shine = 0.1;
+	// A kopoltyúk a sima, sötét betétben ülnek.
+	float gills = mask_gills(p);
+	color = mix(color, vec3(0.11, 0.113, 0.122), fill(gills - 0.085));
+	color = mix(color, vec3(0.38, 0.388, 0.41), fill(abs(gills - 0.048) - 0.012));
+	color = mix(color, vec3(0.004), fill(gills - 0.034));
+	float edge = mask_edge(p);
+	float rim = fill(-0.105 - edge);
+	color = mix(color, vec3(0.035, 0.036, 0.04), rim);
+	shine = mix(shine, 0.45, rim);
+	float glass = mask_lens(p);
+	float frame = fill(glass - 0.1);
+	color = mix(color, vec3(0.075, 0.077, 0.085), frame);
+	color = mix(color, vec3(0.2, 0.205, 0.22), fill(abs(glass - 0.088) - 0.009));
+	shine = mix(shine, 1.0, frame);
+	float valve = mask_valve(p);
+	vec2 hub = (vec2(abs(p.x), p.y) - vec2(0.5, -0.68)) * vec2(0.8, 1.0);
+	float r = length(hub);
+	float spoke = abs(fract(atan(hub.y, hub.x) * 10.0 / TAU) - 0.5) * r * TAU / 10.0;
+	vec3 plastic = vec3(0.06, 0.062, 0.068);
+	plastic = mix(plastic, vec3(0.19, 0.195, 0.21), fill(abs(r - 0.172) - 0.01));
+	plastic = mix(plastic, vec3(0.003), fill(max(spoke - 0.02, abs(r - 0.108) - 0.036)));
+	color = mix(color, plastic, fill(valve));
+	shine = mix(shine, 0.9, fill(valve));
+	return vec4(color, shine);
+}
+
 vec3 paint_foot() {
-	vec3 color = trim * ribbing();
+	vec3 color = trim * 0.5 * ribbing();
 	color = mix(color, hoof, fill(at.y + 0.55 - at.z * 0.06));
 	// Hasított pata elöl.
 	return mix(color, hoof * 0.5, fill(max(abs(at.x) - 0.3, 3.4 - at.z)) * step(at.y, -0.9));
@@ -198,6 +267,7 @@ vec3 paint_foot() {
 
 void fragment() {
 	vec4 color = vec4(plain, 0.0);
+	float polish = 1.0;
 	if (part == 0) {
 		color = paint_head();
 	} else if (part == 1) {
@@ -210,6 +280,18 @@ void fragment() {
 		color.rgb = paint_trousers(at.x * side);
 	} else if (part == 6) {
 		color.rgb = cloth;
+	} else if (part == 7) {
+		color.rgb = paint_scarf();
+	} else if (part == 8) {
+		vec4 mask_paint = paint_mask();
+		color.rgb = mask_paint.rgb;
+		polish = mask_paint.w;
+	} else if (part == 9) {
+		// A lemezkék a tövüknél sötétek, a hegyük felé élő kopoltyúvörösek, belégzéskor fölizzanak.
+		float ember = smoothstep(0.1, 0.9, mask.r);
+		vec3 flesh = mix(vec3(0.05, 0.014, 0.02), vec3(0.48, 0.02, 0.03), ember);
+		float glow = ember * ember * (0.1 + 0.6 * gill_breath);
+		color = vec4(mix(flesh, vec3(1.0, 0.16, 0.08), glow), glow * 0.8);
 	}
 	// A mélyedések lágyan, melegen sötétednek.
 	vec3 deep = part == 0 ? mix(vec3(0.8, 0.69, 0.66), vec3(0.84, 0.77, 0.7), mask.r) : vec3(0.72);
@@ -225,14 +307,15 @@ void fragment() {
 		float toward = max(dot(NORMAL, normalize(vec3(-0.244, 0.356, 0.903))), 0.0);
 		gleam = 0.5 * pow(toward, 34.0) + 0.1 * pow(toward, 7.0);
 		gleam *= mix(1.0, 0.25 + 0.9 * locks * locks, wool);
-		if (part != 4 && wool < 0.5) {
+		if (part != 4 && part < 7 && wool < 0.5) {
 			vec2 skin_at = part >= 5 ? vec2(atan(at.x, at.z) * 4.0, -at.y * 18.0) : vec2(atan(at.x, at.z) * (part == 0 ? 11.0 : 8.0), at.y);
 			vec2 bead = wet_beads(skin_at);
 			color.rgb = mix(color.rgb, color.rgb * 0.8 + 0.1, bead.x * (1.0 - color.a));
 			// A sötét ruhán visszafogottabban csillan, különben csillagos égnek látszana.
 			gleam = max(gleam, (part == 0 || part == 3 ? 0.6 : 0.22) * bead.y);
 		}
-		gleam *= soaked * (1.0 - color.a);
+		// A vizes szövet matt marad, a maszk anyagonként másképp csillan.
+		gleam *= soaked * (1.0 - color.a) * (part == 7 ? 0.1 : part == 8 ? 0.8 * polish : 1.0);
 	}
 	ALBEDO = color.rgb * (1.0 - color.a);
 	EMISSION = color.rgb * color.a + vec3(0.92, 0.97, 1.0) * gleam;
