@@ -5,10 +5,21 @@ extends RailEnemy
 ## Védekezés: a szablya kettőt pukkaszt egy vágással, a Dash lerázza őket, a nagyot négy vágás szedi szét. A TODO_ értékek helyőrzők.
 
 const COUNT := 6
-# A hajtások végei a virág tövéhez képest.
-const SHOOTS: Array[Vector2] = [Vector2(-50, -74), Vector2(5, -112), Vector2(54, -82)]
+# A három szár íve a tőtől a gallérig, a fejek közepe és dőlése; y lefelé (képpont). PreasePow rajza szerint.
+const STEMS: Array[Array] = [
+	[Vector2(-3, 2), Vector2(-3, -44), Vector2(-16, -60), Vector2(-32, -65)],
+	[Vector2(0, 2), Vector2(1, -36), Vector2(8, -58), Vector2(22, -66)],
+	[Vector2(4, 2), Vector2(9, -38), Vector2(34, -62), Vector2(60, -47)],
+]
+const HEADS: Array[Vector2] = [Vector2(-42, -71), Vector2(32, -73), Vector2(69, -39)]
+const TILTS: Array[float] = [0.06, -0.10, -0.42]
+# A levelek: tő, hajlítás, hegy, a két oldal szélessége, mélység.
+const LEAVES: Array[Array] = [
+	[Vector2(-4, 3), Vector2(-34, -6), Vector2(-42, -53), 14.0, 17.0, -6.0],
+	[Vector2(4, 3), Vector2(38, 4), Vector2(78, -25), 21.0, 12.0, 14.0],
+]
 const TODO_MERGE := 5
-const TODO_NOTICE := 190.0
+const TODO_NOTICE := 215.0
 const TODO_LEAVE := 620.0
 const TODO_BIG_HITS := 4
 # Ennyi másodpercre elég a levegője, innen sebződik, és másodpercenként ennyit.
@@ -17,7 +28,9 @@ const TODO_HURT_FROM := 0.5
 const TODO_CHOKE := 16.0
 const TODO_BACK := 30.0
 const BIG := 23.0
-const BUBBLES := 7
+const BUBBLES := 34
+const AIR_INK := Color(0.05, 0.04, 0.08)
+const AIR_BRASS := Color(0.80, 0.60, 0.27)
 
 var room: CaveRoom
 var slimes: Array[Slime] = []
@@ -57,7 +70,9 @@ func settle(where: Array[Vector2], number: int) -> void:
 		var slime := Slime.new()
 		slime.bloom = self
 		room.add_child(slime)
-		slime.settle(i, feet[i / 3] + shoots(room.shape, feet[i / 3])[i % 3] - Vector2(0, Slime.SIZE * 0.8), _light, scene)
+		var turn := lean(room.shape, feet[i / 3])
+		slime.tilt = TILTS[i % 3] - turn
+		slime.settle(i, feet[i / 3] + HEADS[i % 3].rotated(turn), _light, scene)
 		slimes.append(slime)
 	_big = Slime.ball(_big_look)
 	_big_look.set_shader_parameter("tone", Vector3(0.50, 0.92, 0.80))
@@ -152,7 +167,7 @@ func _physics_process(delta: float) -> void:
 	# Mindegyik virág külön ébred föl.
 	for flower_ in 2:
 		var foot := feet[flower_]
-		if there.distance_to(foot - Vector2(0, 70)) > TODO_NOTICE or player.fallen or not room.shape.clear(foot - Vector2(0, 60), there):
+		if there.distance_to(foot - Vector2(0, 70)) > TODO_NOTICE or player.fallen or not (room.shape.clear(foot - Vector2(0, 60), there) or room.shape.clear(foot - Vector2(0, 110), there)):
 			continue
 		var order := 0
 		for slime: Slime in slimes.slice(flower_ * 3, flower_ * 3 + 3):
@@ -243,96 +258,181 @@ func _draw() -> void:
 		draw_circle(drop.at + Vector2(-0.3, -0.3) * drop.size * k, drop.size * k * 0.3, Color(1, 1, 1, 0.8 * k), true, -1.0, true)
 	if air >= 1.0:
 		return
-	# A levegője: buborékok a feje fölött, sorban pukkannak ki.
+	_draw_air()
+
+
+# A levegője: ívelt üvegcső a feje fölött, tele apró buborékkal; ahogy fogy, jobbról balra sorban kipukkannak.
+func _draw_air() -> void:
+	const PARTS := 24
+	draw_set_transform(_head - position + Vector2(0, -27.0 + sin(_time * 2.2) * 0.6))
+	var low := air < TODO_HURT_FROM
+	var alarm := 0.5 + 0.5 * sin(_time * 9.0) if low else 0.0
+	var glass := Color(0.74, 0.95, 1.0).lerp(Color(1.0, 0.45, 0.42), alarm)
+	var body := PackedVector2Array()
+	var deep := PackedColorArray()
+	for i in PARTS + 1:
+		body.append(_tube(i / float(PARTS), 1.0))
+		deep.append(Color(0.10, 0.34, 0.46, 0.62))
+	for i in PARTS + 1:
+		body.append(_tube(1.0 - i / float(PARTS), -1.0))
+		deep.append(Color(0.02, 0.07, 0.15, 0.78))
+	var loop := body.duplicate()
+	loop.append(body[0])
+	draw_polyline(loop, AIR_INK, 2.6, true)
+	draw_polygon(body, deep)
+	# A levegő: buborékok, amik sorban kipukkannak.
 	var left := air * BUBBLES
 	for i in BUBBLES:
-		var arc := lerpf(-0.95, 0.95, i / float(BUBBLES - 1))
-		var at := _head + Vector2(sin(arc) * 58.0, -cos(arc) * 58.0 + 6.0 + sin(_time * 2.6 + i) * 1.4)
-		var full := clampf(left - i, 0.0, 1.0)
-		var size := 5.4 * (0.5 + 0.5 * full)
-		if full <= 0.0:
-			draw_arc(at, 2.4, 0, TAU, 12, Color(0.7, 0.85, 0.95, 0.22), 1.0, true)
-			continue
-		var low := air < TODO_HURT_FROM
-		var tint := Color(1.0, 0.55, 0.55) if low and fposmod(_time, 0.5) < 0.25 else Color(0.78, 0.93, 1.0)
-		draw_circle(at, size, Color(tint.r, tint.g, tint.b, 0.30), true, -1.0, true)
-		draw_arc(at, size, 0, TAU, 20, Color(tint.r, tint.g, tint.b, 0.95), 1.3, true)
-		draw_arc(at, size * 0.62, PI * 1.05, PI * 1.5, 8, Color(1, 1, 1, 0.95), 1.3, true)
-
-
-# Lejtőn a domb felőli hajtás meredekebben nő, hogy a talaj ne takarja el a szárát.
-static func shoots(shape: CaveShape, foot: Vector2) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for one in SHOOTS:
-		var hill := foot.y - shape.reach(foot + Vector2(one.x, -150.0), Vector2.DOWN, 300.0).y
-		var steep := smoothstep(10.0, 46.0, hill)
-		out.append(Vector2(one.x * lerpf(1.0, 0.42, steep), one.y - 34.0 * steep))
-	return out
-
-
-# A virág a fenéken: kétsoros, áttetszőn derengő szirmok, közepén pollenes bibék.
-static func flower(ink: SolidMesh, at: Vector3, paint: Callable, dice: RandomNumberGenerator, stalks: Array[Vector2]) -> void:
-	ink.smooth = true
-	ink.stuff = SolidMesh.Stuff.SMOOTH
-	var green := Color(0.22, 0.42, 0.26)
-	ink.tube(PackedVector3Array([at + Vector3(4, -8, 0), at + Vector3(-3, 12, 2), at + Vector3(0, 30, 0)]), PackedFloat32Array([6.0, 4.6, 6.5]), paint.call(green, at), paint.call(green.lightened(0.2), at), 9)
-	for ring in 2:
-		var count := 9 if ring == 0 else 7
-		for k in count:
-			var a := TAU * (k + ring * 0.5) / count + dice.randf_range(-0.08, 0.08)
-			var out := Vector3(cos(a), 0, sin(a) * 0.72)
-			var side := Vector3(-sin(a), 0, cos(a) * 0.72)
-			var long := 46.0 if ring == 0 else 31.0
-			var rise := 8.0 if ring == 0 else 25.0
-			var dark := Color(0.55, 0.24, 0.52) if ring == 0 else Color(0.80, 0.42, 0.66)
-			var pale := Color(0.96, 0.72, 0.86) if ring == 0 else Color(1.0, 0.90, 0.88)
-			var before: Array[Vector3] = []
-			for i in 7:
-				var t := i / 6.0
-				var half := (11.5 if ring == 0 else 8.5) * pow(sin(PI * clampf(t * 0.82 + 0.12, 0.0, 1.0)), 0.75)
-				var mid := at + Vector3(0, 29, 0) + out * long * t + Vector3(0, rise * t + 13.0 * t * t, 0)
-				var row: Array[Vector3] = [mid - side * half + Vector3(0, 2.6 * (1.0 - t), 0), mid - Vector3(0, 1.8, 0), mid + side * half + Vector3(0, 2.6 * (1.0 - t), 0)]
-				if i > 0:
-					var c: Color = paint.call(dark.lerp(pale, (i - 1) / 6.0), at)
-					var d: Color = paint.call(dark.lerp(pale, t), at)
-					for s in 2:
-						ink.quad(before[s], before[s + 1], row[s + 1], row[s], c, c.darkened(0.12), d.darkened(0.08), d)
-						ink.quad(row[s], row[s + 1], before[s + 1], before[s], d.darkened(0.3), d.darkened(0.3), c.darkened(0.35), c.darkened(0.35))
-				before = row
-	for i in 13:
-		var a := i * 2.4
-		var r := 1.9 * sqrt(float(i))
-		var foot := at + Vector3(cos(a) * r, 30, sin(a) * r)
-		var tip := foot + Vector3(cos(a) * r * 0.7, 13.0 - r * 0.5, sin(a) * r * 0.7)
-		ink.tube(PackedVector3Array([foot, tip]), PackedFloat32Array([0.9, 0.7]), paint.call(Color(0.9, 0.7, 0.4), at), paint.call(Color(1.0, 0.85, 0.5), at), 4)
-		# A pora magától világít.
-		ink.ball(tip, Vector3(2.1, 2.1, 2.1), Color(1.0, 0.86, 0.42, 0.0), 6, 4)
-	# Három kunkorodó hajtás, a végükön kis kehely: ezeken nőnek a slime-ok.
-	for shoot in stalks:
-		var tip := at + Vector3(shoot.x, -shoot.y, 10.0)
-		var bow := signf(shoot.x) * 16.0
-		var line := PackedVector3Array()
+		var size := 0.85 + 0.85 * fposmod(i * 0.618, 1.0)
+		var at := _tube(lerpf(0.03, 0.97, (i + 0.5) / BUBBLES) + sin(_time * 1.7 + i) * 0.004, sin(i * 2.4) * 0.5 + 0.12 * sin(_time * 2.6 + i * 1.9))
+		var gone := i + 1.0 - left
+		if gone <= 0.0:
+			draw_circle(at, size, Color(glass, 0.42), true, -1.0, true)
+			draw_arc(at, size, 0, TAU, 12, Color(glass, 0.95), 0.45, true)
+			draw_circle(at + Vector2(-0.3, -0.35) * size, size * 0.3, Color.WHITE, true, -1.0, true)
+		elif gone < 1.6:
+			# Kipukkan: szétnyíló karika és apró szikrák.
+			var k := gone / 1.6
+			draw_arc(at, size + 3.4 * k, 0, TAU, 14, Color(glass, 1.0 - k), 0.8 - 0.5 * k, true)
+			for s in 5:
+				var way := Vector2.from_angle(TAU * s / 5.0 + i)
+				draw_line(at + way * (size + 1.5 * k), at + way * (size + 1.5 * k + 2.0 * (1.0 - k)), Color(1, 1, 1, 1.0 - k), 0.6, true)
+	# Az üveg két fala és a csillanás rajta.
+	for wall: Array in [[1.0, 0, PARTS, 0.95, 0.7], [-1.0, 0, PARTS, 0.5, 0.5], [0.62, 4, 11, 0.75, 0.8], [0.62, 13, 15, 0.6, 0.8]]:
+		var line := PackedVector2Array()
+		for i in range(wall[1], wall[2] + 1):
+			line.append(_tube(i / float(PARTS), wall[0]))
+		draw_polyline(line, Color(glass if absf(wall[0]) == 1.0 else Color.WHITE, wall[3]), wall[4], true)
+	# Rézfoglalatok: egy-egy a végeken, kunkorodó heggyel, és egy karcsú a közepén, kis gyönggyel.
+	for side: float in [-1.0, 1.0]:
+		var tip := _tube(0.5 + 0.5 * side, 0.0)
+		var way := (tip - _tube(0.5 + 0.47 * side, 0.0)).normalized()
+		_ring(tip - way * 0.6, way, 3.9, 1.5)
+		_ring(tip + way * 1.8, way, 2.7, 1.1)
+		var curl := PackedVector2Array()
 		var fat := PackedFloat32Array()
 		for i in 13:
 			var t := i / 12.0
-			var mid := at.lerp(tip, t) + Vector3(bow * sin(t * PI) + 4.0 * sin(t * 9.0), 6.0 * sin(t * PI), 8.0 * sin(t * PI))
-			line.append(mid)
-			fat.append(lerpf(3.4, 2.0, t))
-		ink.tube(line, fat, paint.call(green, at), paint.call(Color(0.46, 0.72, 0.42), at), 8)
-		for k in 6:
-			var a := TAU * k / 6.0 + 0.3
-			var out := Vector3(cos(a), 0, sin(a))
-			var side := Vector3(-sin(a), 0, cos(a)) * 3.6
-			var inner: Color = paint.call(Color(0.62, 0.86, 0.50), at)
-			var outer: Color = paint.call(Color(0.98, 0.80, 0.90), at)
-			var end := tip + out * 10.0 + Vector3(0, 6.5, 0)
-			ink.tri(tip - side * 0.6, tip + side * 0.6, tip + out * 6.0 + side + Vector3(0, 2.0, 0), inner, inner, outer)
-			ink.tri(tip - side * 0.6, tip + out * 6.0 + side + Vector3(0, 2.0, 0), tip + out * 6.0 - side + Vector3(0, 2.0, 0), inner, outer, outer)
-			ink.tri(tip + out * 6.0 - side + Vector3(0, 2.0, 0), tip + out * 6.0 + side + Vector3(0, 2.0, 0), end, outer, outer, outer.lightened(0.15))
-			ink.tri(end, tip + out * 6.0 + side + Vector3(0, 2.0, 0), tip + out * 6.0 - side + Vector3(0, 2.0, 0), outer, outer.darkened(0.2), outer.darkened(0.2))
-		# Egy-egy levélke a szárán.
-		var leaf := line[6]
-		var way := Vector3(-signf(shoot.x + 0.1), 0.5, 0.3).normalized()
-		var across := way.cross(Vector3.BACK).normalized() * 3.4
-		for face: float in [1.0, -1.0]:
-			ink.quad(leaf, leaf + way * 8.0 + across * face, leaf + way * 18.0, leaf + way * 8.0 - across * face, paint.call(green, at), paint.call(green.lightened(0.15), at), paint.call(green.lightened(0.35), at), paint.call(green.lightened(0.15), at))
+			curl.append(tip + way * 2.6 + way.rotated(-side * 2.6 * t) * 5.2 * sin(t * 2.0) + way.orthogonal() * side * -1.2 * t)
+			fat.append(lerpf(1.5, 0.45, t))
+		for i in 12:
+			draw_line(curl[i], curl[i + 1], AIR_INK, fat[i] * 2.0 + 1.3, true)
+		for i in 12:
+			draw_line(curl[i], curl[i + 1], AIR_BRASS, fat[i] * 2.0, true)
+		draw_circle(curl[-1], 1.5, AIR_INK, true, -1.0, true)
+		draw_circle(curl[-1], 1.0, AIR_BRASS.lightened(0.35), true, -1.0, true)
+	var top := _tube(0.5, 1.0)
+	_ring(_tube(0.5, 0.0), Vector2.RIGHT, 5.0, 0.9)
+	draw_circle(top + Vector2(0, -2.4), 2.5, AIR_INK, true, -1.0, true)
+	draw_circle(top + Vector2(0, -2.4), 1.8, glass.darkened(0.18), true, -1.0, true)
+	draw_circle(top + Vector2(-0.6, -3.0), 0.6, Color.WHITE, true, -1.0, true)
+
+
+# Rézgyűrű a csövön: alul sötét, felül fényes.
+func _ring(at: Vector2, way: Vector2, tall: float, wide: float) -> void:
+	var up := way.orthogonal()
+	if up.y > 0.0:
+		up = -up
+	draw_line(at - up * (tall + 0.7), at + up * (tall + 0.7), AIR_INK, wide * 2.0 + 1.4, true)
+	draw_line(at - up * tall, at + up * tall, AIR_BRASS.darkened(0.25), wide * 2.0, true)
+	draw_line(at - up * tall * 0.1, at + up * tall, AIR_BRASS, wide * 2.0, true)
+	draw_line(at + up * tall * 0.35, at + up * tall * 0.85, AIR_BRASS.lightened(0.55), wide * 0.8, true)
+
+
+# Az ívelt cső egy pontja: t a bal végétől a jobbig, off a közepétől a felső (1) vagy alsó (-1) faláig.
+static func _tube(t: float, off: float) -> Vector2:
+	var x := lerpf(-1.0, 1.0, t)
+	var half := lerpf(2.5, 3.9, 1.0 - x * x)
+	var out := Vector2(x * 0.62, -1.0).normalized()
+	return Vector2(x * 33.0, -15.0 * (1.0 - x * x)) + out * half * off
+
+
+# A növény a talaj lejtésével együtt dől, hogy a levelei ráfeküdjenek.
+static func lean(shape: CaveShape, foot: Vector2) -> float:
+	var left := shape.reach(foot + Vector2(-34, -60), Vector2.DOWN, 200.0)
+	var right := shape.reach(foot + Vector2(34, -60), Vector2.DOWN, 200.0)
+	return clampf((right - left).angle(), -0.75, 0.75) * 0.8
+
+
+# A fenéken: két nagy, erezett levél, köztük három hajló szár, a végükön gallérlevelek; ezekben ül egy-egy slime.
+static func plant(ink: SolidMesh, at: Vector3, paint: Callable, turn: float) -> void:
+	ink.smooth = true
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	# A pontokat itt fordítja el, hogy a lapok iránya is a helyén legyen.
+	var spin := Transform3D(Basis(Vector3.BACK, -turn), at)
+	var green := Color(0.30, 0.56, 0.32)
+	var tone := func(color: Color) -> Color: return paint.call(color, at)
+	for k in STEMS.size():
+		var stem: Array = STEMS[k]
+		var line := PackedVector3Array()
+		var fat := PackedFloat32Array()
+		for i in 15:
+			var t := i / 14.0
+			var p: Vector2 = (stem[0] as Vector2).bezier_interpolate(stem[1], stem[2], stem[3], t)
+			line.append(spin * Vector3(p.x, -p.y, 4.0 + 3.0 * k + 5.0 * sin(t * PI)))
+			fat.append(lerpf(3.3, 2.1, t))
+		ink.tube(line, fat, tone.call(green.darkened(0.18)), tone.call(green.lightened(0.18)), 9)
+		# Gallér: hegyes levélkék a fej mögött, kifelé hajolva.
+		var tip := line[-1]
+		var along := (line[-1] - line[-2]).normalized()
+		for spread: float in [-1.45, -0.65, 0.75, 1.5]:
+			var way := Vector3(along.x, along.y, 0).normalized().rotated(Vector3.BACK, spread)
+			_blade(ink, tip + Vector3(0, 0, -2.0), way, 15.5, 3.5, 0.35 * signf(spread), tone.call(green), tone.call(green.lightened(0.34)), 6)
+	# A két levél: a bal meredeken áll, a jobb szélesen elterül.
+	for leaf: Array in LEAVES:
+		_leaf(ink, spin, leaf, tone.call(green.darkened(0.10)), tone.call(green.lightened(0.20)), tone.call(green.darkened(0.42)))
+
+
+# Kis hegyes levél egy irányba; a bend oldalra hajlítja a hegyét.
+static func _blade(ink: SolidMesh, root: Vector3, way: Vector3, long: float, wide: float, bend: float, dark: Color, light: Color, parts: int) -> void:
+	var side := way.cross(Vector3.BACK).normalized()
+	var before: Array[Vector3] = []
+	for i in parts + 1:
+		var t := i / float(parts)
+		var half := wide * sin(PI * pow(t, 0.72)) + 0.4 * (1.0 - t)
+		var mid := root + way * long * t + side * bend * long * t * t + Vector3(0, 0, 3.0 * sin(t * PI))
+		var row: Array[Vector3] = [mid + side * half, mid + Vector3(0, 0, 0.8), mid - side * half]
+		if i > 0:
+			_strip(ink, before, row, dark.lerp(light, (i - 1.0) / parts), dark.lerp(light, t))
+		before = row
+
+
+static func _strip(ink: SolidMesh, before: Array[Vector3], row: Array[Vector3], a: Color, b: Color) -> void:
+	for s in 2:
+		ink.face(before[s], before[s + 1], row[s + 1], row[s], Vector3.BACK, a.darkened(0.10 * s), b.darkened(0.10 * s))
+
+
+# Nagy levél a középerével és az oldalereivel. A leaf: {tő, hajlítás, hegy, fölső és alsó szélesség}.
+static func _leaf(ink: SolidMesh, spin: Transform3D, leaf: Array, dark: Color, light: Color, vein: Color) -> void:
+	const PARTS := 16
+	var before: Array[Vector3] = []
+	var spine := PackedVector3Array()
+	var ribs: Array[PackedVector3Array] = []
+	for i in PARTS + 1:
+		var t := i / float(PARTS)
+		var p := (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], t)
+		var q := (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], minf(t + 0.02, 1.0)) - (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], maxf(t - 0.02, 0.0))
+		var side := q.normalized().orthogonal()
+		var full := pow(sin(PI * clampf(pow(t, 0.80) * 0.97 + 0.03, 0.0, 1.0)), 0.80)
+		var deep: float = leaf[5]
+		var mid := Vector3(p.x, -p.y, deep + 7.0 * sin(t * PI))
+		var up: Vector2 = side * float(leaf[3]) * full
+		var low: Vector2 = -side * float(leaf[4]) * full
+		var wave := sin(t * 15.0) * 1.2 * full
+		var row: Array[Vector3] = [spin * (mid + Vector3(up.x, -up.y, 4.5 * full + wave)), spin * mid, spin * (mid + Vector3(low.x, -low.y, 5.5 * full - wave))]
+		var way := spin.basis * Vector3(q.x, -q.y, 0).normalized()
+		mid = spin * mid
+		if i > 0:
+			_strip(ink, before, row, dark.lerp(light, (i - 1.0) / PARTS), dark.lerp(light, t))
+		before = row
+		spine.append(mid + Vector3(0, 0, 1.0))
+		if i in [4, 7, 10]:
+			for edge: Vector3 in [row[0], row[2]]:
+				var ahead := way * 7.0
+				ribs.append(PackedVector3Array([mid + Vector3(0, 0, 1.0), mid.lerp(edge, 0.42) + ahead * 0.5 + Vector3(0, 0, 1.4), mid.lerp(edge, 0.76) + ahead + Vector3(0, 0, 1.6)]))
+	var fat := PackedFloat32Array()
+	for i in spine.size():
+		fat.append(lerpf(1.3, 0.35, i / float(PARTS)))
+	ink.tube(spine, fat, vein, vein, 5)
+	for rib in ribs:
+		ink.tube(rib, PackedFloat32Array([0.8, 0.7, 0.25]), vein, vein, 4)

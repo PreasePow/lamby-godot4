@@ -57,34 +57,41 @@ void fragment() {
 		float d = length(n.xy - at) / (0.05 + 0.035 * fract(k * 0.71));
 		color += vec3(0.8, 1.0, 0.95) * (smoothstep(1.0, 0.8, d) * smoothstep(0.55, 0.9, d)) * 0.32;
 	}
-	float skin = 1.0 - max(part.x, part.y);
-	// A fülek belseje rózsaszín.
-	color = mix(color, vec3(1.0, 0.60, 0.68) * (lit + 0.2), part.x * disc(n.xy, vec2(0.0, -0.06), vec2(0.60), 0.25) * 0.75);
-	alpha = mix(alpha, 0.94, max(part.x, part.y) * 0.6);
-	// Az arc: nagy, egymáshoz közeli gombszemek, világos pofi, pici orr és ω alakú száj.
-	vec2 p = n.xy - gaze * vec2(0.20, 0.14) - vec2(0.0, -0.06);
+	float skin = 1.0 - part.x;
+	// A fülek közepén kisebb, rózsaszín karika.
+	float inner = disc(n.xy, vec2(0.0, -0.05), vec2(0.56), 0.16);
+	color = mix(color, vec3(1.0, 0.60, 0.68) * (lit + 0.2), part.x * inner * 0.8);
+	color *= 1.0 - 0.28 * part.x * (inner * (1.0 - disc(n.xy, vec2(0.0, -0.05), vec2(0.46), 0.16)));
+	alpha = mix(alpha, 0.94, part.x * 0.6);
+	// Az arc: régi rajzfilmek pite-szemei (fekete ovális, jobbról kivágott cikkel), és széles, kétívű mosoly.
+	vec2 p = n.xy - gaze * vec2(0.20, 0.14) - vec2(0.0, -0.02);
 	float ahead = smoothstep(0.1, 0.3, n.z) * skin;
 	float open = max(1.0 - blink, 0.08);
-	float apart = mix(0.31, 0.33, mean);
-	vec2 eye = vec2(mix(0.135, 0.125, mean), mix(0.175, 0.11, mean) * open);
-	float eyes = max(disc(p, vec2(-apart, 0.10), eye, 0.12), disc(p, vec2(apart, 0.10), eye, 0.12));
-	float brow = step(p.y, 0.08 + 0.10 - 0.38 * (0.36 - min(abs(p.x), 0.5)));
+	float apart = mix(0.34, 0.33, mean);
+	float eyes = 0.0;
+	float bite = 0.0;
+	for (int k = 0; k < 2; k++) {
+		vec2 c = vec2(k == 0 ? -apart : apart, 0.11);
+		vec2 e = vec2(mix(0.150, 0.135, mean), mix(0.235, 0.13, mean) * open);
+		float eye = disc(p, c, e, 0.09);
+		// A cikk a szem közepéből nyílik jobbra, kicsit fölfelé.
+		vec2 q = (p - c) / e - vec2(0.02, 0.10);
+		float wedge = smoothstep(0.06, -0.06, abs(q.y - q.x * 0.16) - q.x * 0.52) * step(0.0, q.x);
+		eyes = max(eyes, eye);
+		bite = max(bite, eye * wedge);
+	}
+	float brow = step(p.y, 0.11 + 0.10 - 0.38 * (0.36 - min(abs(p.x), 0.5)));
 	eyes *= mix(1.0, brow, step(0.5, mean));
-	float glint = max(disc(p, vec2(-apart - 0.035, 0.165), vec2(0.052), 0.2), disc(p, vec2(apart - 0.035, 0.165), vec2(0.052), 0.2));
-	glint = max(glint, max(disc(p, vec2(-apart + 0.05, 0.05), vec2(0.026), 0.25), disc(p, vec2(apart + 0.05, 0.05), vec2(0.026), 0.25))) * step(0.5, open);
-	float snout = disc(p, vec2(0.0, -0.12), vec2(0.23, 0.165), 0.18) * (1.0 - mean);
-	float nose = disc(p, vec2(0.0, -0.045), vec2(0.062, 0.043), 0.2) * (1.0 - mean);
-	// A száj két kis ív egymás mellett.
-	vec2 m = vec2(abs(p.x) - 0.058, p.y + 0.125);
-	float lips = (1.0 - smoothstep(0.012, 0.030, abs(length(m) - 0.058))) * step(m.y, 0.004) * (1.0 - mean);
+	// Két lapos ív egymás mellett, a végük fölkunkorodik.
+	vec2 m = vec2((abs(p.x) - 0.155) / 0.155, (p.y + 0.245) / 0.085);
+	float lips = (1.0 - smoothstep(0.10, 0.26, abs(length(m) - 0.92))) * step(m.y, 0.10) * (1.0 - mean);
 	float growl = disc(p, vec2(0.0, -0.26), vec2(0.30 + 0.03 * sin(TIME * 7.0), 0.13 + 0.03 * sin(TIME * 5.0)), 0.10) * mean;
-	float cheeks = (disc(p, vec2(-0.55, -0.10), vec2(0.15, 0.095), 0.6) + disc(p, vec2(0.55, -0.10), vec2(0.15, 0.095), 0.6)) * (1.0 - mean);
-	color = mix(color, vec3(1.0, 0.50, 0.60) * (lit + 0.3), cheeks * 0.65 * ahead);
-	color = mix(color, mix(tone, vec3(1.0), 0.72) * (lit + 0.22), snout * 0.75 * ahead);
-	float dark = max(max(eyes, growl), max(nose, lips));
+	float cheeks = (disc(p, vec2(-0.60, -0.16), vec2(0.13, 0.085), 0.6) + disc(p, vec2(0.60, -0.16), vec2(0.13, 0.085), 0.6)) * (1.0 - mean);
+	color = mix(color, vec3(1.0, 0.50, 0.60) * (lit + 0.3), cheeks * 0.5 * ahead);
+	float dark = max(max(eyes, growl), lips);
 	color = mix(color, vec3(0.045, 0.05, 0.085), dark * ahead);
-	color = mix(color, vec3(1.0), glint * ahead);
-	alpha = mix(alpha, 0.96, max(dark, snout * 0.7) * ahead);
+	color = mix(color, mix(tone, vec3(1.0), 0.80) * (lit + 0.25), bite * ahead * step(0.5, open));
+	alpha = mix(alpha, 0.97, dark * ahead);
 	// Csillanás fönt balról.
 	float gleam = (disc(n.xy, vec2(-0.42, 0.60), vec2(0.16, 0.08), 0.35) + disc(n.xy, vec2(-0.20, 0.72), vec2(0.06, 0.04), 0.4)) * mix(0.5, 1.0, skin);
 	color += vec3(0.95, 1.0, 1.0) * gleam * 0.8;

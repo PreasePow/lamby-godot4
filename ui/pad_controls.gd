@@ -253,6 +253,11 @@ func _button(from: int, code: int, pressed: bool) -> void:
 		return
 	if _menu.visible:
 		_navigator.press(code)
+	elif _hud.bag.visible:
+		if code in [cancel_code(), JOY_BUTTON_BACK, JOY_BUTTON_START]:
+			_hud.toggle_bag()
+	elif code == JOY_BUTTON_BACK and _bindings.action(ControlBindings.PAD, code) == "" and not _blocked():
+		_hud.toggle_bag()
 	elif not _blocked():
 		_held[code] = true
 		_press(_bindings.action(ControlBindings.PAD, code))

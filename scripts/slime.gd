@@ -30,6 +30,8 @@ var _from := Vector2.ZERO
 var _hue := 0.0
 # Mekkorára nőtt a hajtásán (0..1).
 var _grown := 1.0
+# Így dől a feje a hajtásán (radián).
+var tilt := 0.0
 var _look := ShaderMaterial.new()
 var _ball := MeshInstance3D.new()
 
@@ -53,7 +55,7 @@ static func ball(look: ShaderMaterial) -> MeshInstance3D:
 	return node
 
 
-# Egyetlen háló: gömbölyű test, két kerek macifül, két pici mancs és két talp. COLOR.r = 1 a füleken, COLOR.g = 1 a mancsokon.
+# Egyetlen háló: gömbölyű test két kerek macifüllel, se keze, se lába. COLOR.r = 1 a füleken.
 static var _shape: ArrayMesh
 
 
@@ -65,8 +67,6 @@ static func _bear() -> ArrayMesh:
 	_bubble(tool, Vector3.ZERO, Vector3.ONE, 30, 18, Color(0, 0, 0))
 	for side: float in [-1.0, 1.0]:
 		_bubble(tool, Vector3(0.66 * side, 0.80, 0.0), Vector3(0.40, 0.40, 0.26), 16, 10, Color(1, 0, 0))
-		_bubble(tool, Vector3(0.90 * side, -0.22, 0.34), Vector3(0.24, 0.19, 0.22), 12, 8, Color(0, 1, 0))
-		_bubble(tool, Vector3(0.44 * side, -0.88, 0.36), Vector3(0.29, 0.20, 0.30), 12, 8, Color(0, 1, 0))
 	_shape = tool.commit()
 	return _shape
 
@@ -236,7 +236,7 @@ func _show(size: float, near: float) -> void:
 	_ball.visible = true
 	var wide := SIZE * size * LevelStage.UNIT
 	var tall := clampf(1.0 + _squash, 0.55, 1.6)
-	var angle := 0.0
+	var angle := tilt + 0.05 * sin(_time * 1.3 + _hue) if mood == Mood.SIT else 0.0
 	if mood == Mood.CHASE and _speed.length() > 60.0:
 		angle = -_speed.angle() - PI * 0.5
 		angle = wrapf(angle, -PI, PI)

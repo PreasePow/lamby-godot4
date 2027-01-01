@@ -87,9 +87,9 @@ boulder 15, crag 58, trunk 84, shelf 106, uprooted 121, stump 166, snag 181, woo
 Egy leszedhető gombacsokor kalapjai; a szárak csonkja a falon marad.
 build 15, _ready 28, pick 32, _process 44
 
-### scripts/heal_bag.gd (48 sor, HealBag < Node)
+### scripts/heal_bag.gd (53 sor, HealBag < Node)
 Jelek: charges_changed, heal_applied, heal_denied
-_ready 20, refill 25, use_charge 37
+_ready 20, refill 25, wait 38, use_charge 42
 
 ### scripts/hen_house.gd (85 sor, HenHouse < RefCounted)
 A tyúkól rendje: reggel egyenként, sorban jönnek ki a rámpán, este ugyanígy mennek be.
@@ -107,13 +107,17 @@ design 24, reach 59, smoke_spot 66, height 73, build 77, _drain 99, door_at 127,
 Mit csinál Lamby, ha egy ideje nem irányítják: játszik a fülével, megnézi a lábát, vagy elábrándozik.
 update 24, _begin 42, weight 50, any_weight 54, ear_pull 59, hand 64, bow 70, look 75, roll 82, eyes_closed 87
 
+### scripts/lamby_bag.gd (121 sor, LambyBag < Node3D)
+Lamby hátizsákja: bőr zsák csapott fedéllel, középen széles szíjjal és csattal, oldalzsebekkel, elöl két vállpánttal.
+build 21, carry 45, rod 54, _part 58, _pillow 67, _wrap 78, _band 96
+
 ### scripts/landscape.gd (220 sor, Landscape < RefCounted)
 Térbeli talaj a pálya járható vonalából.
 _init 25, rough 33, lip 38, strip 43, front 82, _sew 120, field 141, rim 173, height_at 215
 
-### scripts/languages.gd (258 sor, Languages < RefCounted)
+### scripts/languages.gd (261 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 233, guess 246, choose 250
+prepare 236, guess 249, choose 253
 
 ### scripts/level_room.gd (371 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
@@ -160,17 +164,17 @@ Lamby életereje.
 Jelek: changed, emptied
 hurt 24, heal 29
 
-### scripts/player_hud.gd (350 sor, PlayerHUD < CanvasLayer)
+### scripts/player_hud.gd (412 sor, PlayerHUD < CanvasLayer)
 Jelek: move_left_changed, move_right_changed, move_down_changed, move_changed, jump_requested, attack_held_changed, attack_requested, aim_changed, slot_selected, heal_requested, act_requested
-_enter_tree 50, _exit_tree 56, _ready 60, _notification 103, _needs_settings_button 124, settings 128, _on_orientation_changed 132, _release_held_buttons 138, _update_safe_layout 145, _apply_safe_layout 160, offer 198, show_sign 206, show_touch 211, show_all 220, set_peaceful 227, say 236, bind_heal_bag 240, bind_shield_controller 256, set_health 275, set_shield 279, carry_flask 285, set_shield_filling 290, _set_bar_value 298, weapon 303, next_weapon 307, _on_charges_changed 313, _on_heal_applied 325, _on_heal_denied 329, _on_shield_started 333, _on_shield_tick 341, _on_shield_ended 347
+_enter_tree 56, _exit_tree 62, _ready 66, _notification 116, _needs_settings_button 139, settings 143, _on_orientation_changed 147, _release_held_buttons 153, _update_safe_layout 160, _apply_safe_layout 175, offer 213, show_sign 221, show_touch 226, show_all 235, set_peaceful 242, say 251, bind_heal_bag 255, bind_shield_controller 271, set_health 290, set_shield 294, carry_flask 300, _add_bag 305, toggle_bag 329, set_things 338, set_countdown 343, set_shield_filling 352, _set_bar_value 360, weapon 365, next_weapon 369, _on_charges_changed 375, _on_heal_applied 387, _on_heal_denied 391, _on_shield_started 395, _on_shield_tick 403, _on_shield_ended 409
 
 ### scripts/player_rig.gd (235 sor, PlayerRig < Node2D)
 Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
 _ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm 148, _leg 153, _wool 158, _neck 174, _head 181, _draw_dust 207, _dot 217, _limb 222
 
-### scripts/player_rig_3d.gd (2251 sor, PlayerRig3D < Node2D)
+### scripts/player_rig_3d.gd (2257 sor, PlayerRig3D < Node2D)
 3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
-_ready 284, set_quality 346, _fit_resolution 352, select_slot 366, preview_aim 371, hold_attack 379, _led 391, _charging 395, _hold_spell 401, _aim_at 416, reach_out 423, is_fighting 430, attack 435, _build 460, _mesh_node 515, _process 526, leave_canvas 536, is_swimming 540, picture 544, view_rid 548, rest 553, stand_in 559, light_inside 573, shown_at 581, shown_depth 586, side 591, head_at 596, _glide 600, _physics_process 605, _feel_water 796, _wear_mask 846, _pose_mask 881, _mask_hold 895, _bank 900, _feel_wet 919, _shiver 966, _feel_slope 973, _touch_wall 989, _on_pushed_off_wall 1004, _wall_point 1012, _hand_on_wall 1023, _fit_space 1032, _swing_ears 1058, _ear_hold_point 1118, _peek_angle 1131, _limit_swing 1137, _animate_dash 1147, _live 1160, _advance_action 1203, _redraw_trail 1229, _blade_room 1237, _carry_sabre 1251, _scabbard_place 1267, _sabre_hand 1279, _arc 1294, _place_sabre 1300, _hang_sheath 1354, _gather_body 1370, _push_ears 1393, _wall_grip 1430, _held_basis 1437, _slash_hits 1442, _slash_span 1469, _blade_at 1474, _action_hand 1482, _slash_hand 1500, _slash_angle 1519, _slash_weight 1537, _on_screen 1551, _elevation 1557, _draw_trail 1561, _build_sabre 1596, _blade_mesh 1614, _scabbard_mesh 1636, _box 1667, _targets 1678, _trailing 1772, _creep_step 1785, _creep_weight 1798, _stride 1802, _pose 1826, _swing_scarf 1908, _float_speed 2001, _turn_scarf 2014, _place_in_space 2033, _scarf_rods 2038, _pose_scarf 2051, _draw_scarf 2080, _scarf_strip 2093, _strip_rows 2126, _limb_basis 2148, _joint 2155, _bend 2163, _limb 2171, _limb_mesh 2180, _between 2215, _capsule 2222, _paint 2234, _outline 2245
+_ready 285, set_quality 347, _fit_resolution 353, select_slot 367, preview_aim 372, hold_attack 380, _led 392, _charging 396, _hold_spell 402, _aim_at 417, reach_out 424, is_fighting 431, attack 436, _build 461, _mesh_node 518, _process 529, leave_canvas 539, is_swimming 543, picture 547, view_rid 551, rest 556, stand_in 562, light_inside 576, shown_at 584, shown_depth 589, side 594, head_at 599, _glide 603, _physics_process 608, _feel_water 800, _wear_mask 850, _pose_mask 885, _mask_hold 899, _bank 904, _feel_wet 923, _shiver 970, _feel_slope 977, _touch_wall 993, _on_pushed_off_wall 1008, _wall_point 1016, _hand_on_wall 1027, _fit_space 1036, _swing_ears 1062, _ear_hold_point 1122, _peek_angle 1135, _limit_swing 1141, _animate_dash 1151, _live 1164, _advance_action 1207, _redraw_trail 1233, _blade_room 1241, _carry_sabre 1255, _scabbard_place 1271, _sabre_hand 1284, _arc 1299, _place_sabre 1305, _hang_sheath 1359, _gather_body 1375, _push_ears 1398, _wall_grip 1435, _held_basis 1442, _slash_hits 1447, _slash_span 1474, _blade_at 1479, _action_hand 1487, _slash_hand 1505, _slash_angle 1524, _slash_weight 1542, _on_screen 1556, _elevation 1562, _draw_trail 1566, _build_sabre 1601, _blade_mesh 1619, _scabbard_mesh 1641, _box 1672, _targets 1683, _trailing 1777, _creep_step 1790, _creep_weight 1803, _stride 1807, _pose 1831, _swing_scarf 1913, _float_speed 2006, _turn_scarf 2019, _place_in_space 2038, _scarf_rods 2043, _pose_scarf 2057, _draw_scarf 2086, _scarf_strip 2099, _strip_rows 2132, _limb_basis 2154, _joint 2161, _bend 2169, _limb 2177, _limb_mesh 2186, _between 2221, _capsule 2228, _paint 2240, _outline 2251
 
 ### scripts/player_shield.gd (28 sor, PlayerShield < Node)
 Lamby pajzsa: az életcsík folytatása, annyi, mint három osztás az életen.
@@ -193,15 +197,15 @@ _ready 42, _show 79, follow 87, muffle 133, _splash 143, _run 150, _pour 155, _t
 Az esővíz útja a házakon: lefut a tetőn, az ejtőcső végén kiömlik, és a földön elfolyik.
 _init 22, roof 27, pour 35, _quad 77, is_empty 85, mesh 89
 
-### scripts/room_world.gd (787 sor, RoomWorld < Node2D)
+### scripts/room_world.gd (794 sor, RoomWorld < Node2D)
 A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
-_ready 94, _on_struck 120, _on_drained 125, _fall 131, mend 155, _on_heal_requested 160, _recover 167, _load_all 179, tune 189, _tune 202, _cover 211, _uncover 222, _build_all 234, _build_more 273, _look 283, probe 290, _exit_tree 299, enter 312, _place 342, _physics_process 352, _mind_signs 410, _mind_folk 429, _mind_finds 446, _end_talk 461, _talk_on 470, act 484, _near_exit 522, _outside 530, _cross 535, _surface 563, _on_scene 575, _bars 598, _climb 618, _come_down 627, _start_walk 639, _follow_path 646, _end_walk 675, steer 683, _go_in 690, _on_left 712, _go_out 719, _settle 742, _process 752
+_ready 94, _on_struck 120, _on_drained 125, _fall 131, mend 155, _on_heal_requested 160, _recover 167, _load_all 186, tune 196, _tune 209, _cover 218, _uncover 229, _build_all 241, _build_more 280, _look 290, probe 297, _exit_tree 306, enter 319, _place 349, _physics_process 359, _mind_signs 417, _mind_folk 436, _mind_finds 453, _end_talk 468, _talk_on 477, act 491, _near_exit 529, _outside 537, _cross 542, _surface 570, _on_scene 582, _bars 605, _climb 625, _come_down 634, _start_walk 646, _follow_path 653, _end_walk 682, steer 690, _go_in 697, _on_left 719, _go_out 726, _settle 749, _process 759
 
-### scripts/rooms/cave_room.gd (1335 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1339 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 234, _wall_tone 250, _rock 254, _rock_at 300, _rock_tone 304, _flattest 309, _plain_rock 324, _front_tone 352, _things 359, _crystals 423, _collar 438, _crystal 456, _facet 477, _set_shards 488, _glow 524, _dripstone 529, _drip 603, _spike 615, _bones 635, _wall_z 669, _fossil 689, _weeds 737, _village 779, _floor_bits 859, _bucket 891, _own_look 902, _frogs 908, _lurkers 920, shred 949, _notification 953, _blockage 967, _fish 976, free_spot 986, blow 995, check_cleared 1006, _stage_drop 1028, puff 1069, _wisp 1075, cloud 1097, may_attack 1109, _siege 1126, _lift 1178, gave_up 1187, watch_place 1194, slam 1212, _physics_process 1221, _draw_wisp 1241, _draw 1247, _spears 1288, player 1297, stage_of 1302, throw_spear 1306, loose_spear 1314
+_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 234, _wall_tone 250, _rock 254, _rock_at 300, _rock_tone 304, _flattest 309, _plain_rock 324, _front_tone 352, _things 359, _crystals 423, _collar 438, _crystal 456, _facet 477, _set_shards 488, _glow 524, _dripstone 529, _drip 603, _spike 615, _bones 635, _wall_z 669, _fossil 689, _weeds 737, _village 779, _floor_bits 859, _bucket 891, _own_look 902, _frogs 908, _lurkers 920, shred 953, _notification 957, _blockage 971, _fish 980, free_spot 990, blow 999, check_cleared 1010, _stage_drop 1032, puff 1073, _wisp 1079, cloud 1101, may_attack 1113, _siege 1130, _lift 1182, gave_up 1191, watch_place 1198, slam 1216, _physics_process 1225, _draw_wisp 1245, _draw 1251, _spears 1292, player 1301, stage_of 1306, throw_spear 1310, loose_spear 1318
 
 ### scripts/rooms/dig_room.gd (781 sor < OutdoorRoom)
 Dombtető az erdő fölött.
@@ -262,11 +266,11 @@ _init 38, crown 44, _process 48, swing 71, _part 81, _turned 90, _apron 106, _ro
 
 ### scripts/slime.gd (258 sor, Slime < RailEnemy)
 Kis, lágy slime macifülekkel: egy vízi virág hajtásán nő, és ha Lamby közel megy, vidáman utánaszökdécsel és rátapad.
-_init 37, _ready 41, ball 45, _bear 60, _bubble 74, settle 88, begin 102, is_alive 111, hit 115, pop 121, wake 129, shake_off 135, climb 143, step 149, _chase 201, _show 235, _physics_process 252, _draw 256
+_init 39, _ready 43, ball 47, _bear 62, _bubble 74, settle 88, begin 102, is_alive 111, hit 115, pop 121, wake 129, shake_off 135, climb 143, step 149, _chase 201, _show 235, _physics_process 252, _draw 256
 
-### scripts/slime_bloom.gd (339 sor, SlimeBloom < RailEnemy)
+### scripts/slime_bloom.gd (439 sor, SlimeBloom < RailEnemy)
 Két vízi virág egymás mellett, mindegyiknek három hajtása van, és mindegyiken egy kis slime nő.
-_init 41, _ready 45, settle 49, begin 71, is_big 82, is_alive 86, hit 91, stuck 113, may_stick 118, may_pop 123, splash 131, _physics_process 136, home_of 196, _smother 201, _draw 237, shoots 264, flower 274
+_init 54, _ready 58, settle 62, begin 86, is_big 97, is_alive 101, hit 106, stuck 128, may_stick 133, may_pop 138, splash 146, _physics_process 151, home_of 211, _smother 216, _draw 252, _draw_air 265, _ring 332, _tube 343, lean 351, plant 358, _blade 387, _strip 400, _leaf 406
 
 ### scripts/snare_weed.gd (431 sor, SnareWeed < RailEnemy)
 Rejtőző hínár: olyan, mint a többi, amíg Lamby a közelébe nem ér.

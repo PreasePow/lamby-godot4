@@ -166,6 +166,7 @@ var _ear_push: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _dodge := Vector3.ZERO
 var _dodge_turn := Quaternion.IDENTITY
 var _scabbard := Node3D.new()
+var bag := LambyBag.new()
 # 0 = a hüvelyben, a hátán, 1 = a kezében. A kihúzás és az elrakás ugyanaz a mozdulat oda-vissza.
 var _drawn := 1.0
 # Merre dől a hüvely a hátán; forduláskor átlendül a másik vállához.
@@ -510,6 +511,8 @@ func _build() -> void:
 			_limbs[key] = _limb(Vector2(3.8, 3.5), _paint(Paint.ARM, CLOTH))
 			_ends[key] = _mesh_node(_model, HAND_MESH, Vector3.ZERO, _paint(Paint.HAND))
 	_build_sabre()
+	_torso.add_child(bag)
+	bag.build(func(tone: Color, line: float) -> Material: return _paint(Paint.PLAIN, tone, 1.0, line))
 
 
 func _mesh_node(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material) -> MeshInstance3D:
@@ -748,6 +751,7 @@ func _physics_process(delta: float) -> void:
 	var change := velocity - _prev_velocity
 	_prev_velocity = velocity
 	var kick := _model.basis.inverse() * Vector3(change.x, -change.y, 0) * 0.5
+	bag.carry(_torso.basis.inverse() * kick * 2.0, delta)
 
 	var targets := _targets()
 	for key: String in targets:
@@ -1263,16 +1267,17 @@ func _carry_sabre(delta: float) -> void:
 	_swap_t = minf(1.0, _swap_t + delta / 0.12)
 
 
-# A hüvely a törzshöz képest: a markolat a kamera felőli válla mögött, a vége a másik csípőjénél.
+# A hüvely a törzshöz képest: a hátizsák kamera felőli oldalán, a táska mellett lóg, a markolata a válla mögött.
 func _scabbard_place() -> Transform3D:
 	# Guggolva (és bent is, ahol minden oldalról látszik) laposabban és lejjebb lóg, hogy a markolata ne a fülénél legyen.
 	var low := minf(1.0, _crouch) if not at_ease else 1.0
-	# Úszás közben a gerincével párhuzamosan simul a hátára.
-	var angle := deg_to_rad(-90.0 + lerpf(54.0 + 14.0 * low, 13.0, _swim) * _sling)
-	var along := Vector3(cos(angle), sin(angle), -0.16 * _swim).normalized()
-	var roll := deg_to_rad(90.0 * (1.0 - _sling))
-	var curve := (Vector3(-along.y, along.x, 0) * cos(roll) + Vector3(0, 0, -1) * sin(roll)).slide(along).normalized()
-	return Transform3D(Basis(curve.cross(along), curve, along), Vector3(lerpf(-10.5 - 1.5 * low, -5.5, _swim) * _sling, lerpf(8.5 - 8.0 * low, 3.0, _swim), -12.5 - 1.5 * low))
+	var beside := absf(_sling)
+	# A vége hátrafelé dől; úszás közben a gerincével párhuzamos.
+	var tilt := deg_to_rad(lerpf(30.0 + 24.0 * low, 9.0, _swim))
+	var along := Vector3(0.10 * _sling, -cos(tilt), -sin(tilt)).normalized()
+	# Forduláskor a táska mögött kerül át a másik oldalára.
+	var curve := Vector3(0, 0, -1).slide(along).normalized()
+	return Transform3D(Basis(curve.cross(along), curve, along), Vector3(-LambyBag.BESIDE * _sling, lerpf(7.5 - 6.5 * low, 7.0, _swim), lerpf(-14.6 - LambyBag.DEEP, lerpf(-7.5, -12.0, _swim), smoothstep(0.35, 0.9, beside))))
 
 
 # A szablyás kéz útja: hátranyúl a válla fölött, kirántja, és előrehozza.
@@ -1354,7 +1359,7 @@ func _place_sabre() -> void:
 func _hang_sheath(low: float) -> void:
 	_gather_body([_grip] if _drawn > 0.0 else [])
 	var hung := _guard.settle(
-		_torso.transform * _scabbard_place(), 1.0, _torso.basis * Vector3(0, 0, -1), low, Plane(Vector3.UP, -1000.0), 1.4)
+		_torso.transform * _scabbard_place(), 1.0, _torso.basis * Vector3(-_sling * 1.6, 0, -1.0 + 0.8 * absf(_sling)).normalized(), low, Plane(Vector3.UP, -1000.0), 1.4)
 	hung = _torso.transform.affine_inverse() * hung
 	if _swim > 0.0:
 		# Úszva a szíj a hátához szorítja: a karcsapások és a lábtempó nem lökdösik.
@@ -2040,6 +2045,7 @@ func _scarf_rods(frame: Transform3D) -> Array[PackedVector3Array]:
 	var sheath := frame * _torso.transform * _scabbard.transform
 	rods.append(PackedVector3Array([sheath * Vector3(0, 0, -7), sheath * Vector3(0, 2.5, 26)]))
 	rods.append(PackedVector3Array([sheath * Vector3(0, 2.5, 26), sheath * Vector3(0, 10, 49)]))
+	rods.append(bag.rod(frame * _torso.transform))
 	if _drawn > 0.6:
 		var held := frame * _sabre.transform
 		rods.append(PackedVector3Array([held * Vector3(0, 0, -7), held * Vector3(0, 2.5, 26)]))

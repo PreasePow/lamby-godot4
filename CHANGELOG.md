@@ -5,6 +5,17 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.146 – Hátizsák, visszaszámláló, új növény
+
+[Rövid videó](docs/media/v0.146_hatizsak.mp4)
+
+- **Hátizsák:** Lambynek csatos bőr hátizsákja van, ami futás és ugrás közben puhán mozog a hátán. A szablya hüvelye a táska mellett, a kamera felőli oldalán lóg.
+- **A táska ikonja:** az életcsík alatt, a bal szélen. Koppintásra (billentyűn B, kontrolleren View / Share / −) kinyílik, és megmutatja, mi van benne: egyelőre a barlangban gyűjtött gombák. Nyitva a játék áll. Bezárja az ×, a mellé koppintás, az Esc és a telefon vissza gombja.
+- **Visszaszámláló:** az életcsík végén, a pajzs jele mellett mutatja, hány másodperc múlva kész a következő töltet, tele flaskánál pedig a pajzs. Nyugalomban 40-ről, harcban 80-ról indul; ha számolás közben harcba lépsz, duplázódik, ha kilépsz, feleződik.
+- **Kisebb szám:** a töltetek száma kisebb a flaska mellett.
+- **A slime-ok növénye:** két nagy, erezett levél, három hajló szár, a fejek mögött hegyes levélgallér. A slime-oknak nincs lábuk, a szemük nagy és cikkelyes, a fülük közepe rózsaszín.
+- **Levegő:** buborékos lufik helyett kicsi, ívelt üvegcső réz foglalattal a fej fölött, tele apró buborékkal, amik sorban kipukkannak.
+
 ## 0.145 – Ragadozó hínár, slime-ok, vonósok a városban
 
 [Videó a hínárról és a slime-okról](docs/media/v0.145_hinar_es_slime.mp4)

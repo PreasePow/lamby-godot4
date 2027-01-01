@@ -934,15 +934,19 @@ func _lurkers() -> void:
 		bloom.room = self
 		add_child(bloom)
 		var feet: Array[Vector2] = []
-		for off: float in [-70.0, 70.0]:
+		for off: float in [-88.0, 88.0]:
 			var foot := shape.reach(Vector2(x + off, TODO_BLOOMS[x]), Vector2.DOWN)
-			SlimeBloom.flower(ink, Vector3(foot.x, -foot.y, -6.0), func(color: Color, at: Vector3) -> Color: return _lit(color, at + Vector3(0, 30, 0), 1.5) + Color(color.r, color.g, color.b, 0.0) * 0.34, _rng, SlimeBloom.shoots(shape, foot))
+			SlimeBloom.plant(ink, Vector3(foot.x, -foot.y + 5.0, 82.0), func(color: Color, at: Vector3) -> Color: return _lit(color, at + Vector3(0, 30, 0), 1.5) + Color(color.r, color.g, color.b, 0.0) * 0.42, SlimeBloom.lean(shape, foot))
 			feet.append(foot)
 		bloom.settle(feet, number)
 		lurkers.append(bloom)
 		number += 1
-	put(ink, false, false)
-	_own_look()
+	# Egyben, mert a leveleit a szeletelés a talaj mögé számolná.
+	var plants := MeshInstance3D.new()
+	plants.mesh = ink.mesh()
+	plants.material_override = _look
+	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_scene.add_child(plants)
 
 
 ## Egy levágott levéldarab, ami lassan lesüllyed.

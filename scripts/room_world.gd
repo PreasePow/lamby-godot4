@@ -173,6 +173,13 @@ func _recover(delta: float) -> void:
 	shield.charge(spare * PlayerShield.MAXIMUM)
 	hud.carry_flask(player.velocity, delta)
 	hud.set_shield_filling(spare > 0.0 and shield.current < PlayerShield.MAXIMUM)
+	var fights := ($Player/Rig as PlayerRig3D).is_fighting()
+	var left := heal_bag.wait(fights)
+	var for_shield := left < 0.0 and shield.current < PlayerShield.MAXIMUM
+	if for_shield:
+		left = (1.0 - shield.current / PlayerShield.MAXIMUM) * (HealBag.FIGHT_TIME if fights else HealBag.CALM_TIME)
+	hud.set_countdown(left, not for_shield, fights)
+	hud.set_things({"gomba": mushrooms})
 
 
 # Induláskor: takarásban megépíti a pályákat, és először a géphez is igazítja a beállításokat.

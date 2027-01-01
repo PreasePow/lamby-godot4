@@ -43,8 +43,9 @@ mouse_filter = 2
 script = ExtResource("6_life")
 
 [node name="FpsMeter" type="Control" parent="TopLeft"]
+offset_left = 92.0
 offset_top = 62.0
-offset_right = 84.0
+offset_right = 176.0
 offset_bottom = 94.0
 mouse_filter = 2
 script = ExtResource("5_fps")
@@ -81,10 +82,10 @@ script = ExtResource("8_flask")
 
 [node name="ChargeMark" type="Control" parent="TopRight"]
 unique_name_in_owner = true
-offset_left = -132.0
-offset_top = 16.0
-offset_right = -10.0
-offset_bottom = 136.0
+offset_left = -78.0
+offset_top = 42.0
+offset_right = 44.0
+offset_bottom = 162.0
 mouse_filter = 2
 script = ExtResource("7_mark")
 

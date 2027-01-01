@@ -18,7 +18,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | TÁMADÁS stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | TÁMADÁS stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
-| flaska | egy töltetért gyógyít, fokozatosan: először az élet telik föl, a maradék a pajzsot rakja össze. Egy töltet harcban 80, különben 40 mp alatt jön vissza |
+| flaska | egy töltetért gyógyít, fokozatosan: először az élet telik föl, a maradék a pajzsot rakja össze. Egy töltet harcban 80, különben 40 mp alatt jön vissza; a csík végén látszik, hány másodperc van még hátra (harcba lépve duplázódik, kilépve feleződik) |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
 | vissza gomb vagy vissza mozdulat (Androidon), BEÁLLÍTÁS gomb (más érintőképernyőn) | hangerő, zene hangereje, felbontás (720p / 1080p / 1440p / 2160p), árnyékok, raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), önbeállítás, mérőgomb, nyelv (magyar, angol); nyitva a játék megáll |
@@ -35,6 +35,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | E | olvasás, belépés, beszélgetés |
 | W / S vagy fel, le nyíl | a boltban befelé és kifelé |
 | Esc | beállítások, kilépés |
+| B | hátizsák (kontrolleren a View / Share / − gomb, érintésnél az ikon) |
 
 A Grafika fülön a kijelző lehet teljes, dedikált (keret nélküli, közben a tálca is megnyitható) vagy ablak.
 
@@ -195,7 +196,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
 | `ui/flask_look.gd`, `shaders/flask.gdshader`, `shaders/flask_glow.gdshader` | a kuprit flaska: három fokozat, és a benne lötyögő vér. A képei (`assets/ui/flaska_*.png`) a `tools/flaska/kuprit.py` sugárkövetőjéből jönnek |
-| `ui/charge_mark.gd` | a töltetek rajzolt száma, illetve a töltődő pajzs jele |
+| `ui/charge_mark.gd` | a töltetek rajzolt száma, a töltődő pajzs jele és a visszaszámláló |
+| `scripts/lamby_bag.gd` | Lamby hátizsákja: a modell, a rugós mozgása, és az ikonja (`tools/hatizsak/ikon.gd` → `assets/ui/hatizsak.png`) |
+| `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
 | `scripts/slime.gd`, `scripts/slime_bloom.gd`, `shaders/slime.gdshader` | a kis slime-ok, a virágjuk, és a fejre olvadó nagy slime a levegővel |
 | `scripts/creature_voice.gd` | a vízi lények hangjai, három változatból (`tools/vizi_lenyek_hangjai.py` készíti) |

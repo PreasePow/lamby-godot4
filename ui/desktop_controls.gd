@@ -103,7 +103,11 @@ func _key(event: InputEventKey) -> void:
 		return
 	var action := _bindings.action(ControlBindings.KEYS, key)
 	if event.pressed:
-		if key == KEY_ESCAPE:
+		if key == KEY_ESCAPE and _hud.bag.visible:
+			_hud.toggle_bag()
+		elif key == KEY_B and action == "" and not _menu.visible and _hud.visible:
+			_hud.toggle_bag()
+		elif key == KEY_ESCAPE:
 			if _menu.visible:
 				_menu.close()
 			else:

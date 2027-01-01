@@ -34,6 +34,11 @@ func refill(delta: float, fighting: bool) -> float:
 	return 0.0
 
 
+## Ennyi másodperc múlva lesz kész a következő, ha így marad; tele flaskánál -1. A haladás megmarad, ezért harcba lépve duplájára nő, kilépve feleződik.
+func wait(fighting: bool) -> float:
+	return -1.0 if charges >= MAX_CHARGES else (1.0 - _ready_share) * (FIGHT_TIME if fighting else CALM_TIME)
+
+
 func use_charge(heal_amount: float) -> bool:
 	if not is_finite(heal_amount) or heal_amount <= 0.0:
 		heal_denied.emit(&"invalid_amount")

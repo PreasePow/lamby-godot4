@@ -41,6 +41,12 @@ var _slot_index := 0
 var _shield_share := 0.0
 # A töltődő pajzs kis jele a pajzscsík végénél.
 var _shield_mark := ChargeMark.new()
+# Visszaszámláló a pajzs jele mellett.
+var _countdown := ChargeMark.new()
+var _fought := false
+var bag := BagPanel.new()
+var _bag_button := Button.new()
+var _things := {}
 var _bubble := SpeechBubble.new()
 var _prompt := ActPrompt.new()
 var _peaceful := false
@@ -78,6 +84,13 @@ func _ready() -> void:
 	_shield_mark.small = 0.46
 	_shield_mark.hide()
 	_health_bar.get_parent().add_child(_shield_mark)
+	_countdown.size = Vector2(250, 108)
+	_countdown.small = 0.34
+	_health_bar.get_parent().add_child(_countdown)
+	_add_bag()
+	_charge_mark.small = 0.56
+	_charge_mark.scale = Vector2.ONE * 0.56
+	_charge_mark.pivot_offset = Vector2.ZERO
 	_heal_button.button_down.connect(func() -> void: _flask.self_modulate = Color(0.82, 0.82, 0.82))
 	_heal_button.button_up.connect(func() -> void: _flask.self_modulate = Color.WHITE)
 	_prompt.pressed.connect(func() -> void: act_requested.emit())
@@ -114,7 +127,9 @@ func _notification(what: int) -> void:
 		_release_held_buttons()
 	# Androidon a vissza gomb a Beállításokat nyitja és zárja, nem lép ki a játékból.
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
-		if %SettingsMenu.visible:
+		if bag.visible:
+			bag.close()
+		elif %SettingsMenu.visible:
 			%SettingsMenu.close()
 		else:
 			%SettingsMenu.open()
@@ -284,6 +299,53 @@ func set_shield(current: float, maximum: float) -> void:
 ## Lamby mozgása meglötyögteti a vért a flaskában.
 func carry_flask(velocity: Vector2, delta: float) -> void:
 	_flask.carry(velocity, delta)
+
+
+# A hátizsák gombja az életcsík alatt, és az ablaka.
+func _add_bag() -> void:
+	_bag_button.name = "BagButton"
+	_bag_button.position = Vector2(-6, 50)
+	_bag_button.size = Vector2(84, 84)
+	_bag_button.focus_mode = Control.FOCUS_NONE
+	_bag_button.tooltip_text = "Hátizsák"
+	for style: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_bag_button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	var picture := TextureRect.new()
+	picture.texture = preload("res://assets/ui/hatizsak.png")
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.size = _bag_button.size
+	picture.pivot_offset = picture.size * 0.5
+	_bag_button.add_child(picture)
+	_bag_button.button_down.connect(func() -> void: picture.scale = Vector2.ONE * 0.9)
+	_bag_button.button_up.connect(func() -> void: picture.scale = Vector2.ONE)
+	_bag_button.pressed.connect(toggle_bag)
+	$TopLeft.add_child(_bag_button)
+	add_child(bag)
+
+
+## Kinyitja vagy becsukja a hátizsákot.
+func toggle_bag() -> void:
+	if bag.visible:
+		bag.close()
+	else:
+		bag.fill(_things)
+		bag.open()
+
+
+## Mit gyűjtött eddig: {mi: hány darab}.
+func set_things(things: Dictionary) -> void:
+	_things = things
+
+
+## Ennyi idő múlva tölt meg egy töltet (drop) vagy a pajzs; negatív: nincs mit várni.
+func set_countdown(seconds: float, drop: bool, fights: bool) -> void:
+	_countdown.show_time(seconds, drop, seconds >= 0.0 and fights != _fought)
+	_fought = fights
+	var place := _life_look.get_global_rect()
+	var beside := 66.0 * _shield_mark.small + 34.0 if _shield_mark.visible else 10.0
+	_countdown.global_position = Vector2(place.end.x + beside, place.get_center().y - 54.0 * _countdown.small)
 
 
 ## Tele flaskánál a pajzs tölt: addig a pajzscsík végénél kis pajzs látszik.
