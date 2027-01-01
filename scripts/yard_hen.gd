@@ -131,6 +131,9 @@ func _process(delta: float) -> void:
 				_stage = Stage.TO_LINE if house != null else Stage.SITTING
 				return
 			_roam(delta)
+			_spread(delta)
+			# Csipegetéskor lejjebb is ereszkedik, hogy a csőre elérje a földet.
+			_head.position.y = 20.0 + minf(0.0, _head.rotation.z) * 4.5
 		Stage.SITTING:
 			_head.position.y = move_toward(_head.position.y, 13.0, delta * 8.0)
 			position.y = move_toward(position.y, floor_at.call(position.x, position.z) - 5.0, delta * 8.0)
@@ -262,8 +265,25 @@ func _roam(delta: float) -> void:
 	if _speed > 0.0 and _walk(_goal, _speed, delta):
 		_speed = 0.0
 		_peck = _timer
+	# Megállás után nem marad a lépés magasában.
+	if _speed <= 0.0:
+		position.y = move_toward(position.y, floor_at.call(position.x, position.z), delta * 30.0)
 	# Csipegetéskor a feje a földig hajol.
 	_peck = maxf(0.0, _peck - delta)
 	if _peck > 0.0:
 		var bow := -1.5 * smoothstep(0.1, 0.7, 0.5 + 0.5 * sin(_peck * 9.0)) * smoothstep(0.0, 0.25, _peck)
 		_head.rotation = Vector3(0, 0, lerpf(_head.rotation.z, bow, 1.0 - exp(-18.0 * delta)))
+
+
+# Ne lógjanak egymásba: ami túl közel van, attól lassan arrébb húzódik.
+func _spread(delta: float) -> void:
+	for other in get_parent().get_children():
+		if other == self or other is not YardHen or not other.visible:
+			continue
+		var gap := Vector2(position.x - other.position.x, (position.z - other.position.z) * 1.7)
+		if gap.length_squared() >= 30.0 * 30.0:
+			continue
+		var push := (gap.normalized() if gap != Vector2.ZERO else Vector2.RIGHT) * 26.0 * delta
+		position.x = clampf(position.x + push.x, minf(position.x, yard.position.x), maxf(position.x, yard.end.x))
+		position.z = clampf(position.z + push.y, minf(position.z, yard.position.y), maxf(position.z, yard.end.y))
+		position.y = floor_at.call(position.x, position.z)

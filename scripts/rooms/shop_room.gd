@@ -624,7 +624,7 @@ func _workshop() -> void:
 		var r := sqrt(i / 62.0)
 		var hot := i % 5 != 3 and _rng.randf() > r * r * 0.5
 		var tone := Color(0.97, 0.36, 0.1, 0.0).lerp(Color(1.0, 0.74, 0.3, 0.0), clampf(1.1 - r + _rng.randf_range(-0.3, 0.2), 0.0, 1.0)) if hot else Color(0.24, 0.19, 0.2)
-		ink.ball(base + Vector3(cos(a) * 41 * r, 58.0 + (1.0 - r) * 9.0, sin(a) * 27 * r + 3), Vector3(12, 10, 12) * _rng.randf_range(0.8, 1.2), tone, 9, 6)
+		ink.ball(base + Vector3(cos(a) * 41 * r, 58.0 + (1.0 - r) * 9.0, sin(a) * 27 * r + 3), Vector3(12, 10, 12) * _rng.randf_range(0.8, 1.2), tone, 8, 4)
 	ink.smooth = false
 	# Füstfogó és kémény.
 	var low := Vector2(64, 42)
@@ -660,7 +660,7 @@ func _workshop() -> void:
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 	ink.smooth = true
 	for k in 3:
-		ink.ball(bag + Vector3(4, 3 + k * 7.0, 2), Vector3(50 - k * 2, 11, 33), Color(0.46, 0.28, 0.2).lightened(0.05 * k), 16, 8)
+		ink.ball(bag + Vector3(4, 3 + k * 7.0, 2), Vector3(50 - k * 2, 11, 33), Color(0.46, 0.28, 0.2).lightened(0.05 * k), 12, 6)
 	ink.smooth = false
 	ink.box(Vector3(bag.x + 3, 72, bag.z - 20), Vector3(48, 5, 7), WOOD.lightened(0.05), WOOD.darkened(0.1))
 	ink.tube(PackedVector3Array([bag + Vector3(-20, 7, 1), bag + Vector3(-34, 7.6, 0), bag + Vector3(-46, 7.6, 0)]), PackedFloat32Array([6.4, 3.4, 2.8]), IRON, IRON.lightened(0.1), 10)
@@ -710,7 +710,7 @@ func _workshop() -> void:
 		for layer: Array in [[1.0, Color(0.98, 0.42, 0.1, 0.0), Color(1.0, 0.62, 0.2, 0.0)], [0.56, Color(1.0, 0.8, 0.36, 0.0), Color(1.0, 0.95, 0.7, 0.0)]]:
 			var part: float = layer[0] * size
 			var near := Vector3(0, 0, 4.0 * size if layer[0] < 1.0 else 0.0)
-			tongue.tube(PackedVector3Array([near, near + Vector3(0, 7, 0) * part, near + Vector3(-1.4, 17, 0) * part, near + Vector3(0.8, 29, 0) * part, near + Vector3(2.6, 41, 0) * part]), PackedFloat32Array([5.0 * part, 8.4 * part, 7.2 * part, 3.8 * part, 0.2]), layer[1], layer[2], 10)
+			tongue.tube(PackedVector3Array([near, near + Vector3(0, 7, 0) * part, near + Vector3(-1.4, 17, 0) * part, near + Vector3(0.8, 29, 0) * part, near + Vector3(2.6, 41, 0) * part]), PackedFloat32Array([5.0 * part, 8.4 * part, 7.2 * part, 3.8 * part, 0.2]), layer[1], layer[2], 8)
 		var flame := put(tongue, false, false)
 		flame.position = base + Vector3([0, -17, 18, -30, 31, 8, -8][k], 60, [0, 5, 3, -2, 0, 13, -12][k])
 		_flames.append(flame)
@@ -747,7 +747,7 @@ func _counter() -> void:
 			ink.box(at, Vector3(19, 19.2, 2.6), tone, tone.darkened(0.08))
 			ink.stuff = SolidMesh.Stuff.SMOOTH
 			ink.box(at + Vector3(0, 11.6, 1.6), Vector3(9.5, 4.6, 0.8), Color(0.95, 0.9, 0.78), Color(0.9, 0.84, 0.7))
-			ink.ball(at + Vector3(0, 6.6, 2.4), Vector3(4, 4, 4), Color(0.86, 0.66, 0.3), 8, 6)
+			ink.ball(at + Vector3(0, 6.6, 2.4), Vector3(4, 4, 4), Color(0.86, 0.66, 0.3), 6, 4)
 	# Két hosszú polc, konzolokon.
 	ink.stuff = SolidMesh.Stuff.WOOD
 	for y: float in [152.0, 206.0]:
@@ -779,7 +779,7 @@ func _goods() -> void:
 	for k in 5:
 		var high := [5, 3, 7, 2, 4][k] as int
 		for n in high:
-			ink.tube(PackedVector3Array([Vector3(144 + k * 5.6, 46.4 + n * 1.5, 116 - (k % 2) * 6), Vector3(144 + k * 5.6, 47.6 + n * 1.5, 116 - (k % 2) * 6)]), PackedFloat32Array([2.9, 2.9]), Color(0.88, 0.66, 0.28), Color(0.95, 0.76, 0.36), 10)
+			ink.tube(PackedVector3Array([Vector3(144 + k * 5.6, 46.4 + n * 1.5, 116 - (k % 2) * 6), Vector3(144 + k * 5.6, 47.6 + n * 1.5, 116 - (k % 2) * 6)]), PackedFloat32Array([2.9, 2.9]), Color(0.88, 0.66, 0.28), Color(0.95, 0.76, 0.36), 8)
 	_scales(ink, Vector3(212, 46.4, 108))
 	_jar(ink, Vector3(258, 46.4, 108), 9.5, 22, Color(0.86, 0.55, 0.5), Color(0.66, 0.3, 0.28))
 	_jar(ink, Vector3(282, 46.4, 114), 7.5, 16, Color(0.92, 0.7, 0.32), Color(0.62, 0.5, 0.36))
@@ -810,7 +810,7 @@ func _shelf_thing(ink: SolidMesh, at: Vector3, kind: int) -> void:
 			# Gyertyák.
 			for k in 3:
 				var tall := [13.0, 17.0, 10.0][k] as float
-				ink.tube(PackedVector3Array([at + Vector3(5 + k * 7.0, 0, k % 2 * 4), at + Vector3(5 + k * 7.0, tall, k % 2 * 4)]), PackedFloat32Array([2.8, 2.6]), Color(0.93, 0.87, 0.74), Color(0.98, 0.95, 0.86), 9)
+				ink.tube(PackedVector3Array([at + Vector3(5 + k * 7.0, 0, k % 2 * 4), at + Vector3(5 + k * 7.0, tall, k % 2 * 4)]), PackedFloat32Array([2.8, 2.6]), Color(0.93, 0.87, 0.74), Color(0.98, 0.95, 0.86), 7)
 				ink.tube(PackedVector3Array([at + Vector3(5 + k * 7.0, tall, k % 2 * 4), at + Vector3(5.5 + k * 7.0, tall + 2.4, k % 2 * 4)]), PackedFloat32Array([0.4, 0.3]), Color(0.25, 0.2, 0.2), Color(0.25, 0.2, 0.2), 4)
 		_:
 			_cheese(ink, at + Vector3(10, 0, 0), kind * 0.7, 1.5)
@@ -818,25 +818,25 @@ func _shelf_thing(ink: SolidMesh, at: Vector3, kind: int) -> void:
 
 func _bottle(ink: SolidMesh, at: Vector3, r: float, tall: float, tone: Color) -> void:
 	ink.smooth = true
-	ink.tube(PackedVector3Array([at, at + Vector3(0, 1, 0), at + Vector3(0, tall * 0.55, 0), at + Vector3(0, tall * 0.78, 0), at + Vector3(0, tall, 0), at + Vector3(0, tall + 3, 0)]), PackedFloat32Array([r * 0.9, r, r, r * 0.42, r * 0.36, r * 0.42]), tone.darkened(0.2), tone.lightened(0.2), 12)
+	ink.tube(PackedVector3Array([at, at + Vector3(0, 1, 0), at + Vector3(0, tall * 0.55, 0), at + Vector3(0, tall * 0.78, 0), at + Vector3(0, tall, 0), at + Vector3(0, tall + 3, 0)]), PackedFloat32Array([r * 0.9, r, r, r * 0.42, r * 0.36, r * 0.42]), tone.darkened(0.2), tone.lightened(0.2), 9)
 	ink.smooth = false
-	ink.tube(PackedVector3Array([at + Vector3(0, tall + 2.4, 0), at + Vector3(0, tall + 5.4, 0)]), PackedFloat32Array([r * 0.36, r * 0.4]), Color(0.7, 0.52, 0.36), Color(0.78, 0.6, 0.44), 8)
-	ink.tube(PackedVector3Array([at + Vector3(0, tall * 0.18, 0), at + Vector3(0, tall * 0.46, 0)]), PackedFloat32Array([r + 0.35, r + 0.35]), Color(0.93, 0.88, 0.74), Color(0.96, 0.92, 0.8), 12)
+	ink.tube(PackedVector3Array([at + Vector3(0, tall + 2.4, 0), at + Vector3(0, tall + 5.4, 0)]), PackedFloat32Array([r * 0.36, r * 0.4]), Color(0.7, 0.52, 0.36), Color(0.78, 0.6, 0.44), 6)
+	ink.tube(PackedVector3Array([at + Vector3(0, tall * 0.18, 0), at + Vector3(0, tall * 0.46, 0)]), PackedFloat32Array([r + 0.35, r + 0.35]), Color(0.93, 0.88, 0.74), Color(0.96, 0.92, 0.8), 9)
 
 
 func _jar(ink: SolidMesh, at: Vector3, r: float, tall: float, tone: Color, lid: Color) -> void:
 	ink.smooth = true
-	ink.tube(PackedVector3Array([at, at + Vector3(0, 1.4, 0), at + Vector3(0, tall * 0.8, 0), at + Vector3(0, tall, 0)]), PackedFloat32Array([r * 0.88, r, r, r * 0.76]), tone.darkened(0.14), tone.lightened(0.12), 14)
+	ink.tube(PackedVector3Array([at, at + Vector3(0, 1.4, 0), at + Vector3(0, tall * 0.8, 0), at + Vector3(0, tall, 0)]), PackedFloat32Array([r * 0.88, r, r, r * 0.76]), tone.darkened(0.14), tone.lightened(0.12), 11)
 	ink.smooth = false
-	ink.tube(PackedVector3Array([at + Vector3(0, tall, 0), at + Vector3(0, tall + 4, 0)]), PackedFloat32Array([r * 0.9, r * 0.9]), lid, lid.lightened(0.1), 14)
-	ink.ball(at + Vector3(0, tall + 5.4, 0), Vector3(4, 4, 4), lid.lightened(0.14), 8, 6)
+	ink.tube(PackedVector3Array([at + Vector3(0, tall, 0), at + Vector3(0, tall + 4, 0)]), PackedFloat32Array([r * 0.9, r * 0.9]), lid, lid.lightened(0.1), 10)
+	ink.ball(at + Vector3(0, tall + 5.4, 0), Vector3(4, 4, 4), lid.lightened(0.14), 6, 4)
 
 
 func _pot(ink: SolidMesh, at: Vector3, tone: Color) -> void:
 	ink.smooth = true
-	ink.tube(PackedVector3Array([at, at + Vector3(0, 3, 0), at + Vector3(0, 9, 0), at + Vector3(0, 16, 0), at + Vector3(0, 19, 0), at + Vector3(0, 21, 0)]), PackedFloat32Array([5.6, 8.0, 10.4, 8.4, 6.6, 7.8]), tone.darkened(0.16), tone.lightened(0.1), 14)
+	ink.tube(PackedVector3Array([at, at + Vector3(0, 3, 0), at + Vector3(0, 9, 0), at + Vector3(0, 16, 0), at + Vector3(0, 19, 0), at + Vector3(0, 21, 0)]), PackedFloat32Array([5.6, 8.0, 10.4, 8.4, 6.6, 7.8]), tone.darkened(0.16), tone.lightened(0.1), 11)
 	ink.smooth = false
-	ink.tube(PackedVector3Array([at + Vector3(0, 20.8, 0), at + Vector3(0, 21.3, 0)]), PackedFloat32Array([6, 6]), Color(0.2, 0.15, 0.15), Color(0.2, 0.15, 0.15), 14)
+	ink.tube(PackedVector3Array([at + Vector3(0, 20.8, 0), at + Vector3(0, 21.3, 0)]), PackedFloat32Array([6, 6]), Color(0.2, 0.15, 0.15), Color(0.2, 0.15, 0.15), 11)
 
 
 # Sajtkorong, kivágott szelettel.
@@ -906,7 +906,7 @@ func _pumpkin(ink: SolidMesh, at: Vector3, r: float, tone: Color) -> void:
 	ink.smooth = true
 	for k in 9:
 		var a := TAU * k / 9.0
-		ink.ball(at + Vector3(cos(a) * r * 0.46, r * 0.66, sin(a) * r * 0.46), Vector3(r * 1.02, r * 1.34, r * 1.02), tone.darkened(0.05 * (k % 2)), 12, 9)
+		ink.ball(at + Vector3(cos(a) * r * 0.46, r * 0.66, sin(a) * r * 0.46), Vector3(r * 1.02, r * 1.34, r * 1.02), tone.darkened(0.05 * (k % 2)), 9, 7)
 	ink.smooth = false
 	ink.tube(PackedVector3Array([at + Vector3(0, r * 1.18, 0), at + Vector3(r * 0.1, r * 1.5, 0), at + Vector3(r * 0.34, r * 1.72, r * 0.1)]), PackedFloat32Array([r * 0.19, r * 0.12, r * 0.13]), Color(0.42, 0.5, 0.28), Color(0.5, 0.56, 0.34), 7)
 
@@ -945,9 +945,20 @@ func _floor_things() -> void:
 	# Fokhagyma- és paprikafüzér a gerendán.
 	ink.smooth = true
 	for k in 7:
-		ink.ball(Vector3(-12 + sin(k * 2.0) * 2.4, 268 - k * 8.4, 13 + cos(k * 2.6) * 2.0), Vector3(8.6, 9.4, 8.6), Color(0.94, 0.9, 0.82), 9, 7)
-		ink.ball(Vector3(4 + sin(k * 2.4) * 3.0, 268 - k * 7.2, 13 + cos(k * 2.0) * 2.4), Vector3(5.0, 10.4, 5.0), Color(0.74, 0.2, 0.17).lightened(0.05 * (k % 2)), 8, 6)
+		ink.ball(Vector3(-12 + sin(k * 2.0) * 2.4, 268 - k * 8.4, 13 + cos(k * 2.6) * 2.0), Vector3(8.6, 9.4, 8.6), Color(0.94, 0.9, 0.82), 7, 5)
+		ink.ball(Vector3(4 + sin(k * 2.4) * 3.0, 268 - k * 7.2, 13 + cos(k * 2.0) * 2.4), Vector3(5.0, 10.4, 5.0), Color(0.74, 0.2, 0.17).lightened(0.05 * (k % 2)), 6, 4)
 	ink.smooth = false
+	# A füzérek zsinórja a gerendáról, és egy feltekert kötél a szögön.
+	var cord := Color(0.7, 0.57, 0.38)
+	ink.tube(PackedVector3Array([Vector3(-12, 282, 11), Vector3(-12, 271, 13)]), PackedFloat32Array([0.9, 0.9]), cord, cord, 4)
+	ink.tube(PackedVector3Array([Vector3(4, 282, 11), Vector3(4, 272, 13)]), PackedFloat32Array([0.9, 0.9]), cord, cord, 4)
+	ink.box(Vector3(-16, 150, 4), Vector3(4, 4, 9), WOOD, WOOD.darkened(0.2))
+	for ring: float in [13.0, 11.0]:
+		var coil := PackedVector3Array()
+		for k in 13:
+			var a := TAU * k / 12.0
+			coil.append(Vector3(-16 + sin(a) * ring * 0.8 + (13.0 - ring) * 0.6, 152 - ring + cos(a) * ring, 7.0 + (13.0 - ring) * 0.7))
+		ink.tube(coil, TownThings._same(13, 1.6), cord.darkened(0.12), cord, 5)
 	put(ink, true)
 
 

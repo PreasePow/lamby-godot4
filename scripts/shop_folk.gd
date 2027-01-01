@@ -77,9 +77,10 @@ func swing(beat: float) -> void:
 	_trunk.position.y = -1.1 * maxf(0.0, 1.0 - beat * 7.0)
 
 
-func _part(ink: SolidMesh, parent: Node3D, inked := true) -> MeshInstance3D:
+# A turn: ennyire fordulhat el a szembenézéstől; 1 alatt a sosem látszó hátulja kimarad.
+func _part(ink: SolidMesh, parent: Node3D, inked := true, turn := 1.0) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
-	node.mesh = ink.mesh()
+	node.mesh = ink.front(turn) if turn < 1.0 else ink.mesh()
 	node.material_override = _inked if inked else _plain
 	parent.add_child(node)
 	return node
@@ -124,6 +125,13 @@ func _rod(ink: SolidMesh, points: Array, radii: Array, from: Color, to: Color, s
 	ink.tube(PackedVector3Array(points), PackedFloat32Array(radii), from, to, sides)
 
 
+# Lapos folt a fej felszínére simítva (pír, korom), hogy oldalról se lebegjen előtte.
+func _patch(ink: SolidMesh, at: Vector3, size: Vector3, yaw: float, pitch: float, color: Color) -> void:
+	ink.place = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), at)
+	ink.ball(Vector3.ZERO, size, color, 10, 6)
+	ink.place = Transform3D.IDENTITY
+
+
 # Két szem fehér csillanással; külön háló, hogy pislogni tudjon.
 func _face_eyes(wide: float, up: float, front: float, size: float) -> void:
 	var ink := SolidMesh.new()
@@ -163,7 +171,7 @@ func be_seller() -> void:
 		body.ball(Vector3(side * 5.0, 49.8, 22.6), Vector3(6.2, 5.0, 6.0), SKIN, 12, 8)
 	# Piros kendő a nyakában.
 	_turned(body, Vector3.ZERO, [[66.5, 9.6, Color(0.66, 0.24, 0.22)], [68.0, 10.4, Color(0.74, 0.28, 0.25)], [71.5, 7.6, Color(0.78, 0.32, 0.28)], [73.0, 5.0, Color(0.74, 0.28, 0.25)]], 0.86)
-	_trunk = _part(body, self)
+	_trunk = _part(body, self, true, 0.45)
 	_head_at = Vector3(0, 85, 2)
 	add_child(_head)
 	var head := SolidMesh.new()
@@ -183,7 +191,7 @@ func be_seller() -> void:
 	var marks := SolidMesh.new()
 	marks.smooth = true
 	for side: float in [-1.0, 1.0]:
-		marks.ball(Vector3(side * 7.8, 4.4, 9.9), Vector3(5.4, 3.4, 2.4), Color(0.95, 0.6, 0.5), 12, 8)
+		_patch(marks, Vector3(side * 7.8, 4.4, 9.4), Vector3(5.4, 3.4, 1.6), side * 0.62, 0.0, Color(0.95, 0.6, 0.5))
 		# Szemöldök és szempilla.
 		_rod(marks, [Vector3(side * 3.0, 14.2, 11.3), Vector3(side * 5.6, 15.1, 10.4), Vector3(side * 8.0, 14.2, 9.0)], [0.5, 0.75, 0.4], hair, hair, 6)
 		_rod(marks, [Vector3(side * 6.4, 11.4, 11.0), Vector3(side * 8.6, 12.6, 9.9)], [0.55, 0.2], EYE, EYE, 6)
@@ -218,7 +226,7 @@ func be_smith() -> void:
 	body.smooth = false
 	for lean: float in [-1.0, 1.0]:
 		_rod(body, [Vector3(15, 48 + lean, 41), Vector3(8, 47.4 - lean * 0.6, 50), Vector3(3.4, 47.0 - lean * 0.9, 56)], [1.0, 1.0, 1.0], IRON, IRON.lightened(0.1), 6)
-	_trunk = _part(body, self)
+	_trunk = _part(body, self, true, 0.45)
 	_head_at = Vector3(0, 82, 5)
 	add_child(_head)
 	var head := SolidMesh.new()
@@ -241,9 +249,9 @@ func be_smith() -> void:
 	var marks := SolidMesh.new()
 	marks.smooth = true
 	for side: float in [-1.0, 1.0]:
-		marks.ball(Vector3(side * 9.0, 5.4, 10.7), Vector3(6.6, 4.4, 3.0), Color(0.93, 0.5, 0.4), 12, 8)
+		_patch(marks, Vector3(side * 9.0, 5.4, 10.8), Vector3(6.6, 4.4, 2.0), side * 0.64, 0.0, Color(0.93, 0.5, 0.4))
 	# Koromfolt a homlokán.
-	marks.ball(Vector3(5.4, 18.6, 9.8), Vector3(5.4, 2.6, 2.6), Color(0.45, 0.33, 0.3), 10, 6)
+	_patch(marks, Vector3(5.4, 18.6, 8.7), Vector3(5.4, 2.6, 1.4), 0.5, -0.74, Color(0.45, 0.33, 0.3))
 	_part(marks, _head, false)
 	_face_eyes(5.6, 10.4, 12.7, 1.0)
 	_build_arm(shirt)

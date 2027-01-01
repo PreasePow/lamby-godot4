@@ -149,6 +149,13 @@ static func garden(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, wide
 	ink.tube(PackedVector3Array([crow + Vector3(-36, 60, 0), crow + Vector3(36, 60, 0)]), PackedFloat32Array([6, 6]), Color(0.45, 0.55, 0.66), Color(0.45, 0.55, 0.66), 7)
 	ink.tube(PackedVector3Array([crow + Vector3(0, 28, 0), crow + Vector3(0, 66, 0)]), PackedFloat32Array([15, 11]), Color(0.45, 0.55, 0.66), Color(0.5, 0.6, 0.7), 8)
 	ink.rock(crow + Vector3(0, 66, 0), Vector3(21, 21, 21), STRAW.lightened(0.1), rng, 9, 5)
+	# Gombszeme és varrott szája, a karja végén kilógó szalma.
+	for side: float in [-1.0, 1.0]:
+		ink.box(crow + Vector3(side * 4.2, 75, 10.4), Vector3(3.0, 3.4, 1.4), Color(0.18, 0.13, 0.12), Color(0.18, 0.13, 0.12))
+		for k in 3:
+			var root := crow + Vector3(side * 35, 60, 0)
+			ink.tube(PackedVector3Array([root, root + Vector3(side * (9 - absf(k - 1.0) * 2.0), (k - 1) * 5.5 - 1.5, 2)]), PackedFloat32Array([2.0, 0.4]), STRAW, STRAW.lightened(0.12), 3)
+	ink.box(crow + Vector3(0, 70.5, 10.4), Vector3(7.0, 1.2, 1.4), Color(0.3, 0.2, 0.16), Color(0.3, 0.2, 0.16))
 	ink.tube(PackedVector3Array([crow + Vector3(0, 82, 0), crow + Vector3(0, 85, 0), crow + Vector3(0, 86, 0), crow + Vector3(3, 104, 0)]), PackedFloat32Array([20, 19, 10, 3]), Color(0.45, 0.34, 0.28), Color(0.52, 0.4, 0.32), 10)
 
 

@@ -206,27 +206,35 @@ static func crate(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, kind:
 			for r in rows:
 				var spot := Vector3((c - (columns - 1) * 0.5) * (size.x - 9) / 3.6, size.y * 0.5 + layer * 5.6, (r - (rows - 1) * 0.5) * (size.z - 9) / 2.6) + Vector3(rng.randf_range(-0.8, 0.8), 0, rng.randf_range(-0.8, 0.8))
 				ink.casts = false
-				_goods(ink, rng, spot, kind)
+				_goods(ink, rng, spot, kind, layer == 0)
 				ink.casts = true
 	ink.place = before
 
 
 # Egy darab áru: 0 = alma, 1 = tök, 2 = káposzta.
-static func _goods(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, kind: int) -> void:
+static func _goods(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, kind: int, under: bool) -> void:
+	# Az alsó réteget a felső nagyrészt takarja: az egyszerűbb, és a szára sem kell.
 	ink.smooth = true
 	match kind:
 		0:
 			var red := Color(0.8, 0.25, 0.2).lerp(Color(0.9, 0.62, 0.28), rng.randf_range(0.0, 0.45))
-			ink.ball(at + Vector3(0, 3.6, 0), Vector3(8.4, 7.8, 8.4), red, 7, 4)
+			ink.ball(at + Vector3(0, 3.6, 0), Vector3(8.4, 7.8, 8.4), red, 6 if under else 7, 3 if under else 4)
 			ink.smooth = false
+			if under:
+				ink.done()
+				return
 			ink.tube(PackedVector3Array([at + Vector3(0, 6.6, 0), at + Vector3(0.8, 9.6, 0)]), PackedFloat32Array([0.5, 0.4]), WOOD.darkened(0.3), WOOD.darkened(0.3), 4)
 			ink.face(at + Vector3(0.6, 8.6, 0), at + Vector3(2.6, 9.6, 1.2), at + Vector3(4.6, 9.0, 0.4), at + Vector3(2.6, 8.4, -0.9), Vector3(0, 1, 0.4), Color(0.42, 0.58, 0.32), Color(0.52, 0.68, 0.38))
 		1:
 			var gold := Color(0.92, 0.62, 0.25).lerp(Color(0.93, 0.76, 0.36), rng.randf())
-			for k in 6:
-				var a := TAU * k / 6.0
-				ink.ball(at + Vector3(cos(a) * 2.2, 3.4, sin(a) * 2.2), Vector3(5.4, 7.2, 5.4), gold.darkened(0.06 * (k % 2)), 5, 4)
+			var lobes := 4 if under else 6
+			for k in lobes:
+				var a := TAU * k / lobes
+				ink.ball(at + Vector3(cos(a) * 2.2, 3.4, sin(a) * 2.2), Vector3(5.4, 7.2, 5.4) if not under else Vector3(6.4, 7.2, 6.4), gold.darkened(0.06 * (k % 2)), 5, 3 if under else 4)
 			ink.smooth = false
+			if under:
+				ink.done()
+				return
 			ink.tube(PackedVector3Array([at + Vector3(0, 6.0, 0), at + Vector3(0.9, 9.8, 0.3)]), PackedFloat32Array([1.0, 0.7]), Color(0.45, 0.52, 0.3), Color(0.4, 0.46, 0.28), 5)
 		_:
 			var green := Color(0.56, 0.7, 0.42).lerp(Color(0.68, 0.78, 0.5), rng.randf())
