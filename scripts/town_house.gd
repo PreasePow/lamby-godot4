@@ -24,7 +24,7 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 	var back := at.z - deep
 	# Kő lábazat.
 	ink.stuff = SolidMesh.Stuff.STONE
-	if spec.get("footing", true):
+	if spec.get("footing", true) and spec.get("body", "") != "jetty":
 		ink.box(at + Vector3(0, -6, -deep * 0.5), Vector3(w + 10, 24, deep + 10), STONE.darkened(0.1), STONE.darkened(0.25))
 	var front := PackedVector2Array([Vector2(at.x - half, at.y), Vector2(at.x + half, at.y), Vector2(at.x + half, at.y + h), Vector2(at.x + shift, at.y + h + roof), Vector2(at.x - half, at.y + h)])
 	ink.stuff = SolidMesh.Stuff.PLASTER
@@ -36,11 +36,15 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		ink.box(at + Vector3(x, 16, 1), Vector3(10, h - 14, 5), beam, beam.darkened(0.1))
 	ink.box(at + Vector3(0, h - 8, 1.5), Vector3(w, 10, 5), beam, beam.darkened(0.1))
 	if spec.get("frame_beam", spec.get("frame", true) is bool and spec.get("frame", true)):
-		ink.box(at + Vector3(shift * 0.5, h, 1), Vector3(7, roof * 0.55, 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, atan2(-shift * 0.5, roof)))
+		# Gerincoszlop: a padlásablak tetejétől (ha nincs, az eresz gerendájától) a gerincig.
+		var post: Vector2 = spec.get("post_from", Vector2(0, h))
+		var up_to := Vector2(shift, h + roof - 6.0) - post
+		if up_to.y > 12.0:
+			ink.box(at + Vector3(post.x, post.y, 1), Vector3(7, up_to.length(), 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, -atan2(up_to.x, up_to.y)))
 	# Melyik oldalán van ereszcsatorna: alapból mindkettőn.
 	var gutters: Array = spec.get("gutters", [-1.0, 1.0]) if ink.water != null else []
 	# Elöl csak az egyik sarkán fut le ejtőcső (hogy melyiken, a ház helye dönti el); a nagy háznak kettő kell.
-	var pipes: Array = spec.get("pipes", gutters if gutters.size() < 2 or w > 300.0 else [1.0 if posmod(int(absf(at.x)) / 7, 2) == 0 else -1.0])
+	var pipes: Array = spec.get("pipes", gutters if gutters.size() < 2 or w > 300.0 else [pipe_side(at.x)])
 	# Tető két síkból: sötét aljzat, rajta egyenként a cserepek, elöl deszkaszegély, a gerincen kúpcserepek.
 	var top := Vector2(at.x + shift, at.y + h + roof)
 	for side: float in [-1.0, 1.0]:
@@ -72,6 +76,11 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		var span := chimney_span(spec)
 		chimney(ink, at + Vector3(float(spec.get("chimney_x", half * 0.45)), span.x, -deep * 0.45), span.y - span.x)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
+
+
+## Melyik sarkán fut le az ejtőcső annak a háznak, amelyiknek mindegy.
+static func pipe_side(x: float) -> float:
+	return 1.0 if posmod(int(absf(x)) / 7, 2) == 0 else -1.0
 
 
 ## Hol lép ki a kémény a tetőből (x) és meddig ér (y), a ház aljától mérve. A tető azon oldalával számol, ahol áll.
@@ -146,7 +155,7 @@ static func tiles(ink: SolidMesh, top: Vector2, end: Vector2, up: Vector2, front
 			var tone := tile.lerp(Color(0.8, 0.5, 0.38) if own.randf() < 0.5 else Color(0.38, 0.3, 0.32), own.randf_range(0.0, 0.2)).lightened(own.randf_range(0.0, 0.1))
 			var wobble := own.randf_range(-0.8, 0.8)
 			# A tető elejétől távolabb a cserepek élükről látszanak, ott kevesebb töréssel is ugyanolyanok.
-			var arc := (5 if k < 2 else 3) if fine else 2
+			var arc := (5 if k < 2 else 3) if fine else 1
 			var rim := PackedVector3Array()
 			var foot := PackedVector3Array()
 			for j in arc + 1:
@@ -267,13 +276,15 @@ static func window(ink: SolidMesh, at: Vector3, w: float, h: float, kind := "squ
 
 
 ## Virágláda az ablak alá, két falhoz csavarozott konzolon, muskátlikkal.
-static func flower_box(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, w: float) -> void:
+static func flower_box(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, w: float, fine := true, drop := 40.0) -> void:
 	ink.stuff = SolidMesh.Stuff.WOOD
 	for x: float in [-0.34, 0.34]:
 		var seat := at + Vector3(w * x, 0, 0)
-		ink.box(seat + Vector3(0, -40, 2), Vector3(4.6, 21, 3.4), WOOD.darkened(0.08), WOOD.darkened(0.22))
+		if drop > 24.0:
+			ink.box(seat + Vector3(0, -drop, 2), Vector3(4.6, drop - 19.0, 3.4), WOOD.darkened(0.08), WOOD.darkened(0.22))
 		ink.box(seat + Vector3(0, -24, 10.5), Vector3(4.2, 3.6, 20), WOOD.darkened(0.02), WOOD.darkened(0.2))
-		ink.beam(seat + Vector3(0, -38, 3), seat + Vector3(0, -23, 18), 3.4, WOOD.darkened(0.04), WOOD.darkened(0.2))
+		if drop >= 30.0:
+			ink.beam(seat + Vector3(0, 2.0 - drop, 3), seat + Vector3(0, -23, 18), 3.4, WOOD.darkened(0.04), WOOD.darkened(0.2))
 	# A láda két deszkából, peremmel, benne föld.
 	ink.box(at + Vector3(0, -20.6, 13), Vector3(w, 6.0, 16), WOOD.lightened(0.02), WOOD.darkened(0.18))
 	ink.box(at + Vector3(0, -14.2, 13), Vector3(w, 6.0, 16), WOOD.lightened(0.1), WOOD.darkened(0.06))
@@ -284,12 +295,27 @@ static func flower_box(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, 
 	var tones := [Color(0.86, 0.32, 0.32), Color(0.94, 0.55, 0.6), Color(0.96, 0.92, 0.86)]
 	var many := maxi(3, int(w / 9.0))
 	var first := rng.randi() % 3
+	if not fine:
+		_far_flowers(ink, rng, at + Vector3(0, -8, 13), w - 6.0, tones, first)
+		return
 	for i in many:
 		TownThings.geranium(ink, rng, at + Vector3((i - (many - 1) * 0.5) * (w - 9.0) / many, -8, 13 + rng.randf_range(-3, 3)), tones[(first + i / 2) % 3], rng.randf_range(0.85, 1.1))
 
 
+# Messziről nézve ennyi látszik a muskátlikból: egy levélsáv és fölötte színes, gömbölyded fejek.
+static func _far_flowers(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, w: float, tones: Array, first: int) -> void:
+	var many := maxi(3, int(w / 7.0))
+	var green := Color(0.42, 0.56, 0.33)
+	for i in many:
+		var spot := at + Vector3((i - (many - 1) * 0.5) * w / many, 0, rng.randf_range(-2, 3))
+		ink.tri(spot + Vector3(-4.6, 0, 2), spot + Vector3(4.6, 0, 2), spot + Vector3(rng.randf_range(-3, 3), 7.5, 3), green.darkened(0.16), green.darkened(0.16), green.lightened(0.1))
+		ink.ball(spot + Vector3(rng.randf_range(-1.5, 1.5), rng.randf_range(6.5, 9.5), 2), Vector3(6.4, 5.4, 5), tones[(first + i / 2) % 3], 5, 3)
+	ink.done()
+
+
 ## Erkély: falba kötött gerendák és könyökfák tartják, a korlátja három oldalon körbefut. Az at a padló szintje a falnál.
-static func balcony(ink: SolidMesh, at: Vector3, w: float) -> void:
+## A blocks az ablakok és ajtók téglalapjai az at-hoz képest: a könyökfák nem lógnak beléjük.
+static func balcony(ink: SolidMesh, at: Vector3, w: float, blocks: Array = []) -> void:
 	ink.stuff = SolidMesh.Stuff.WOOD
 	var deep := 40.0
 	var half := w * 0.5
@@ -298,9 +324,15 @@ static func balcony(ink: SolidMesh, at: Vector3, w: float) -> void:
 	var braces := maxi(2, roundi(w / 100.0) + 1)
 	for i in braces:
 		var x := lerpf(-half + 7.0, half - 7.0, float(i) / (braces - 1))
-		ink.box(at + Vector3(x, -54, 3), Vector3(8, 46, 6), WOOD.lightened(0.02), WOOD.darkened(0.2))
+		var hang := 54.0
+		for block: Rect2 in blocks:
+			if block.position.x < x + 5.0 and block.end.x > x - 5.0 and block.position.y < -14.0:
+				hang = minf(hang, -block.end.y - 2.0)
 		ink.box(at + Vector3(x, -14, deep * 0.5 - 1), Vector3(8, 7, deep + 2), WOOD.lightened(0.02), WOOD.darkened(0.2))
-		ink.beam(at + Vector3(x, -46, 4), at + Vector3(x, -10, deep - 7), 6.4, WOOD.lightened(0.05), WOOD.darkened(0.16))
+		if hang < 26.0:
+			continue
+		ink.box(at + Vector3(x, -hang, 3), Vector3(8, hang - 8.0, 6), WOOD.lightened(0.02), WOOD.darkened(0.2))
+		ink.beam(at + Vector3(x, 8.0 - hang, 4), at + Vector3(x, -10, deep - 7), 6.4, WOOD.lightened(0.05), WOOD.darkened(0.16))
 	ink.box(at + Vector3(0, -15, deep - 2), Vector3(w, 7, 6), WOOD, WOOD.darkened(0.2))
 	# Padló deszkánként.
 	var planks := maxi(3, roundi(w / 14.0))
@@ -324,6 +356,17 @@ static func balcony(ink: SolidMesh, at: Vector3, w: float) -> void:
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 
 
+## Kis vaslámpás a falon, kovácsolt karon. Az at a kar töve a falon.
+static func wall_lamp(ink: SolidMesh, at: Vector3) -> void:
+	var iron := Color(0.27, 0.27, 0.33)
+	ink.box(at + Vector3(0, -6, 1), Vector3(5, 14, 2.4), iron, iron)
+	ink.box(at + Vector3(0, 2, 8), Vector3(2.4, 2.4, 14), iron, iron)
+	var seat := at + Vector3(0, -14, 14)
+	ink.box(seat, Vector3(8, 12, 8), iron.lightened(0.06), iron)
+	ink.box(seat + Vector3(0, 12, 0), Vector3(11, 2.4, 11), iron.lightened(0.14), iron)
+	ink.pane(PackedVector2Array([Vector2(seat.x - 3, seat.y + 1.6), Vector2(seat.x + 3, seat.y + 1.6), Vector2(seat.x + 3, seat.y + 10.6), Vector2(seat.x - 3, seat.y + 10.6)]), seat.z + 4.7, 0.4, 0.2)
+
+
 ## Óratorony zsindelyes toronysisakkal. A mutatóit a ClockHands adja, a helyük a clock_face().
 static func clock_face(at: Vector3, tall: float) -> Vector3:
 	return at + Vector3(0, tall - 92, 76)
@@ -340,6 +383,14 @@ static func clock_tower(ink: SolidMesh, at: Vector3, tall: float) -> void:
 	ink.box(at + Vector3(0, tall - 178, 4), Vector3(172, 10, 172), STONE.darkened(0.05), STONE.darkened(0.2))
 	ink.box(at + Vector3(0, tall - 12, 4), Vector3(178, 14, 178), STONE.darkened(0.05), STONE.darkened(0.2))
 	ink.stuff = SolidMesh.Stuff.SMOOTH
+	# Lépcsőházi résablakok és a toronyőr ajtaja.
+	for y: float in [tall - 262.0, tall - 372.0]:
+		window(ink, at + Vector3(0, y, 75), 20, 46, "arch", STONE.darkened(0.3))
+	door(ink, at + Vector3(0, 4, 75), 46, 88, WOOD.darkened(0.1))
+	# Falkötő vasak.
+	for x: float in [-44.0, 44.0]:
+		for lean: float in [-0.7, 0.7]:
+			ink.box(at + Vector3(x + lean * 11.0, tall - 222.0, 75.5), Vector3(3.4, 22, 2.4), INK.lightened(0.12), INK, Basis(Vector3.BACK, lean))
 	# Számlap.
 	var face := clock_face(at, tall)
 	ink.tube(PackedVector3Array([face, face + Vector3(0, 0, 7)]), PackedFloat32Array([66, 64]), WOOD.darkened(0.1), WOOD.darkened(0.1), 28)
