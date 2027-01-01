@@ -1,5 +1,5 @@
-// Az életcsík: sötét vaskeret vékony, kopott arany vonallal és két végén rombusszal; benne mélyvörös, lassan áramló
-// festett folyadék. Matt: nincs rajta fehér csillogás. A halvány osztások a parts szerint.
+// Az életcsík: fényes bevonatú cső, sötét vaskeret vékony, kopott arany vonallal és két végén rombusszal; benne mélyvörös, lassan áramló
+// festett folyadék. A halvány osztások a parts szerint.
 shader_type canvas_item;
 
 // A rajzlap mérete képpontban, és mennyivel nagyobb a csíknál körben.
@@ -84,6 +84,15 @@ void fragment() {
 	core += vec3(0.16, 0.05, 0.045) * (1.0 - smoothstep(0.35, 0.35 + pixel, abs(gap - 1.1))) * 0.34 * inside * real;
 	// A keret árnyéka a cső peremén.
 	core *= 0.42 + 0.58 * smoothstep(0.0, 4.2, -tube + 1.6 * (y - 0.35));
+	// Fényes bevonat: üvegcső domború teteje. Fölül puha fénysáv, ami alul élesen ér véget és középen kicsit leereszkedik,
+	// benne vékony csúcsfény, alul halvány visszatükröződés.
+	float ends = smoothstep(0.0, 9.0, half_.x - abs(p.x));
+	float sag = 0.43 + 0.045 * cos(p.x / half_.x * 1.57) + 0.012 * sin(p.x * 0.035);
+	float sheet = smoothstep(0.06, 0.17, y) * (1.0 - smoothstep(sag - 0.5 * pixel / half_.y, sag + 0.5 * pixel / half_.y, y));
+	float gloss = sheet * mix(0.34, 0.10, smoothstep(0.10, sag, y));
+	float crest = exp(-pow((y - 0.185) / 0.050, 2.0)) * (0.46 + 0.16 * sin(p.x * 0.021 + 0.8));
+	float floor_ = exp(-pow((y - 0.90) / 0.055, 2.0)) * 0.15;
+	core += (vec3(0.95, 0.50, 0.46) * gloss + vec3(1.0, 0.82, 0.78) * crest + vec3(1.0, 0.42, 0.34) * floor_) * ends * mix(0.42, 1.0, max(inside, trail));
 	color = mix(color, core, 1.0 - smoothstep(-pixel, 0.0, tube));
 	COLOR = vec4(color, max(frame, shadow)) * vec4(vec3(frame > 0.0 ? 1.0 : 0.0), 1.0) * COLOR;
 }

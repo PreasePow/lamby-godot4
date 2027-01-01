@@ -7,7 +7,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
 ## 0.143 – készülőben
 
-- **Életcsík:** kétszer olyan hosszú, mélyvörös, lassan áramló festett folyadékkal, kovácsolt vas és kopott arany kerettel. Sérüléskor a veszített rész egy pillanatig halványabban ott marad, aztán elfogy.
+- **Életcsík:** kétszer olyan hosszú, mélyvörös, lassan áramló festett folyadékkal és fényes, üvegszerű bevonattal, kovácsolt vas és kopott arany kerettel. Sérüléskor a veszített rész egy pillanatig halványabban ott marad, aztán elfogy.
 
 ## 0.142 – Búvármaszk és mesebeli víz
 
