@@ -8,18 +8,17 @@ const TIP := Color(0.62, 0.66, 0.3)
 
 
 # Egy levél: középen ere van, a széle hullámos, a hegye fölfelé kunkorodik.
-static func _leaf(ink: SolidMesh, root: Vector3, way: Vector3, long: float, wide: float, dark: Color, light: Color, wave: float) -> void:
+static func _leaf(ink: SolidMesh, root: Vector3, way: Vector3, long: float, wide: float, dark: Color, light: Color, wave: float, parts := 4) -> void:
 	var side := way.cross(Vector3.BACK).normalized()
 	var before: Array[Vector3] = []
-	const PARTS := 4
-	for i in PARTS + 1:
-		var t := i / float(PARTS)
+	for i in parts + 1:
+		var t := i / float(parts)
 		var half := wide * pow(sin(PI * clampf(t * 0.86 + 0.1, 0.0, 1.0)), 0.75) * (1.0 - 0.25 * t)
 		var ruffle := sin(t * 13.0 + wave) * wide * 0.2
 		var at := root + way * long * t + Vector3(0, long * 0.24 * t * t, sin(t * 3.0 + wave) * wide * 0.3)
 		var row: Array[Vector3] = [at + side * (half + ruffle), at + Vector3(0, 0, -wide * 0.16), at - side * (half - ruffle)]
 		if i > 0:
-			var a := dark.lerp(light, (i - 1.0) / PARTS)
+			var a := dark.lerp(light, (i - 1.0) / parts)
 			var b := dark.lerp(light, t)
 			ink.quad(before[0], before[1], row[1], row[0], a.lightened(0.1), a.darkened(0.3), b.darkened(0.25), b.lightened(0.12))
 			ink.quad(before[1], before[2], row[2], row[1], a.darkened(0.3), a, b, b.darkened(0.25))
@@ -47,7 +46,7 @@ static func kelp(rng: RandomNumberGenerator) -> SolidMesh:
 		var left := 1.0 if i % 2 == 0 else -1.0
 		var way := Vector3(left * rng.randf_range(0.7, 1.0), rng.randf_range(0.25, 0.75), rng.randf_range(-0.5, 0.6)).normalized()
 		var size := lerpf(1.1, 0.62, t) * rng.randf_range(0.85, 1.2)
-		ink.ball(root + way * 5.5 * size, Vector3(6.4, 8.6, 6.4) * size, Color(0.58, 0.6, 0.27), 5, 3)
+		ink.ball(root + way * 5.5 * size, Vector3(6.4, 8.6, 6.4) * size, Color(0.58, 0.6, 0.27), 4, 3)
 		_leaf(ink, root + way * 9.0 * size, way, 58.0 * size, 9.5 * size, LEAF.darkened(0.12 * rng.randf()), TIP.darkened(0.2 * rng.randf()), rng.randf() * 6.0)
 	for i in 3:
 		_leaf(ink, line[14], Vector3(rng.randf_range(-0.5, 0.5), 1, rng.randf_range(-0.3, 0.3)).normalized(), 46.0, 7.0, LEAF, TIP, i * 2.0)
@@ -55,7 +54,7 @@ static func kelp(rng: RandomNumberGenerator) -> SolidMesh:
 	ink.sway(0, 0, 0)
 	for i in 7:
 		var a := TAU * i / 7.0
-		ink.tube(PackedVector3Array([Vector3(0, 9, 0), Vector3(cos(a) * 7, 4, sin(a) * 7), Vector3(cos(a) * 14, -5, sin(a) * 12)]), PackedFloat32Array([2.2, 1.7, 0.8]), Color(0.3, 0.26, 0.14), Color(0.22, 0.18, 0.12), 5)
+		ink.tube(PackedVector3Array([Vector3(0, 9, 0), Vector3(cos(a) * 7, 4, sin(a) * 7), Vector3(cos(a) * 14, -5, sin(a) * 12)]), PackedFloat32Array([2.2, 1.7, 0.8]), Color(0.3, 0.26, 0.14), Color(0.22, 0.18, 0.12), 3)
 	return ink
 
 
@@ -102,7 +101,7 @@ static func feather(rng: RandomNumberGenerator) -> SolidMesh:
 		var tip := way * tall
 		var dark := Color(0.36, 0.1, 0.16)
 		var light := Color(0.86, 0.38, 0.4).lerp(Color(0.8, 0.46, 0.7), rng.randf())
-		ink.tube(PackedVector3Array([Vector3.ZERO, tip * 0.5 + Vector3(0, 2, 0), tip]), PackedFloat32Array([1.5, 1.0, 0.4]), dark, light, 5)
+		ink.tube(PackedVector3Array([Vector3.ZERO, tip * 0.5 + Vector3(0, 2, 0), tip]), PackedFloat32Array([1.5, 1.0, 0.4]), dark, light, 3)
 		var side := way.cross(Vector3.BACK).normalized()
 		for i in 9:
 			var t := 0.2 + 0.08 * i
@@ -131,5 +130,5 @@ static func sprout(rng: RandomNumberGenerator) -> SolidMesh:
 			line.append(Vector3(b * 3 - 3 + lean * 0.6 + hand * (out * sin(a)), tall + out * cos(a) - 5.0, 0))
 			fat.append(lerpf(1.0, 0.45, i / 6.0))
 		ink.tube(line, fat, Color(0.2, 0.3, 0.2), Color(0.66, 0.78, 0.44), 3)
-		_leaf(ink, line[1], Vector3(-hand, 0.7, 0.2).normalized(), 9.0, 2.1, Color(0.24, 0.36, 0.2), Color(0.6, 0.72, 0.4), b)
+		_leaf(ink, line[1], Vector3(-hand, 0.7, 0.2).normalized(), 9.0, 2.1, Color(0.24, 0.36, 0.2), Color(0.6, 0.72, 0.4), b, 2)
 	return ink

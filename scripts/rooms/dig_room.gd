@@ -172,12 +172,17 @@ func _terrain() -> void:
 				break
 			var row := _section(x)
 			if not before.is_empty():
-				for n in row.size() - 1:
-					var normal := (row[n] - before[n]).cross(before[n + 1] - before[n]).normalized()
+				# Ahol nincs árok, ott a fal tizenkét sora egy keskeny sávvá lapul: egyetlen lap elég belőle.
+				var flat := _cut(x) <= 0.5 and _cut(before[0].x) <= 0.5
+				var n := 0
+				while n < row.size() - 1:
+					var next := 17 if flat and n == 5 else n + 1
+					var normal := (row[n] - before[n]).cross(before[next] - before[n]).normalized()
 					var tones := PackedColorArray()
-					for p: Vector3 in [before[n], row[n], row[n + 1], before[n + 1]]:
+					for p: Vector3 in [before[n], row[n], row[next], before[next]]:
 						tones.append(_paint(p, normal))
-					ink.quad(before[n], row[n], row[n + 1], before[n + 1], tones[0], tones[1], tones[2], tones[3])
+					ink.quad(before[n], row[n], row[next], before[next], tones[0], tones[1], tones[2], tones[3])
+					n = next
 			before = row
 	ink.done()
 	_land.front(ink, 0, _land.line.size() - 1, 620.0, _bulge, 30.0)
@@ -368,6 +373,9 @@ func _stone() -> void:
 	for r in ROWS:
 		for k in SIDES:
 			var n := (k + 1) % SIDES
+			# Ami a földben van, az nem látszik.
+			if maxf(maxf(grid[r][n].y, grid[r][k].y), maxf(grid[r + 1][k].y, grid[r + 1][n].y)) < -FLOOR - 24.0:
+				continue
 			var tones := PackedColorArray()
 			var normal := (grid[r][k] - grid[r][n]).cross(grid[r + 1][n] - grid[r][n]).normalized()
 			for p: Vector3 in [grid[r][n], grid[r][k], grid[r + 1][k], grid[r + 1][n]]:
@@ -474,7 +482,7 @@ func _wall_details() -> void:
 			var u := k / 4.0
 			line.append(at + Vector3(side * long * u + sin(u * 5.0 + i) * 4.0, -long * u * u - 3.0, 7.0 + sin(u * 3.0) * 5.0 - long * u * 0.1))
 			radii.append(fat * (1.0 - 0.85 * u))
-		roots.tube(line, radii, bark.lightened(0.05), bark.lightened(0.2), 6)
+		roots.tube(line, radii, bark.lightened(0.05), bark.lightened(0.2), 4 if fat < 2.4 else 5)
 	put(roots, false, false)
 
 
