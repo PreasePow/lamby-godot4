@@ -9,6 +9,8 @@ const TAIL := 14.0
 
 var _label := Label.new()
 var _tip := Vector2.ZERO
+# A csücsök helye a buborékon belül, ahogy utoljára kirajzolta.
+var _tail_at := INF
 
 
 func _init() -> void:
@@ -45,7 +47,10 @@ func say(words: String, at := Vector2.ZERO) -> void:
 	var room := get_viewport_rect().size
 	_tip = at.clamp(Vector2(40, 60), room - Vector2(40, 40))
 	position = Vector2(clampf(_tip.x - size.x * 0.5, 16.0, room.x - size.x - 16.0), maxf(16.0, _tip.y - size.y - TAIL))
-	queue_redraw()
+	# A buborék mozgása magától látszik; újrarajzolni csak akkor kell, ha a csücsök arrébb kerül rajta.
+	if absf(_tip.x - position.x - _tail_at) > 0.1:
+		_tail_at = _tip.x - position.x
+		queue_redraw()
 
 
 ## A jobb alsó sarka belül: ide kerül a továbblépő gomb.

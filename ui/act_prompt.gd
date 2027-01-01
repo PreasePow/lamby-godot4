@@ -64,12 +64,14 @@ func offer(words: String, at := Vector2.ZERO, points := true) -> void:
 		text = words
 	# A nyelv is változhat, ezért mindig a mostani szöveghez igazodik.
 	size = get_combined_minimum_size()
-	_points = points
+	# A mozgatás és a méret magától frissül; újrarajzolni csak a csücsök változásakor kell.
+	if _points != points:
+		_points = points
+		queue_redraw()
 	var room := get_viewport_rect().size
 	var wide := size * scale
 	var place := at - Vector2(wide.x * 0.5, wide.y + TAIL * scale.y) if points else at - wide
 	position = place.clamp(Vector2(12, 12), room - wide - Vector2(12, 12))
-	queue_redraw()
 
 
 func _draw() -> void:

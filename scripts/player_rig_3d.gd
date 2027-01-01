@@ -175,6 +175,7 @@ var _grip := "hand_l"
 var _swap_from := Vector3.ZERO
 var _swap_t := 1.0
 var _trail := Node2D.new()
+var _trail_drawn := false
 var _camera: Camera3D
 # Bent, békés helyen: nem támad, elteszi a szablyát, és egyenesen arra néz, amerre megy.
 var at_ease := false
@@ -1195,7 +1196,7 @@ func _advance_action(delta: float) -> void:
 	else:
 		_sabre_angle = lerpf(_sabre_angle, rest, 1.0 - exp(-24.0 * delta))
 	if _action == -1:
-		_trail.queue_redraw()
+		_redraw_trail()
 		return
 	_action_t += delta
 	if _charging():
@@ -1203,7 +1204,15 @@ func _advance_action(delta: float) -> void:
 		_action_t = minf(_action_t, MagicBurst.CHARGE_TIME - 0.01)
 	if _action_t >= (TODO_SLASH_TIME if _action == SABRE else REACH_TIME if _action == REACH else TODO_CAST_TIME):
 		_action = -1
-	_trail.queue_redraw()
+	_redraw_trail()
+
+
+# A csóva és a célzóvonal lapja: csak akkor rajzol újra, ha van rajta valami, vagy épp eltűnt róla.
+func _redraw_trail() -> void:
+	var busy := _action == SABRE or _aim_preview != Vector2.ZERO
+	if busy or _trail_drawn:
+		_trail.queue_redraw()
+	_trail_drawn = busy
 
 
 # Úgy tartja a szablyát, hogy a hegye ne érjen se a földbe, se a falba.
@@ -1626,6 +1635,9 @@ func _scabbard_mesh(from: float, to: float, grow: float) -> ArrayMesh:
 			tool.set_normal(end if cap else (across * cos(a) / 2.9 + Vector3(sin(a) / 1.7, 0, 0)).normalized())
 			tool.add_vertex(middle + out * (0.05 if cap else narrow))
 	for i in steps + 2:
+		# A hosszú bőrtok két vége a réz vasalások belsejében van: az a két zárás sosem látszik.
+		if to - from > 0.5 and (i == 0 or i == steps + 1):
+			continue
 		for k in RING:
 			var a := i * RING + k
 			var b := i * RING + (k + 1) % RING
@@ -2157,8 +2169,13 @@ func _limb_mesh() -> ArrayMesh:
 		for k in SIDES:
 			var a := row * (SIDES + 1) + k
 			var b := a + SIDES + 1
-			for corner: int in [a, b, a + 1, a + 1, b, b + 1]:
-				tool.add_index(corner)
+			# A két hegy egyetlen pont: ott a négyszög egyik fele elfajult, azt kihagyja.
+			if row > 0:
+				for corner: int in [a, b, a + 1]:
+					tool.add_index(corner)
+			if row < rows - 2:
+				for corner: int in [a + 1, b, b + 1]:
+					tool.add_index(corner)
 	var mesh := tool.commit()
 	# A shader mozgatja a csúcsokat, ezért a látható tartományt kézzel adjuk meg.
 	mesh.custom_aabb = AABB(Vector3.ONE * -80.0, Vector3.ONE * 160.0)

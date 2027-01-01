@@ -20,6 +20,7 @@ var _streak_to := Vector2.ZERO
 var _streak_life := 0.0
 var _ghost_timer := 0.0
 var _was_dashing := false
+var _drawn := false
 
 
 func setup(view: SubViewport, world_size: float, raise := 0.0) -> void:
@@ -60,7 +61,11 @@ func update(here: Vector2, dashing: bool, direction: float, on_floor: bool, delt
 		if on_floor:
 			_kick_dust(here, direction, 6)
 	_was_dashing = dashing
-	queue_redraw()
+	# Dash nélkül nincs mit rajzolni; az utolsó nyom eltűnéséhez még egyszer kell.
+	var busy := _streak_life > 0.0 or not (_ghosts.is_empty() and _rings.is_empty() and _dust.is_empty())
+	if busy or _drawn:
+		queue_redraw()
+	_drawn = busy
 
 
 ## Dashenként egyetlen visszaolvasás a GPU-ról; az utóképek ezt használják.
