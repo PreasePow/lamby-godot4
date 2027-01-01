@@ -29,7 +29,9 @@ extends CharacterBody2D
 @export var TODO_wade := 0.72
 # Ennél mélyebben nincs járás és guggolás: a fenéken is úszik, legalább ennyivel fölötte.
 @export var TODO_swim_depth := 26.0
-@export var TODO_bottom_gap := 12.0
+@export var TODO_bottom_gap := 18.0
+# Úszás közben a testének sugara.
+@export var TODO_swim_girth := 20.0
 
 # Ellökte magát a faltól; side = melyik oldalon volt a fal.
 signal pushed_off_wall(side: float)
@@ -64,6 +66,9 @@ var _dash_left := 0.0
 var _cooldown_left := 0.0
 var _dash_buffer_left := 0.0
 var _stand_height := 0.0
+# A mélyben gömbölyű testtel ütközik: így semelyik sarka nem akad el a ferde járatokban.
+var _upright: Shape2D
+var _round := CircleShape2D.new()
 # Ennyi ideig sodorja az ütés, és ennyi ideig nem lehet újra eltalálni.
 var _reeling := 0.0
 var _safe := 0.0
@@ -76,6 +81,10 @@ func _ready() -> void:
 	# Saját alak, mert guggoláskor változik.
 	_shape.shape = _shape.shape.duplicate()
 	_stand_height = _shape.shape.size.y
+	_upright = _shape.shape
+	_round.radius = TODO_swim_girth
+	# Úszva bármilyen szögben végigcsúszik a falon, nem áll meg rajta.
+	wall_min_slide_angle = 0.0
 	# Lejtőn lefelé futva is a talajon marad, nem pattog.
 	floor_snap_length = 14.0
 
@@ -199,16 +208,18 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 	elif absf(want.y) < 0.12:
 		# A felszín közelében magától emelkedik, a mélyben lebeg; lejtőnek úszva követi a medret.
 		rise = -26.0 if depth < 300.0 else 6.0
-		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x):
+		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x) and absf(get_wall_normal().x) > 0.3:
 			rise = -TODO_swim_speed * 0.8
 	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.4 * delta)
+	# Ha lefelé húzza, nem tartja el a fenéktől: különben a lejtős járatokban nem lehetne lefelé úszni.
 	if rise > -40.0 and depth > TODO_swim_depth:
 		var bottom := KinematicCollision2D.new()
 		if test_move(global_transform, Vector2(0, TODO_bottom_gap), bottom):
 			var platform := _sieve(bottom)
 			if want.y > 0.5 and platform != null and _dropping == null:
 				_drop_through(platform)
-			elif _dropping == null:
+			elif _dropping == null and (want.y < 0.25 or (absf(want.x) < 0.2 and bottom.get_normal().y < -0.9)):
+				# (Egyenesen lefelé húzva a lapos fenéken is megáll, nem csúszik el rajta oldalra.)
 				rise = -40.0 * (1.0 - bottom.get_travel().y / TODO_bottom_gap)
 				velocity.y = minf(velocity.y, 60.0)
 	velocity.y = move_toward(velocity.y, rise, (720.0 if velocity.y < rise else 950.0) * delta)
@@ -287,8 +298,24 @@ func _set_crouch(crouch: bool) -> void:
 	if not crouch and test_move(global_transform, Vector2(0, low - _stand_height)):
 		return
 	_crouching = crouch
-	_shape.shape.size.y = low if crouch else _stand_height
-	_shape.position.y = (_stand_height - _shape.shape.size.y) * 0.5
+	_upright.size.y = low if crouch else _stand_height
+	_shape.position.y = (_stand_height - _upright.size.y) * 0.5
+
+
+# A mélyben gömbölyű, a parton megint álló alak. Ahol az álló nem fér el, ott előbb kicsit följebb emelkedik.
+func _curl(round_: bool) -> void:
+	if round_ == (_shape.shape == _round):
+		return
+	motion_mode = MOTION_MODE_FLOATING if round_ else MOTION_MODE_GROUNDED
+	_shape.shape = _round if round_ else _upright
+	if round_:
+		return
+	for up: float in [0.0, 6.0, 12.0, 18.0]:
+		if not test_move(global_transform.translated(Vector2(0, -up)), Vector2.ZERO):
+			position.y -= up
+			return
+	_shape.shape = _round
+	motion_mode = MOTION_MODE_FLOATING
 
 
 func _register_tap(direction: float) -> void:
@@ -348,11 +375,13 @@ func _physics_process(delta: float) -> void:
 
 	# Úszás közben a felszínen egy kicsit a vízvonal fölé is emelkedhet.
 	if (not is_on_floor() or deep) and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
+		_curl(deep)
 		_swim(direction, depth, delta)
 		move_and_slide()
 		_touch_wall(0.0)
 		return
 	_swimming = false
+	_curl(false)
 
 	_push_off_wall(direction, delta)
 	var speed := TODO_crouch_speed if _crouching else TODO_run_speed

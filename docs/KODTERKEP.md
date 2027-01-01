@@ -138,10 +138,10 @@ build 14, _ccw 89, _arch 98, _window 105, _cable 121, _yard 132, sign_text 176
 Szabadtéri pálya: füves talaj ösvénnyel, dombok, erdő, növényzet.
 _prepare 47, _paint 62, _grain 67, _earth_color 72, _turf 87, _bulge 92, _ground_height 102, floor_height 107, _floor 112, _bank 120, _trail 129, _round 134, _trail_gap 146, _ground_material 160, _trail_stones 195, _meadow 211, _peaks 243, _woods 258, _plant 328, _tree_hull 348, _card 357, _shadows 366, _grass 374, _far_grass 389, _again 411, _near_and_far 418, _tuft 430, _sow 435, _flowers 450, _shrubs 493, _bushes 539, _mushrooms 548, _pebbles 562
 
-### scripts/player_controller.gd (380 sor, PlayerController < CharacterBody2D)
+### scripts/player_controller.gd (409 sor, PlayerController < CharacterBody2D)
 Futás, ugrás, úszás, guggolás, leugrás a platformról, elrugaszkodás a faltól és duplakoppos Dash.
 Jelek: pushed_off_wall, struck
-_ready 74, set_move_left 83, set_move_right 89, set_move_down 96, request_jump 100, lead 107, calm_down 114, strike 123, soreness 135, is_led 139, is_dashing 143, is_crouching 147, is_swimming 151, is_wet 156, is_under 161, half_height 166, wish 171, _depth 176, _swim 182, wall_side 217, _touch_wall 222, _push_off_wall 230, _platform_below 241, _sieve 249, _drop_through 254, _finish_drop 264, _set_crouch 283, _register_tap 294, _physics_process 307
+_ready 79, set_move_left 92, set_move_right 98, set_move_down 105, request_jump 109, lead 116, calm_down 123, strike 132, soreness 144, is_led 148, is_dashing 152, is_crouching 156, is_swimming 160, is_wet 165, is_under 170, half_height 175, wish 180, _depth 185, _swim 191, wall_side 228, _touch_wall 233, _push_off_wall 241, _platform_below 252, _sieve 260, _drop_through 265, _finish_drop 275, _set_crouch 294, _curl 306, _register_tap 321, _physics_process 334
 
 ### scripts/player_health.gd (33 sor, PlayerHealth < Node)
 Lamby életereje.
@@ -211,9 +211,9 @@ _build 10, _ground_height 60, _old_pine 66
 A tó felőli erdőszél, a negyedik szoba: ritkuló fák, nagy sziklák, a végén kinyílik az ég a hegyek fölött.
 _build 5
 
-### scripts/rooms/lake_room.gd (809 sor < OutdoorRoom)
+### scripts/rooms/lake_room.gd (880 sor < OutdoorRoom)
 Tavas pálya: part az erdő szélén, hosszú, nagyon mély tó úszó rönkökkel (felülről nem látszik az alja), a túlsó oldalon egy hatalmas hegy, félúton menedékházzal.
-_build 46, _cliff 97, _slope_at 112, _paint 119, _turf 144, _rock_color 148, _terrain 163, _bulge 182, _crag 192, _mountain 204, _ground_height 245, _bank 257, _far_lands 261, _forest 270, _ledge_flowers 282, _far_shore 296, _distant_tuft 363, _edging 381, _silt 394, _growth 405, _stalk 491, _bed 502, _cave 510, _deep_ledges 613, _logs 640, _log 660, _hoop 677, _perches 688, _icicles 713, _perch_tufts 724, _water 733, set_raytracing 791, _water_part 796
+_build 50, _cliff 101, _slope_at 116, _paint 123, _turf 148, _rock_color 152, _terrain 167, _bulge 186, _crag 196, _mountain 208, _ground_height 249, _bank 261, _far_lands 265, _forest 274, _ledge_flowers 286, _far_shore 300, _distant_tuft 367, _edging 385, _silt 398, _growth 409, _stalk 495, _bed 506, _cave 514, _soil_face 628, _deep_ledges 684, _logs 711, _log 731, _hoop 748, _perches 759, _icicles 784, _perch_tufts 795, _water 804, set_raytracing 862, _water_part 867
 
 ### scripts/rooms/shop_room.gd (1013 sor, ShopRoom < LevelRoom)
 A bolt belseje.

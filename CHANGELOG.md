@@ -16,6 +16,9 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Tó és barlang:** eltűntek a rések, a villódzó foltok, a lebegő kövek és a fűrészfogas falélek; a barlang alján kavicsok és csigaházak, a havas párkányokon jégcsapok.
 - **Csontvázak a barlangban:** új, emberi koponya szemüreggel, orral és fogsorral; az ülő csontváz feje nem bukik előre, a vödör nem lóg a lábába.
 - **Kristályok:** nincsenek bennük fekete lyukak és sávok, sárga folt vagy egészen kifehéredő lap; a nagyok tövét kövek fogják körbe.
+- **Úszás a járatokban:** Lamby a mélyben gömbölyű testtel ütközik, és minden irányban végigcsúszik a falon; lefelé húzva a lejtő sem löki vissza.
+- **A tó fenekén lévő barlang:** a jobb oldali fal ugyanolyan puha szélű, mint a bal; eltűnt a sziklán átfutó függőleges csík, és Lamby nem tűnik el a fal sötétjében.
+- **Beállítás gomb:** nem takarja a pajzsot.
 - **Bolt és udvar:** a tyúkok nem lógnak egymásba, és leér a csőrük csipegetéskor; az eladónő és a kovács arcfoltjai a bőrükre simulnak; a füzéreknek van zsinórja.
 - **Javítva:** betöltés és átvezető közben az egér és a Szóköz már nem indít támadást vagy ugrást.
 - **Lebegés a vízben:** egy helyben Lamby már nem ugrál föl-le. A törzse nyugodt, a keze vízszintes nyolcasokat ír le, a lábszára felváltva köröz.

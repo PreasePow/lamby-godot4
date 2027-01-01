@@ -35,9 +35,13 @@ const CAVE: Array[Vector2] = [
 	Vector2(3950, 1866), Vector2(4050, 1852), Vector2(4170, 1884), Vector2(4330, 1916), Vector2(4330.4, 836),
 ]
 const ROOF: Array[Vector2] = [
-	Vector2(3556, 1465), Vector2(3550, 1600), Vector2(3574, 1700), Vector2(3690, 1712), Vector2(3772, 1640), Vector2(3880, 1560),
-	Vector2(3990, 1548), Vector2(4070, 1640), Vector2(4150, 1762), Vector2(4336, 1800),
+	Vector2(3570, 1466), Vector2(3548, 1520), Vector2(3562, 1590), Vector2(3545, 1628), Vector2(3582, 1672), Vector2(3690, 1676), Vector2(3772, 1602), Vector2(3880, 1520),
+	Vector2(3990, 1508), Vector2(4070, 1596), Vector2(4150, 1722), Vector2(4336, 1766),
 ]
+# A ROOF ennyi első szakasza a hasadék jobb fala; utána kezdődik a mennyezet.
+const MOUTH := 4
+# A mennyezet hátrafelé ennyivel lejt: az eleje följebb van, hogy ne takarja el Lambyt.
+const SAG := 38.0
 const WATER_BACK := preload("res://shaders/water_back.gdshader")
 
 var _surfaces: Array[ShaderMaterial] = []
@@ -386,7 +390,7 @@ func _edging() -> void:
 	var silt := SolidMesh.new()
 	silt.stuff = SolidMesh.Stuff.GROUND
 	silt.smooth = true
-	_land.rim(silt, 4, last, 64.0, _silt, _bulge, func(x: float) -> float: return smoothstep(1400.0, 1620.0, x) * (1.0 - smoothstep(4960.0, 5056.0, x)))
+	_land.rim(silt, 4, last, 64.0, _silt, _bulge, func(x: float) -> float: return smoothstep(1400.0, 1620.0, x) * (1.0 - smoothstep(4960.0, 5056.0, x)) * float(absf(x - CAVE[-1].x) > 1.0))
 	put(silt, false, false)
 
 
@@ -508,7 +512,10 @@ func _bed(x: float) -> float:
 
 # A barlang mennyezete: sziklatömb a tófenék és a járat között, a barlang hátfala, és cseppkövek.
 func _cave() -> void:
-	var loop := PackedVector2Array(ROOF)
+	# A szikla eleje közelebb van a nézőhöz, ezért kicsit eltakarja, ami mögötte van: Lamby ennyivel hamarabb ütközik neki.
+	var loop := PackedVector2Array()
+	for i in ROOF.size():
+		loop.append(ROOF[i] + (Vector2(-9, 0) if i < MOUTH else Vector2(-6, 34) if i == MOUTH else Vector2(0, SAG + 16.0)))
 	var top := PackedVector2Array([ROOF[0]])
 	for p in BED:
 		if p.x > ROOF[0].x and p.x < ROOF[-1].x:
@@ -522,7 +529,7 @@ func _cave() -> void:
 	ink.stuff = SolidMesh.Stuff.CRAG
 	# A tömb metszete, teteje és alja: oszloponként a tófenéktől a mennyezetig.
 	var under := func(x: float) -> float:
-		for i in range(1, ROOF.size() - 1):
+		for i in range(MOUTH, ROOF.size() - 1):
 			if x <= ROOF[i + 1].x:
 				return remap(x, ROOF[i].x, ROOF[i + 1].x, ROOF[i].y, ROOF[i + 1].y)
 		return ROOF[-1].y
@@ -530,13 +537,16 @@ func _cave() -> void:
 	var columns := PackedFloat32Array()
 	for c in 17:
 		columns.append(lerpf(ROOF[0].x, ROOF[-1].x, c / 16.0))
-	for p: Vector2 in ROOF.slice(2) + BED:
+	for p: Vector2 in ROOF.slice(MOUTH) + BED:
 		if p.x > ROOF[0].x and p.x < ROOF[-1].x:
 			columns.append(p.x)
 	columns.sort()
 	# A bal széle a hasadék vonalát követi.
 	var left := func(y: float) -> float:
-		return lerpf(ROOF[0].x, ROOF[1].x, clampf(inverse_lerp(-ROOF[0].y, -ROOF[1].y, y), 0.0, 1.0)) if y > -ROOF[1].y else lerpf(ROOF[1].x, ROOF[2].x, clampf(inverse_lerp(-ROOF[1].y, -ROOF[2].y, y), 0.0, 1.0))
+		for i in MOUTH:
+			if y > -ROOF[i + 1].y or i == MOUTH - 1:
+				return lerpf(ROOF[i].x, ROOF[i + 1].x, clampf(inverse_lerp(-ROOF[i].y, -ROOF[i + 1].y, y), 0.0, 1.0))
+		return ROOF[MOUTH].x
 	# Ennyi véletlenszámot használt el a régi forma; így a pályán minden a helyén marad.
 	for i in 176:
 		_rng.randf()
@@ -548,23 +558,27 @@ func _cave() -> void:
 		if c > 0 and x - columns[c - 1] < 1.0:
 			continue
 		var high := -_bed(x)
-		var low: float = -under.call(x) if c > 0 else -1690.0
+		var low: float = -under.call(x) if c > 0 else -ROOF[MOUTH].y
 		# A széle egy hajszállal túllóg a víz metszetének szélén, a jobb vége pedig simán a földfalba fut.
 		var ends := smoothstep(ROOF[-1].x, ROOF[-1].x - 90.0, x)
+		# A hasadéknál simán indul, nem lépcsővel.
+		var sag := SAG * smoothstep(ROOF[MOUTH].x, ROOF[MOUTH].x + 90.0, x)
 		var row := PackedVector3Array([Vector3(x, high, -330), Vector3(x, high + _land.rough(x, high, -100.0) * 5.0, -80), Vector3(x, high + 2.0, Landscape.FRONT - 2.5)])
 		for k in range(1, 6):
 			var t := k / 6.0
 			var y := lerpf(high, low, t)
 			var at: float = x + _land.rough(x, low * t, 60.0) * 10.0 * ends if c > 0 else left.call(y) - 2.0
 			row.append(Vector3(at, y, Landscape.FRONT - 3.0 * (1.0 - ends) + (46.0 * sin(PI * t) * (1.0 if c > 0 else 0.3) + _land.rough(x * 2.0, high * t * 2.0, 90.0) * 14.0) * ends))
-		row.append_array([Vector3(x, low - 2.0, Landscape.FRONT - 2.5), Vector3(x, low, 0), Vector3(x, low - 8.0, -110), Vector3(x, low - 30.0, -230)])
+		row.append_array([Vector3(x, low - 2.0, Landscape.FRONT - 2.5), Vector3(x, low - sag, 0), Vector3(x, low - sag - 8.0, -110), Vector3(x, low - sag - 30.0, -230)])
 		if c > 0:
 			for k in row.size() - 1:
 				var tone := (stone if k < 2 else dark).darkened(dice.randf_range(0.0, 0.16))
 				# A metszet a földfallal együtt sötétbe vész.
 				if k >= 2 and k < 8:
 					tone = Color(0.05, 0.048, 0.066).lerp(tone, 0.1)
-				ink.quad(before[k + 1], row[k + 1], row[k], before[k], tone, tone, tone, tone)
+				# Az eleje ugyanolyan puha földfal, mint a hasadék másik oldalán: azt a _soil_face() rajzolja.
+				if k < 1 or k >= 8:
+					ink.quad(before[k + 1], row[k + 1], row[k], before[k], tone, tone, tone, tone)
 		else:
 			# A hasadék felőli oldala.
 			for k in range(1, 6):
@@ -574,7 +588,8 @@ func _cave() -> void:
 		before = row
 	# A függőleges falnál a földmetszet két darabja közt hajszálnyi hézag marad: mögötte ugyanolyan sötét föld van.
 	var soil := Color(0.045, 0.042, 0.06)
-	ink.quad(Vector3(4329.6, -2300, 84), Vector3(4344, -2300, 84), Vector3(4344, -836, 84), Vector3(4329.6, -836, 84), soil, soil, soil, soil)
+	ink.quad(Vector3(4300, -2300, 84), Vector3(4390, -2300, 84), Vector3(4390, -870, 84), Vector3(4300, -900, 84), soil, soil, soil, soil)
+	_soil_face(top)
 	# A barlang hátfala: egyenetlen, sötét szikla.
 	var back: Array[PackedVector3Array] = []
 	for n in 9:
@@ -593,7 +608,7 @@ func _cave() -> void:
 		var x := _rng.randf_range(3600.0, 4080.0)
 		var z := _rng.randf_range(-190.0, -46.0)
 		var hangs := i % 5 < 3
-		var y: float = -under.call(x) + 6.0 if hangs else _land.height_at(x) - 5.0
+		var y: float = -under.call(x) - SAG + 6.0 if hangs else _land.height_at(x) - 5.0
 		var long := _rng.randf_range(22, 78) * (1.0 if hangs else 0.6)
 		var fat := long * _rng.randf_range(0.16, 0.24)
 		var tip := Vector3(x + _rng.randf_range(-4, 4), y - long if hangs else y + long, z)
@@ -607,6 +622,62 @@ func _cave() -> void:
 	for k in 5:
 		drips.box(Vector3(4300 + k * 10, -1850, -70 + k * 2), Vector3(12, 170, 300), Color(0.02, 0.022, 0.035), Color(0.02, 0.022, 0.035))
 	put(drips, true)
+
+
+# A barlang fölötti tömb eleje: kidomborodó sötét föld, körben puha üledékszegéllyel, pont mint a hasadék bal oldalán.
+func _soil_face(top: PackedVector2Array) -> void:
+	# Körbejárva, hogy a föld mindig jobb kézre essen: a mennyezet visszafelé, a hasadék fala föl, aztán a meder.
+	var edge := PackedVector2Array(ROOF)
+	edge.reverse()
+	edge.append_array(top.slice(1))
+	edge[-1] = Vector2(ROOF[-1].x, _bed(ROOF[-1].x))
+	var inside := func(at: Vector2) -> float:
+		var far := INF
+		for i in edge.size() - 1:
+			far = minf(far, Geometry2D.get_closest_point_to_segment(at, edge[i], edge[i + 1]).distance_to(at))
+		return far
+	# A jobb széle belefut a mögötte lévő földbe.
+	var bulge := func(at: Vector2) -> float: return lerpf(70.0 * (1.0 - exp(-float(inside.call(at)) / 160.0)), 70.0 * (1.0 - exp(-maxf(0.0, at.y - _bed(at.x)) / 160.0)), smoothstep(ROOF[-1].x - 130.0, ROOF[-1].x, at.x))
+	var face := SolidMesh.new()
+	face.stuff = SolidMesh.Stuff.GROUND
+	face.smooth = true
+	const STEP := 30.0
+	var shape := edge + PackedVector2Array()
+	var from := Vector2(ROOF[1].x - 30.0, _bed(ROOF[-1].x) - 30.0)
+	for r in ceili((1830.0 - from.y) / STEP):
+		for c in ceili((ROOF[-1].x + 10.0 - from.x) / STEP):
+			var at := from + Vector2(c, r) * STEP
+			var cell := PackedVector2Array([at, at + Vector2(STEP, 0), at + Vector2(STEP, STEP), at + Vector2(0, STEP)])
+			for part in Geometry2D.intersect_polygons(cell, shape):
+				var points := PackedVector3Array()
+				var tones := PackedColorArray()
+				for p in part:
+					var spot := Vector3(p.x, -p.y, Landscape.FRONT + float(bulge.call(p)) - 2.0)
+					_land.under = p.y - _bed(p.x)
+					points.append(spot)
+					tones.append(_paint(spot, Vector3.BACK))
+				var order := Geometry2D.triangulate_polygon(part)
+				for i in range(0, order.size(), 3):
+					var a := points[order[i]]
+					var b := points[order[i + 1]]
+					var d := points[order[i + 2]]
+					if (b - a).cross(d - a).z > 0.0:
+						face.tri(a, b, d, tones[order[i]], tones[order[i + 1]], tones[order[i + 2]])
+					else:
+						face.tri(a, d, b, tones[order[i]], tones[order[i + 2]], tones[order[i + 1]])
+	face.done()
+	put(face, false, false)
+	var silt := SolidMesh.new()
+	silt.stuff = SolidMesh.Stuff.GROUND
+	silt.smooth = true
+	var whole := _land.line
+	_land.line = edge
+	var tint := func(at: Vector2, depth: float, out: float) -> Color:
+		var color := _silt(at, depth, out)
+		return color
+	_land.rim(silt, 0, edge.size() - 1, 64.0, tint, bulge, func(_x: float) -> float: return 1.0)
+	_land.line = whole
+	put(silt, false, false)
 
 
 # Kiálló sziklák a leszakadó meder két oldalán: ezeken meg lehet pihenni a mélyben.
