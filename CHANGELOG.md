@@ -5,6 +5,21 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.150 – Óriási terem, páncélos rákszörny, víztemplom
+
+![A páncélos rákszörny](docs/media/v0.150_rak.jpg)
+
+- **Óriási terem:** a kút alja mellett balra új járat nyílik. Hatalmas barlangterem vár benne, a túlsó végében a víztemplommal.
+- **Páncélos rákszörny, az első minifőnök:** romokkal benőtt kőpáncélja van, oldalazva jár, mind a nyolc lábával külön lép, és lent látszik az életcsíkja. Sziklának látszik, amíg föl nem ébred.
+- **Három szakasz:** az élete harmadainál letörik róla egy darab páncél, hosszan megnyugszik, aztán másképp harcol tovább. Előbb lesújt és végigrohan a fenéken, aztán követ dobál és megragadja Lambyt, végül beássa magát, és Lamby alól robban elő. Két-három támadás után mindig megpihen.
+- **Megragadás:** ha elkapja Lambyt, gyors nyomkodással (bármelyik gomb, vagy koppintás) lehet szétfeszíteni az ollóját.
+- **Durranógubó:** új növény. Ha a szörny nekirohan, a hátára fordul tőle; ha Lamby vágja meg, előbb lüktet, aztán robban, és őt is megsebzi. Lassan újranő.
+- **Kulcs és templom:** a legyőzött szörnyről lehull a kulcs, a hátizsákba kerül, és a templom kapuját nyitja. A templom belseje még nincs kész.
+- **A barlang szakaszai:** a hínárral, a slime-okkal és a békával Lamby most külön-külön teremben találkozik először, és csak utána együtt a nagy teremben.
+- **Ötféle mélységi béka:** szarvas varangy, angolnaszerű vitorlás, vén, félszemű, és a két régi; mindnek más a teste és a színe.
+- **Hínár:** kiszámíthatatlan lett, néha csak cselez, és a második mozdulatnál csap le.
+- **Javítás:** átvezető alatt már nem fogy Lamby levegője és élete.
+
 ## 0.149 – HDR, ragyogó gombák és slime-ok
 
 ![HDR-rel éjjel](docs/media/v0.149_hdr.jpg)

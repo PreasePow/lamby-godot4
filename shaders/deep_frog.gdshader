@@ -11,6 +11,12 @@ uniform vec3 lamp = vec3(0.32, 0.41, 0.44);
 // Találat után felvillan; legyőzve elenyészik a sötétben.
 uniform float flash = 0.0;
 uniform float gone = 0.0;
+// Az óriás: kifakult, másszínű bőr, és alva csukott (nem világító) szem.
+uniform float old = 0.0;
+uniform vec3 hue = vec3(1.0);
+uniform float awake = 1.0;
+// Egyedi árnyalat: két azonos fajtájú béka bőre se legyen egyforma.
+uniform vec3 tint = vec3(1.0);
 global uniform vec4 figure_spot;
 
 // Egy csempe ennyi képpont a testen, és a lejtés legnagyobb értéke a rajzban.
@@ -88,6 +94,7 @@ void fragment() {
 	// Ami magától világít, azon is átüt kicsit a rajz; a sötétebb részek telítettebbek, nem szürkülnek.
 	vec3 glow = color * (0.55 + 0.6 * shade);
 	float grey = dot(color, vec3(0.3, 0.5, 0.2));
+	color = mix(color, grey * 1.25 * hue, old) * tint;
 	color = max(mix(vec3(grey), color, 1.12 + 0.75 * clamp(1.0 - shade, 0.0, 1.0)), 0.0) * shade * 1.07;
 
 	vec3 to = figure_spot.xyz * vec3(100.0, 100.0, 0.0) + vec3(0.0, 20.0, 60.0) - spot;
@@ -132,7 +139,7 @@ void fragment() {
 		float bead = smoothstep(0.962, 0.975, dot(out_, vec3(-0.36, 0.50, 0.788))) + 0.35 * smoothstep(0.988, 0.994, dot(out_, vec3(0.30, -0.42, 0.856)));
 		glow = mix(color, vec3(0.94, 1.0, 1.0), bead * 0.85);
 	}
-	color = mix(glow * (1.0 + 0.9 * (hdr - 1.0)), skin, paint.a);
+	color = mix(glow * (1.0 + 0.9 * (hdr - 1.0)) * mix(0.10, 1.0, awake), skin, paint.a);
 	color = mix(color, vec3(1.0, 0.93, 0.85), flash);
 	color = mix(color, vec3(0.03, 0.045, 0.07), gone);
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);

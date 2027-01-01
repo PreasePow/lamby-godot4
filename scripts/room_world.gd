@@ -13,6 +13,7 @@ const ROOMS := {
 	"forest_shore": preload("res://scripts/rooms/forest_shore_room.gd"),
 	"lake": preload("res://scripts/rooms/lake_room.gd"),
 	"cave": preload("res://scripts/rooms/cave_room.gd"),
+	"arena": preload("res://scripts/rooms/arena_room.gd"),
 	"shop": preload("res://scripts/rooms/shop_room.gd"),
 	"dig": preload("res://scripts/rooms/dig_room.gd"),
 }
@@ -68,6 +69,8 @@ var _came_from := {}
 # A közelben lévő megfogható dolog (gomba, láda), és hány gombát gyűjtött eddig Lamby.
 var _find := {}
 var mushrooms := 0
+## Megszerzett kulcsok {név: igaz}.
+static var keys := {}
 var place_music := PlaceMusic.new()
 # Akihez kint hozzá lehet szólni, akivel épp beszél, és hányadik mondatnál tart.
 var _person := {}
@@ -93,6 +96,7 @@ var _healing := 0.0
 
 func _ready() -> void:
 	add_to_group("world")
+	keys.clear()
 	# A játékos után, a kamera előtt lép.
 	process_physics_priority = 5
 	process_priority = 90
@@ -179,7 +183,7 @@ func _recover(delta: float) -> void:
 	if for_shield:
 		left = (1.0 - shield.current / PlayerShield.MAXIMUM) * (HealBag.FIGHT_TIME if fights else HealBag.CALM_TIME)
 	hud.set_countdown(left, not for_shield, fights)
-	hud.set_things({"gomba": mushrooms})
+	hud.set_things({"gomba": mushrooms, "kulcs": keys.size()})
 
 
 # Induláskor: takarásban megépíti a pályákat, és először a géphez is igazítja a beállításokat.
@@ -340,6 +344,7 @@ func enter(which: String, door := "") -> void:
 	stage.rain.spouts = room.spouts
 	player.water = room.water
 	camera.bounds = room.bounds
+	camera.wide = room.wide
 	if not stage.warming:
 		place_music.go_to(which)
 	if door == "":
@@ -360,6 +365,9 @@ func _physics_process(delta: float) -> void:
 	stage.sore = player.soreness()
 	player.vitality = health.current
 	player.burden = 0.0
+	camera.wide = room.wide
+	hud.set_foe(room.foe())
+	camera.company = room.company()
 	if health.current <= 0.0 and _stage == Stage.PLAY:
 		_fall()
 	_recover(delta)
@@ -580,6 +588,8 @@ func _surface(gate: Dictionary) -> void:
 
 # Átvezető a pályán: amíg tart, Lamby vár, fönt és lent fekete sáv csúszik be, a kamera a megadott helyre néz.
 func _on_scene(shot: Dictionary) -> void:
+	if loading:
+		return
 	if shot.is_empty():
 		camera.let_go()
 		_bars(0.0)

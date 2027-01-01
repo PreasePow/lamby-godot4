@@ -51,6 +51,7 @@ var _bubble := SpeechBubble.new()
 var _prompt := ActPrompt.new()
 var _peaceful := false
 var _weapon_place := Vector2.ZERO
+var _foe := FoeBar.new()
 
 
 func _enter_tree() -> void:
@@ -98,6 +99,8 @@ func _ready() -> void:
 	move_child(_prompt, 0)
 	add_child(_bubble)
 	move_child(_bubble, 0)
+	add_child(_foe)
+	move_child(_foe, 0)
 	_shield_indicator.hide()
 	_shield_label.hide()
 	%SettingsButton.pressed.connect(%SettingsMenu.open)
@@ -245,6 +248,11 @@ func set_peaceful(on: bool) -> void:
 	_peaceful = on
 	$BottomRight.visible = not on
 	%MoveStick.all_ways = on
+
+
+## A pálya főnöke (üres: nincs): az életcsíkja, és ha fogja Lambyt, a nyomkodás jele.
+func set_foe(foe: Dictionary) -> void:
+	_foe.tell(foe)
 
 
 ## Szövegbuborék a képernyő egy pontja fölött; üres szöveggel eltűnik.

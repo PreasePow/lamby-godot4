@@ -210,6 +210,9 @@ func home_of(slime: Slime) -> Vector2:
 
 # A nagy slime a fején: fogy a levegő.
 func _smother(player: PlayerController, delta: float) -> void:
+	# Átvezető alatt nem fogy a levegője.
+	if not player.is_physics_processing():
+		return
 	var merged := slimes.filter(func(one: Slime) -> bool: return one.mood == Slime.Mood.MERGED).size()
 	if merged > 0 and not player.fallen:
 		_grown = move_toward(_grown, 1.0, delta * 1.6)

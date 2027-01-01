@@ -132,11 +132,32 @@ class BagCell extends Control:
 				draw_line(a - half, a + half, Color(0.74, 0.54, 0.32, 0.55), 1.6, true)
 		if _what == "gomba":
 			_mushroom(size * 0.5 + Vector2(0, 2), size.x / 104.0)
-		if _count > 0:
+		elif _what == "kulcs":
+			_key(size * 0.5, size.x / 104.0)
+		if _count > 1 or _count == 1 and _what != "kulcs":
 			var font := ThemeDB.fallback_font
 			var words := "×%d" % _count
 			draw_string_outline(font, Vector2(0, size.y - 13), words, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 13, 24, 7, Color(0.10, 0.05, 0.07))
 			draw_string(font, Vector2(0, size.y - 13), words, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 13, 24, BagPanel.CREAM)
+
+	# A víztemplom kulcsa: csepp alakú fej kék kővel, arany szár.
+	func _key(at: Vector2, big: float) -> void:
+		draw_set_transform(at, 0.62, Vector2.ONE * big)
+		var ink := Color(0.10, 0.06, 0.06)
+		var gold := Color(0.95, 0.72, 0.30)
+		var bow := PackedVector2Array()
+		for i in 33:
+			var a := TAU * i / 32.0
+			bow.append(Vector2(sin(a) * 17.0 * pow(0.5 - 0.5 * cos(a), 0.55), -18.0 - cos(a) * 20.0))
+		for pass_: Array in [[ink, 5.0], [gold, 0.0]]:
+			var more: float = pass_[1]
+			draw_polyline(bow, pass_[0], 6.0 + more, true)
+			draw_line(Vector2(0, 1), Vector2(0, 38 + more * 0.4), pass_[0], 6.5 + more, true)
+			for one: Vector2 in [Vector2(19, 14), Vector2(27, 9), Vector2(35, 15)]:
+				draw_line(Vector2(0, one.x), Vector2(one.y + more * 0.4, one.x), pass_[0], 4.5 + more, true)
+		draw_circle(Vector2(0, -13), 8.0, Color(0.36, 0.84, 1.0), true, -1.0, true)
+		draw_circle(Vector2(-2, -16), 2.6, Color(0.90, 1.0, 1.0), true, -1.0, true)
+		draw_set_transform(Vector2.ZERO)
 
 	# A barlang világító gombája.
 	func _mushroom(at: Vector2, big: float) -> void:

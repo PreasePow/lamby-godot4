@@ -57,7 +57,7 @@ func run() -> void:
 
 	# Végig minden járaton; közben a békák ne zavarjanak.
 	world.enter("cave")
-	for frog in cave.frogs:
+	for frog in cave.frogs + cave.loners:
 		frog.set_physics_process(false)
 		frog.position = Vector2(2610, 1015)
 	# A továbbvezető járatot kőomlás zárja, karddal szétverhető.
@@ -79,6 +79,9 @@ func run() -> void:
 		var fine := true
 		for spot: Vector3 in way.slice(1):
 			if spot.x == CAVE.WELL and spot.y < CAVE.GRATE:
+				break
+			# A bal szélén már az óriási terem jön.
+			if spot.x < 150.0:
 				break
 			fine = await swim_to(Vector2(spot.x, spot.y)) and fine
 			narrow = minf(narrow, cave.shape.at(Vector2(spot.x, spot.y)))

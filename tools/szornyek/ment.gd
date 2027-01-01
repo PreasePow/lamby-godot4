@@ -25,6 +25,12 @@ func _init() -> void:
 	for one: Array in head.bones:
 		joints[one[0]] = Vector3(one[1], one[2], one[3])
 	mesh.set_meta("joints", joints)
+	# A fajták eltérései: a szája (nyújtás, eltolás), a tegeze helye, és mennyivel szélesebb a válla.
+	if head.has("mouth"):
+		var m: Array = head.mouth
+		mesh.set_meta("mouth", Transform3D(Basis.from_scale(Vector3(m[0], m[1], m[2])), Vector3(m[3], m[4], m[5])))
+		mesh.set_meta("case", Vector3(head.case[0], head.case[1], head.case[2]))
+		mesh.set_meta("out", float(head.out))
 	ResourceSaver.save(mesh, a[1], ResourceSaver.FLAG_COMPRESS)
 	print(a[1], " ", FileAccess.get_file_as_bytes(a[1]).size() / 1024, " kB")
 	quit()

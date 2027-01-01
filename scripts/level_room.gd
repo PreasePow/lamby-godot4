@@ -47,6 +47,8 @@ var doors: Array[Dictionary] = []
 # Amit meg lehet fogni: {at: hol (2D), reach: ilyen közelről, high: ide kerül a gomb (3D), words: a felirata,
 # ready: elérhető-e még, use(ki) -> hány gombát ad}.
 var finds: Array[Dictionary] = []
+## Milyen messziről nézzen a kamera (1 = megszokott; kisebb = távolabbról).
+var wide := 1.0
 
 # Olvasható táblák: {x: hol kell megállni, board: a tábla közepe (képpont), words: a felirata}.
 var signs: Array[Dictionary] = []
@@ -368,3 +370,13 @@ func _stand(many: MultiMesh, look: Material) -> MultiMeshInstance3D:
 	_flat(node)
 	_scene.add_child(node)
 	return node
+
+
+## A pálya főnökének állapota a kijelzőnek; üres, ha épp nincs harc.
+func foe() -> Dictionary:
+	return {}
+
+
+## Kit tartson a kamera a képen Lamby mellett (x a helye, y a talaja); végtelen, ha senkit.
+func company() -> Vector2:
+	return Vector2.INF

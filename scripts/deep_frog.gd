@@ -1,7 +1,7 @@
 class_name DeepFrog
 extends RailEnemy
 ## Mélységi béka: a barlang nagy termében tanyázó, csontsovány, dülledt szemű lény, félig béka, félig hal.
-## Kétféle van: az egyik hatalmas karmokkal és a fogaival ront rá Lambyre, a másik a hátán hordott tegezből lándzsát húz elő és elhajítja.
+## Kétféleképp harcolnak (Kind): az egyik hatalmas karmokkal és a fogaival ront rá Lambyre, a másik a hátán hordott tegezből lándzsát húz elő és elhajítja.
 ## Nem csalnak: csak azt tudják, amit látnak. Sötétben, hínárban és szikla mögött szem elől tévesztik, a gyorsan körülöttük
 ## mozgót pedig késve követik, ezért mellécéloznak.
 ## A TODO_ értékek kipróbálható helyőrzők, nem balanszdöntések.
@@ -15,15 +15,20 @@ const CLENCHED := 2.8
 const FADED := 3.75
 
 enum Kind { CLAW, SPEAR }
+## A fajtája csak a külseje: karmos, lándzsás, kövér varangy, nyúlánk angolna-béka, vén remete. A viselkedését a kind adja;
+## a TOAD karmokkal támad, az EEL és a HERMIT tegezt hord.
+enum Breed { CLAWED, QUIVERED, TOAD, EEL, HERMIT }
 enum Mood { LURK, HUNT, SEARCH, WINDUP, STRIKE, DRAW, AIM, THROW, REST, FETCH, STAGGER, DOWN, COIL, BITE, PRY, WATCH }
 
 const LOOK := preload("res://shaders/deep_frog.gdshader")
 const SCALES := preload("res://assets/world/pikkely.png")
 const LINE := preload("res://shaders/deep_line.gdshader")
 # A tools/szornyek/szobor.py szobrai: egybefüggő test, csontokhoz súlyozva.
-const SHAPES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos.res"), preload("res://assets/world/melysegi_landzsas.res")]
+const SHAPES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos.res"), preload("res://assets/world/melysegi_landzsas.res"),
+	preload("res://assets/world/melysegi_varangy.res"), preload("res://assets/world/melysegi_angolna.res"), preload("res://assets/world/melysegi_ven.res")]
 # Ugyanezek ritkább hálóval a körvonalhoz (tools/szornyek/vonal.gd): abból csak a széle látszik.
-const EDGES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos_vonal.res"), preload("res://assets/world/melysegi_landzsas_vonal.res")]
+const EDGES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos_vonal.res"), preload("res://assets/world/melysegi_landzsas_vonal.res"),
+	preload("res://assets/world/melysegi_varangy_vonal.res"), preload("res://assets/world/melysegi_angolna_vonal.res"), preload("res://assets/world/melysegi_ven_vonal.res")]
 # A gerinc csontjai a mellkastól hátra, és a köztük lévő távolság.
 const CHAIN: Array[String] = ["chest", "waist", "pelvis", "tail", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7"]
 const LINKS: Array[float] = [24.0, 20.0, 9.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0]
@@ -43,8 +48,13 @@ const CASE_WAY := Vector3(0.767, 0.609, -0.09)
 @export var TODO_spears := 4
 
 var kind := Kind.CLAW
+## Melyik szobrot viseli (Breed), és mekkora a többihez képest; a settle() előtt kell megadni. -1: a kind alapfajtája, egyedi árnyalat nélkül.
+var variant := -1
+var size := 1.0
 var room: CaveRoom
 var home := Vector2.ZERO
+## A területe bal és jobb széle: ezen kívül nem követ senkit.
+var den := Vector2(1363, 3872)
 var mood := Mood.LURK
 ## Mennyire biztos benne, hol van Lamby (0..1), és milyen jól látja épp.
 var sure := 0.0
@@ -115,6 +125,11 @@ var _rest := {}
 var _bones := {}
 var _ends := {}
 var _pack := Node3D.new()
+# A szobra eltérései az alaptól: hol a szája, hol a tegeze, mennyivel szélesebb a törzse. És milyen gyorsan él, amikor lebeg.
+var _mouth := Transform3D.IDENTITY
+var _case := CASE
+var _girth := 0.0
+var _tempo := 1.0
 # Melyik csont hol van most a szoborhoz képest.
 var _moved := {}
 var _in_hand: MeshInstance3D
@@ -160,7 +175,18 @@ func settle(which: Kind, where: Vector2, number: int) -> void:
 	home = where
 	_rng.seed = 400 + number
 	_build()
+	_own_traits(number)
 	begin()
+
+
+# Apró egyedi eltérések: a bőre árnyalata, a lebegése és a lélegzése üteme. Külön véletlenből, hogy a viselkedését ne érintse.
+func _own_traits(number: int) -> void:
+	if variant < 0:
+		return
+	var own := RandomNumberGenerator.new()
+	own.seed = 77 + number
+	_look.set_shader_parameter("tint", Vector3(own.randf_range(0.93, 1.07), own.randf_range(0.95, 1.05), own.randf_range(0.93, 1.07)))
+	_tempo = own.randf_range(0.82, 1.2)
 
 
 ## Mindent elölről: a pályára visszatérve a helyén leselkedik.
@@ -177,6 +203,7 @@ func begin() -> void:
 	_goal = home
 	_look.set_shader_parameter("gone", 0.0)
 	_body.visible = true
+	_body.scale = Vector3.ONE * size
 	aim = 0.0 if _rng.randf() < 0.5 else PI
 	_whirl = 0.0
 	_spine.clear()
@@ -281,7 +308,7 @@ func _breathe(player: PlayerController, delta: float) -> void:
 	_breath -= delta * (1.8 if sure > 0.6 else 1.0)
 	if _breath > 0.0:
 		return
-	_breath = randf_range(0.5, 2.2)
+	_breath = randf_range(0.5, 2.2) / _tempo
 	if position.distance_to(player.global_position) < 1100.0:
 		var nose := position + Vector2.from_angle(aim) * 62.0 + Vector2(0, -12)
 		get_tree().call_group("water_fx", "breathe", nose, 1.15)
@@ -298,7 +325,7 @@ func _watch(player: PlayerController, delta: float) -> void:
 	if _think <= 0.0:
 		_think = _by(0.16, 0.12, 0.04)
 		sight = 0.0
-		if far < TODO_see and room.in_hall(there) and room.shape.clear(position, there):
+		if far < TODO_see and room.in_den(self, there) and room.shape.clear(position, there):
 			var tone := room.light_at(Vector3(there.x, -there.y, 0))
 			var bright := smoothstep(0.05, 0.32, tone.g)
 			sight = lerpf(0.42, 1.0, bright) * (1.0 - 0.88 * room.murk(there)) * (1.0 - 0.45 * smoothstep(320.0, TODO_see, far))
@@ -637,7 +664,7 @@ func _move(delta: float) -> void:
 				next += out * (132.0 - gap.length()) * (1.0 - exp(-(16.0 if other.mood != Mood.PRY else 34.0) * delta))
 				# Egymás felé nem úsznak tovább.
 				_speed -= out * minf(0.0, _speed.dot(out)) * (1.0 - exp(-22.0 * delta))
-	if not room.in_hall(next) and (next.x - position.x) * (position.x - 2610.0) > 0.0:
+	if not room.in_den(self, next) and (next.x - position.x) * (position.x - (den.x + den.y) * 0.5) > 0.0:
 		next.x = position.x
 		_speed.x *= 0.5
 	var far := room.shape.at(next)
@@ -666,8 +693,8 @@ func _sink(delta: float, player: Vector2) -> void:
 		middle += (one - position) / _spine.size()
 	if _t - delta < FADED - 0.3 and _t >= FADED - 0.3:
 		room.cloud(position + middle)
-	_body.scale = Vector3.ONE * left
-	_body.position += Vector3(middle.x, -middle.y, 0.0) * (1.0 - left)
+	_body.scale = Vector3.ONE * size * left
+	_body.position += Vector3(middle.x, -middle.y, 0.0) * size * (1.0 - left)
 	if _t > TODO_respawn_seconds and home.distance_to(player) > 800.0 and room.chest == null:
 		begin()
 
@@ -721,6 +748,15 @@ func _pose(delta: float) -> void:
 	_look.set_shader_parameter("flash", _flash / 0.22 * 0.8)
 	for i in _stock.size():
 		_stock[i].visible = i < _quiver - (1 if _in_hand.visible else 0)
+
+
+# A fal távolsága és iránya a teste mértékében (az óriás ezt a maga méretéhez igazítja).
+func _wall(p: Vector2) -> float:
+	return room.shape.at(p)
+
+
+func _off_wall(p: Vector2) -> Vector2:
+	return room.shape.away(p)
 
 
 # Kezdőhelyzet: kinyújtózva, a mostani irányában.
@@ -814,9 +850,9 @@ func _bend_spine(delta: float) -> void:
 		var s := float(i) / count
 		# A víz a helyén tartja, ezért az előtte lévő íz után kanyarodik.
 		var kept := _spine[i]
-		var wall := room.shape.at(kept)
+		var wall := _wall(kept)
 		if wall < 14.0 and _balled < 0.5:
-			kept += room.shape.away(kept) * (14.0 - wall) * minf(1.0, delta * 9.0)
+			kept += _off_wall(kept) * (14.0 - wall) * minf(1.0, delta * 9.0)
 		var along := (_spine[i - 1] - kept).angle()
 		# Az izma rugóként húzza a helyére: hátrafelé egyre lustább, és kicsit túllendül.
 		if delta > 0.0:
@@ -864,7 +900,7 @@ func _muscle_bend(i: int, s: float, side: float) -> float:
 			return side * lerpf(-0.34, 0.4, _smooth(0.02, 0.15, _t)) * (1.0 - s * 0.6)
 		Mood.LURK:
 			# Lustán összetekeredve lebeg.
-			return wave + side * (1.0 - minf(1.0, _pace * 2.5)) * (0.1 + 0.17 * sin(_time * 0.55 + s * 2.6))
+			return wave + side * (1.0 - minf(1.0, _pace * 2.5)) * (0.1 + 0.17 * sin(_time * 0.55 * _tempo + s * 2.6))
 		Mood.STAGGER:
 			return side * 0.3 * (1.0 - _t / 0.42)
 		Mood.DOWN:
@@ -934,7 +970,7 @@ func _place_bones(delta: float) -> void:
 	_set_moved("head", Transform3D(full, skull - full * (_rest["head"] as Vector3)))
 
 	# Szája: liheg, támadáskor kitátja, aztán rácsattan.
-	var gape := 0.12 + 0.07 * sin(_time * 2.2)
+	var gape := 0.12 + 0.07 * sin(_time * 2.2 * _tempo)
 	match mood:
 		Mood.COIL: gape = lerpf(0.2, 1.12, _smooth(0.02, 0.3, _t))
 		Mood.BITE: gape = lerpf(1.15, -0.12, _smooth(0.1, 0.17, _t))
@@ -1011,15 +1047,15 @@ func _tongue(delta: float) -> void:
 	var spots: Array[Vector3] = []
 	for i in 5:
 		var t: float = [0.0, 0.32, 0.6, 0.82, 1.0][i]
-		var lies := jaw * Vector3(47.0 + 8.0 * i, -8.6 - 1.1 * i, 0)
+		var lies := jaw * (_mouth * Vector3(47.0 + 8.0 * i, -8.6 - 1.1 * i, 0))
 		var u := 1.0 - t
-		var licks := skull * (curve[0] * u * u * u + curve[1] * 3.0 * u * u * t + curve[2] * 3.0 * u * t * t + curve[3] * t * t * t)
+		var licks := skull * (_mouth * (curve[0] * u * u * u + curve[1] * 3.0 * u * u * t + curve[2] * 3.0 * u * t * t + curve[3] * t * t * t))
 		spots.append(lies.lerp(licks, out))
 	for i in 4:
 		var way := spots[i + 1] - spots[i]
 		var up := skull.basis.orthonormalized() * (Vector3.UP.lerp(-away, out * i / 4.0))
 		var turn := _axes(way, up) * _axes(Vector3(8, -1.1, 0), Vector3.UP).inverse()
-		var base := turn * Basis.from_scale(Vector3(clampf(way.length() / 8.1, 0.4, 2.6), 1.0, 1.0))
+		var base := turn * Basis.from_scale(Vector3(clampf(way.length() / (8.1 * _mouth.basis.x.x), 0.4, 2.6), 1.0, 1.0))
 		var joint: Vector3 = _rest["tongue%d" % i]
 		_set_moved("tongue%d" % i, Transform3D(base, spots[i] - base * joint))
 
@@ -1164,6 +1200,7 @@ func _arms(delta: float) -> void:
 			to = Vector3(76, 16, -20)
 			way = Vector3(1, 0.1, 0)
 			curl = Vector2(-0.1, 0.0)
+		to.z += one * _girth
 		_limb(["upper_" + who, "fore_" + who, "hand_" + who], chest, to, Vector3(-0.6, -0.7, 0.6 * one), way, speed, delta)
 		# Ujjak: két percben hajlanak, a hegye késve követi a tövét.
 		var held: Vector4 = _fingers.get(who, Vector4.ZERO)
@@ -1234,6 +1271,7 @@ func _legs(delta: float) -> void:
 				to += Vector3(9.0 * _quake(32.0 + one), 7.0 * _quake(36.0 + one), 0) * (1.0 - 0.5 * fold)
 				way = Vector3(-1, -0.2, 0).lerp(Vector3(0.7, -0.5, 0), fold)
 				speed = 13.0
+		to.z += one * _girth
 		_limb(["thigh_" + who, "shin_" + who, "foot_" + who], hips, to, Vector3(0.6, -0.6, one * 0.8), way, speed, delta)
 		# Az úszóhártyás ujjai a mozgás ellenében hajlanak.
 		var end: Dictionary = _ends["foot_" + who]
@@ -1297,8 +1335,12 @@ static func _axes(way: Vector3, near: Vector3) -> Basis:
 
 func _build() -> void:
 	room.stage_of(self).add_child(_body)
-	var shape := SHAPES[kind]
+	var breed := variant if variant >= 0 else int(kind)
+	var shape := SHAPES[breed]
 	_rest = shape.get_meta("joints")
+	_mouth = shape.get_meta("mouth", Transform3D.IDENTITY)
+	_case = CASE + (shape.get_meta("case", Vector3.ZERO) as Vector3)
+	_girth = shape.get_meta("out", 0.0)
 	for bone: String in _rest:
 		_bones[bone] = _frame.add_bone(bone)
 		_frame.set_bone_rest(_bones[bone], Transform3D(Basis.IDENTITY, _rest[bone]))
@@ -1306,7 +1348,7 @@ func _build() -> void:
 	_body.add_child(_frame)
 	_line = _look.next_pass
 	_look.next_pass = null
-	for part: Array in [[shape, _look], [EDGES[kind], _line]]:
+	for part: Array in [[shape, _look], [EDGES[breed], _line]]:
 		var hide := MeshInstance3D.new()
 		hide.mesh = part[0]
 		hide.material_override = part[1]
@@ -1320,7 +1362,7 @@ func _build() -> void:
 		for i in TODO_spears:
 			var one := _spear_node(_pack)
 			var off := Vector3((i % 2) * 5 - 2.5, 0, (i / 2) * 5 - 2.5)
-			one.transform = Transform3D(_axes(CASE_WAY, Vector3.UP).rotated(Vector3.BACK, (i - 1.5) * 0.05).scaled(Vector3.ONE * 0.8), CASE + CASE_WAY * (2.0 + (i % 3) * 5.0) + off)
+			one.transform = Transform3D(_axes(CASE_WAY, Vector3.UP).rotated(Vector3.BACK, (i - 1.5) * 0.05).scaled(Vector3.ONE * 0.8), _case + CASE_WAY * (2.0 + (i % 3) * 5.0) + off)
 			_stock.append(one)
 	_in_hand = _spear_node(_body)
 	_in_hand.visible = false

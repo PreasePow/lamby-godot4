@@ -65,6 +65,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `forest_edge_room.gd`, `forest_deep_room.gd`, `forest_room.gd`, `forest_shore_room.gd` | a négy erdő a falutól a tóig (`woodland_room.gd` a közös alapjuk); a harmadikban van a megkarmolt fa és az ösvény a dombra |
 | `dig_room.gd` | a dombtető: a sziklával elzárt árok és a vakondember |
 | `cave_room.gd` | víz alatti barlang a falu alatt: járatok (`WAYS`), nagy terem (`HALL`), hínárosok (`THICKETS`), a kút alja; az alakját a `CaveShape` rácsa adja, a gombák fénye a csúcsok színébe van sütve. A lakói: `DeepFrog` (látás, célzás, mozdulatok) és `DeepSpear` (közegellenállás). A testüket a `tools/szornyek/szobor.py` készíti |
+| `arena_room.gd` | az óriási terem a barlang végén: ugyanaz a szikla (`CaveRoom`), más adatokkal (`_plan()`); itt él a `CrabGiant`, és itt áll a `WaterTemple` |
 | `lake_room.gd` | part, hosszú, mély tó úszó rönkökkel, a fenekén barlanggal (`BED`, `CAVE`, `ROOF`), hatalmas hegy félúton menedékházzal; balra az erdő |
 
 - **Új pálya:** új szkript az `OutdoorRoom` alapján. A `_build()` adja meg a `bounds` területet, a járható vonalat (`_prepare`), a hangulatot (`mood`) és az átjárókat (`exits`), majd fel kell venni a `RoomWorld.ROOMS` listába.
@@ -204,6 +205,10 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/soft_glow.gd`, `shaders/soft_glow.gdshader` | lágy ragyogás a gombák és a slime-ok körül |
 | `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
+| `scripts/crab_giant.gd` | a páncélos rákszörny: szakaszok, támadások, megragadás, kulcs; a lábai a talajon állnak és felváltva lépnek, az ollói rugón követik a célt. A testét és a letörő páncélját a `tools/szornyek/rak.py` készíti (közös kellékek: `agyag.py`), a hálót a `ment.gd`, a körvonalát a `vonal.gd` |
+| `scripts/burst_pod.gd` | durranógubó: nekirohanásra vagy vágásra robban |
+| `scripts/water_temple.gd`, `shaders/temple_mark.gdshader` | a víztemplom homlokzata és a kapu nyitása |
+| `ui/foe_bar.gd` | a főnök életcsíkja és a nyomkodás jele; a `LevelRoom.foe()` mondja meg, mit mutasson |
 | `scripts/slime.gd`, `scripts/slime_bloom.gd`, `shaders/slime.gdshader` | a kis slime-ok, a virágjuk, és a fejre olvadó nagy slime a levegővel |
 | `scripts/creature_voice.gd` | a vízi lények hangjai, három változatból (`tools/vizi_lenyek_hangjai.py` készíti) |
 | `scripts/place_music.gd` | a szabadtéri pályák zenéje, egyelőre a városé |

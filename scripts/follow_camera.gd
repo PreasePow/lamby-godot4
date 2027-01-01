@@ -24,6 +24,13 @@ var target: CharacterBody2D
 # A pálya területe; ezen kívülre nem lát ki.
 var bounds := Rect2()
 
+## Nagy teremben távolabbról néz (1 = megszokott távolság).
+var wide := 1.0
+var _wide := 1.0
+## Kit tartson még a képen Lamby mellett: x a helye, y a talaj, amin áll (végtelen: senkit).
+var company := Vector2.INF
+var _with := Vector2.ZERO
+
 var _lead := 0.0
 var _lead_vel := 0.0
 var _side := 1.0
@@ -52,6 +59,8 @@ func _ready() -> void:
 func snap(side := 0.0) -> void:
 	if side != 0.0:
 		_side = side
+	_wide = wide
+	_with = Vector2.ZERO
 	_lead = look_ahead * _side
 	_lead_vel = 0.0
 	_vel = Vector2.ZERO
@@ -60,7 +69,7 @@ func snap(side := 0.0) -> void:
 	_here = _inside(_goal())
 	_near = 0.0
 	_reading = false
-	zoom = Vector2.ONE
+	zoom = Vector2.ONE * _wide
 	global_position = _here
 	reset_physics_interpolation()
 
@@ -103,6 +112,7 @@ func _physics_process(delta: float) -> void:
 		_ground = here
 	else:
 		_ground = minf(_ground, here + jump_room)
+	_mind_company(delta)
 	var goal := _inside(_goal())
 	var fast := falling and target.velocity.y > 400.0
 	var x := _damp(_here.x, goal.x, _vel.x, side_time, delta)
@@ -111,9 +121,12 @@ func _physics_process(delta: float) -> void:
 	_here = Vector2(x.x, y.x)
 	_near = move_toward(_near, 1.0 if _reading else 0.0, delta / 0.75)
 	var close := closeness()
-	zoom = Vector2.ONE * pow(_close, close)
+	_wide = lerpf(_wide, wide, 1.0 - exp(-1.3 * delta))
+	# Az átvezető a megszokott távolsághoz képest közelít.
+	var nearer := pow(_close, close)
+	zoom = Vector2.ONE * nearer * lerpf(_wide, 1.0, close)
 	# Nagyítás közben úgy mozdul, hogy a kép egyenletesen siklik a táblára.
-	var slide := (1.0 - 1.0 / zoom.x) / (1.0 - 1.0 / _close) if _close > 1.001 else close
+	var slide := (1.0 - 1.0 / nearer) / (1.0 - 1.0 / _close) if _close > 1.001 else close
 	_jolt = move_toward(_jolt, 0.0, delta * (4.0 + _jolt * 4.5))
 	_jolt_time += delta
 	var shake := Vector2(sin(_jolt_time * 61.0) + 0.5 * sin(_jolt_time * 97.0), cos(_jolt_time * 53.0) + 0.5 * sin(_jolt_time * 83.0)) * _jolt * 0.6
@@ -121,9 +134,21 @@ func _physics_process(delta: float) -> void:
 
 
 func _goal() -> Vector2:
-	var view := get_viewport_rect().size
+	var view := get_viewport_rect().size / _wide
 	var down := fall_look * smoothstep(400.0, 1000.0, target.velocity.y)
-	return Vector2(target.global_position.x + _lead, _ground + view.y * (0.5 - ground_line) + down)
+	return Vector2(target.global_position.x + _lead, _ground + view.y * (0.5 - ground_line) + down) + _with
+
+
+# Egy nagy ellenfélnél oldalra kicsit felé húz, lefelé pedig annyira, hogy a talaj is látsszon; de Lamby a képen marad.
+func _mind_company(delta: float) -> void:
+	var want := Vector2.ZERO
+	if company.is_finite():
+		var view := get_viewport_rect().size / _wide
+		var here := target.global_position
+		want.x = clampf((company.x - here.x) * 0.5, -view.x * 0.24, view.x * 0.24) - _lead * 0.6
+		var low := company.y + 70.0 - view.y * 0.5
+		want.y = maxf(0.0, minf(low, here.y + view.y * 0.34) - (_ground + view.y * (0.5 - ground_line)))
+	_with = _with.lerp(want, 1.0 - exp(-2.2 * delta))
 
 
 # Csak akkor fordul át, ha tényleg elindult a másik irányba, egy apró visszalépésre nem.
@@ -138,7 +163,7 @@ func _turn(x: float) -> void:
 func _inside(at: Vector2) -> Vector2:
 	if not bounds.has_area():
 		return at
-	var half := get_viewport_rect().size * 0.5
+	var half := get_viewport_rect().size * 0.5 / _wide
 	for axis in 2:
 		var low := bounds.position[axis] + half[axis]
 		var high := bounds.end[axis] - half[axis]

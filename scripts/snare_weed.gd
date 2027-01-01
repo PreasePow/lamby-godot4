@@ -26,6 +26,11 @@ const STEP_SECONDS := 2.3
 const LAST_SHARE := 0.2
 const TODO_REGROW := 16.0
 const TURNS := 2.6
+# Szeszély: ekkora eséllyel csak cselez (visszahúzódik, aztán rövidebb jelzéssel csap le). Nem lehet rá számítani.
+const TODO_FEINT := 0.35
+const TODO_FEINT_WARN := 0.42
+## Kikapcsolva kiszámítható (a próbákhoz).
+static var fickle := true
 
 var room: CaveRoom
 var mood := Mood.HIDE
@@ -49,6 +54,9 @@ var _wall := Vector2.ZERO
 var _from := Vector2.ZERO
 var _phase := 0.0
 var _slammed := false
+# Most mennyi ideig jelez, és volt-e már csel ebben a támadásban.
+var _warn := TODO_WARN
+var _feint := false
 
 
 func _init() -> void:
@@ -104,7 +112,7 @@ func holds() -> bool:
 
 
 func hit() -> void:
-	if mood == Mood.STUB or mood == Mood.LET_GO or mood == Mood.SWING and _t > 0.3:
+	if mood in [Mood.STUB, Mood.LET_GO] or mood == Mood.SWING and _t > 0.3:
 		return
 	_wound = 1.0
 	_cuts += 1
@@ -168,11 +176,18 @@ func _physics_process(delta: float) -> void:
 	match mood:
 		Mood.HIDE:
 			var near := there.distance_to(root - Vector2(0, TODO_TALL * 0.45))
-			if _t > 1.2 and near < TODO_NOTICE and player.can_be_held() and room.shape.clear(root - Vector2(0, 40), there):
+			if _t > 1.2 and player.is_physics_processing() and near < TODO_NOTICE and player.can_be_held() and room.shape.clear(root - Vector2(0, 40), there):
+				_warn = TODO_WARN
+				_feint = not fickle or randf() > TODO_FEINT
 				_go(Mood.STIR)
 		Mood.STIR:
 			_aim = there + player.velocity * 0.16
-			if _t >= TODO_WARN:
+			if _t >= _warn and not _feint:
+				# Csel: visszahúzódik, mintha semmi sem történt volna; aztán mégis.
+				_feint = true
+				_warn = TODO_FEINT_WARN
+				_t = -randf_range(0.5, 1.1)
+			elif _t >= _warn:
 				_go(Mood.LUNGE)
 				_aim = root + (_aim - root).limit_length(TODO_REACH)
 		Mood.LUNGE:
@@ -202,6 +217,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _squeeze(player: PlayerController, delta: float) -> void:
+	# Átvezető alatt nem szorít.
+	if not player.is_physics_processing():
+		return
 	if not player.is_held() or player.fallen:
 		_go(Mood.LET_GO)
 		return
@@ -274,7 +292,7 @@ func _move(player: PlayerController, delta: float) -> void:
 		match mood:
 			Mood.STIR:
 				# Ellenkező irányba húzódik, S alakban megfeszül, remeg.
-				var k := smoothstep(0.0, TODO_WARN * 0.8, _t)
+				var k := smoothstep(0.0, _warn * 0.8, _t)
 				var coiled := root + Vector2(-side * 74.0 * sin(t * PI * 0.62) + side * 34.0 * t * t, 6.0 - TODO_TALL * (0.72 * t))
 				coiled.x += side * 30.0 * sin(t * TAU * 1.2) * t + sin(_time * 46.0 + i) * 1.8 * k * t
 				goal = goal.lerp(coiled, k)

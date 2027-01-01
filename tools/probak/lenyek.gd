@@ -22,6 +22,7 @@ func heal() -> void:
 
 
 func run() -> void:
+	SnareWeed.fickle = false
 	await put("cave", 6905, 520)
 	weed = world.room.lurkers[0]
 	bloom = world.room.lurkers[3]

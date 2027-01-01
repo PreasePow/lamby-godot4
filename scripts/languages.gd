@@ -24,6 +24,8 @@ const ENGLISH := {
 	"BEMEGYEK": "GO IN",
 	"LESZEDEM": "PICK",
 	"KINYITOM": "OPEN",
+	"FELVESZEM": "TAKE",
+	"NYOMKODD!": "MASH!",
 	"gomba": "mushrooms",
 	"HÁTIZSÁK": "BACKPACK",
 	"HDR (ragyogó fények)": "HDR (glowing lights)",

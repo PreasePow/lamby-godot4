@@ -332,12 +332,52 @@ def weed_cut(k):
     return water(x + fizz(L, 14, 400, 1700, .2, .1), 3300, .2, 12, .18, .12)
 
 
+# ---- Az óriás: hosszú, mély bömbölés nagy testből; több torok szól egyszerre, kicsit elhangolva.
+def giant(k):
+    L = (2.9, 2.4, 3.3)[k - 1]
+    up = (1., 1.12, .9)[k - 1]
+    loud = [(0, 0), (.18, .7), (L * .3, 1), (L * .6, .8), (L, 0)]
+    f0 = [(0, 52 * up), (L * .25, 84 * up), (L * .5, 76 * up), (L, 40 * up)]
+    shape = ([(0, 240), (L * .3, 520), (L, 250)], [(0, 620), (L * .3, 1020), (L, 560)], [(0, 1500), (L * .3, 2100), (L, 1400)])
+    x = growl(f0, loud, L, shape, .6)
+    x = x + .6 * growl([(a, b * 1.34) for a, b in f0], loud, L, shape, .75) + .5 * growl([(a, b * .5) for a, b in f0], loud, L, shape, .4)
+    t = np.arange(len(x)) / SR
+    sub = np.sin(2 * np.pi * np.cumsum(curve([(0, 38), (L * .3, 55), (L, 30)], L)) / SR) * curve(loud, L)
+    x = crush(x / np.abs(x).max(), 2.2) + .5 * sub + .25 * x * np.sin(2 * np.pi * 23 * t)
+    # A terem visszhangja: egyre tompább ismétlések.
+    out = np.zeros(len(x) + n_(1.1))
+    out[:len(x)] += x
+    for i, at in enumerate((.19, .33, .52, .74)):
+        put(out, filt(x, 'lowpass', 1100 / (i + 1)), at, .42 * .66 ** i)
+    return water(out, 2400, .25, 5, .22, .3)
+
+
+# ---- Lánc: egymáshoz csapódó vasszemek; minden szem néhány nem egész arányú rezgés.
+def iron(k):
+    L = .95
+    x = np.zeros(n_(L))
+    for i in range(7):
+        at = i * i * .0095 + rng.uniform(0, .01)
+        base = rng.uniform(820, 1500)
+        w = min(.6, L - at - .02)
+        u = np.arange(n_(w)) / SR
+        ring = sum(g * np.sin(2 * np.pi * base * m * u + rng.uniform(0, 6)) * np.exp(-u / d)
+                   for m, g, d in ((1, 1, .16), (2.32, .7, .10), (3.87, .5, .06), (5.1, .35, .035), (7.4, .2, .02)))
+        tick = hiss(w) * np.exp(-u / .003)
+        put(x, ring + .8 * tick, at, .9 * np.exp(-i / 2.6))
+    return water(x, 5200, .08, 14, .10, .10)
+
+
 # Név, készítő, hangosság (dB, a leghangosabb szakasz).
 ALL = [('slime_kicsi', slime_small, -17), ('slime_ugras', slime_hop, -18.5), ('slime_tapad', slime_stick, -17), ('slime_nagy', slime_big, -14), ('slime_pukkan', slime_pop, -16),
-       ('hinar_suhog', weed_hiss, -17), ('hinar_szorit', weed_squeeze, -16), ('hinar_csap', weed_slam, -12.5), ('hinar_vagas', weed_cut, -15.5)]
+       ('hinar_suhog', weed_hiss, -17), ('hinar_szorit', weed_squeeze, -16), ('hinar_csap', weed_slam, -12.5), ('hinar_vagas', weed_cut, -15.5),
+       ('orias', giant, -12), ('lanc', iron, -17)]
 
 if __name__ == '__main__':
+    # A mappa után nevekkel hívva csak azt készíti el.
     for a, (name, make, loud) in enumerate(ALL):
+        if len(sys.argv) > 2 and name not in sys.argv[2:]:
+            continue
         for k in (1, 2, 3):
             rng = np.random.default_rng(1000 * (a + 1) + k)
             save(f'{name}_{k}', make(k), loud)

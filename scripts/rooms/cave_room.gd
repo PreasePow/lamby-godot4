@@ -13,12 +13,14 @@ const WELL := 580.0
 const GRATE := 900.0
 const WAYS: Array[Array] = [
 	# A tóból jövet lefelé kanyarogva, egy kisebb termen át a nagy terembe.
-	[Vector3(6916, 174, 62), Vector3(6902, 478, 60), Vector3(6568, 609, 54), Vector3(6293, 478, 56), Vector3(6090, 682, 47), Vector3(6250, 1015, 48), Vector3(6554, 1160, 66), Vector3(6496, 1508, 60), Vector3(6148, 1638, 120), Vector3(5829, 1566, 166), Vector3(5524, 1392, 60), Vector3(5481, 1073, 46), Vector3(5220, 812, 47), Vector3(4872, 870, 74), Vector3(4756, 1160, 48), Vector3(4510, 1378, 47), Vector3(4220, 1305, 60), Vector3(4002, 1363, 130)],
-	# Alsó kerülő út: végig szűk.
-	[Vector3(5756, 1711, 60), Vector3(5568, 2016, 48), Vector3(5191, 2132, 58), Vector3(4843, 1972, 46), Vector3(4495, 2074, 47), Vector3(4190, 1936, 45), Vector3(3828, 1842, 117)],
+	[Vector3(6916, 174, 62), Vector3(6902, 478, 60), Vector3(6568, 609, 54), Vector3(6293, 478, 56), Vector3(6090, 682, 47), Vector3(6250, 1015, 48), Vector3(6554, 1160, 66), Vector3(6496, 1508, 60), Vector3(6148, 1638, 120), Vector3(5829, 1566, 166), Vector3(5524, 1392, 60), Vector3(5481, 1073, 46), Vector3(5290, 860, 120), Vector3(4900, 850, 178), Vector3(4810, 1130, 52), Vector3(4620, 1330, 120), Vector3(4330, 1320, 186), Vector3(4075, 1363, 50), Vector3(3930, 1363, 70)],
+	# A leső terméből egy alsó, szűk járat is visz a nagy terembe.
+	[Vector3(4340, 1480, 60), Vector3(4300, 1760, 47), Vector3(4190, 1936, 45), Vector3(3828, 1842, 117)],
 	# A nagy termen túl a falu kútjának az alja.
 	[Vector3(1392, 1131, 104), Vector3(1160, 942, 50), Vector3(1015, 1189, 48), Vector3(928, 1537, 104), Vector3(754, 1696, 169), Vector3(580, 1711, 164)],
 	[Vector3(WELL, 1640, 72), Vector3(WELL, 60, 62)],
+	# A kúttól tovább, az óriási terem felé.
+	[Vector3(540, 1730, 120), Vector3(300, 1750, 74), Vector3(90, 1760, 68)],
 ]
 const HALL: Array[Dictionary] = [
 	{"from": Vector2(3335, 1305), "to": Vector2(1885, 1276), "a": 638.0, "b": 667.0, "flat": 1.08},
@@ -35,7 +37,9 @@ const ROCKS: Array[Dictionary] = [
 const THICKETS: Array[Vector3] = [Vector3(3740, 95, 350), Vector3(2930, 140, 480), Vector3(1960, 125, 420)]
 # Hol bújik meg hínár, és hol nyílik slime-os virág {x: ilyen magasról keresi a talajt}.
 const TODO_WEEDS := {6150.0: 1600.0, 2960.0: 1450.0, 860.0: 1560.0}
-const TODO_BLOOMS := {3990.0: 1363.0, 2480.0: 1450.0}
+const TODO_BLOOMS := {5010.0: 850.0, 2480.0: 1450.0}
+# A leső: egyetlen béka a maga termében, mielőtt a nagyban többen is jönnének {fajta, hely, tőle balra és jobbra eddig mozog}.
+const LONER: Array = [DeepFrog.Kind.SPEAR, Vector2(4260, 1270), Vector2(4110, 4700), DeepFrog.Breed.HERMIT, 1.05]
 const FOSSIL := preload("res://assets/world/oslenylelet.res")
 const TEAL := Color(0.2, 0.75, 0.68)
 const VIOLET := Color(0.55, 0.35, 0.95)
@@ -46,6 +50,24 @@ const ROSE := Color(0.95, 0.35, 0.7)
 signal jolt(power: float)
 ## Átvezető: hová nézzen a kamera (at) és mekkora nagyítással (close); üres = vége.
 signal scene(shot: Dictionary)
+
+# Egy pálya leírása; az óriási terem (ArenaRoom) ugyanebből a sziklából épül, más adatokkal.
+var area := AREA
+var ways: Array = WAYS
+var hall: Array = HALL
+var rocks: Array = ROCKS
+var thickets: Array = THICKETS
+var weed_spots: Dictionary = TODO_WEEDS
+var bloom_spots: Dictionary = TODO_BLOOMS
+var wall_gems: Array = WALL_GEMS
+# A nagy terem bal és jobb széle, és hogy legfeljebb hány világító csoport legyen.
+var hall_span := Vector2(1363, 3872)
+var glows := 27
+## Aki külön él, nem a nagy terem falkájában.
+var loners: Array[DeepFrog] = []
+## A durranógubók, és hogy hol teremnek {x: innen lefelé keresi a talajt}.
+var pods: Array[BurstPod] = []
+var pod_spots: Dictionary = {4520.0: 1330.0}
 
 var shape: CaveShape
 var rubble: CaveRubble
@@ -81,27 +103,35 @@ var _owners := PackedVector2Array()
 var _walls: Array[Dictionary] = []
 
 
+# Az adatok, mielőtt épülni kezd.
+func _plan() -> void:
+	start = Vector2(6905, 520)
+	gates = {
+		"fel": {"area": Rect2(6800, -40, 230, 300), "at": Vector2(6905, 450), "to": "lake", "door": "barlang"},
+		"terem": {"area": Rect2(0, 1640, 120, 240), "at": Vector2(330, 1745), "to": "arena", "door": "barlang"},
+	}
+
+
 func _build() -> void:
+	_plan()
 	_facing = true
 	_rng.seed = 21
 	_bump.seed = 5
 	_bump.frequency = 0.006
-	bounds = Rect2(Vector2.ZERO, AREA)
-	start = Vector2(6905, 520)
-	gates = {"fel": {"area": Rect2(6800, -40, 230, 300), "at": Vector2(6905, 450), "to": "lake", "door": "barlang"}}
+	bounds = Rect2(Vector2.ZERO, area)
 	# Zárt hely: itt nem számít a napszak és az idő.
 	mood = {
 		"closed": true, "sun_angle": Vector3(-60, 10, 0), "shade": Vector4(0.7, 0.8, 0.9, 0), "sun": Vector4.ZERO,
 		"mist": Vector4.ZERO, "mist_range": Vector4(500, 900, 0, 0), "high": Color.BLACK, "middle": Color.BLACK, "low": Color.BLACK,
 		"glow": Color.BLACK, "cloud": Color.BLACK, "light": Vector2.ZERO, "flecks": 0.0, "night": 0.0, "overcast": 0.0, "day_tint": Color(0.72, 0.84, 0.92),
 	}
-	var holes: Array = HALL.duplicate()
-	for way in WAYS:
+	var holes: Array = hall.duplicate()
+	for way: Array in ways:
 		for i in way.size() - 1:
 			var a: Vector3 = way[i]
 			var b: Vector3 = way[i + 1]
 			holes.append({"from": Vector2(a.x, a.y), "to": Vector2(b.x, b.y), "a": a.z, "b": b.z})
-	shape = CaveShape.new(AREA, holes, ROCKS, _bump)
+	shape = CaveShape.new(area, holes, rocks, _bump)
 	water = CaveWater.new(shape)
 	_look = _cave_look(0.0)
 	_deep_look = _cave_look(1.0)
@@ -110,13 +140,22 @@ func _build() -> void:
 	_rock()
 	_things()
 	_weeds()
-	_village()
+	_landmarks()
 	_floor_bits()
 	CaveBands.split(_scene)
-	_blockage()
+	_obstacles()
 	_frogs()
 	_fish()
 	_lurkers()
+
+
+# Ami csak ezen a pályán van: a kút és a falu alja.
+func _landmarks() -> void:
+	_village()
+
+
+func _obstacles() -> void:
+	_blockage()
 
 
 func _cave_look(specks: float) -> ShaderMaterial:
@@ -134,8 +173,8 @@ func floor_height(_x: float, _z: float) -> float:
 ## Mennyire takarja el a hínár, ami ezen a helyen van (0..1).
 func murk(p: Vector2) -> float:
 	var most := 0.0
-	for i in THICKETS.size():
-		var one := THICKETS[i]
+	for i in thickets.size():
+		var one: Vector3 = thickets[i]
 		if _beds.size() <= i:
 			_beds.append(shape.reach(Vector2(one.x, 1450), Vector2.DOWN).y)
 		# A széle felé és a teteje fölött egyre kevésbé takar.
@@ -149,8 +188,8 @@ func out_of_weeds(p: Vector2) -> Vector2:
 	var deep := murk(p)
 	if deep <= 0.0:
 		return Vector2.ZERO
-	var near := THICKETS[0]
-	for one in THICKETS:
+	var near: Vector3 = thickets[0]
+	for one: Vector3 in thickets:
 		if absf(p.x - one.x) < absf(p.x - near.x):
 			near = one
 	return Vector2(signf(p.x - near.x) * 0.8, -0.8).normalized() * deep
@@ -158,15 +197,20 @@ func out_of_weeds(p: Vector2) -> Vector2:
 
 ## A terem szűk kijáratai: útpontok a teremből befelé. A karmosok ide próbálnak bepréselődni Lamby után.
 const MOUTHS: Array[Array] = [
-	[Vector2(3770, 1348), Vector2(4002, 1363), Vector2(4241, 1380), Vector2(4510, 1378)],
-	[Vector2(3625, 1784), Vector2(3828, 1842), Vector2(4190, 1936), Vector2(4495, 2074)],
+	[Vector2(3770, 1348), Vector2(4002, 1363), Vector2(4241, 1340), Vector2(4470, 1330)],
+	[Vector2(3625, 1784), Vector2(3828, 1842), Vector2(4190, 1936), Vector2(4300, 1760)],
 	[Vector2(1580, 1232), Vector2(1392, 1131), Vector2(1160, 942), Vector2(1015, 1189)],
 ]
 
 
 ## A nagy terem: a békák ezt nem hagyják el.
 func in_hall(p: Vector2) -> bool:
-	return p.x > 1363.0 and p.x < 3872.0
+	return p.x > hall_span.x and p.x < hall_span.y
+
+
+## Ott van-e, ahol ez a béka él: a falka a nagy teremben, a leső a maga termében.
+func in_den(who: DeepFrog, p: Vector2) -> bool:
+	return p.x > who.den.x and p.x < who.den.y
 
 
 ## Mennyi fény éri ezt a helyet (a hidegen derengő alapfénnyel együtt).
@@ -176,7 +220,7 @@ func light_at(p: Vector3) -> Color:
 	# Fölülről még leszűrődik egy kis fény a tóból.
 	sum += Color(0.16, 0.28, 0.33) * smoothstep(520.0, 0.0, p.distance_to(Vector3(6910, -40, 0)))
 	# A kút aknáján a napvilág süt le.
-	if p.x < 900.0:
+	if _has_well() and p.x < 900.0:
 		sum += Color(0.46, 0.45, 0.36) * exp(-absf(p.x - WELL) / 130.0) * smoothstep(-1750.0, -200.0, p.y)
 	for one in _lights:
 		var far: float = (p - one.at).length() / float(one.wide)
@@ -184,6 +228,10 @@ func light_at(p: Vector3) -> Color:
 			# Közel erős, de gyorsan elnyeli a sötét víz.
 			sum += (one.get("cast", one.tone) as Color) * (0.72 * exp(-far * far * 2.6) + 0.2 * exp(-far * far))
 	return sum
+
+
+func _has_well() -> bool:
+	return true
 
 
 func _lit(tone: Color, p: Vector3, share := 1.0) -> Color:
@@ -211,17 +259,17 @@ const WALL_GEMS: Array[Array] = [[Vector2(2290, 1010), 0, 40.0], [Vector2(2700, 
 
 # Hol legyenek a világító csoportok: a falak mentén, egymástól távol; a teremben beteges zöld is.
 func _place_lights() -> void:
-	for one in WALL_GEMS:
+	for one: Array in wall_gems:
 		var p: Vector2 = one[0]
 		_lights.append({"at": Vector3(p.x, -p.y, _wall_z(p) + 70.0), "tone": ([ICE, VIOLET][one[1]] as Color) * 0.33, "wide": 235.0, "gem": true})
 	var tries := 0
-	while _lights.size() < 27 and tries < 6000:
+	while _lights.size() < glows and tries < 6000:
 		tries += 1
 		var wall := _walls[_rng.randi() % _walls.size()]
 		var p: Vector2 = wall.at
 		var hall := in_hall(p)
 		# A kútnál a napfény világít.
-		if p.x < 780.0 and p.y < 1450.0:
+		if _has_well() and p.x < 780.0 and p.y < 1450.0:
 			continue
 		if _lights.any(func(one: Dictionary) -> bool: return not one.has("gem") and Vector2(one.at.x, -one.at.y).distance_to(p) < (470.0 if hall else 430.0)):
 			continue
@@ -297,7 +345,7 @@ func _rock() -> void:
 	_lip(front)
 	# A lapok hézagain se látszódjon át az ég.
 	var night := Color(0.02, 0.03, 0.045)
-	back.quad(Vector3(-900, -AREA.y - 900, -640), Vector3(AREA.x + 900, -AREA.y - 900, -640), Vector3(AREA.x + 900, 900, -640), Vector3(-900, 900, -640), night, night, night, night)
+	back.quad(Vector3(-900, -area.y - 900, -640), Vector3(area.x + 900, -area.y - 900, -640), Vector3(area.x + 900, 900, -640), Vector3(-900, 900, -640), night, night, night, night)
 	put(back, false, false, _deep_look)
 	put(front, false, false, _look)
 
@@ -438,7 +486,7 @@ func _things() -> void:
 	put(ink, true, false, null)
 	put(collars, false, false, _look)
 	_own_look()
-	for one in WALL_GEMS:
+	for one: Array in wall_gems:
 		var p: Vector2 = one[0]
 		var tone: Color = [ICE, VIOLET][one[1]]
 		for k in 6:
@@ -446,9 +494,10 @@ func _things() -> void:
 			var big: float = one[2]
 			var q: Vector2 = p + (Vector2.ZERO if k == 0 else Vector2.from_angle(k * 1.26 + p.x) * big * _rng.randf_range(0.25, 0.5))
 			var way := Vector3((q.x - p.x) / big + 0.12, -(q.y - p.y) / big + 0.35, 0.75).normalized()
-			_crystal(Vector3(q.x, -q.y, _wall_z(q)) - way * tall * 0.2, way, tall, tall * _rng.randf_range(0.14, 0.2), tone.darkened(0.3), -1 - WALL_GEMS.find(one))
+			_crystal(Vector3(q.x, -q.y, _wall_z(q)) - way * tall * 0.2, way, tall, tall * _rng.randf_range(0.14, 0.2), tone.darkened(0.3), -1 - wall_gems.find(one))
 	_set_shards()
-	_fossil(Vector2(2420, 1130))
+	if _has_well():
+		_fossil(Vector2(2420, 1130))
 
 
 # Kristálycsoport: középen egy nagy, a tövében kifelé dőlő kisebbek és szilánkok. Kisebb helyen kisebb a nagy is.
@@ -770,7 +819,7 @@ func _weeds() -> void:
 	var kinds: Array[SolidMesh] = [CavePlants.kelp(_rng), CavePlants.kelp(_rng), CavePlants.ribbon(_rng), CavePlants.ribbon(_rng), CavePlants.feather(_rng)]
 	var places: Array[Array] = [[], [], [], [], []]
 	var tints: Array[PackedColorArray] = [PackedColorArray(), PackedColorArray(), PackedColorArray(), PackedColorArray(), PackedColorArray()]
-	for one in THICKETS:
+	for one: Vector3 in thickets:
 		for i in int(one.y * 0.34):
 			var x := one.x + _rng.randfn(0.0, one.y * 0.52)
 			if absf(x - one.x) > one.y * 1.2:
@@ -939,35 +988,52 @@ func _own_look() -> void:
 
 func _frogs() -> void:
 	var number := 0
-	for one: Array in [[DeepFrog.Kind.CLAW, 3330, 1460], [DeepFrog.Kind.SPEAR, 2800, 1640], [DeepFrog.Kind.CLAW, 2290, 1000], [DeepFrog.Kind.SPEAR, 1740, 1390]]:
+	for one: Array in [[DeepFrog.Kind.CLAW, 3330, 1460, DeepFrog.Breed.TOAD, 1.08], [DeepFrog.Kind.SPEAR, 2800, 1640, DeepFrog.Breed.EEL, 1.04], [DeepFrog.Kind.CLAW, 2290, 1000, DeepFrog.Breed.CLAWED, 0.97], [DeepFrog.Kind.SPEAR, 1740, 1390, DeepFrog.Breed.QUIVERED, 0.93]]:
 		var frog := DeepFrog.new()
 		frog.room = self
 		add_child(frog)
+		frog.den = hall_span
+		frog.variant = one[3]
+		frog.size = one[4]
 		frog.settle(one[0], Vector2(one[1], one[2]), number)
 		frogs.append(frog)
 		number += 1
+	var loner := DeepFrog.new()
+	loner.room = self
+	add_child(loner)
+	loner.den = LONER[2]
+	loner.variant = LONER[3]
+	loner.size = LONER[4]
+	loner.settle(LONER[0], LONER[1], number)
+	loners.append(loner)
 
 
 # A rejtőző hínár és a slime-os virágok. Helyőrző helyek.
 func _lurkers() -> void:
+	for x: float in pod_spots:
+		var pod := BurstPod.new()
+		pod.room = self
+		add_child(pod)
+		pod.settle(shape.reach(Vector2(x, pod_spots[x]), Vector2.DOWN), pods.size())
+		pods.append(pod)
 	if calm:
 		return
 	var number := 0
-	for x: float in TODO_WEEDS:
+	for x: float in weed_spots:
 		var weed := SnareWeed.new()
 		weed.room = self
 		add_child(weed)
-		weed.settle(shape.reach(Vector2(x, TODO_WEEDS[x]), Vector2.DOWN), number)
+		weed.settle(shape.reach(Vector2(x, weed_spots[x]), Vector2.DOWN), number)
 		lurkers.append(weed)
 		number += 1
 	var garden := SlimePlant.new()
-	for x: float in TODO_BLOOMS:
+	for x: float in bloom_spots:
 		var bloom := SlimeBloom.new()
 		bloom.room = self
 		add_child(bloom)
 		var feet: Array[Vector2] = []
 		for off: float in [-88.0, 88.0]:
-			var foot := shape.reach(Vector2(x + off, TODO_BLOOMS[x]), Vector2.DOWN)
+			var foot := shape.reach(Vector2(x + off, bloom_spots[x]), Vector2.DOWN)
 			garden.add(Vector3(foot.x, -foot.y + 5.0, 82.0), SlimeBloom.lean(shape, foot), _plant_light)
 			feet.append(foot)
 		bloom.settle(feet, number)
@@ -989,6 +1055,17 @@ func _plant_light(at: Vector3) -> Color:
 	return light.lerp(Color(bright, bright, bright), 0.45) * minf(1.0, 0.80 / bright) * lerpf(1.45, 2.2, smoothstep(0.5, 0.2, bright))
 
 
+## Fölrobbant itt egy gubó; az óriási teremben ezt a főnök is megérzi.
+func blasted(_at: Vector2) -> void:
+	pass
+
+
+## Egy csík víz, amit valami magába szív.
+func sip(from: Vector2, to: Vector2, power: float) -> void:
+	var way := to - from
+	_puffs.append({"at": from, "speed": way.normalized() * 620.0 * power, "size": randf_range(2.5, 7.0), "age": 0.0, "last": minf(1.1, way.length() / 620.0), "bubble": randi() % 3 != 0, "sip": true})
+
+
 ## Egy levágott levéldarab, ami lassan lesüllyed.
 func shred(at: Vector2) -> void:
 	_puffs.append({"at": at, "speed": Vector2(randf_range(-120, 120), randf_range(-110, 50)), "size": randf_range(5, 11), "age": 0.0, "last": randf_range(0.9, 1.9), "bubble": false, "leaf": randf() * TAU})
@@ -1001,10 +1078,12 @@ func _notification(what: int) -> void:
 			spear.queue_free()
 		for shoal in shoals:
 			shoal.begin()
-		for frog in frogs:
+		for frog: DeepFrog in frogs + loners:
 			frog.begin()
 		for one in lurkers:
 			one.begin()
+		for pod in pods:
+			pod.begin()
 
 
 # A továbbvezető járat szája kőomlással van eltorlaszolva.
@@ -1037,7 +1116,7 @@ func free_spot(rng: RandomNumberGenerator) -> Vector2:
 
 ## Robbanás a vízben: a vízfal mindent kifelé tol, ami a peremén van. A pace a perem sebessége (visszaroppanáskor negatív).
 func blow(at: Vector2, wide: float, pace: float) -> void:
-	for frog in frogs:
+	for frog: DeepFrog in frogs + loners:
 		frog.shove(at, wide, pace)
 	for spear in _spears():
 		var gap := spear.position - at
@@ -1053,7 +1132,8 @@ func check_cleared() -> void:
 	var here := player()
 	var x := clampf(here.global_position.x + 120.0 if here != null else 2610.0, 1710.0, 3450.0)
 	while shape.at(Vector2(x, 1305)) < 90.0 or murk(Vector2(x, shape.reach(Vector2(x, 1305), Vector2.DOWN).y - 40.0)) > 0.02 or finds.any(func(one: Dictionary) -> bool: return Vector2(x, shape.reach(Vector2(x, 1305), Vector2.DOWN).y - 30.0).distance_to(one.at) < 95.0):
-		x += 20.0 if x < 2610.0 else -20.0
+		# Körbejár a teremben: oda-vissza lépkedve egy rossz hely fölött örökké ott ragadna.
+		x = x + 20.0 if x < 3450.0 else 1710.0
 	_drop_from = shape.reach(Vector2(x, 1305), Vector2.UP)
 	_drop_foot = shape.reach(Vector2(x, 1305), Vector2.DOWN)
 	_drop_time = 0.0
@@ -1278,7 +1358,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for one in _puffs:
 		one.age += delta
-		one.speed = one.speed * exp(-2.0 * delta) + Vector2(0, -60.0 if one.bubble else 260.0 if one.has("stone") else 34.0 if one.has("leaf") else 6.0) * delta
+		one.speed = one.speed * (exp(-2.0 * delta) if not one.has("sip") else 1.0) + Vector2(0, -60.0 if one.bubble else 260.0 if one.has("stone") else 34.0 if one.has("leaf") else 6.0) * delta
 		one.at += one.speed * delta
 	_puffs = _puffs.filter(func(one: Dictionary) -> bool: return one.age < one.last)
 	queue_redraw()
