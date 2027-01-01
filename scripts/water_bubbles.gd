@@ -12,6 +12,8 @@ var water: WaterZone
 var _rising: Array[Dictionary] = []
 # {at, speed, size, age, last, seed}: apró, gyorsan elfogyó szemek.
 var _fizz: Array[Dictionary] = []
+# Volt-e mit rajzolni: üresen nem kell lépésenként újrarajzolni.
+var _drawn := false
 
 
 func _ready() -> void:
@@ -39,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	if water == null:
 		_rising.clear()
 		_fizz.clear()
-		queue_redraw()
+		_redraw()
 		return
 	for one in _rising:
 		one.age += delta
@@ -50,7 +52,14 @@ func _physics_process(delta: float) -> void:
 		one.speed = one.speed * exp(-4.0 * delta) + Vector2(0, -60.0 * delta)
 		one.at += one.speed * delta
 	_fizz = _fizz.filter(func(one: Dictionary) -> bool: return one.age < one.last)
-	queue_redraw()
+	_redraw()
+
+
+func _redraw() -> void:
+	var busy := not _rising.is_empty() or not _fizz.is_empty()
+	if busy or _drawn:
+		queue_redraw()
+	_drawn = busy
 
 
 func _draw() -> void:

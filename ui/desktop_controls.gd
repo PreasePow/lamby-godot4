@@ -71,7 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	# Az érintésből emulált egeret kihagyja.
-	if event.device != InputEvent.DEVICE_ID_EMULATION and not get_tree().paused:
+	if event.device != InputEvent.DEVICE_ID_EMULATION and not get_tree().paused and _hud.visible:
 		_attacking = true
 		_hud.attack_held_changed.emit(true)
 		_hud.aim_changed.emit(_aim())
@@ -81,7 +81,11 @@ func _process(_delta: float) -> void:
 	if get_tree().paused:
 		_release()
 	elif _attacking:
-		_hud.aim_changed.emit(_aim())
+		# Átvezető alatt a HUD eltűnik: a megkezdett támadás elmarad.
+		if _hud.visible:
+			_hud.aim_changed.emit(_aim())
+		else:
+			_cancel_attack()
 
 
 func _notification(what: int) -> void:
@@ -179,13 +183,17 @@ func _finish_attack() -> void:
 
 # Szünetnél és fókuszvesztésnél támadás nélkül enged el mindent.
 func _release() -> void:
+	_cancel_attack()
+	if not _held.is_empty():
+		_held.clear()
+		_update_move(KEY_NONE)
+
+
+func _cancel_attack() -> void:
 	if _attacking:
 		_attacking = false
 		_hud.aim_changed.emit(Vector2.ZERO)
 		_hud.attack_held_changed.emit(false)
-	if not _held.is_empty():
-		_held.clear()
-		_update_move(KEY_NONE)
 
 
 # A játékostól az egér felé mutató irány.

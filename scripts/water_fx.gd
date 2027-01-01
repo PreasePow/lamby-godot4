@@ -7,6 +7,8 @@ var bubbles := WaterBubbles.new()
 var _drops: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _timer := 0.0
+# Volt-e mit rajzolni az előző lépésben: az üres lapot nem kell újra meg újra kirajzolni.
+var _drawn := false
 # Hány gombát szedett le: egy pillanatra a feje fölött látszik.
 var _count := ""
 var _count_age := 9.0
@@ -30,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		_rings.clear()
 		_was = -INF
 		_sound.dive(-INF, delta)
-		queue_redraw()
+		_redraw()
 		return
 	var here := player.global_position
 	var depth := player.water.depth(here)
@@ -66,7 +68,14 @@ func _physics_process(delta: float) -> void:
 	for r in _rings:
 		r.age += delta
 	_rings = _rings.filter(func(r: Dictionary) -> bool: return r.age < 1.0)
-	queue_redraw()
+	_redraw()
+
+
+func _redraw() -> void:
+	var busy := _count_age < 1.9 or not _drops.is_empty() or not _rings.is_empty()
+	if busy or _drawn:
+		queue_redraw()
+	_drawn = busy
 
 
 ## Egy másik szereplő lélegzik a vízben: a szájától buborékok szállnak föl. A size a nagyobb állatoké.
