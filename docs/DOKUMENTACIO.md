@@ -47,7 +47,7 @@ A kódban és a jelenetekben a magyar szöveg áll, és ez a fordítás kulcsa i
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott OpenGL-lel fut a játék.
-A kész csomagok (`Lamby-windows.zip`, `Lamby-linux.tar.gz`, `lamby.deb`, `Lamby.apk`) a [GitHub kiadásoknál](https://github.com/PreasePow/lamby-godot4/releases) vannak (`tools/windows/build.sh … android`, az aláíró kulcs nincs a repóban), mindig csak a legfrissebb.
+A kész csomag a `letoltes/Lamby-windows.zip`, a `letoltes/Lamby-linux.tar.gz`, a `letoltes/lamby.deb` és a `letoltes/Lamby.apk` (`tools/windows/build.sh … android`, az aláíró kulcs nincs a repóban), mindig csak a legfrissebb.
 A linuxos változathoz glibc 2.34 kell (Ubuntu 22.04, Debian 12, Mint 21 vagy újabb). A `.deb` leírója a `tools/windows/deb/` mappában van.
 A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
@@ -185,7 +185,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/viz_hangok.py`, `tools/tyuk_hangok.py`, `tools/eso_hang.py`, `tools/csorgas_hang.py` | a víz, a tyúkok, az eső és az ereszcsatorna hangjainak előállítása |
 | `tools/mesebetu.py`, `assets/fonts/` | a táblák mesebetűje és a licence |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
-| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése; hol vannak a kész csomagok |
+| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |

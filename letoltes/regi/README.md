@@ -1,6 +1,6 @@
 # Régi változatok
 
-A mostani és a 0.142 utáni csomagok a [kiadásoknál](https://github.com/PreasePow/lamby-godot4/releases) vannak. A korábbiak a repó történetéből tölthetők le:
+A most letölthető csomagok a [`letoltes/`](..) mappában vannak. A korábbiak a repó történetéből tölthetők le:
 
 | Változat | Letöltés |
 | --- | --- |

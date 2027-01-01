@@ -4,16 +4,16 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.142, 75 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.142, 53 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.142, 66 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/releases/latest/download/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.142, 54 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.142, 75 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.142, 53 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.142, 66 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.142, 54 MB)"></a>
 </p>
 
 Linuxon terminálból is letöltheted és elindíthatod:
 
 ```bash
-curl -fLO https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby-linux.tar.gz
+curl -fLO https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz
 tar -xzf Lamby-linux.tar.gz
 ./Lamby/Lamby.x86_64
 ```
@@ -21,11 +21,13 @@ tar -xzf Lamby-linux.tar.gz
 Ubuntun, Debianon és Linux Minten telepítheted is, így a menübe is bekerül:
 
 ```bash
-curl -fLO https://github.com/PreasePow/lamby-godot4/releases/latest/download/lamby.deb
+curl -fLO https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb
 sudo apt install ./lamby.deb
 ```
 
 ![Lamby a városban](docs/media/jatek.png)
+
+![](docs/media/v0.142_lamby_bekak_kozt_4k.png)
 
 ## Mi van már meg?
 - Három 3D-s pálya oldalnézetből: a város, a fenyves és a tó a hatalmas heggyel, átjárókkal összekötve.
@@ -38,9 +40,9 @@ sudo apt install ./lamby.deb
 - Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincsenek bekötve.
 
 ## Kipróbálás
-- **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).
-- **Linux:** [Lamby-linux.tar.gz](https://github.com/PreasePow/lamby-godot4/releases/latest/download/Lamby-linux.tar.gz). Csomagold ki, és indítsd el a `Lamby.x86_64` fájlt. Ha nem indul, engedélyezd a futtatását a fájl tulajdonságainál.
-- **Ubuntu, Debian, Linux Mint:** [lamby.deb](https://github.com/PreasePow/lamby-godot4/releases/latest/download/lamby.deb). Dupla kattintás és Telepítés, vagy a fenti két parancs. Utána a menüből indul. Törlés: `sudo apt remove lamby`. Ubuntu 22.04, Debian 12, Mint 21 vagy újabb kell hozzá.
+- **Windows:** [Lamby-windows.zip](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip). Csomagold ki, és indítsd el a `Lamby.exe` fájlt. Ha a Windows figyelmeztet: További információ, majd Futtatás mindenképpen (az exe nincs aláírva).
+- **Linux:** [Lamby-linux.tar.gz](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz). Csomagold ki, és indítsd el a `Lamby.x86_64` fájlt. Ha nem indul, engedélyezd a futtatását a fájl tulajdonságainál.
+- **Ubuntu, Debian, Linux Mint:** [lamby.deb](https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb). Dupla kattintás és Telepítés, vagy a fenti két parancs. Utána a menüből indul. Törlés: `sudo apt remove lamby`. Ubuntu 22.04, Debian 12, Mint 21 vagy újabb kell hozzá.
 - **Android vagy bármi más:** nyisd meg a projektet a Godot 4.8 szerkesztőben, majd nyomj **F5**-öt (vagy a lejátszás gombot).
 
 Az irányítás és a fájlok leírása: [`docs/DOKUMENTACIO.md`](docs/DOKUMENTACIO.md).
