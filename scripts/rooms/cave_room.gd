@@ -618,7 +618,7 @@ func _bones(ink: SolidMesh) -> void:
 		var turn := Basis(Vector3.BACK, -atan(slope) + float(one[3]) * 0.5) * Basis(Vector3.UP, 0.0 if one[4] > 0 else PI) * Basis(Vector3.UP, _rng.randf_range(-0.4, 0.4)) * Basis(Vector3.RIGHT, _rng.randf_range(-0.5, 0.3))
 		bones.fish(Vector3(one[0], -foot.y + 7.0 + 5.0 * float(one[1]), _rng.randf_range(-72, 6)), one[1], one[2], turn)
 	# Emberek: egy a falnak dőlve ül, a többiből csak szétszórt csontok maradtak.
-	for one: Array in [[1530, true, 1], [3340, false, 1], [5800, false, 1], [690, true, 1]]:
+	for one: Array in [[1530, true, 1], [3340, false, 1], [5838, false, 1], [690, true, 1]]:
 		var from := Vector2(one[0], 1700 if one[0] > 1360 and one[0] < 4000 else 1655)
 		if shape.at(from) < 0.0:
 			continue
@@ -822,8 +822,8 @@ func _village() -> void:
 	var rope := _lit(Color(0.8, 0.7, 0.5), Vector3(WELL, -700, 0))
 	ink.tube(PackedVector3Array([Vector3(WELL + 8, -20, -20), Vector3(WELL + 6, -728, -20)]), PackedFloat32Array([1.5, 1.5]), rope, rope, 5)
 	_bucket(ink, Vector3(WELL + 6, -760, -20), 0.0)
-	var foot := shape.reach(Vector2(725, 1668), Vector2.DOWN)
-	_bucket(ink, Vector3(725, -foot.y + 14.0, -36), 1.25)
+	var foot := shape.reach(Vector2(788, 1660), Vector2.DOWN)
+	_bucket(ink, Vector3(788, -foot.y + 13.0, -36), 1.25)
 	put(ink, true, false)
 	_own_look()
 

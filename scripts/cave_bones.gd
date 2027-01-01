@@ -137,16 +137,18 @@ func _skull(at: Vector3, long: float, high: float, gape: float, teeth: int, colo
 func human_skull(at: Vector3, turn: Basis, size := 1.0, jaw := true) -> void:
 	ink.place = Transform3D(turn.scaled(Vector3.ONE * size), at)
 	var color := BONE.lerp(OLD, rng.randf() * 0.7)
-	_ball(Vector3(0, 3, -1), Vector3(19, 18, 22), color, 12)
-	_ball(Vector3(0, -3, 5), Vector3(14, 12, 13), color, 10)
+	# Hosszúkás agykoponya, alatta keskenyebb arc; a homlok és a járom csontja keretezi a szemüregeket.
+	_ball(Vector3(0, 4.2, -2.5), Vector3(16.5, 15.5, 20), color, 12)
+	_ball(Vector3(0, -2.2, 4.6), Vector3(12.6, 12.5, 11.5), color, 11)
 	for side: float in [-1.0, 1.0]:
-		_ball(Vector3(side * 4.0, 0.6, 10), Vector3(5.6, 5.4, 4.5), HOLE, 9)
-		_rod([Vector3(side * 8.6, 0, 6), Vector3(side * 6.4, -4.4, 10)], [1.3, 1.1], color, 6)
-	_ball(Vector3(0, -3.6, 11), Vector3(2.8, 3.8, 2.6), HOLE, 7)
-	for i in 6:
-		_rod([Vector3(-3.6 + i * 1.45, -7.2, 10.4 - absf(i - 2.5) * 0.4), Vector3(-3.6 + i * 1.45, -9.6, 10.4 - absf(i - 2.5) * 0.4)], [0.75, 0.6], color.lightened(0.15), 5)
+		_ball(Vector3(side * 3.5, 0.9, 8.9), Vector3(5.2, 5.4, 4.4), HOLE, 11)
+		_rod([Vector3(side * 0.6, 3.1, 10.2), Vector3(side * 3.6, 4.5, 9.8), Vector3(side * 6.7, 2.4, 7.0)], [0.9, 1.2, 1.0], color, 6)
+		_rod([Vector3(side * 7.4, 0.2, 2.5), Vector3(side * 6.6, -2.4, 7.2), Vector3(side * 3.6, -3.6, 9.4)], [0.9, 1.3, 0.9], color, 6)
+	_ball(Vector3(0, -2.9, 10.0), Vector3(2.4, 3.6, 2.2), HOLE, 7)
+	# A fogsor egyetlen világos ív: a külön fogakat a körvonal fekete kusza foltba mosná.
+	_rod([Vector3(-4.2, -6.6, 6.8), Vector3(-2.2, -7.2, 9.3), Vector3(2.2, -7.2, 9.3), Vector3(4.2, -6.6, 6.8)], [1.2, 1.5, 1.5, 1.2], color.lightened(0.15), 6)
 	if jaw:
-		_rod([Vector3(-7, -5, 1), Vector3(-6, -11.5, 6), Vector3(0, -13.4, 10.5), Vector3(6, -11.5, 6), Vector3(7, -5, 1)], [1.3, 1.6, 1.9, 1.6, 1.3], color, 7)
+		_rod([Vector3(-6.4, -3.5, 0), Vector3(-5.6, -9.8, 3.6), Vector3(-2.4, -11.6, 8.4), Vector3(2.4, -11.6, 8.4), Vector3(5.6, -9.8, 3.6), Vector3(6.4, -3.5, 0)], [1.1, 1.5, 1.7, 1.7, 1.5, 1.1], color, 7)
 	ink.place = Transform3D.IDENTITY
 
 
@@ -164,7 +166,8 @@ func human(at: Vector3, turn: Basis, sits: bool) -> void:
 		_cage(Vector3(24, 8, -8), Basis(Vector3.BACK, 1.3), 5, color)
 		ink.place = Transform3D.IDENTITY
 		return
-	human_skull(at + turn * Vector3(5, 62, 9), turn * Basis(Vector3.BACK, -0.35) * Basis(Vector3.RIGHT, 0.5))
+	# A feje kicsit félrebillen, de az arca látszik.
+	human_skull(at + turn * Vector3(4, 62, 4), turn * Basis(Vector3.UP, 0.75) * Basis(Vector3.BACK, -0.16) * Basis(Vector3.RIGHT, -0.05))
 	ink.place = Transform3D(turn, at)
 	_rod([Vector3(-4, 4, -2), Vector3(-7, 22, -5), Vector3(-3, 40, -3), Vector3(2, 52, 3)], [2.6, 2.3, 2.1, 1.8], color, 7)
 	for i in 10:
