@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://ui/settings_menu.gd" id="3_settings"]
 [ext_resource type="Script" path="res://ui/move_stick.gd" id="4_move"]
 [ext_resource type="Script" path="res://ui/fps_meter.gd" id="5_fps"]
-[ext_resource type="Script" path="res://ui/bar_notches.gd" id="notches"]
+[ext_resource type="Script" path="res://ui/life_bar.gd" id="6_life"]
 
 [node name="PlayerHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -13,7 +13,7 @@ script = ExtResource("1_hud")
 [node name="TopLeft" type="Control" parent="."]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 424.0
+offset_right = 436.0
 offset_bottom = 208.0
 mouse_filter = 2
 
@@ -25,20 +25,16 @@ mouse_filter = 2
 
 [node name="HealthBar" type="ProgressBar" parent="TopLeft"]
 unique_name_in_owner = true
-offset_left = 40.0
+offset_left = 48.0
 offset_top = 2.0
-offset_right = 400.0
+offset_right = 408.0
 offset_bottom = 20.0
 show_percentage = false
 mouse_filter = 2
 
-[node name="Notches" type="Control" parent="TopLeft/HealthBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Look" type="ColorRect" parent="TopLeft/HealthBar"]
 mouse_filter = 2
-script = ExtResource("notches")
+script = ExtResource("6_life")
 
 [node name="ResourceLabel" type="Label" parent="TopLeft"]
 offset_top = 32.0

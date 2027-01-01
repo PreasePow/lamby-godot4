@@ -144,7 +144,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/glow_mushroom.gd`, `scripts/cave_rubble.gd`, `scripts/cave_chest.gd` | leszedhető gomba, szétverhető kőomlás, láda |
 | `scripts/water_blast.gd`, `shaders/water_blast.gdshader` | a varázslat szétlöki a vizet |
 | `shaders/crystal.gdshader` | sugárkövetett kristály: tükröződés, fénytörés, színekre bomlás; az alakjuk táblázatát a `cave_room.gd` készíti |
-| `scripts/player_health.gd`, `ui/bar_notches.gd` | Lamby élete, és a csík halvány osztásai (`PlayerHealth`, `BarNotches`) |
+| `scripts/player_health.gd`, `ui/life_bar.gd`, `shaders/life_bar.gdshader` | Lamby élete, és az életcsík rajza (`PlayerHealth`, `LifeBar`) |
 | `scripts/dive_sense.gd` | előre kiszámolja, mikor csobban Lamby a vízbe; ebből tudja, mikor vegye föl a maszkot (`DiveSense`) |
 | `scripts/water_splash.gd`, `tools/csobbanas/` | a csobbanás, és a képsorának elkészítése (`assets/world/csobbanas.png`) |
 | `tools/kellekek.gd` | a maszk, a lencséje, a kopoltyúk és a sál hálója: `godot --headless --path . -s tools/kellekek.gd` |
