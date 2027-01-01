@@ -134,19 +134,23 @@ func _stump(x: float, z: float, fat: float, tall: float, sawn := true) -> void:
 	_take(x, z, fat * 2.0)
 
 
-## Holt törzs a földön, a talajt követve.
-func _fallen(from: Vector2, to: Vector2, fat: float) -> void:
+## Holt törzs a földön, a talajt követve. A shift csak magát a törzset tolja arrébb, a növényektől elvett helyet nem.
+func _fallen(from: Vector2, to: Vector2, fat: float, shift := Vector2.ZERO) -> void:
+	from += shift
+	to += shift
 	ForestThings.trunk(_things, _chance, Vector3(from.x, _floor(from.x, from.y) + fat * 0.7, from.y), Vector3(to.x, _floor(to.x, to.y) + fat * 0.6, to.y), fat, 6)
 	for i in 5:
-		var at := from.lerp(to, i / 4.0)
+		var at := from.lerp(to, i / 4.0) - shift
 		_take(at.x, at.y, from.distance_to(to) * 0.13 + fat)
 
 
-func _uprooted(foot: Vector2, tip: Vector2, wide: float) -> void:
+func _uprooted(foot: Vector2, tip: Vector2, wide: float, shift := Vector2.ZERO) -> void:
+	foot += shift
+	tip += shift
 	ForestThings.uprooted(_things, _chance, Vector3(foot.x, _floor(foot.x, foot.y) - 6.0, foot.y), Vector3(tip.x, _floor(tip.x, tip.y) + wide * 0.24, tip.y), wide)
-	_take(foot.x, foot.y, wide * 1.15)
+	_take(foot.x - shift.x, foot.y - shift.y, wide * 1.15)
 	for i in 5:
-		var at := foot.lerp(tip, (i + 1) / 5.0)
+		var at := foot.lerp(tip, (i + 1) / 5.0) - shift
 		_take(at.x, at.y, 46.0)
 
 
@@ -190,6 +194,7 @@ func _sunrays(places: Array[float]) -> void:
 
 ## Fű, virág, bokor, páfrány, gomba, kövek; a darabszámok szobánként mások. Végül kiteszi a tereptárgyakat is.
 func _finish(lush: Dictionary) -> void:
+	_litter(44)
 	put(_things, true)
 	var open := func(x: float, z: float) -> bool: return _is_open(x, z, 6.0)
 	_grass(-260.0, _east + 260.0, lush.grass)
@@ -204,12 +209,42 @@ func _finish(lush: Dictionary) -> void:
 	_shrubs(0.0, _east, lush.shrubs, func(x: float, z: float) -> bool: return _is_open(x, z, 24.0))
 	_ferns(lush.ferns)
 	var small := SolidMesh.new()
-	_mushrooms(small, 60, _east - 60.0, lush.mushrooms)
+	_mushrooms(small, 60, _east - 60.0, lush.mushrooms, func(x: float, z: float) -> bool: return _is_open(x, z, -12.0))
 	put(small, true, false)
 	var stones := SolidMesh.new()
 	_pebbles(stones, -200.0, _east + 200.0, lush.stones, open)
 	_trail_stones(stones, 120.0)
 	put(stones, true)
+
+
+## Lehullott tobozok és gallyak az út két oldalán. Saját véletlensora van, így semmi mást nem mozdít el.
+func _litter(count: int) -> void:
+	var own := RandomNumberGenerator.new()
+	own.seed = _rng.seed + 9
+	for i in count:
+		var x := own.randf_range(-40.0, _east + 40.0)
+		var z := own.randf_range(-170.0, -50.0) if i % 3 > 0 else own.randf_range(48.0, 74.0)
+		var turn := own.randf_range(-0.7, 0.7)
+		var size := own.randf_range(0.8, 1.25)
+		if not _is_open(x, z, 8.0) or _trail_gap(x, z) < 4.0:
+			continue
+		var along := Vector3(cos(turn), 0, sin(turn)) * size
+		var tip := along * (9.0 if i % 4 > 0 else 34.0)
+		var at := Vector3(x, _floor(x, z), z)
+		var end := Vector3(at.x + tip.x, _floor(x + tip.x, z + tip.z), at.z + tip.z)
+		if i % 4 > 0:
+			at.y += 2.4 * size
+			end.y += 2.0 * size
+			_things.tube(PackedVector3Array([at, at.lerp(end, 0.35), end]), PackedFloat32Array([1.4 * size, 3.3 * size, 0.8 * size]), SpruceTree.CONE.darkened(0.25), SpruceTree.CONE, 5)
+			continue
+		# Gally, egy oldalággal.
+		_things.caps = Vector2i.ZERO
+		at.y += 1.2
+		end.y += 2.6
+		_things.tube(PackedVector3Array([at, end]), PackedFloat32Array([1.7 * size, 0.6]), BARK.darkened(0.2), BARK, 4)
+		var fork := at.lerp(end, 0.45)
+		_things.tube(PackedVector3Array([fork, fork + Vector3(along.x * 9.0, 7.0 * size, along.z * 9.0 - 6.0)]), PackedFloat32Array([1.1 * size, 0.4]), BARK.darkened(0.15), BARK.lightened(0.05), 4)
+		_things.caps = Vector2i.ONE
 
 
 func _ferns(count: int) -> void:

@@ -36,7 +36,7 @@ func _build() -> void:
 	_rocks(360, -170, 150, 5)
 	_rocks(2090, -190, 170, 6)
 	_rocks(2480, -330, 200, 5)
-	_fallen(Vector2(2700, -190), Vector2(2380, -210), 24)
+	_fallen(Vector2(2700, -190), Vector2(2380, -210), 24, Vector2(0, 45))
 	_log(Vector2(3180, -44), 210.0, 17.0)
 	_stump(150, -150, 30, 60, false)
 	_stump(3010, -120, 34, 46, false)

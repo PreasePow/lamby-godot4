@@ -309,7 +309,9 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 						close_tints.append(tints[n])
 					else:
 						if not _unseen(places[n].origin, places[n].origin, places[n].origin):
-							feet.copy(SpruceTree.foot(i), places[n])
+							# Fölfelé hátradől, a lap mögé: így a rajzolt lomb takarja a tetejét, nem áll elé levágott csonkként.
+							var lean := Basis(Vector3.RIGHT, Vector3(0, 1, -0.42), Vector3.BACK)
+							feet.copy(SpruceTree.foot(i), Transform3D(lean * places[n].basis, places[n].origin))
 						_card(cards, tones, which, places[n], tints[n] * cast, i)
 				scatter(SpruceTree.leaves(i, dark, light, 2), close, close_tints, false, false, SpruceTree.look())
 				scatter(SpruceTree.trunk(i), close, close_tints, true, true)
@@ -543,12 +545,15 @@ func _bushes(ink: SolidMesh, places: Array) -> void:
 	ink.place = Transform3D.IDENTITY
 
 
-func _mushrooms(ink: SolidMesh, from: float, to: float, count: int) -> void:
+func _mushrooms(into: SolidMesh, from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	# Ahol nem nőhet (kőben, tuskóban, vízben), ott csak a véletlenszámokat használja el.
+	var nowhere := SolidMesh.new()
 	for i in count:
 		var x := _rng.randf_range(from, to)
 		var z := _rng.randf_range(-120, -58)
 		var size := _rng.randf_range(0.7, 1.4)
 		var h := _floor(x, z)
+		var ink := into if place.call(x, z) else nowhere
 		ink.tube(PackedVector3Array([Vector3(x, h - 2, z), Vector3(x, h + 8 * size, z)]), PackedFloat32Array([2.4 * size, 1.8 * size]), Color(0.93, 0.89, 0.8), Color(0.93, 0.89, 0.8), 6)
 		ink.rock(Vector3(x, h + 7 * size, z), Vector3(13, 7, 13) * size, Color(0.76, 0.36, 0.28), _rng, 8, 3)
 

@@ -96,6 +96,24 @@ static func trunk(ink: SolidMesh, rng: RandomNumberGenerator, from: Vector3, to:
 		var at := from.lerp(to, 0.2 + 0.3 * k + rng.randf_range(-0.08, 0.08))
 		var out := Vector3(rng.randf_range(-0.3, 0.6), rng.randf_range(0.3, 1.0), -1.0 if k == 1 else rng.randf_range(-0.6, -0.1)).normalized()
 		ink.tube(PackedVector3Array([at + out * fat * 0.5, at + out * (fat + rng.randf_range(9, 22))]), PackedFloat32Array([fat * 0.24, fat * 0.12]), LOG.darkened(0.12), CUT.darkened(0.15), 5)
+	# Két lépcsőben nőtt taplógomba az elülső oldalán.
+	for k in 2:
+		var at := from.lerp(to, 0.62 + 0.07 * k) + Vector3(0, fat * (0.28 - 0.5 * k), fat * (0.86 - 0.08 * k))
+		shelf(ink, at, fat * (0.5 - 0.12 * k))
+
+
+## Taplógomba: félkör alakú polc, a néző felé áll ki a fából.
+static func shelf(ink: SolidMesh, at: Vector3, wide: float) -> void:
+	var tone := Color(0.72, 0.5, 0.33)
+	var rim := PackedVector3Array()
+	for k in 6:
+		var a := PI * k / 5.0
+		rim.append(at + Vector3(cos(a) * wide, 0, sin(a) * wide * 0.8))
+	var under := at - Vector3(0, wide * 0.42, 0)
+	for k in 5:
+		ink.tri(at + Vector3(0, wide * 0.3, 0), rim[k + 1], rim[k], tone.darkened(0.25), tone, tone)
+		ink.tri(under, rim[k], rim[k + 1], tone.darkened(0.2), CUT, CUT)
+	ink.done()
 
 
 ## Viharban kidőlt fenyő: a gyökere kifordult a földből, és felállított tányérként áll a törzs végén.

@@ -45,7 +45,7 @@ func _build() -> void:
 	_rocks(2170, -170, 120, 5)
 	_rocks(3330, -150, 150, 6)
 	_log(Vector2(2860, -52), 200.0, 15.0)
-	_uprooted(Vector2(2520, -128), Vector2(2800, -330), 58)
+	_uprooted(Vector2(2520, -128), Vector2(2800, -330), 58, Vector2(75, 0))
 	_thicket(Vector2(1890, -190), Vector2(300, 130), 34, 150)
 	_thicket(Vector2(1480, -330), Vector2(150, 110), 14, 120)
 	_trees(760, func(x: float, z: float) -> float:

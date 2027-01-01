@@ -32,7 +32,7 @@ func _build() -> void:
 	ForestThings.snag(_things, _chance, Vector3(2010, _floor(2010, -170) - 6.0, -170), 27, 290)
 	_take(2010, -170, 46)
 	_stump(2290, -130, 26, 40, false)
-	_fallen(Vector2(2620, -240), Vector2(2860, -200), 19)
+	_fallen(Vector2(2620, -240), Vector2(2860, -200), 19, Vector2(-45, 0))
 	_rocks(2960, -150, 130, 5)
 	_rocks(2560, -620, 220, 5)
 	_thicket(Vector2(2720, -400), Vector2(240, 90), 18, 130)
