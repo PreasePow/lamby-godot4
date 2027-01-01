@@ -294,7 +294,9 @@ func in_menu() -> void:
 	await steps(2)
 	check("bal karral is lép", focus() != first)
 	lean(JOY_AXIS_LEFT_Y, 0.0)
-	tabs.current_tab = 3
+	for i in tabs.get_tab_count():
+		if tabs.get_tab_control(i).name == &"Nyelv":
+			tabs.current_tab = i
 	await steps(2)
 	menu.navigator._focus_first()
 	await hit(JOY_BUTTON_DPAD_RIGHT)
