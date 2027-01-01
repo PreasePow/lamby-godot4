@@ -89,7 +89,9 @@ static func stem(ink: SolidMesh, line: PackedVector3Array, radii: PackedFloat32A
 		var a := TAU * k / 6.0 + rng.randf_range(-0.25, 0.25)
 		var out := Vector3(cos(a), 0, sin(a))
 		var fat := radii[1]
+		ink.caps = Vector2i.ZERO
 		ink.tube(PackedVector3Array([line[1] + out * fat * 0.45, line[0] + out * fat * 1.25 + Vector3(0, 13, 0), line[0] + out * fat * rng.randf_range(2.1, 2.9) + Vector3(0, 1, 0)]), PackedFloat32Array([fat * 0.4, fat * 0.36, fat * 0.12]), BARK.darkened(0.1), BARK.darkened(0.25), 6)
+	ink.caps = Vector2i.ONE
 	ink.smooth = false
 	for i in plates:
 		# Csak a látható, elülső oldalon.
@@ -124,7 +126,10 @@ static func _plate(ink: SolidMesh, at: Vector3, turn: float, fat: float, wide: f
 		var n := (k + 1) % 6
 		if k > 0 and k < 5:
 			ink.tri(ring[0], ring[k], ring[n], tone, tone, tone.lightened(0.06))
+		# A vékony törzsek kérge alig egy képpont vastag: a széle csak a körvonalhoz kell.
+		ink.outline_only = fat < 20.0
 		ink.quad(foot[k], foot[n], ring[n], ring[k], tone.darkened(0.35), tone.darkened(0.35), tone.darkened(0.14), tone.darkened(0.14))
+		ink.outline_only = false
 
 
 static func _plain_trunk(ink: SolidMesh, height: float) -> void:

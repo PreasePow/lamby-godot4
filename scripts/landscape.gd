@@ -17,6 +17,8 @@ var facets := func(_at: Vector3) -> bool: return false
 var calm := func(_x: float) -> float: return 0.0
 # Az éppen festett pont mélysége a felszín alatt (csak a talaj elejénél).
 var under := 0.0
+# A field() itt (x, z) nem készít felületet, mert másik háló fedi.
+var hole := Rect2()
 var _noise := FastNoiseLite.new()
 
 
@@ -158,6 +160,8 @@ func field(ink: SolidMesh, from: float, to: float, near: float, far: float, colu
 			var b := grid[r][c + 1]
 			var d := grid[r + 1][c]
 			var e := grid[r + 1][c + 1]
+			if hole.has_area() and hole.has_point(Vector2(a.x, a.z)) and hole.has_point(Vector2(e.x, e.z)):
+				continue
 			var normal := (b - a).cross(d - a).normalized()
 			ink.quad(a, b, e, d, paint.call(a, normal), paint.call(b, normal), paint.call(e, normal), paint.call(d, normal))
 	ink.done()

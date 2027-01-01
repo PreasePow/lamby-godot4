@@ -75,9 +75,9 @@ func _young(places: Array[Vector3]) -> void:
 		var place := Transform3D(Basis(Vector3.UP, _chance.randf() * TAU).scaled(Vector3(size * 1.12, size, size)), Vector3(spot.x, _floor(spot.x, spot.y) - 2.0 - 30.0 * size, spot.y))
 		_card(cards, tones, which, place, Color(tone * 0.93, tone * 0.98, tone * 0.84), _chance.randi() % 5)
 		shades.append(place)
-	_scene.add_child(SpruceCard.forest(cards, tones, which))
+	_plant(cards, tones, which)
 	var plain := SolidMesh.new()
-	plain.spruce(450.0, DARK, LIGHT, _chance, 0.1, 5, 5)
+	plain.spruce(450.0, DARK, LIGHT, _chance, 0.1, 5, 5, true)
 	_shadows(plain, shades)
 
 

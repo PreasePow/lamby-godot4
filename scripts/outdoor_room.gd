@@ -13,6 +13,10 @@ const WHITE := Color(0.88, 0.92, 0.98)
 
 # Ennél távolabb a fenyők lapra rajzolva állnak (SpruceCard).
 const CARDS_FROM := -300.0
+# Ennél távolabb a fűszálak és a virágok egyszerűbbek (itt kezdődik a _cells() második sávja).
+const SKETCH_FROM := -720.0
+# Ennél távolabb a lapra rajzolt fák egyetlen darabból állnak (a _cells() harmadik sávja).
+const HULLS_FROM := -1872.0
 # A járható sáv mögött itt kezdődik a háttér.
 const BACK := -330.0
 
@@ -37,6 +41,7 @@ var _drops := PackedInt32Array()
 var _clearing := 88.0
 # Itt (x, z) sűrűbb a talaj hálója, hogy a rajta álló dolgok ne süllyedjenek el és ne lebegjenek.
 var _detailed := Rect2()
+static var _hull: ArrayMesh
 
 
 func _prepare(line: PackedVector2Array, start_from: int) -> void:
@@ -221,7 +226,10 @@ func _meadow(deep: float, from: float, to: float, columns: int) -> void:
 			var inside := _detailed.has_point(Vector2(x, z))
 			var deep_in := _detailed.grow_individual(-150, -230, -150, 0).has_point(Vector2(x, z))
 			return _ground_height(x, z) - (70.0 if deep_in else (7.0 if inside else 0.0))
+		# Ahol a sűrű háló teljesen eltakarja, ott a ritka nem is kell.
+		_land.hole = _detailed.grow_individual(-150, -230, -150, 0)
 	_land.field(hills, from, to, BACK + 10.0, -4600.0, columns, 26, rough)
+	_land.hole = Rect2()
 	put(hills, false, true, look)
 	if _detailed.has_area():
 		var close := SolidMesh.new()
@@ -251,20 +259,21 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 	# Az egyszerű formák csak árnyékot vetnek; a lombot és a törzset a SpruceTree adja.
 	var kinds: Array[SolidMesh] = []
 	for i in 5:
-		var tree := SolidMesh.new()
-		tree.spruce(400.0 + i * 22.0, dark, light, _rng)
+		# A növények helye ebből a véletlensorból jön, ezért ennek a hossza nem változhat.
+		SolidMesh.spruce_dice(400.0 + i * 22.0, _rng)
 		# Az árnyékhoz elég egy jóval egyszerűbb fa.
 		var plain := SolidMesh.new()
 		var own := RandomNumberGenerator.new()
 		own.seed = 70 + i
-		plain.spruce(400.0 + i * 22.0, dark, light, own, 0.14, 6, 8)
+		plain.spruce(400.0 + i * 22.0, dark, light, own, 0.14, 6, 8, true)
 		kinds.append(plain)
-	# A növények helye ebből a véletlensorból jön, ezért ennek a hossza nem változhat.
 	for i in 5:
-		SolidMesh.new().spruce(400.0 + i * 22.0, dark, light, _rng, 0.14, 7, 8)
+		SolidMesh.spruce_dice(400.0 + i * 22.0, _rng, 7, 8)
 	var cards: Array[Transform3D] = []
 	var tones := PackedColorArray()
 	var which := PackedInt32Array()
+	# A lapra rajzolt közelebbi fák törzsének az alja, egy hálóban.
+	var feet := SolidMesh.new()
 	# A lapok az alapszínekkel készültek, a sötétebb erdő ennyivel tér el tőlük.
 	var cast := Color((dark.r + light.r) / 0.62, (dark.g + light.g) / 0.92, (dark.b + light.b) / 0.79)
 	var near: Array = [[], [], [], [], []]
@@ -293,25 +302,53 @@ func _woods(count: int, from: float, to: float, far: float, place: Callable, dar
 				# A közeliek részletesek, és csak kicsit fordulnak el, mert a hátsó ágaik hiányoznak.
 				var close: Array[Transform3D] = []
 				var close_tints := PackedColorArray()
-				var middle: Array[Transform3D] = []
 				for n in places.size():
 					if places[n].origin.z > CARDS_FROM:
 						var size := places[n].basis.get_scale()
 						close.append(Transform3D(Basis(Vector3.UP, places[n].basis.get_euler().y * 0.14).scaled(size), places[n].origin))
 						close_tints.append(tints[n])
 					else:
-						middle.append(places[n])
+						if not _unseen(places[n].origin, places[n].origin, places[n].origin):
+							feet.copy(SpruceTree.foot(i), places[n])
 						_card(cards, tones, which, places[n], tints[n] * cast, i)
 				scatter(SpruceTree.leaves(i, dark, light, 2), close, close_tints, false, false, SpruceTree.look())
 				scatter(SpruceTree.trunk(i), close, close_tints, true, true)
-				scatter(SpruceTree.foot(i), middle, PackedColorArray(), true, false)
 				_shadows(kinds[i], places)
 				continue
 			for n in places.size():
 				_card(cards, tones, which, places[n], tints[n] * cast, i)
-	if not cards.is_empty():
-		_scene.add_child(SpruceCard.forest(cards, tones, which))
 	SpruceTree.grove.unlock()
+	_plant(cards, tones, which)
+	put(feet, true, false, null, _with_line(0.9).next_pass)
+
+
+# Kiteszi a lapra rajzolt fákat, cellánként: a képen kívüliek így nem kerülnek semmibe.
+func _plant(cards: Array[Transform3D], tones: PackedColorArray, which: PackedInt32Array) -> void:
+	for cell: PackedInt32Array in _cells(cards, AABB(Vector3(-SpruceCard.WIDE * 0.5, SpruceCard.LOW, 0), Vector3(SpruceCard.WIDE, SpruceCard.HIGH, 0)), 46, false):
+		var some: Array[Transform3D] = []
+		var some_tones := PackedColorArray()
+		var some_which := PackedInt32Array()
+		for i in cell:
+			some.append(cards[i])
+			some_tones.append(tones[i])
+			some_which.append(which[i])
+		var trees := SpruceCard.forest(some, some_tones, some_which)
+		if some[0].origin.z < HULLS_FROM:
+			# A messzi fák kicsik: ott nem kell külön a tömör belsejük, elég a körvonaluk.
+			if _hull == null:
+				_hull = _tree_hull()
+			trees.get_child(0).free()
+			(trees.get_child(0) as MultiMeshInstance3D).multimesh.mesh = _hull
+		_scene.add_child(trees)
+
+
+# A lapra rajzolt fa három sávból, a belső sorok nélkül.
+static func _tree_hull() -> ArrayMesh:
+	var corners := []
+	for i in SpruceCard.HULL.size() - 1:
+		for at: Vector2 in [Vector2(i, -1), Vector2(i, 1), Vector2(i + 1, 1), Vector2(i + 1, -1)]:
+			corners.append(Vector3(SpruceCard.HULL[int(at.x)].x, at.y, 0))
+	return SpruceCard._card(corners)
 
 
 # Egy lapra rajzolt fa. A lap nem fordulhat el: helyette kétféle nézet közül választ, és tükröződhet.
@@ -348,8 +385,11 @@ func _grass(from: float, to: float, density: float) -> void:
 
 ## Fű a háttérben is, a házak mögött és a dombokon. A place(x, z) megmondja, nőhet-e ott.
 func _far_grass(from: float, to: float, count: int, place := func(_x: float, _z: float) -> bool: return true) -> void:
+	var dice := _rng.state
 	var tuft := SolidMesh.new()
 	tuft.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), _rng, 1.5)
+	var sketch := SolidMesh.new()
+	sketch.tuft(34.0, 7, Color(0.63, 0.73, 0.44), Color(0.38, 0.52, 0.34), _again(dice), 1.5, true)
 	var places: Array[Transform3D] = []
 	var tints := PackedColorArray()
 	for i in count:
@@ -362,7 +402,27 @@ func _far_grass(from: float, to: float, count: int, place := func(_x: float, _z:
 		places.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * size), Vector3(x, _floor(x, z) - 1.5, z)))
 		var t := _rng.randf_range(0.84, 1.1)
 		tints.append(Color(t * _rng.randf_range(0.95, 1.06), t, t * 0.95))
-	scatter(tuft, places, tints, false, false)
+	_near_and_far(tuft, sketch, places, tints)
+
+
+# Ugyanazok a véletlenszámok még egyszer, onnan, ahol a sor a dice állapotnál tartott.
+static func _again(dice: int) -> RandomNumberGenerator:
+	var same := RandomNumberGenerator.new()
+	same.state = dice
+	return same
+
+
+# Apró növények: közel a részletes (fine), a távolban az egyszerű (sketch) formájuk áll.
+func _near_and_far(fine: SolidMesh, sketch: SolidMesh, places: Array[Transform3D], tints := PackedColorArray()) -> void:
+	for far: bool in [false, true]:
+		var some: Array[Transform3D] = []
+		var some_tints := PackedColorArray()
+		for i in places.size():
+			if (places[i].origin.z < SKETCH_FROM) == far:
+				some.append(places[i])
+				if not tints.is_empty():
+					some_tints.append(tints[i])
+		scatter(sketch if far else fine, some, some_tints, false, false)
 
 
 func _tuft(at: Vector3, size: float) -> void:
@@ -392,8 +452,11 @@ func _flowers(from: float, to: float, groups: int, place := func(_x: float, _z: 
 		[0, Color(0.93, 0.63, 0.7), Color(0.98, 0.88, 0.55)], [1, Color(0.9, 0.58, 0.66), Color.WHITE],
 	]
 	for kind: Array in kinds:
+		var dice := _rng.state
 		var flower := SolidMesh.new()
 		flower.bloom(kind[0], kind[1], kind[2], 23.0, _rng)
+		var sketch := SolidMesh.new()
+		sketch.bloom(kind[0], kind[1], kind[2], 23.0, _again(dice), true)
 		var beds: Array[Transform3D] = []
 		for group in groups:
 			if group % 5 == 2 and _bare_front:
@@ -421,7 +484,7 @@ func _flowers(from: float, to: float, groups: int, place := func(_x: float, _z: 
 					size *= lerpf(1.0, 2.1, smoothstep(-300.0, -1900.0, z))
 					spot = Vector3(x, _floor(x, z), z)
 				beds.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.5, 0.5)).scaled(Vector3.ONE * size), spot))
-		scatter(flower, beds, PackedColorArray(), false, false)
+		_near_and_far(flower, sketch, beds)
 
 
 ## Bokrok szétszórva, egymástól távolabb: a legtöbb zöld, néhány virágzik, bogyós csak elvétve akad.
