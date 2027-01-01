@@ -4,10 +4,10 @@ Kompakt, érintésre tervezett 2D akció-platformer Godot 4.8-ban, Androidra, Wi
 Egyszemélyes hobbiprojekt, fejlesztés alatt: most három pálya járható be.
 
 <p>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.143, 75 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.143, 54 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.143, 67 MB)"></a>
-  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.143, 54 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-windows.zip"><img src="docs/media/letoltes_windows.png" width="332" alt="Letöltés Windowsra (0.144, 75 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby.apk"><img src="docs/media/letoltes_android.png" width="332" alt="Letöltés Androidra (0.144, 55 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/Lamby-linux.tar.gz"><img src="docs/media/letoltes_linux.png" width="332" alt="Letöltés Linuxra (0.144, 67 MB)"></a>
+  <a href="https://github.com/PreasePow/lamby-godot4/raw/main/letoltes/lamby.deb"><img src="docs/media/letoltes_deb.png" width="332" alt="Letöltés Ubuntura, Debianra, Mintre (deb, 0.144, 55 MB)"></a>
 </p>
 
 Linuxon terminálból is letöltheted és elindíthatod:
@@ -34,7 +34,7 @@ sudo apt install ./lamby.deb
 - A város boltjába be is lehet menni: bent ferde nézetben lehet járkálni, és beszélgetni az eladónővel meg a kovács férjével.
 - Napszakok és időjárás: este kigyulladnak az ablakok és a lámpák, éjjel csillagos az ég, néha pedig esik az eső.
 - Lamby 3D-s figurája: futás, ugrás, úszás, Dash, guggolás, falnak támaszkodás.
-- Búvármaszk a vízhez, 500 pontos élet, zene a tó mélyén.
+- Búvármaszk a vízhez, 500 pontos élet, tükörpajzs, kuprit flaska mozgó vérrel, zene a városban, a boltban és a tó mélyén.
 - Két fegyver: magyar szablya és varázslat, szabad célzással.
 - Várakozó animációk, beállítások (Full HD / 4K, raytracing, FPS-limit, FPS-mérő), magyar és angol nyelv, érintős és billentyűs irányítás.
 - Az első boss (durbincs) zenéje és 3D modellje. A játékba még nincsenek bekötve.

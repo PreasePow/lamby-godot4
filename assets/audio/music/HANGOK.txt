@@ -9,3 +9,5 @@ Tuba: "War Tuba", Jakub Lewicki játéka, Karoryfer Samples, https://github.com/
 Seprűs dob: "Swirly Drums", Karoryfer Samples, https://github.com/sfzinstruments/karoryfer.swirly-drums
 A többi hangszer: "VSCO 2 Community Edition", Versilian Studios, Sam Gossner, Simon Dalzell (Ivy Audio), https://github.com/sgossner/VSCO-2-CE
 Licenc: CC0 1.0
+
+varos.ogg: PreasePow dúdolt dallama, feldolgozva. Minták: VSCO 2 CE (CC0). Lásd docs/VAROS_ZENE.md.

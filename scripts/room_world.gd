@@ -19,6 +19,8 @@ const ROOMS := {
 # Ennyire a pálya szélétől veszi át a futást, és ennyivel a szélén túl tűnik el teljesen a képről.
 # Helyőrző, nem eldöntött érték: egy gyógyítás ennyit ad (most egy osztást a csíkon).
 const TODO_HEAL := 50.0
+# Helyőrző: ilyen gyorsan gyógyul, miután megnyomta (élet másodpercenként).
+const TODO_HEAL_PACE := 40.0
 const REACH := 110.0
 const GONE := 62.0
 const CLOSE_TIME := 0.5
@@ -64,6 +66,7 @@ var _came_from := {}
 # A közelben lévő megfogható dolog (gomba, láda), és hány gombát gyűjtött eddig Lamby.
 var _find := {}
 var mushrooms := 0
+var place_music := PlaceMusic.new()
 # Akihez kint hozzá lehet szólni, akivel épp beszél, és hányadik mondatnál tart.
 var _person := {}
 var _talk := {}
@@ -82,6 +85,8 @@ var _built := {}
 var health := PlayerHealth.new()
 var shield := PlayerShield.new()
 var heal_bag := HealBag.new()
+# Ennyi gyógyulás van még hátra abból, amit megnyomott.
+var _healing := 0.0
 
 
 func _ready() -> void:
@@ -102,8 +107,9 @@ func _ready() -> void:
 	add_child(heal_bag)
 	hud.bind_heal_bag(heal_bag)
 	hud.heal_requested.connect(_on_heal_requested)
-	heal_bag.heal_applied.connect(mend)
+	heal_bag.heal_applied.connect(func(amount: float) -> void: _healing += amount)
 	player.struck.connect(_on_struck)
+	add_child(place_music)
 	_load_all()
 
 
@@ -119,8 +125,21 @@ func mend(amount: float) -> void:
 
 # Ha nincs mit tölteni, nem vész kárba a töltet.
 func _on_heal_requested() -> void:
-	if health.current < PlayerHealth.MAXIMUM or shield.current < PlayerShield.MAXIMUM:
+	var missing := PlayerHealth.MAXIMUM - health.current + PlayerShield.MAXIMUM - shield.current
+	if missing > _healing:
 		heal_bag.use_charge(TODO_HEAL)
+
+
+# A megkezdett gyógyulás lassan ér célba, és telik az idő: előbb a puttony töltődik, és ha az tele van, a pajzs.
+func _recover(delta: float) -> void:
+	var now := minf(_healing, TODO_HEAL_PACE * delta)
+	if now > 0.0:
+		_healing -= now
+		mend(now)
+	var spare := heal_bag.refill(delta, ($Player/Rig as PlayerRig3D).is_fighting())
+	shield.charge(spare * PlayerShield.MAXIMUM)
+	hud.carry_flask(player.velocity, delta)
+	hud.set_shield_filling(spare > 0.0 and shield.current < PlayerShield.MAXIMUM)
 
 
 # Induláskor: takarásban megépíti a pályákat, és először a géphez is igazítja a beállításokat.
@@ -222,7 +241,7 @@ func _build_more() -> void:
 	var busy := 0
 	for work: int in _works.values():
 		busy += int(not WorkerThreadPool.is_task_completed(work))
-	while busy < maxi(1, OS.get_processor_count() - 1) and not _queue.is_empty():
+	while busy < MachineCare.builders(OS.get_processor_count(), MachineCare.free_memory()) and not _queue.is_empty():
 		var which: String = _queue.pop_front()
 		_works[which] = WorkerThreadPool.add_task((_built[which] as LevelRoom).prepare, true)
 		busy += 1
@@ -271,6 +290,7 @@ func enter(which: String, door := "") -> void:
 	if room.has_signal("jolt") and not room.is_connected("jolt", camera.jolt):
 		room.connect("jolt", camera.jolt)
 	stage.set_mood(room.mood)
+	get_tree().call_group("machine_care", "new_place")
 	stage.area = Rect2(room.bounds.position.x, -room.bounds.end.y, room.bounds.size.x, room.bounds.size.y)
 	stage.area = Rect2(stage.area.position * LevelStage.UNIT, stage.area.size * LevelStage.UNIT)
 	stage.has_lake = not room.pond.is_empty()
@@ -280,6 +300,8 @@ func enter(which: String, door := "") -> void:
 	stage.rain.spouts = room.spouts
 	player.water = room.water
 	camera.bounds = room.bounds
+	if not stage.warming:
+		place_music.go_to(which)
 	if door == "":
 		_place(room.start, 1.0)
 
@@ -296,7 +318,7 @@ func _place(feet: Vector2, side: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	stage.sore = player.soreness()
-	heal_bag.refill(delta, ($Player/Rig as PlayerRig3D).is_fighting())
+	_recover(delta)
 	_mind_signs()
 	_mind_folk()
 	_mind_finds()

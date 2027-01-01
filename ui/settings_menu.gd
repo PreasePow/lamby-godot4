@@ -33,6 +33,9 @@ var _away := false
 var _windows := WindowModes.new()
 var _pace := FramePace.new()
 var _paced := -1
+# Játék közben magától igazodik-e a felbontás a géphez.
+var _care := true
+var _machine_care := MachineCare.new()
 # Melyik videókártyához állította be magát a játék; üres, ha még egyikhez sem.
 var _tuned := ""
 var _language := Languages.guess()
@@ -58,6 +61,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_windows)
 	add_child(_pace)
+	_machine_care.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_machine_care)
 	add_child(_output)
 	_output.gave_up.connect(func() -> void:
 		_show_output()
@@ -234,6 +239,9 @@ func _build() -> void:
 		_apply())
 	rates.custom_minimum_size.x = 780 if _desktop else 720
 	_row(performance, _title("FPS-limit", 24), rates)
+	_row(performance, _title("A felbontás igazodjon a géphez játék közben", 24), _choices("Care", ["Ki", "Be"] as Array[String], int(_care), func(i: int) -> void:
+		_care = i == 1
+		_apply()))
 	var meters := _choices("Meter", METER_NAMES, _meter, func(i: int) -> void:
 		_meter = i
 		_apply())
@@ -509,6 +517,7 @@ func _apply() -> void:
 	get_tree().call_group("graphics", "set_quality", _quality)
 	get_tree().call_group("graphics", "set_details", _shadows, _smoothing)
 	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
+	_machine_care.manage(_care, _quality, _max_fps)
 
 
 func _load() -> void:
@@ -534,6 +543,7 @@ func _load() -> void:
 	_screen = clampi(config.get_value("graphics", "screen", _screen), 0, SCREEN_NAMES.size() - 1)
 	_windows.kept = config.get_value("graphics", "window", Rect2i())
 	_windows.kept_maximized = config.get_value("graphics", "maximized", false)
+	_care = bool(config.get_value("graphics", "care", _care))
 	_tuned = str(config.get_value("graphics", "tuned", ""))
 	_language = maxi(0, Languages.CODES.find(str(config.get_value("game", "language", Languages.CODES[_language]))))
 
@@ -557,6 +567,7 @@ func _save() -> void:
 	_windows.remember()
 	config.set_value("graphics", "window", _windows.kept)
 	config.set_value("graphics", "maximized", _windows.kept_maximized)
+	config.set_value("graphics", "care", _care)
 	config.set_value("graphics", "tuned", _tuned)
 	config.set_value("game", "language", Languages.CODES[_language])
 	config.save(PATH)

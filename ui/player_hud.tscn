@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/aim_stick.gd" id="2_stick"]
@@ -6,6 +6,10 @@
 [ext_resource type="Script" path="res://ui/move_stick.gd" id="4_move"]
 [ext_resource type="Script" path="res://ui/fps_meter.gd" id="5_fps"]
 [ext_resource type="Script" path="res://ui/life_bar.gd" id="6_life"]
+[ext_resource type="Script" path="res://ui/charge_mark.gd" id="7_mark"]
+[ext_resource type="Script" path="res://ui/flask_look.gd" id="8_flask"]
+
+[sub_resource type="StyleBoxEmpty" id="bare"]
 
 [node name="PlayerHUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -59,8 +63,30 @@ unique_name_in_owner = true
 offset_left = 0.0
 offset_right = 152.0
 offset_bottom = 152.0
-text = "3x  GYÓGYÍTÁS"
 tooltip_text = "Életputtony: 3/3 töltet"
+theme_override_styles/normal = SubResource("bare")
+theme_override_styles/hover = SubResource("bare")
+theme_override_styles/pressed = SubResource("bare")
+theme_override_styles/disabled = SubResource("bare")
+theme_override_styles/focus = SubResource("bare")
+
+[node name="Flask" type="TextureRect" parent="TopRight/HealButton"]
+unique_name_in_owner = true
+offset_left = 6.0
+offset_top = -8.0
+offset_right = 146.0
+offset_bottom = 158.0
+mouse_filter = 2
+script = ExtResource("8_flask")
+
+[node name="ChargeMark" type="Control" parent="TopRight"]
+unique_name_in_owner = true
+offset_left = -132.0
+offset_top = 16.0
+offset_right = -10.0
+offset_bottom = 136.0
+mouse_filter = 2
+script = ExtResource("7_mark")
 
 [node name="ShieldLabel" type="Label" parent="TopRight"]
 unique_name_in_owner = true

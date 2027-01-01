@@ -65,6 +65,7 @@ var has_lake := false:
 		has_lake = value
 		_smooth_edges()
 var _quality := 1
+var _lines := 0.0
 var _shadows := 2
 var _casting := true
 # Ennyi idő múlva számolja újra a napszak fényeit.
@@ -87,7 +88,7 @@ func _ready() -> void:
 	add_to_group("graphics")
 	add_to_group("raytracing")
 	# Az ablak átméretezése után is ugyanannyi soros legyen a kép.
-	get_window().size_changed.connect(func() -> void: set_quality(_quality))
+	get_window().size_changed.connect(_fit_lines)
 	# Mindent a képkockánként kiszámolt helyére tesz, nem kell külön simítás.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	process_priority = 100
@@ -198,8 +199,21 @@ func aim_at(point: Vector3) -> Vector2:
 ## ha a kijelző ennél kisebb (olyankor simábbak az élek) vagy nagyobb.
 func set_quality(level: int) -> void:
 	_quality = level
+	_lines = 0.0
+	_fit_lines()
+
+
+## A MachineCare által épp választott felbontás sorokban; 0: a beállított.
+func set_lines(lines: float) -> void:
+	_lines = lines
+	_fit_lines()
+
+
+func _fit_lines() -> void:
 	var height := maxf(1.0, float(get_window().size.y))
-	get_viewport().scaling_3d_scale = clampf(PlayerRig3D.TIERS[level] / height, 0.25, 2.0)
+	var scale_ := clampf((_lines if _lines > 0.0 else PlayerRig3D.TIERS[_quality]) / height, 0.25, 2.0)
+	if not is_equal_approx(get_viewport().scaling_3d_scale, scale_):
+		get_viewport().scaling_3d_scale = scale_
 	_smooth_edges()
 
 

@@ -11,6 +11,13 @@ uniform float fill = 1.0;
 uniform float ghost = 1.0;
 uniform float stir = 0.0;
 uniform float parts = 10.0;
+// A vér mozgása a LifeBar rugóiból: a széle dőlése (képpont), sebessége (-1..1), az eddigi áramlás, a beömlő adag helye és ereje, a szél hullámai.
+uniform float lean = 0.0;
+uniform float rush = 0.0;
+uniform float drift = 0.0;
+uniform float pour = -1.0;
+uniform float pour_force = 0.0;
+uniform float wave[9];
 // A pajzs töltöttsége, és épp most rakódik-e össze: ilyenkor fehér fény süt ki a darabjai közül.
 uniform float charge = 0.0;
 uniform float heat = 0.0;
@@ -43,6 +50,12 @@ float shore(vec2 q, float edge, float tall) {
 	float swash = power * (1.5 * sin(q.y * 0.17 + TIME * 1.9) + 1.0 * sin(q.y * 0.34 - TIME * 2.7 + 1.0) + 0.6 * sin(q.y * 0.66 + TIME * 4.1));
 	// Lassan ide-oda billen, a falhoz tapadva pedig előrébb kúszik.
 	swash += v * sin(TIME * 1.25) * 3.2 * power + 2.6 * v * v * v * v;
+	// A rugók: dőlés és hullám. Hátrafelé húzódva a fal mentén elmarad, előrefutva kidomborodik.
+	float at = clamp(v * 0.5 + 0.5, 0.0, 1.0) * 8.0;
+	int low = int(min(floor(at), 7.0));
+	float u = smoothstep(0.0, 1.0, at - float(low));
+	swash += mix(wave[low], wave[low + 1], u) + lean * v;
+	swash += rush < 0.0 ? -rush * 15.0 * pow(abs(v), 2.6) : rush * 9.0 * (1.0 - v * v);
 	float far = edge + swash - q.x;
 	// A szélétől le-leszakadó, aztán visszaolvadó cseppek.
 	for (int i = 0; i < 3; i++) {
@@ -118,13 +131,24 @@ void fragment() {
 	float lamp = 0.0;
 	if (seam < 0.0) {
 		vec3 empty = mix(vec3(0.030, 0.008, 0.012), vec3(0.088, 0.022, 0.028), y);
-		vec2 flow = vec2(p.x * 0.026 - TIME * 0.10, p.y * 0.10);
-		float swirl = soft(flow + 1.7 * vec2(soft(flow * 1.9 + TIME * 0.05), soft(flow * 1.6 - TIME * 0.04 + 9.0)));
-		float fine = soft(vec2(p.x * 0.075 - TIME * 0.16 + swirl * 2.0, p.y * 0.26 + 4.0));
+		// A cső közepén gyorsabban folyik, mint a falánál; fölkavarva örvények gyűrik.
+		float mid = 1.0 - 0.55 * pow(abs(y - 0.5) * 2.0, 2.0);
+		float run = p.x - drift * mid;
+		float curl = 1.7 + 1.5 * stir;
+		vec2 flow = vec2(run * 0.026 - TIME * 0.10 * mid, p.y * 0.10);
+		float swirl = soft(flow + curl * vec2(soft(flow * 1.9 + TIME * (0.05 + 0.25 * stir)), soft(flow * 1.6 - TIME * 0.04 + 9.0)));
+		float fine = soft(vec2(run * 0.075 - TIME * 0.16 + swirl * (2.0 + 2.0 * stir), p.y * 0.26 + 4.0));
 		float body = 1.0 - pow(abs(y - 0.38) / 0.62, 1.7);
 		float tone = clamp(0.16 + 0.64 * body + 0.46 * (swirl - 0.5) + 0.18 * (fine - 0.5), 0.0, 1.0);
 		vec3 blood = mix(vec3(0.160, 0.006, 0.020), vec3(0.410, 0.017, 0.036), smoothstep(0.0, 0.55, tone));
 		blood = mix(blood, vec3(0.610, 0.050, 0.055), smoothstep(0.50, 1.0, tone));
+		// Gyógyuláskor friss, világosabb vér fut végig balról, gomolygó orral.
+		if (pour >= 0.0) {
+			float nose = pour * (fill * long_ + 30.0) - half_.x - 26.0 * pow(abs(y - 0.5) * 2.0, 2.0) + 22.0 * (swirl - 0.5) - p.x;
+			float fresh = smoothstep(-5.0, 9.0, nose) * exp(-max(nose, 0.0) / 85.0) * (0.35 + 0.65 * pour_force);
+			blood = mix(blood, vec3(0.80, 0.085, 0.075) * (0.62 + 0.62 * tone), fresh * 0.85);
+			blood += vec3(0.24, 0.045, 0.035) * exp(-pow(nose / 4.5, 2.0)) * (0.3 + 0.7 * pour_force);
+		}
 		float left = 99.0;
 		if (fill < 0.999) {
 			left = fill > 0.001 ? shore(p, fill * long_ - half_.x, half_.y) : -99.0;
@@ -138,14 +162,22 @@ void fragment() {
 		if (left > 0.6) {
 			vec3 a = fizz(p, half_.y, 12.0, 1.0, vec2(1.0, 3.0), 0.92);
 			vec3 b = fizz(p + vec2(6.0, 0.0), half_.y, 6.5, 12.0, vec2(0.6, 1.6), 0.88);
-			vec3 c = fizz(p + vec2(2.0, 0.0), half_.y, 4.6, 23.0, vec2(0.45, 1.15), 0.9) * (1.0 - smoothstep(6.0, 22.0, left));
+			vec3 c = fizz(p + vec2(2.0, 0.0), half_.y, 4.6, 23.0, vec2(0.45, 1.15), 0.9) * (1.0 - smoothstep(6.0, 22.0 + 46.0 * stir, left));
 			vec3 bead = a.x > max(b.x, c.x) ? a : (b.x > c.x ? b : c);
 			vec3 air = blood * (1.22 - 0.72 * bead.y) + vec3(0.040, 0.004, 0.006) + vec3(0.98, 0.52, 0.46) * bead.z * 0.62;
 			blood = mix(blood, air, bead.x * smoothstep(0.6, 2.0, left) * 0.92);
 		}
-		float trail = smoothstep(0.0, pixel, (ghost - x) * long_) * (1.0 - wet);
-		vec3 lost = mix(vec3(0.34, 0.105, 0.085), vec3(0.56, 0.235, 0.180), body);
-		core = mix(mix(empty, lost, trail), blood, wet);
+		// Ahonnan elfogyott, ott hártya marad az üvegen: fölülről szárad és szakadozik, erekben csorog le, az alján összegyűlik.
+		float span = max((ghost - fill) * long_, 0.001);
+		float old = clamp((ghost - x) * long_ / span, 0.0, 1.0);
+		float vein = soft(vec2(p.x * 0.19, 3.0)) * 0.6 + soft(vec2(p.x * 0.47, 8.0)) * 0.4;
+		float drop = soft(vec2(p.x * 0.42, p.y * 0.16 - TIME * 1.9 * (0.5 + vein)));
+		float film = smoothstep(0.0, pixel * 2.0, (ghost - x) * long_) * smoothstep(0.0, 0.4, old + 0.15) * (1.0 - wet);
+		float thick = clamp(0.20 + 0.75 * old + 0.55 * (vein - 0.5) + 0.45 * (drop - 0.5) + 0.55 * (y - 0.45), 0.0, 1.0);
+		float trail = film * smoothstep(0.12, 0.42, thick);
+		vec3 lost = mix(vec3(0.17, 0.016, 0.022), vec3(0.47, 0.050, 0.048), thick * (0.55 + 0.45 * body));
+		lost += vec3(0.30, 0.10, 0.09) * smoothstep(0.62, 0.72, drop) * (1.0 - smoothstep(0.72, 0.82, drop)) * thick;
+		core = mix(mix(empty, lost, trail * 0.92), blood, wet);
 		// Osztások: halvány, vésett vonalak.
 		float at = x * parts;
 		float gap = (at - round(at)) * long_ / parts;

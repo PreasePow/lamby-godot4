@@ -1,6 +1,7 @@
 class_name PlayerShield
 extends Node
-## Lamby pajzsa: az életcsík folytatása, annyi, mint három osztás az életen. Az tölti, ami a gyógyításból az élete fölött marad.
+## Lamby pajzsa: az életcsík folytatása, annyi, mint három osztás az életen. Tele puttonynál magától töltődik (HealBag),
+## és az is ide megy, ami egy gyógyításból az élete fölött marad.
 ## Csak számol és szól; a tükröt a ShieldGlass rajzolja.
 
 signal changed(current: float, maximum: float)

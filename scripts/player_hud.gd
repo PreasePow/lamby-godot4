@@ -29,6 +29,8 @@ const MAX_ZONE_SCALE: float = 1.25
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _life_look: LifeBar = %Look
 @onready var _heal_button: Button = %HealButton
+@onready var _charge_mark: ChargeMark = %ChargeMark
+@onready var _flask: FlaskLook = %Flask
 @onready var _shield_indicator: ProgressBar = %ShieldIndicator
 @onready var _shield_label: Label = %ShieldLabel
 
@@ -36,6 +38,7 @@ var _heal_bag: HealBag
 var _shield_controller: ShieldTimerController
 var _zone_base_positions: Array[Vector2] = []
 var _slot_index := 0
+var _shield_share := 0.0
 var _bubble := SpeechBubble.new()
 var _prompt := ActPrompt.new()
 var _peaceful := false
@@ -69,6 +72,8 @@ func _ready() -> void:
 	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
 	%WeaponButton.pressed.connect(next_weapon)
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
+	_heal_button.button_down.connect(func() -> void: _flask.self_modulate = Color(0.82, 0.82, 0.82))
+	_heal_button.button_up.connect(func() -> void: _flask.self_modulate = Color.WHITE)
 	_prompt.pressed.connect(func() -> void: act_requested.emit())
 	add_child(_prompt)
 	move_child(_prompt, 0)
@@ -77,6 +82,7 @@ func _ready() -> void:
 	_shield_indicator.hide()
 	_shield_label.hide()
 	%SettingsButton.pressed.connect(%SettingsMenu.open)
+	%SettingsButton.visible = _needs_settings_button()
 	# A menü a többi vezérlő fölött legyen.
 	move_child(%SettingsMenu, -1)
 	_weapon_place = %WeaponButton.position
@@ -106,6 +112,11 @@ func _notification(what: int) -> void:
 			%SettingsMenu.close()
 		else:
 			%SettingsMenu.open()
+
+
+# Androidon a vissza gomb vagy gesztus hozza elő a Beállításokat, ott nem kell külön gomb a képre.
+func _needs_settings_button() -> bool:
+	return not OS.has_feature("android")
 
 
 func settings() -> SettingsMenu:
@@ -192,8 +203,9 @@ func show_sign(pad_code := ControlBindings.NONE, brand := ControlBindings.Brand.
 
 ## A képernyő vezérlői: érintésre látszanak, billentyűzetnél és kontrollernél eltűnnek.
 func show_touch(on: bool) -> void:
-	for control: Control in [%MoveStick, %AttackStick, %JumpButton, %SettingsButton]:
+	for control: Control in [%MoveStick, %AttackStick, %JumpButton]:
 		control.visible = on
+	%SettingsButton.visible = on and _needs_settings_button()
 	# Joystick nélkül a sarokba kerül, ahol nincs útban.
 	%WeaponButton.position = _weapon_place if on else (%WeaponButton.get_parent() as Control).size - %WeaponButton.size
 
@@ -259,7 +271,18 @@ func set_health(current: float, maximum: float) -> void:
 
 
 func set_shield(current: float, maximum: float) -> void:
-	_life_look.glass.show_share(current / maximum if maximum > 0.0 else 0.0)
+	_shield_share = current / maximum if maximum > 0.0 else 0.0
+	_life_look.glass.show_share(_shield_share)
+
+
+## Lamby mozgása meglötyögteti a vért a flaskában.
+func carry_flask(velocity: Vector2, delta: float) -> void:
+	_flask.carry(velocity, delta)
+
+
+## Tele puttonynál a pajzs tölt: addig a szám helyén pajzs látszik.
+func set_shield_filling(filling: bool) -> void:
+	_charge_mark.show_shield(filling, _shield_share)
 
 
 func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
@@ -278,7 +301,10 @@ func next_weapon() -> void:
 
 
 func _on_charges_changed(current_charges: int, maximum_charges: int) -> void:
-	_heal_button.text = tr("%dx  GYÓGYÍTÁS") % current_charges
+	if current_charges > _charge_mark.count():
+		_flask.flare()
+	_flask.show_stage(current_charges)
+	_charge_mark.show_count(current_charges)
 	_heal_button.tooltip_text = tr("Életputtony: %d/%d töltet") % [
 		current_charges, maximum_charges
 	]

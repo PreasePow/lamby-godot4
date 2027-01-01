@@ -42,6 +42,12 @@ A telefon 29–36 °C között maradt, a rendszer nem lassította a meleg miatt.
 - **FSR.** A telefonos megjelenítőben nincs.
 - **Alacsonyabb prioritású szálak a betöltéshez.** Két magon semmit nem gyorsítottak, mert egyszerre csak egy futott.
 
+## Folyamatos igazítás játék közben (0.144)
+
+Az összes pálya betöltve 184 MB memóriát és 275 MB videómemóriát használ (fejlesztői gép); ebből a pályák 45, illetve 130 MB.
+Ennyi a gyengébb gépeknek is jut, ezért minden pálya végig bent marad, és nincs betöltés pályaváltáskor. A szűk hely a videókártya,
+ezért a `MachineCare` a felbontást állítja. A döntéseit kitalált gépeken a `tools/probak/gep.gd` próbálja; telefonon még mérni kell.
+
 ## Ami még hátravan
 
 - A 0.123 telefonos mérése: raytracing a tónál, 1% low, és a mérőgomb táblázata az erdőben.

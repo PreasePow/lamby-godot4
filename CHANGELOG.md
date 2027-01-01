@@ -5,6 +5,21 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.144 – Kuprit flaska, folyamatos gyógyulás, géphez igazodó kép
+
+[Rövid videó a flaskáról](docs/media/v0.144_flaska.mp4)
+
+- **Kuprit flaska:** a gyógyítás gombja egy kivájt kupritkristály, vastag, áttetsző falakkal, lila, szemcsés patinával, beforrt repedésekkel. Három telítettségi fokozata van, és üresen egy csepp vér marad az alján. Tele izzik, és fényudvara van.
+- **Mozgó vér:** a flaskában a vér Lamby mozgására megdől, leng és elcsitul. Sötét és sűrű, a sűrűsége és a folyóssága a valódi véré, és lassú mozgásnál besűrűsödik; korty után vékony hártya csorog le a falon.
+- **Töltetek száma:** nagy, rajzolt szám a flaska mellett (0X–3X), a 0X halványpiros. Ha mind a három megvan, és a pajzs még tölt, a szám helyén pajzs látszik.
+- **Gyógyulás:** a gomb után Lamby fokozatosan gyógyul. Egy töltet harcban 80, harcon kívül 40 másodperc alatt jön vissza; tele flaskánál ugyanez az idő a pajzsot tölti. A gyógyulás sebessége másodpercenként 40 (helyőrző).
+- **Életcsík:** a vér élethűbben mozog: veszteségkor kilendül és lefolyik az üvegen, gyógyuláskor friss vér ömlik be.
+- **Beállítás Androidon:** a vissza gomb vagy a vissza mozdulat nyitja és zárja, külön gomb nincs a képen.
+- **A felbontás a géphez igazodik:** játék közben a térbeli kép akkora, amekkorát a videókártya épp bír. Ha késik a kép, kicsit kisebb lesz, ha van tartalék, visszanő; számítógépen a kijelző teljes felbontásáig. Ha nem a videókártya a lassú, nem rontja a képet, és meleg telefonon nem kér többet. Kikapcsolható: Beállítás, Teljesítmény.
+- **Betöltés:** kevés szabad memóriánál egyszerre kevesebb pálya épül.
+- **A város zenéje:** új, nyugodt és misztikus, PreasePow dúdolt dallamából: zongora és elnyújtott zongora, marimba, klarinét, nagydob. [Meghallgatom](docs/media/varos_zene.mp3), [hogyan készült](docs/VAROS_ZENE.md).
+- **A bolt zenéje:** PreasePow új, remasterelt keverése. A szaxofon hangjai: MTG, CC BY 4.0.
+
 ## 0.143 – Tükörpajzs, gyógyítás és szabad úszás
 
 [Rövid videó a tükörpajzsról és a lebegésről](docs/media/v0.143_tukor_es_lebeges.mp4)

@@ -110,12 +110,17 @@ func run() -> void:
 	player.struck.connect(func() -> void: hits[0] += 1)
 	var bar: ProgressBar = world.hud._health_bar
 	check("500 az élete, a csíkon szám nélkül", world.health.current == 500.0 and bar.max_value == 500.0 and bar.value == 500.0 and not bar.show_percentage, bar.value)
+	check("induláskor a pajzs magától tölt, a szám helyén pajzs", world.heal_bag.charges == 3 and world.shield.current > 0.0, world.shield.current)
+	# Innen ne töltődjön közben.
+	world.heal_bag.charges = 2
+	world.shield.current = 0.0
 	player.strike(Vector2(20, 0))
 	check("a találat elvesz belőle, a csík követi", world.health.current == 500.0 - PlayerHealth.TODO_HIT and bar.value == world.health.current, bar.value)
 	world.health.heal(1000.0)
 	check("500 fölé nem gyógyul", world.health.current == 500.0 and bar.value == 500.0, bar.value)
 	var glass: ShieldGlass = world.hud._life_look.glass
-	check("a pajzs üresen, törötten indul", world.shield.current == 0.0 and glass._shown == 0.0, glass._shown)
+	await steps(90)
+	check("a pajzs elfogyva törött", world.shield.current == 0.0 and not glass._whole, glass._shown)
 	# Először az élete telik föl, és csak ami fölötte marad, az rakja össze a tükröt.
 	world.health.hurt(80.0)
 	world.mend(50.0)
@@ -124,16 +129,33 @@ func run() -> void:
 	check("ami fölötte marad, a pajzsba megy", world.health.current == 500.0 and world.shield.current == 20.0, world.shield.current)
 	var charges: int = world.heal_bag.charges
 	world.hud.heal_requested.emit()
-	check("a gyógyítás gomb egy töltetet használ", world.heal_bag.charges == charges - 1 and world.shield.current == 20.0 + world.TODO_HEAL, world.shield.current)
-	world.heal_bag.refill(HealBag.CALM_TIME + 1.0, false)
+	check("a gyógyítás gomb egy töltetet használ", world.heal_bag.charges == charges - 1 and world.hud._charge_mark._count == charges - 1, world.heal_bag.charges)
+	await steps(20)
+	check("fokozatosan gyógyul, nem egyszerre", world._healing > 0.0 and world.shield.current > 20.0 and world.shield.current < 20.0 + world.TODO_HEAL, world.shield.current)
+	await steps(90)
+	check("a végére mind beér", world._healing == 0.0 and is_equal_approx(world.shield.current, 20.0 + world.TODO_HEAL), world.shield.current)
+	world.heal_bag._ready_share = 0.0
+	var spare: float = world.heal_bag.refill(HealBag.FIGHT_TIME * 0.5 + 1.0, true)
+	check("harcban 40 mp még kevés", world.heal_bag.charges == charges - 1 and spare == 0.0, world.heal_bag.charges)
+	world.heal_bag._ready_share = 0.0
+	world.heal_bag.refill(HealBag.CALM_TIME + 0.5, false)
 	check("nyugalomban 40 mp alatt visszatölt egyet", world.heal_bag.charges == charges, world.heal_bag.charges)
+	# Tele puttonynál a pajzs tölt tovább, és a szám helyén pajzs áll.
+	world.heal_bag.charges = HealBag.MAX_CHARGES
+	check("tele puttonynál harcban fele olyan gyorsan megy a pajzsba", is_equal_approx(world.heal_bag.refill(8.0, true), 0.1) and is_equal_approx(world.heal_bag.refill(8.0, false), 0.2))
+	var before: float = world.shield.current
+	await steps(60)
+	check("a pajzs magától töltődik, a szám helyén pajzs", world.shield.current > before and world.hud._charge_mark._filling, world.shield.current)
 	world.shield.charge(1000.0)
 	await steps(6)
 	check("töltéskor ég a fény a törésekben", glass._heat > 0.9 and glass._shown < 1.0, glass._heat)
 	await steps(150)
+	check("tele pajzsnál visszajön a szám", not world.hud._charge_mark._filling)
 	check("összeállt, és elaludt a fény", world.shield.current == PlayerShield.MAXIMUM and glass._whole and glass._heat == 0.0, glass._heat)
 	world.hud.heal_requested.emit()
-	check("ha minden tele van, nem vész kárba töltet", world.heal_bag.charges == charges, world.heal_bag.charges)
+	check("ha minden tele van, nem vész kárba töltet", world.heal_bag.charges == HealBag.MAX_CHARGES, world.heal_bag.charges)
+	# A többi próba alatt ne töltődjön közben magától.
+	world.heal_bag.charges = 0
 	world._on_struck()
 	await steps(40)
 	check("az ütést előbb a pajzs fogja föl", world.health.current == 500.0 and world.shield.current == PlayerShield.MAXIMUM - PlayerHealth.TODO_HIT, world.shield.current)

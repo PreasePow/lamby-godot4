@@ -32,7 +32,8 @@
 | `bolt_v06_reszlet.mp3` | a 6. változat 1:00–1:38 része |
 | `bolt_v13.mp3` | a 0.116-os, masterelt keverés |
 | `bolt_v14_sima.mp3` | PreasePow exportja kikapcsolt térhatással |
-| `bolt_v15_terben.mp3` | ugyanaz a projekt bekapcsolt térhatással, ez szól a játékban |
+| `bolt_v15_terben.mp3` | ugyanaz a projekt bekapcsolt térhatással |
+| `bolt_v16_remaster.mp3` | PreasePow remasterelt keverése, ez szól a játékban (0.144) |
 | `bolt_v08_csak_a_trombitas_resz.mp3` | a 8. változat 1:32–2:10 része |
 
 A szaxofon hangjai: Music Technology Group (MTG), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A próbák többi hangja CC0:

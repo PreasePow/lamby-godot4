@@ -18,10 +18,10 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | TÁMADÁS stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | TÁMADÁS stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
-| GYÓGYÍTÁS | egy töltetért gyógyít: először az élet telik föl, a maradék a pajzsot rakja össze |
+| flaska | egy töltetért gyógyít, fokozatosan: először az élet telik föl, a maradék a pajzsot rakja össze. Egy töltet harcban 80, különben 40 mp alatt jön vissza |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
-| BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, zene hangereje, felbontás (720p / 1080p / 1440p / 2160p), árnyékok, raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), önbeállítás, mérőgomb, nyelv (magyar, angol); nyitva a játék megáll |
+| vissza gomb vagy vissza mozdulat (Androidon), BEÁLLÍTÁS gomb (más érintőképernyőn) | hangerő, zene hangereje, felbontás (720p / 1080p / 1440p / 2160p), árnyékok, raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), önbeállítás, mérőgomb, nyelv (magyar, angol); nyitva a játék megáll |
 
 ### Számítógépen
 | Elem | Mit csinál |
@@ -152,6 +152,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/water_splash.gd`, `tools/csobbanas/` | a csobbanás, és a képsorának elkészítése (`assets/world/csobbanas.png`) |
 | `tools/kellekek.gd` | a maszk, a lencséje, a kopoltyúk és a sál hálója: `godot --headless --path . -s tools/kellekek.gd` |
 | `tools/ritkitas/` | hálók ritkítása úgy, hogy a kép alig változzon |
+| `tools/town_music/` | a város zenéje, lásd a [leírását](VAROS_ZENE.md) |
+| `tools/flaska/` | a kuprit flaska képeinek sugárkövetője |
 | `tools/water_music/` | a víz alatti zene elkészítése, lásd a [leírását](../tools/water_music/README.md) |
 | `scripts/swim_motion.gd` | Lamby kétféle úszása: lábtempó mellúszó karcsapásokkal, és delfinező testhullám (`SwimMotion`) |
 | `ui/sound_output.gd` | melyik hangeszközön szóljon a játék (`SoundOutput`) |
@@ -192,6 +194,10 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
+| `ui/flask_look.gd`, `shaders/flask.gdshader`, `shaders/flask_glow.gdshader` | a kuprit flaska: három fokozat, és a benne lötyögő vér. A képei (`assets/ui/flaska_*.png`) a `tools/flaska/kuprit.py` sugárkövetőjéből jönnek |
+| `ui/charge_mark.gd` | a töltetek rajzolt száma, illetve a töltődő pajzs jele |
+| `scripts/place_music.gd` | a szabadtéri pályák zenéje, egyelőre a városé |
+| `scripts/machine_care.gd` | játék közben a géphez igazítja a térbeli kép felbontását, és megmondja, hány pálya épülhet egyszerre |
 | `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`, a játék is ezt használja) és pajzsidőzítő (`ShieldTimerController`, egyelőre csak a fenti vázban) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
@@ -227,3 +233,10 @@ a shaderek értékeit és a sálat a `PlayerRig3D._process`. Ha valamit áthelye
 - A támadások csak a próbaellenfelekre hatnak. Még nincs rendes sebzés, a játékos nem veszít életet, és a támadások között nincs várakozás (csak a Dashnek van).
 - Nem néztük meg, hogy a nagy gombok kisebb vagy más alakú kijelzőn is jól elférnek-e.
 - Egyelőre csak a víz, az eső és a tyúkok hangjai szólnak. A boss zenéje elkészült, de nincs bekötve.
+
+## A vér mozgása a flaskában
+
+A `FlaskLook` két lengésformát számol: a felszín billenését, és a közepe–széle hullámot. A frekvenciájuk a hengeres edény
+képletéből jön, a csillapodásuk a fal menti súrlódásból. A vér adatai 37 °C-on: 1064 kg/m³ és 3,35 mPa·s
+([Wesołowski és Młynarczak, 2019](https://www.preprints.org/manuscript/201907.0090), nem lektorált kézirat).
+Lassú mozgásnál a vér besűrűsödik, ezt is követi. Az üreg sugara 4,5 cm-nek van véve; Lamby mozgásából 1 képpont 1 cm.

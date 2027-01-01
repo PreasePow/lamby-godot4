@@ -56,7 +56,7 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 - Bal felül az életcsík (500, szám nélkül, 50-enként halvány osztással), a folytatása a pajzs: egyetlen tükör, osztás
   nélkül, akkora, mint három osztás az életen. Üresen halványkék és törött, feltöltve összeáll, ütéstől megreped, és
   elfogyva egyszerre törik szét. Kuprit-sáv nincs.
-- Jobb felül 3x töltetjelző és kattintható gyógyításgomb. A gyógyítás először az életet tölti, a maradék a pajzsot.
+- Jobb felül a kuprit flaska: kattintható, három telítettségi fokozattal, mellette rajzolt szám (0X–3X). Egy töltet harcban 80, különben 40 mp alatt jön vissza; tele flaskánál ugyanez a pajzsot tölti. A gyógyítás fokozatos, először az életet tölti, a maradék a pajzsot.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader
   lehet). A példaként említett 60%-os sebzéscsökkentés **TODO / példa, nem
   végleges balanszérték**; a timer nem valósít meg sebzésszámítást.

@@ -6,7 +6,7 @@ signal heal_applied(heal_amount: float)
 signal heal_denied(reason: StringName)
 
 const MAX_CHARGES: int = 3
-# Ennyi idő alatt töltődik vissza egy (LORE_DRAFT.md): nyugalomban, illetve harc közben.
+# Ennyi idő alatt töltődik vissza egy: nyugalomban, illetve harc közben.
 const CALM_TIME := 40.0
 const FIGHT_TIME := 80.0
 
@@ -21,15 +21,17 @@ func _ready() -> void:
 	charges_changed.emit(charges, MAX_CHARGES)
 
 
-## Telik az idő: visszatölt egyet, ha kész.
-func refill(delta: float, fighting: bool) -> void:
+## Telik az idő: visszatölt egyet, ha kész. Ha már tele van, azt adja vissza, ami kárba menne: egy töltet hányad részét.
+func refill(delta: float, fighting: bool) -> float:
+	var gained := delta / (FIGHT_TIME if fighting else CALM_TIME)
 	if charges >= MAX_CHARGES:
 		_ready_share = 0.0
-		return
-	_ready_share += delta / (FIGHT_TIME if fighting else CALM_TIME)
+		return gained
+	_ready_share += gained
 	if _ready_share >= 1.0:
 		_ready_share = 0.0
 		charges += 1
+	return 0.0
 
 
 func use_charge(heal_amount: float) -> bool:

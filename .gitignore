@@ -13,3 +13,4 @@ Thumbs.db
 tools/zenekar/adat/
 tools/zenekar/kepek/
 tools/zenekar/godot/ember/
+__pycache__/
