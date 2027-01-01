@@ -4,6 +4,8 @@ uniform vec3 limb_from = vec3(0.0);
 uniform vec3 limb_joint = vec3(0.0, -8.0, 0.0);
 uniform vec3 limb_to = vec3(0.0, -16.0, 0.0);
 uniform vec2 limb_radius = vec2(4.0);
+// Ennyivel karcsúbb a töve, hogy a ruha széle fölötte maradjon.
+uniform float limb_tuck = 0.0;
 
 void bend_limb(inout vec3 point, inout vec3 normal, vec2 uv) {
 	const float SOFT = 0.2;
@@ -26,7 +28,19 @@ void bend_limb(inout vec3 point, inout vec3 normal, vec2 uv) {
 	vec3 up = -normalize(along);
 	vec3 across = normalize(vec3(1.0, 0.0, 0.0) - up * up.x);
 	vec3 front = cross(across, up);
-	float radius = mix(limb_radius.x, limb_radius.y, t);
+	float radius = mix(limb_radius.x, limb_radius.y, t) * (1.0 - limb_tuck * (1.0 - smoothstep(0.0, 0.3, t)));
 	normal = normalize(across * point.x + front * point.z - up * uv.y);
 	point = middle + (across * point.x + front * point.z - up * uv.y) * radius;
+}
+
+// Mennyire feszíti le a lábfejét (radián). Csak a pata fordul el, a passzé a lábszár folytatása marad, ezért nem törik meg a bokája.
+uniform float foot_point = 0.0;
+
+void point_foot(inout vec3 point, inout vec3 normal) {
+	float turn = foot_point * (1.0 - smoothstep(-2.3, -0.2, point.y));
+	float c = cos(turn);
+	float s = sin(turn);
+	vec2 arm = point.yz - vec2(-0.5, 0.0);
+	point.yz = vec2(-0.5, 0.0) + vec2(arm.x * c - arm.y * s, arm.x * s + arm.y * c);
+	normal.yz = vec2(normal.y * c - normal.z * s, normal.y * s + normal.z * c);
 }

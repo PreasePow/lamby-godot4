@@ -25,16 +25,16 @@ extends CharacterBody2D
 @export var TODO_swim_speed := 250.0
 @export var TODO_swim_kick := -350.0
 @export var TODO_dive_speed := 300.0
-# Ha nem úszik, ilyen lassan süllyed, a fenéken pedig a futásának ekkora részével jár.
-@export var TODO_sink_speed := 130.0
+# A part menti sekély vízben a futásának ekkora részével gázol.
 @export var TODO_wade := 0.72
-# Ennél közelebb a fenékhez leteszi a lábát.
-@export var TODO_stand_gap := 26.0
+# Ennél mélyebben nincs járás és guggolás: a fenéken is úszik, legalább ennyivel fölötte.
+@export var TODO_swim_depth := 26.0
+@export var TODO_bottom_gap := 12.0
 
 # Ellökte magát a faltól; side = melyik oldalon volt a fal.
 signal pushed_off_wall(side: float)
 
-# Eltalálták. Életereje még nincs a játéknak: az ütés csak meglöki.
+# Eltalálták. Az ütés meglöki; az életerejéből a PlayerHealth vesz el.
 signal struck
 
 # A pálya vize; ha nincs, null.
@@ -157,17 +157,28 @@ func is_wet() -> bool:
 	return _depth() > 4.0
 
 
+## A feje is a víz alatt van.
+func is_under() -> bool:
+	return _depth() > 24.0
+
+
+## A teste magasságának fele.
+func half_height() -> float:
+	return _stand_height * 0.5
+
+
+## Merre akar menni: -1 balra, 1 jobbra, 0 sehová.
+func wish() -> float:
+	return _led if is_led() else float(_right) - float(_left)
+
+
 # Milyen mélyen van a teste közepe; 0 vagy kevesebb, ha a víz fölött.
 func _depth() -> float:
 	return water.depth(global_position) if water != null else -INF
 
 
-func _bottom_near() -> bool:
-	return test_move(global_transform, Vector2(0, TODO_stand_gap))
-
-
-# Úszás: arra halad, amerre a joystick húzza, föl, le és ferdén is; elengedve lassan süllyedve lebeg.
-# A fenék közelében magától leteszi a lábát, fölfelé húzva elrugaszkodik.
+# Úszás: arra halad, amerre a joystick húzza, föl, le és ferdén is; elengedve egy helyben lebeg.
+# A fenékre nem áll rá: kicsivel fölötte úszik tovább. A víz alatti párkányon lefelé húzva átmerül.
 func _swim(direction: float, depth: float, delta: float) -> void:
 	_set_crouch(false)
 	_coyote_left = 0.0
@@ -179,14 +190,7 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 		velocity.y = TODO_jump_velocity if depth < 26.0 else TODO_swim_kick
 	else:
 		_buffer_left = maxf(0.0, _buffer_left - delta)
-	if velocity.y >= 0.0 and want.y > -0.3 and _bottom_near():
-		_swimming = false
-	elif want != Vector2.ZERO:
-		_swimming = true
-	if not _swimming:
-		velocity.x = move_toward(velocity.x, direction * TODO_run_speed * TODO_wade, TODO_acceleration * 0.3 * delta)
-		velocity.y = move_toward(velocity.y, TODO_sink_speed, (520.0 if velocity.y < TODO_sink_speed else 1500.0) * delta)
-		return
+	_swimming = true
 	want = want.limit_length(1.0)
 	var rise := want.y * (TODO_dive_speed if want.y > 0.0 else TODO_swim_speed)
 	if want.y < 0.3 and depth < 34.0 and velocity.y > -60.0 - TODO_swim_speed:
@@ -198,6 +202,15 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x):
 			rise = -TODO_swim_speed * 0.8
 	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.4 * delta)
+	if rise > -40.0 and depth > TODO_swim_depth:
+		var bottom := KinematicCollision2D.new()
+		if test_move(global_transform, Vector2(0, TODO_bottom_gap), bottom):
+			var platform := _sieve(bottom)
+			if want.y > 0.5 and platform != null and _dropping == null:
+				_drop_through(platform)
+			elif _dropping == null:
+				rise = -40.0 * (1.0 - bottom.get_travel().y / TODO_bottom_gap)
+				velocity.y = minf(velocity.y, 60.0)
 	velocity.y = move_toward(velocity.y, rise, (720.0 if velocity.y < rise else 950.0) * delta)
 
 
@@ -229,6 +242,11 @@ func _platform_below() -> PhysicsBody2D:
 	var touch := KinematicCollision2D.new()
 	if not is_on_floor() or not test_move(global_transform, Vector2(0, 4), touch):
 		return null
+	return _sieve(touch)
+
+
+# Aminek nekiért, ha az átjárható (egyirányú), különben null.
+static func _sieve(touch: KinematicCollision2D) -> PhysicsBody2D:
 	var shape := touch.get_collider_shape() as CollisionShape2D
 	return touch.get_collider() as PhysicsBody2D if shape != null and shape.one_way_collision else null
 
@@ -318,18 +336,18 @@ func _physics_process(delta: float) -> void:
 	var down := _down and not is_led()
 	# A leugrás lépésében még a platformon áll; utána, ha talajt ért, alatta is guggolhat és ugorhat.
 	var grounded := is_on_floor()
-	if down and direction == 0.0 and grounded and _dropping == null:
+	var depth := _depth()
+	# A mély vízben nincs se járás, se guggolás: a fenéken is úszik.
+	var deep := depth > TODO_swim_depth
+	if down and direction == 0.0 and grounded and not deep and _dropping == null:
 		var platform := _platform_below()
 		if platform != null:
 			_drop_through(platform)
 			grounded = false
-	_set_crouch(down and grounded)
+	_set_crouch(down and grounded and not deep)
 
-	var depth := _depth()
 	# Úszás közben a felszínen egy kicsit a vízvonal fölé is emelkedhet.
-	# A fenékről fölfelé húzva is elindul úszni.
-	var lifts := pull.y < -0.4 and depth > 20.0 and not is_led()
-	if (not is_on_floor() or lifts) and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
+	if (not is_on_floor() or deep) and depth > (-14.0 if _swimming else 4.0) and velocity.y > TODO_jump_velocity * 0.8:
 		_swim(direction, depth, delta)
 		move_and_slide()
 		_touch_wall(0.0)
@@ -351,8 +369,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y += TODO_gravity * delta
 
 	if _buffer_left > 0.0 and _coyote_left > 0.0:
-		# A fenékről ellökve magát úszni kezd.
-		velocity.y = TODO_jump_velocity if depth < 26.0 else TODO_swim_kick * 1.2
+		velocity.y = TODO_jump_velocity
 		_buffer_left = 0.0
 		_coyote_left = 0.0
 	else:

@@ -44,8 +44,8 @@ func _physics_process(delta: float) -> void:
 	var level := player.water.level
 	# Átlépte a felszínt: csobbanás, a sebességéhez mérten.
 	if depth > -200.0 and _was > -200.0 and signf(depth) != signf(_was):
-		var power := clampf(absf(player.velocity.y) / 420.0, 0.15, 1.0)
-		_splash(Vector2(here.x, level), power)
+		var power := clampf(absf(player.velocity.y) / 520.0 + absf(player.velocity.x) / 1900.0, 0.12, 1.0)
+		_splash(Vector2(here.x, level), power, depth > 0.0)
 		# A felszínen ringatózva nem csobban minden kis hullámnál.
 		if absf(player.velocity.y) > 90.0:
 			if depth > 0.0:
@@ -122,10 +122,18 @@ func _paddle(delta: float) -> void:
 		_sound.stroke(1.0)
 
 
-func _splash(at: Vector2, power: float) -> void:
-	for i in int(6 + 16 * power):
-		_drops.append({"at": at + Vector2(randf_range(-14, 14), 0), "speed": Vector2(randf_range(-130, 130), randf_range(-330, -120)) * power, "size": randf_range(1.4, 3.6)})
-	_rings.append({"at": at, "age": 0.0, "wide": 60.0 * power + 24.0})
+func _splash(at: Vector2, power: float, enters: bool) -> void:
+	for i in int(6 + 18 * power):
+		_drops.append({"at": at + Vector2(randf_range(-14, 14), 0), "speed": Vector2(randf_range(-150, 150) + player.velocity.x * 0.12, randf_range(-420, -130)) * lerpf(0.45, 1.0, power), "size": randf_range(1.0, 3.0)})
+	# A felszínen ringatózva csak apró gyűrű marad.
+	if absf(player.velocity.y) < 70.0 and absf(player.velocity.x) < 140.0:
+		_rings.append({"at": at, "age": 0.0, "wide": 60.0 * power + 24.0})
+		return
+	WaterSplash.burst(self, at, power if enters else power * 0.55, player.velocity.x)
+	if enters:
+		# A test levegőt ránt magával: sűrű buborékfelhő követi lefelé, aztán fölszáll.
+		for i in int(10 + 30 * power):
+			_fizz.append({"at": at + Vector2(randf_range(-15, 15), randf_range(3, 16)), "speed": player.velocity * randf_range(0.25, 0.95) + Vector2(randf_range(-70, 70), randf_range(-20, 60)), "size": randf_range(0.7, 2.7), "age": 0.0, "last": randf_range(0.5, 1.7)})
 
 
 func _draw() -> void:

@@ -20,6 +20,9 @@
 - Lamby múltja kisfilmekben: hogyan támadta meg a barnamedve a fenyőerdőben, és hogyan szerezte a sebhelyét.
 - A képek és a jelenetek terve később jön.
 
+## A búvármaszk eredete
+- A tó bossának, a durbincsnak a kopoltyújából készül majd. Most még mindig Lambynél van, hogy ki lehessen próbálni.
+
 ## A hegy
 - A pici platformjai olyan messze vannak egymástól, hogy sima ugrással nem lehet feljutni.
 - Kell hozzá egy eszköz, amivel Lamby magasabbra ugrik. Hogy mi az, még nyitott.

@@ -48,6 +48,7 @@ func _build() -> void:
 	bounds = Rect2(0, TOP - 560, EAST, 2010 - TOP + 560)
 	start = Vector2(260, -34)
 	_rng.seed = 7
+	_bare_front = true
 	mood = {
 		"sun_angle": Vector3(-40, -34, 0), "shade": Vector4(0.58, 0.65, 0.78, 0), "sun": Vector4(0.44, 0.35, 0.19, 0),
 		"mist": Vector4(0.79, 0.81, 0.83, 0), "mist_range": Vector4(14, 84, 0.92, 0),
@@ -72,7 +73,7 @@ func _build() -> void:
 
 	# A tónál a perem egyenes, mert ott a víz metszete simul hozzá.
 	_land.calm = func(x: float) -> float: return smoothstep(1300.0, 1480.0, x) * (1.0 - smoothstep(5080.0, 5200.0, x))
-	_land.facets = func(at: Vector3) -> bool: return at.x > 5000.0
+	_land.facets = func(at: Vector3) -> bool: return at.x > 5062.0
 	_terrain(well)
 	_mountain()
 	_far_lands()
@@ -128,6 +129,10 @@ func _paint(at: Vector3, normal: Vector3) -> Color:
 		if at.z < BACK:
 			color = color.lerp(SAND, smoothstep(2.0 + spot * 24.0, -18.0, at.y) * float(at.x > 1300.0))
 		elif at.x > 1500.0:
+			# A tó mellett a földrétegek vízszintesek, nem a lejtőt követik.
+			var down := -at.y
+			var layered := SOIL.lerp(DEEP, smoothstep(40.0, 700.0, down + spot * 90.0)).darkened(0.07 * smoothstep(0.1, 0.9, sin(down * 0.019 + spot * 3.0)))
+			color = color.lerp(layered, smoothstep(1500.0, 1640.0, at.x))
 			# A mély víz mellett a föld metszete is sötétbe vész.
 			color = color.lerp(Color(0.045, 0.042, 0.06), smoothstep(-120.0, -1000.0, at.y))
 	return _grain(color, at)
@@ -173,20 +178,24 @@ func _terrain(well: int) -> void:
 
 # Mennyire domborodik ki a talaj elülső oldala: a széleitől befelé egyre jobban.
 func _bulge(at: Vector2) -> float:
+	# A tó partja és a hegy közt lágyan megy át.
+	var rocky := smoothstep(4940.0, 5190.0, at.x)
+	if rocky >= 1.0:
+		return _crag(at)
+	var inside := maxf(0.0, at.y + _land.height_at(at.x))
+	var soft := 70.0 * (1.0 - exp(-inside / 160.0)) if at.x > 1500.0 else super(at) * (1.0 - 0.67 * smoothstep(1250.0, 1500.0, at.x))
+	return lerpf(soft, _crag(at), rocky) if rocky > 0.0 else soft
+
+
+func _crag(at: Vector2) -> float:
 	var inside := INF
-	if at.x > 5000.0:
-		for i in SLOPE.size() - 1:
-			inside = minf(inside, Geometry2D.get_closest_point_to_segment(at, SLOPE[i], SLOPE[i + 1]).distance_to(at))
-		if at.x > SLOPE[SLOPE.size() - 1].x:
-			inside = minf(inside, at.y - TOP)
-		# Nagy kőtömbök a hegy oldalán.
-		var block := _spot.get_noise_2d(at.x * 1.7 + 900.0, at.y * 1.3)
-		return (230.0 + block * 190.0) * (1.0 - exp(-inside / 230.0))
-	inside = -_land.height_at(at.x)
-	inside = at.y - inside
-	if at.x > 1500.0:
-		return 70.0 * (1.0 - exp(-inside / 160.0))
-	return super(at) * (1.0 - 0.67 * smoothstep(1250.0, 1500.0, at.x))
+	for i in SLOPE.size() - 1:
+		inside = minf(inside, Geometry2D.get_closest_point_to_segment(at, SLOPE[i], SLOPE[i + 1]).distance_to(at))
+	if at.x > SLOPE[SLOPE.size() - 1].x:
+		inside = minf(inside, at.y - TOP)
+	# Nagy kőtömbök a hegy oldalán.
+	var block := _spot.get_noise_2d(at.x * 1.7 + 900.0, at.y * 1.3)
+	return (230.0 + block * 190.0) * (1.0 - exp(-inside / 230.0))
 
 
 # A hegy térben: a járható fal mögött a néző felé forduló, hatalmas sziklaoldal.
@@ -343,26 +352,29 @@ func _far_shore() -> void:
 	scatter(lily, pads, PackedColorArray(), false, false)
 
 
-# A part, a meder és az akna pereme: törött sziklaszegély, benne ülő kövekkel.
-func _edging(stones: SolidMesh) -> void:
+# A part, a meder és az akna pereme: homokos üledék, ami lefelé földbe olvad.
+func _edging() -> void:
 	var line := _land.line
 	var last := 0
 	while line[last].x < 5060.0:
 		last += 1
-	_land.rim(stones, 5, last, 40.0, func(at: Vector2, out: float) -> Color:
-		var dry := smoothstep(60.0, 10.0, at.y)
-		var stone := SOIL.lerp(ROCK, 0.5).lerp(Color(0.38, 0.41, 0.47), smoothstep(150.0, 500.0, at.y)).lerp(Color(0.09, 0.1, 0.13), smoothstep(300.0, 1150.0, at.y)).lerp(SOIL.lerp(GRASS, 0.4), dry * 0.6)
-		# Kifelé beleolvad a földbe.
-		return stone.lerp(SOIL.lerp(DEEP, smoothstep(20.0, 620.0, at.y)), out * 0.85), _rng)
-	# Beágyazott kövek a föld metszetében.
-	for i in 150:
-		var at := Vector2(_rng.randf_range(1480, 5020), 0)
-		at.y = -_land.height_at(at.x) + _rng.randf_range(20, 420)
-		var s := _rng.randf_range(8, 30)
-		var depth := at.y + _land.height_at(at.x)
-		if depth < s + 14.0:
-			continue
-		stones.rock(Vector3(at.x, -at.y, Landscape.FRONT + _bulge(at) - s * 0.2), Vector3(s * 1.3, s * 0.8, s * 0.8), SOIL.lerp(ROCK, _rng.randf_range(0.3, 0.8)).darkened(smoothstep(100.0, 1000.0, at.y) * 0.88), _rng, 7, 3)
+	var silt := SolidMesh.new()
+	silt.stuff = SolidMesh.Stuff.GROUND
+	silt.smooth = true
+	_land.rim(silt, 4, last, 64.0, _silt, _bulge, func(x: float) -> float: return smoothstep(1400.0, 1620.0, x) * (1.0 - smoothstep(4960.0, 5056.0, x)))
+	put(silt, false, false)
+
+
+# Az üledék színe: fölül világos homok, lefelé egyre nedvesebb, végül pont olyan, mint mellette a föld.
+func _silt(at: Vector2, depth: float, out: float) -> Color:
+	var spot := _spot.get_noise_2d(at.x * 2.3, at.y * 2.3)
+	var top := SAND.lightened(0.08 + 0.08 * spot)
+	var high := at.y - depth
+	top = top.lerp(SOIL.lerp(GRASS, 0.42), smoothstep(34.0, 4.0, high) * 0.8)
+	top = top.lerp(Color(0.50, 0.57, 0.60), smoothstep(120.0, 420.0, high)).lerp(Color(0.13, 0.16, 0.22), smoothstep(380.0, 1150.0, high))
+	_land.under = depth
+	var soil := _paint(Vector3(at.x, -at.y, Landscape.FRONT + 12.0), Vector3.BACK)
+	return top.lerp(soil, smoothstep(0.16, 0.92, out + spot * 0.22 * (1.0 - out)))
 
 
 func _growth() -> void:
@@ -399,8 +411,8 @@ func _growth() -> void:
 	stones.rock(Vector3(EAST - 150, -TOP - 14, 16), Vector3(130, 40, 90), WHITE.lightened(0.2), frost, 10, 4)
 	stones.stuff = SolidMesh.Stuff.SMOOTH
 	_pebbles(stones, -200.0, 1460.0, 90)
-	_edging(stones)
 	put(stones, true)
+	_edging()
 
 	var reeds := SolidMesh.new()
 	reeds.sway(0.0, 110.0, 5.0)

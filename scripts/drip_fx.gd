@@ -4,7 +4,7 @@ extends Node2D
 
 const TONE := Color(0.86, 0.94, 1.0, 0.85)
 
-# Hol van alatta a talaj (pályaképpont); INF, ha a levegőben van.
+# Hol van alatta a talaj vagy a víz színe (pályaképpont); INF, ha egyik sincs a közelben.
 var floor_y := INF
 var _drops: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []

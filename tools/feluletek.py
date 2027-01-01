@@ -3,13 +3,14 @@
 
 Kimenet (512 x 512, minden irányban illeszkednek):
   assets/world/feluletek.png  piros = vakolat, zöld = fa (az erezet vízszintes), kék = kő és cserép
-  assets/world/talaj.png      piros = gyep, zöld = kavicsos föld, kék = repedezett szikla
+  assets/world/talaj.png      piros = gyep, zöld = rétegzett föld, kék = repedezett szikla
 A 0.5 a változatlan szín, ennél sötétebb sötétít, világosabb világosít.
 """
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 N = 512
 rng = np.random.default_rng(12)
@@ -120,21 +121,22 @@ def turf():
 
 
 def earth():
-    page = 0.48 + 0.2 * (spread(noise(7, 7) * 0.5 + noise(19, 19) * 0.3 + noise(47, 47) * 0.2) - 0.5) + 0.1 * (noise(140, 140) - 0.5)
-    ys, xs = np.mgrid[-14:15, -14:15].astype(float)
-    for _ in range(420):
-        x, y = rng.integers(0, N, 2)
-        a, long, wide = rng.uniform(0, np.pi), rng.uniform(1.6, 7.5) ** 1.1, rng.uniform(0.6, 0.9)
-        u = (xs * np.cos(a) + ys * np.sin(a)) / long
-        v = (-xs * np.sin(a) + ys * np.cos(a)) / (long * wide)
-        d = np.sqrt(u * u + v * v)
-        inside = np.clip((1.05 - d) * long * 0.8, 0, 1)
-        # Fölülről kap fényt, alul árnyékos.
-        light = 0.5 + rng.uniform(-0.1, 0.13) + 0.17 * np.clip(-ys / long, -1, 1)
-        j, i = (ys.astype(int) + y) % N, (xs.astype(int) + x) % N
-        shade = np.clip((1.45 - np.sqrt(u * u + (v - 0.2) ** 2)) * 1.6, 0, 1) * 0.16
-        page[j, i] = (page[j, i] - shade * (1 - inside)) * (1 - inside) + light * inside
-    return page
+    """Föld metszete, festve: puha, hullámzó rétegek, apró rögök és hajszálrepedések, kavicsok nélkül."""
+    ys, xs = np.mgrid[0:N, 0:N].astype(float)
+    bend = 40 * (noise(3, 3) - 0.5) + 15 * (noise(8, 8) - 0.5) + 4 * (noise(24, 24) - 0.5)
+    at = ((ys + bend) % N).astype(int)
+    layers = noise(2, 9) * 0.55 + noise(4, 22) * 0.3 + noise(7, 54) * 0.15
+    page = 0.5 + 0.15 * (spread(layers[at, xs.astype(int)]) - 0.5)
+    page += 0.12 * (spread(noise(5, 5) * 0.55 + noise(13, 13) * 0.45) - 0.5)
+    # Ecsetnyomok a rétegek mentén.
+    for _ in range(620):
+        stamp(page, *rng.integers(0, N, 2), rng.uniform(9, 30), rng.uniform(2.5, 7), rng.normal(0.0, 0.3), rng.choice([-1, 1]) * rng.uniform(0.010, 0.032))
+    # Morzsás rögök: szabálytalan foltok, fölül egy árnyalattal világosabb.
+    clods = spread(noise(41, 41) * 0.5 + noise(83, 83) * 0.32 + noise(157, 157) * 0.18)
+    page += 0.075 * (clods - np.roll(clods, -3, 0)) * 2.2 + 0.05 * (clods - 0.5)
+    for _ in range(16):
+        crack(page, *rng.integers(0, N, 2), rng.normal(1.57, 0.7), int(rng.uniform(18, 52)), rng.uniform(0.05, 0.10))
+    return nd.gaussian_filter(page, 0.7, mode="wrap")
 
 
 def crag():

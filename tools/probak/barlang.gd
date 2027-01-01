@@ -108,6 +108,13 @@ func run() -> void:
 	# Az álló Lambyt eltalálják, a gyorsan körözőt ritkábban; hínárban és kő mögött elveszítik.
 	var hits := [0]
 	player.struck.connect(func() -> void: hits[0] += 1)
+	var bar: ProgressBar = world.hud._health_bar
+	check("500 az élete, a csíkon szám nélkül", world.health.current == 500.0 and bar.max_value == 500.0 and bar.value == 500.0 and not bar.show_percentage, bar.value)
+	player.strike(Vector2(20, 0))
+	check("a találat elvesz belőle, a csík követi", world.health.current == 500.0 - PlayerHealth.TODO_HIT and bar.value == world.health.current, bar.value)
+	world.health.heal(1000.0)
+	check("500 fölé nem gyógyul", world.health.current == 500.0 and bar.value == 500.0, bar.value)
+	await steps(80)
 	var score := {}
 	var hard := {}
 	for level in [1, 3]:

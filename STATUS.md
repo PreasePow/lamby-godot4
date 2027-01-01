@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2027-01-01, a 0.141-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2027-01-01, a 0.142-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -15,7 +15,8 @@ A világ (`scenes/world.tscn`) bejárható, ez indul el mindenhol:
 - **Lamby:** 3D-s figura (31 ezer háromszög a körvonalával együtt), mozgó fülek, sál és haj, várakozó animációk gondolatbuborékkal. Esőben és a tóban vizes lesz, aztán megszárad.
 - **Ellenfelek:** három sínen mozgó próbacélpont a régi próbapályán (`scenes/player_test.tscn`), a világban még nincs egy sem.
 - **Irányítás:** érintős joystickek és gombok, számítógépen billentyűzet és egér, mindenhol kontroller, átállítható gombokkal.
-- **Hangok:** csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
+- **Búvármaszk:** a vízbe ugrás előtt magától fölveszi. Később a durbincs kopoltyújából készül majd; addig mindig nála van (`PlayerRig3D.TODO_has_mask`).
+- **Hangok:** zene a víz alatt, csobbanás, víz alatti zúgás, karcsapás, kiugrás a vízből, eső, az ereszcsatornák csobogása, tíz különböző tyúkhang.
 - **Táblák:** az erdei útjelzők közelről elolvashatók, a kamera rájuk közelít.
 - **A bolt:** a városban be lehet menni. Bent ferde nézetben, minden irányba lehet futni, szól a zene, és meg lehet szólítani az eladónőt és a kovácsot. Venni még nem lehet, és a mondataik próbaszövegek.
 - **Beállítások:** hangerő, Full HD vagy 4K, raytracing (tükröződő víz), FPS-limit, FPS-mérő, nyelv (magyar, angol), számítógépen kijelzőmód is. Nyitva a játék megáll.
@@ -36,9 +37,9 @@ Elkészült, de még nincs a játékban:
 - **Windowson** futott már igazi videokártyán: 2560×1440-ben 175 FPS-sel (egy gép, egy hely a városban).
 
 ## Ismert hiányok
-- A falu alatti barlangban (`cave_room.gd`) a mélységi békák ütése csak meglöki Lambyt: életerő még nincs. A gyorsaságuk, a találataik száma és a visszatérésük `TODO_` helyőrző, a kút rácsa mögé egyelőre nem lehet jutni.
+- A falu alatti barlangban (`cave_room.gd`) a mélységi békák ütése meglöki Lambyt, és 50-et elvesz az 500 életéből. Az ütés ereje, a gyorsaságuk, a találataik száma és a visszatérésük `TODO_` helyőrző, a kút rácsa mögé egyelőre nem lehet jutni.
 - Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
-- Lambynak nincs életereje, ezért a GYÓGYÍTÁS gomb, a HP-sáv, a KUPRIT-sáv és a pajzsjelző még nem csinál semmit.
+- Ha Lamby élete elfogy, még nem történik semmi (`PlayerHealth.emptied`). A GYÓGYÍTÁS gomb, a KUPRIT-sáv és a pajzsjelző sem csinál még semmit.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
 - Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a boltban pedig zene szól; a futás, az ütés és a varázslat még néma.
 - A városban az utcán még nincsenek lakók, a menedékház nem nyitható, küldetések és tárgyak sincsenek. A bolt éjjel is nyitva van, erről még nincs döntés.
@@ -47,7 +48,7 @@ Elkészült, de még nincs a játékban:
 - A `scenes/main_game.tscn` a gyógyítás és a pajzs korai váza, a próbapálya nem használja.
 
 ## Következő lépések
-1. **Döntések:** Lamby életereje, a gyógyítás mértéke, a pajzs indítása, ideje és hatása, a támadások ereje.
+1. **Döntések:** mi történjen, ha elfogy Lamby élete, a gyógyítás mértéke, a pajzs indítása, ideje és hatása, a támadások ereje.
 2. **Durbincs boss:** könnyebb modell (most 147 ezer háromszög), járás, harc, bevezető film, a zene bekötése.
 3. **A történet eleje:** Bozontos Mikha, a „Válj hőssé” küldetés, a bolt, a pénz, a tábor ([`OTLETEK.md`](OTLETEK.md)).
 4. **Hangok:** sebződés, ütés, ugrás, szörnyhangok (`assets/audio/`).

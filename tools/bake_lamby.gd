@@ -1,13 +1,13 @@
 extends SceneTree
 ## Lamby testrészeinek elkészítése egybefüggő, összeolvasztott felületként.
 ## Futtatás: godot --headless --path . -s tools/bake_lamby.gd
-## Az eredmény az assets/lamby mappába kerül, a játék csak azt tölti be.
+## Az eredmény az assets/lamby mappába kerül, a játék csak azt tölti be. A sálat és a maszkot a tools/kellekek.gd készíti.
 ##
 ## A csúcsok színe maszk: R = bunda, G = fülsúly, B = fül belseje, A = mélyedés.
 
 const EPS := 0.12
 # Ennyi háromszögre egyszerűsíti a részeket: a sima felületek ritkulnak, a tincsek és élek maradnak.
-const TRIANGLES := {"head": 13000, "torso": 3000, "scarf": 1800, "foot": 1000, "hand": 900, "tail": 1000}
+const TRIANGLES := {"head": 13000, "torso": 3000, "foot": 1000, "hand": 900, "tail": 1000}
 
 var _part := ""
 # [középpont, sugár]
@@ -32,8 +32,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("res://assets/lamby")
 	_bake("head", AABB(Vector3(-25, -15, -17), Vector3(50, 39, 33)), 0.5)
 	_bake("torso", AABB(Vector3(-15, -22, -14), Vector3(30, 28, 28)), 0.6)
-	_bake("scarf", AABB(Vector3(-13, -5, -13), Vector3(26, 14, 28)), 0.5)
-	_bake("foot", AABB(Vector3(-7, -7, -8), Vector3(14, 18, 17)), 0.5)
+	_bake("foot", AABB(Vector3(-7, -7, -8), Vector3(14, 18, 18)), 0.4)
 	_bake("hand", AABB(Vector3(-7, -7, -7), Vector3(14, 17, 14)), 0.5)
 	_bake("tail", AABB(Vector3(-8, -8, -8), Vector3(16, 16, 16)), 0.5)
 	quit()
@@ -54,16 +53,17 @@ func _sdf(p: Vector3) -> float:
 				d = _smin(d, p.distance_to(Vector3(8.4 * side, -1.8, 0)) - 4.0, 2.5)
 			# Alul egyenes szegély, hogy a nadrágszárak simán induljanak alóla.
 			return -_smin(-d, p.y + 15.9, 1.6)
-		"scarf":
-			# Kétszer körbetekert, puha sál.
-			var d := _ring(p - Vector3(0, 0.4, 0.4), 7.6, 2.7, 0.10)
-			return _smin(d, _ring(p - Vector3(0, 3.4, 0.6), 6.4, 2.4, -0.12), 0.5)
 		"foot":
-			# Behúzott passzé, alatta a pata. A nadrágszár külön, hajlékony cső.
-			var d := _cone(p, Vector3(0, 2.4, 0), Vector3(0, -1.2, 0.2), 3.2, 3.3)
-			var hoof := (Vector3(p.x / 4.1, (p.y + 2.6) / 2.7, (p.z - 1.3) / 5.0).length() - 1.0) * 2.7
+			# Vékony boka a nadrágszárban, körülötte gyapjúgallér, alatta hasított pata két hegyes körömmel.
+			var d := _cone(p, Vector3(0, 4.4, 0), Vector3(0, -1.0, 0.2), 2.7, 2.4)
+			for i in 9:
+				var a := TAU * i / 9.0
+				d = _smin(d, p.distance_to(Vector3(cos(a) * 2.25, 0.35 + 0.35 * sin(a * 4.0), sin(a) * 2.25 - 0.1)) - 1.35, 0.5)
+			var hoof := INF
+			for side: float in [-1.0, 1.0]:
+				hoof = minf(hoof, _cone(p, Vector3(1.55 * side, -2.3, -0.5), Vector3(1.35 * side, -3.0, 4.3), 2.35, 1.15))
 			hoof = maxf(hoof, -4.4 - p.y)
-			return _smin(d, hoof, 0.6)
+			return _smin(d, hoof, 0.35)
 		"hand":
 			var d := _cone(p, Vector3(0, 4.4, 0), Vector3(0, 2, 0), 2.8, 2.9)
 			d = _smin(d, (Vector3(p.x / 3.7, (p.y + 0.6) / 4.2, p.z / 4.0).length() - 1.0) * 3.7, 0.8)
@@ -154,11 +154,6 @@ func _cone(p: Vector3, a: Vector3, b: Vector3, ra: float, rb: float) -> float:
 	return p.distance_to(a + axis * h) - lerpf(ra, rb, h)
 
 
-func _ring(p: Vector3, radius: float, thick: float, tilt: float) -> float:
-	var y := p.y - p.x * tilt
-	return Vector2(Vector2(p.x, p.z).length() - radius, y * 1.1).length() - thick
-
-
 func _normal(p: Vector3) -> Vector3:
 	return Vector3(
 		_sdf(p + Vector3(EPS, 0, 0)) - _sdf(p - Vector3(EPS, 0, 0)),
@@ -169,6 +164,10 @@ func _normal(p: Vector3) -> Vector3:
 
 # "Surface nets": rácsonként egy csúcs, így sima, egybefüggő háló lesz.
 func _bake(part: String, box: AABB, step: float) -> void:
+	# Ha van megadva név (-- foot), csak azt süti újra.
+	var only := OS.get_cmdline_user_args()
+	if not only.is_empty() and part not in only:
+		return
 	_part = part
 	var start := Time.get_ticks_msec()
 	var nx := ceili(box.size.x / step) + 1

@@ -24,6 +24,8 @@ var _tufts: Array[Transform3D] = []
 var _drifts: Array[Transform3D] = []
 # Mennyire kitaposott az ösvény.
 var _trodden := 0.62
+# A talaj elülső, meredek oldalán csak fű nő: se virág, se bokor, se kő.
+var _bare_front := false
 # A háttérbe vezető ösvények (x, z) pontjai, és a fél szélességük.
 var _trails: Array[PackedVector2Array] = []
 var _trail_half: Array[float] = []
@@ -394,6 +396,8 @@ func _flowers(from: float, to: float, groups: int, place := func(_x: float, _z: 
 		flower.bloom(kind[0], kind[1], kind[2], 23.0, _rng)
 		var beds: Array[Transform3D] = []
 		for group in groups:
+			if group % 5 == 2 and _bare_front:
+				continue
 			var center := Vector2(_rng.randf_range(from, to), 0.0)
 			match group % 5:
 				0, 1:
@@ -437,6 +441,8 @@ func _shrubs(from: float, to: float, count: int, place := func(_x: float, _z: fl
 	for i in count:
 		var spot: Vector3
 		var size := own.randf_range(0.6, 1.25)
+		if i % 9 == 0 and _bare_front:
+			continue
 		if i % 9 == 0:
 			# A part elején, Lamby lába alatt; kicsik, hogy ne takarják el.
 			size *= 0.7
@@ -490,6 +496,8 @@ func _pebbles(ink: SolidMesh, from: float, to: float, count: int, place := func(
 		var x := _rng.randf_range(from, to)
 		var s := _rng.randf_range(9, 32)
 		var tone := ROCK.lightened(_rng.randf_range(0.0, 0.14))
+		if i % 3 == 0 and _bare_front:
+			continue
 		if i % 3 == 0:
 			ink.rock(_bank(x, _rng.randf_range(24, 200)) - Vector3(0, s * 0.3, s * 0.2), Vector3(s * 1.4, s * 0.8, s * 1.1), tone, _rng, 8, 3)
 			continue

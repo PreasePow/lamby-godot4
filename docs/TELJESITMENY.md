@@ -96,3 +96,23 @@ Háromszög a képen (ezer), 1600 × 720, délután, árnyékkal és Lambyvel eg
 
 Szoftveres rajzolással egy kép 9–31 százalékkal gyorsabb; a telefonon ezt még mérni kell.
 A mérőszkriptek: `tools/meres/reszek.gd` (mi hány háromszög), `tools/meres/helyek.gd` (rajzolási idő sok helyen).
+
+## 0.142: kevesebb háromszög, és egy betöltési hiba
+
+Háromszögek a körvonalakkal együtt, 1280 × 720-ban számolva:
+
+| Mi | Előtte | 0.142 |
+|---|---|---|
+| Lamby a szárazon | 31 120 | 31 224 (az új sállal) |
+| Lamby a vízben, maszkban | 44 516 (az első maszkkal) | 36 376 |
+| Egy mélységi béka | 47 666 | kb. 22 200 |
+| A falon lógó csontváz | 30 000 | 11 512 |
+| Harc a barlangban, átlag | 242 139 | 198 163 |
+| Egy béka halála, átlag | – | 198 513 |
+| Futás a városban | – | 293 075 |
+| Úszás a tóban | – | 228 498 |
+
+A ritkítás (`tools/ritkitas`) előtte és utána képen alig különbözik: átlag 0,6–1,1 a 255-ből.
+
+**Betöltés:** a pályákat építő szálak elfoglalhatták az összes munkaszálat, miközben a rajzolóra vártak, a rajzoló pedig egy szabad szálra. Kétmagos
+gépen így kb. minden ötödik indulás megállt. Most mindig marad egy szabad szál (`RoomWorld._build_more`).

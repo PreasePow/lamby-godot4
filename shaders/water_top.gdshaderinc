@@ -3,9 +3,10 @@
 // és lépésenként megkeresi, mit talál el a képernyőn látható térben. Bármelyik videókártyán fut.
 render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_never;
 #include "lights_on.gdshaderinc"
+#include "water_light.gdshaderinc"
 
-uniform vec4 near_color : source_color = vec4(0.27, 0.5, 0.56, 0.78);
-uniform vec4 far_color : source_color = vec4(0.78, 0.8, 0.79, 0.95);
+uniform vec4 near_color : source_color = vec4(0.20, 0.52, 0.58, 0.76);
+uniform vec4 far_color : source_color = vec4(0.80, 0.86, 0.87, 0.96);
 uniform vec4 spark : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 
 // x = mennyire esik.
@@ -101,10 +102,24 @@ vec3 trace(vec3 from, vec3 way, mat4 lens, mat4 back, float jitter) {
 void fragment() {
 	float away = smoothstep(60.0, -1450.0, place.y);
 	vec4 color = mix(near_color, far_color, pow(away, 0.8));
-	// Vízszintes csíkok, a távolban egyre sűrűbben.
+	// Festett hullámok: a dombjuk az eget, a völgyük a mélyet mutatja; a távolban egyre laposabbak és sűrűbbek.
 	float stretch = place.y * mix(0.09, 0.035, away);
-	float ripple = sin(stretch * 2.0 + sin(place.x * 0.011 + TIME * 0.5) * 1.6 + TIME * 0.7) * sin(place.x * 0.017 + stretch * 0.6 - TIME * 0.35);
-	color.rgb += (ripple * 0.05) * (1.0 - away * 0.5);
+	float bend = sin(place.x * 0.011 + TIME * 0.5) * 1.6;
+	float swell = sin(stretch * 2.0 + bend + TIME * 0.7) * sin(place.x * 0.017 + stretch * 0.6 - TIME * 0.35);
+	float chop = sin(stretch * 5.3 - bend * 1.7 + place.x * 0.023 - TIME * 1.1) * sin(place.x * 0.041 - stretch * 1.9 + TIME * 0.8);
+	float ripple = swell + 0.55 * chop;
+	float quiet = 1.0 - away * 0.55;
+	color.rgb = mix(color.rgb, vec3(0.72, 0.91, 0.92), smoothstep(0.30, 1.15, ripple) * 0.46 * quiet);
+	color.rgb = mix(color.rgb, vec3(0.07, 0.33, 0.43), smoothstep(0.25, 1.15, -ripple) * 0.40 * quiet);
+	// A túlpart zöldje visszatükröződik, remegve; középen az ég halvány rózsaszínje.
+	float bank = smoothstep(0.80 + 0.05 * swell, 0.99, away);
+	color.rgb = mix(color.rgb, vec3(0.50, 0.62, 0.50), bank * 0.55);
+	color.rgb = mix(color.rgb, vec3(0.96, 0.88, 0.90), smoothstep(0.35, 0.62, away + 0.05 * ripple) * (1.0 - smoothstep(0.66, 0.9, away)) * 0.30);
+	// Közel a partunkhoz a fény hálója táncol a víz színén.
+	if (away < 0.42) {
+		float lace = net(vec2(place.x * 0.026, place.y * 0.052)) * (1.0 - smoothstep(0.02, 0.42, away));
+		color.rgb = mix(color.rgb, vec3(0.86, 1.0, 0.97), lace * 0.34);
+	}
 	float glint = smoothstep(0.86, 0.97, sin(place.x * 0.05 + stretch * 3.0 + TIME * 0.9) * sin(place.x * 0.021 - stretch * 1.7 + TIME * 0.6));
 	// Borús időben a víz is szürkébb és sötétebb.
 	color.rgb = mix(color.rgb, vec3(dot(color.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.78, 0.86, 0.92), weather.x * 0.6);
@@ -129,7 +144,7 @@ void fragment() {
 	water = mix(water, mirror * mix(0.92, 1.0, away), power);
 	color.a = mix(color.a, 0.97, power);
 #endif
-	water = mix(water, dimmed(spark.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now()), glint * 0.55);
+	water = mix(water, dimmed(spark.rgb, OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now()), glint * 0.45);
 	if (weather.x > 0.0) {
 		water = mix(water, dimmed(vec3(0.86, 0.91, 0.94), OUTPUT_IS_SRGB) * (1.0 - 0.45 * night_now()), clamp(rings(place), 0.0, 1.0) * 0.55 * weather.x * (1.0 - away * 0.8));
 	}

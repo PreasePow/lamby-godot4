@@ -5,6 +5,21 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.142 – Búvármaszk és mesebeli víz
+
+- **Búvármaszk:** Lamby a vízben egyrészes, szürkésfekete maszkot hord, beépített szemüveggel és apró piros kopoltyúkkal. Amint a játék kiszámolja, hogy vízbe fog ugrani, futtában vagy a levegőben fölveszi, és a csobbanáskor már rajta van; a parton leteszi.
+- **Csobbanás:** teljesen új. A gallér, a korona, a cseppek és az utánuk fölszökő vízoszlop valódi röppályán mozog, a víz átlátszik és megtöri, ami mögötte van.
+- **A tó vize:** mesésebb színek, fentről beszűrődő fénykévék, festett hullámok, gyöngyöző hab a vízvonalon.
+- **A tó fenekén nincs séta és guggolás:** Lamby lent is úszik, kicsivel a fenék fölött. A sekély vízben továbbra is gázol.
+- **A tó partja:** a szögletes kőszegély helyett homok, ami lágyan megy át földbe. A föld metszetéből eltűntek a kavicsok, a kövek és a virágok.
+- **Élet:** Lambynek 500 élete van. A számot a játék nem írja ki; a csíkon 50-enként halvány osztás látszik. Egy találat egyelőre 50-et visz el (helyőrző). Hogy mi történjen, ha elfogy, még nincs eldöntve.
+- **Zene a víz alatt:** 96 másodperces kör egy apró bundos gitárral, ami lefelé haladva erősödik.
+- **Láb:** igazi báránylába van: a nadrág alól gyapjúgallér látszik, alatta hasított pata, szárazon és úszás közben is.
+- **Sál és nadrág:** a sál kötött anyagként tekeredik a nyakára és lobog a vízben; a nadrág a patájáig ér, a lába úszás közben nem lóg ki.
+- **A békák bőre:** új, 4K-s pikkelyes felület, sugaras szivárványhártya.
+- **Gyorsabb harc:** egy béka 47 666 helyett kb. 22 200, a falon lógó csontváz 30 000 helyett 11 512 háromszög, majdnem ugyanazzal a látvánnyal.
+- **Javítva:** kétmagos gépen a betöltés néha örökre megállt.
+
 ## 0.141 – Kétféle úszás
 
 - **Lábtempó (ez az alap):** Lamby lábai folyamatosan, felváltva pörögnek, a karja a teste mellett siklik, és pár másodpercenként egyet mellúszik: maga alá húzza a lábát, kirúg, előrenyúl, egy nagyot húz, és siklik tovább.

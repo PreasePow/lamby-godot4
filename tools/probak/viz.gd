@@ -13,11 +13,8 @@ func run() -> void:
 		var code := KEY_D if side > 0.0 else KEY_A
 		await put("lake", 1300.0 if side > 0.0 else 5140.0)
 		key(code, true)
-		# Oldalra tartva a fenéken gázol; a vízben egy ugrás indítja az úszást.
-		await until(func() -> bool: return depth() > 60.0, 400)
-		key(KEY_W, true)
-		await until(func() -> bool: return depth() < 20.0, 200)
-		key(KEY_W, false)
+		# A sekélyben gázol, aztán magától úszni kezd.
+		await until(func() -> bool: return player.is_swimming(), 400)
 		await steps(100)
 		check("úszás a felszínen", player.is_swimming() and absf(depth() - 9.0) < 14.0 and absf(absf(player.velocity.x) - player.TODO_swim_speed) < 10.0, "mélység %.0f, %.0f" % [depth(), player.velocity.x])
 		var out := await until(func() -> bool: return (player.global_position.x - (5100.0 if side > 0.0 else 1500.0)) * side > 0.0, 2600)
@@ -25,6 +22,32 @@ func run() -> void:
 		check("átúszik és kimászik a túlparton, %.0f" % side, out and not player.is_swimming(), player.global_position)
 		key(code, false)
 		await steps(30)
+	# Vízbe ugorva a csobbanásra már rajta a maszk; a parton nincs.
+	await put("lake", 1250.0)
+	await steps(150)
+	check("a parton nincs rajta maszk", rig._masked == 0.0 and not rig._mask.visible, rig._masked)
+	key(KEY_D, true)
+	var early := 1.0
+	for jumps in 6:
+		await tap(KEY_SPACE, 1)
+		var wet := await until(func() -> bool: return depth() > 0.0, 70)
+		if wet:
+			early = rig._masked
+			break
+	check("a csobbanás előtt fölveszi a maszkot", depth() > 0.0 and early > 0.95, "%.2f" % early)
+	check("csobban", world.get_node("WaterFx").get_child_count() > 1)
+	# A víz alatti zene: lent szól, a parton elhallgat.
+	var sound: WaterSound = world.get_node("WaterFx")._sound
+	await put("lake", 3100.0, 300.0)
+	await steps(150)
+	check("lent szól a zene", sound._music.playing and not sound._music.stream_paused and sound._tune > 0.9, "%.2f" % sound._tune)
+	key(KEY_D, false)
+	await steps(30)
+	await put("lake", 1250.0)
+	await steps(120)
+	check("a partra érve leveszi", rig._masked == 0.0, rig._masked)
+	await steps(120)
+	check("a parton elhallgat a víz zenéje", sound._tune == 0.0, "%.2f" % sound._tune)
 	# Dash a vízbe, és a víz alatt.
 	for side: float in [1.0, -1.0]:
 		var code := KEY_D if side > 0.0 else KEY_A
@@ -38,15 +61,20 @@ func run() -> void:
 	# Merülés a tó fenekére, állás, járás, ugrás a fenékről, fel a felszínig, végig úszva.
 	await put("lake", 3100.0, 100.0)
 	key(KEY_S, true)
-	await until(func() -> bool: return player.is_on_floor(), 1200)
-	check("merülés a tó aljára", player.is_on_floor() and player.global_position.y > 1380.0, player.global_position)
+	await until(func() -> bool: return player.global_position.y > 1300.0 and absf(player.velocity.y) < 20.0, 1200)
+	await steps(30)
+	check("merülés a tó aljára", player.global_position.y > 1360.0, player.global_position)
+	check("a fenéken lefelé húzva se guggol", player.is_swimming() and not player.is_crouching())
 	key(KEY_S, false)
-	await steps(20)
-	check("a fenéken áll, nem úszik, nem guggol", not player.is_swimming() and not player.is_crouching() and player.is_on_floor())
+	await steps(60)
+	check("a fenéken nem áll le, lebeg", player.is_swimming() and not player.is_on_floor() and player.velocity.length() < 25.0, player.velocity)
 	var from := player.global_position.x
 	key(KEY_D, true)
-	await steps(30)
-	check("a fenéken jár", player.is_on_floor() and player.global_position.x - from > 50.0, "%.0f" % player.velocity.x)
+	var walked := 0
+	for i in 60:
+		await physics_frame
+		walked += int(player.is_on_floor() or not player.is_swimming())
+	check("a fenék fölött úszik, nem jár", walked == 0 and player.global_position.x - from > 120.0, "%d lépés, %.0f" % [walked, player.velocity.x])
 	key(KEY_D, false)
 	for i in 700:
 		if i % 14 == 0:
@@ -118,9 +146,10 @@ func run() -> void:
 		await steps(10)
 		check("a rönkről a partra jutva is tud guggolni", player.is_crouching())
 		key(KEY_S, false)
-	# A mélyben kiálló sziklákon meg lehet állni, és le lehet róluk menni.
+	# A mélyben kiálló sziklákon nem áll meg, és lefelé húzva átmerül rajtuk.
 	await put("lake", 2325.0, 700.0)
-	check("párkányon áll a víz alatt", player.is_on_floor() and absf(player.global_position.y + 32.0 - 700.0) < 2.0, player.global_position)
+	await steps(90)
+	check("a víz alatti párkány fölött lebeg", player.is_swimming() and player.global_position.y + 32.0 < 700.0 and player.global_position.y + 32.0 > 660.0, player.global_position)
 	var y := player.global_position.y
 	key(KEY_S, true)
 	await steps(60)

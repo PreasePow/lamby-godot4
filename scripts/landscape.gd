@@ -163,36 +163,47 @@ func field(ink: SolidMesh, from: float, to: float, near: float, far: float, colu
 	ink.done()
 
 
-## Törött sziklaszegély a talaj metszetének a szélén: eltakarja, hogy az egy egyenes vágás.
-## A thick a vastagsága. Befelé csak egy-két képpontot lóg, hogy Lamby ne ütközzön láthatatlan falba.
-func rim(ink: SolidMesh, from: int, to: int, thick: float, tone: Callable, rng: RandomNumberGenerator) -> void:
-	var before := PackedVector3Array()
+## Puha, lekerekített perem a talaj metszetének a szélén, mint a part üledéke: eltakarja, hogy az egy egyenes vágás.
+## A thick az átlagos vastagsága; az alja nem süllyed bele a földbe, hanem a színével olvad bele, ezért nincs éle.
+## A bulge ugyanaz, mint a front esetén. A tone színezi: (hely, mélység, 0 = fölül .. 1 = ahol már föld) -> Color; a share (x) -> 0..1 mondja meg, hol vékonyodik el.
+func rim(ink: SolidMesh, from: int, to: int, thick: float, tone: Callable, bulge: Callable, share: Callable) -> void:
+	const PROFILE: PackedFloat32Array = [0.0, 0.0, 0.05, 0.13, 0.23, 0.34, 0.46, 0.58, 0.72, 0.86, 1.0]
+	var spots := PackedVector2Array()
+	var insides := PackedVector2Array()
 	for i in range(from, to):
 		var a := line[i]
 		var b := line[i + 1]
-		var along := (b - a).normalized()
-		# A föld belseje felé mutat; a sarkoknál a két oldal felezőjében.
-		var straight := -along.orthogonal()
-		var corner := (straight - (a - line[i - 1]).normalized().orthogonal()).normalized() if i > from else straight
-		var walked := 0.0
-		var length := a.distance_to(b)
-		while walked < length - 12.0 or i == to - 1 and walked < length:
-			var inward := corner if walked == 0.0 else straight
-			var at := a + along * walked
-			var fat := thick * rng.randf_range(0.35, 1.7)
-			var row := PackedVector3Array()
-			for part: Array in [[-rng.randf_range(0.0, 3.0), -26.0], [-rng.randf_range(0.0, 4.0), 4.0], [fat * rng.randf_range(0.25, 0.45), rng.randf_range(8.0, 26.0)], [fat * rng.randf_range(0.6, 0.85), rng.randf_range(4.0, 18.0)], [fat + 10.0, -8.0]]:
-				var p: Vector2 = at + inward * float(part[0]) + along * rng.randf_range(-3.0, 3.0)
-				row.append(Vector3(p.x, -p.y, FRONT + float(part[1])))
-			if not before.is_empty():
-				for k in row.size() - 1:
-					var out := k / 3.0
-					var color: Color = tone.call(at, out).lightened(rng.randf_range(0.0, 0.1))
-					var side: Color = tone.call(at, out).darkened(rng.randf_range(0.0, 0.1))
-					ink.tri(before[k], before[k + 1], row[k + 1], color, color, color)
-					ink.tri(before[k], row[k + 1], row[k], side, side, side)
-			before = row
-			walked += rng.randf_range(14.0, 62.0)
+		var parts := maxi(1, roundi(a.distance_to(b) / 15.0))
+		for k in parts + (1 if i == to - 1 else 0):
+			spots.append(a.lerp(b, float(k) / parts))
+			insides.append(-(b - a).normalized().orthogonal())
+	# A sarkoknál is lágyan fordul.
+	for turn in 2:
+		var before := insides.duplicate()
+		for i in range(1, insides.size() - 1):
+			insides[i] = (before[i - 1] + before[i] * 2.0 + before[i + 1]).normalized()
+	var rows: Array[PackedVector3Array] = []
+	var tones: Array[PackedColorArray] = []
+	for i in spots.size():
+		var p := spots[i]
+		var fat := thick * clampf(1.0 + 1.1 * rough(p.x * 1.3, p.y * 1.3, 300.0) + 0.25 * rough(p.x * 4.0, p.y * 4.0, 340.0), 0.55, 1.6) * float(share.call(p.x))
+		var row := PackedVector3Array()
+		var shades := PackedColorArray()
+		for n in PROFILE.size():
+			var out := PROFILE[n]
+			var at := p + insides[i] * (fat * out - 1.5 * float(n > 0))
+			var z := FRONT - 26.0
+			if n > 0:
+				z = FRONT + float(bulge.call(at)) + lerpf(0.0, 9.0, minf(1.0, fat / 24.0)) * (0.55 + sin(PI * minf(1.0, pow(out, 0.55))) + 0.5 * rough(at.x * 2.4, at.y * 2.4, 60.0))
+			row.append(Vector3(at.x, -at.y, z))
+			shades.append(tone.call(at, fat * out, out))
+		rows.append(row)
+		tones.append(shades)
+	for i in rows.size() - 1:
+		if share.call(spots[i].x) <= 0.0 and share.call(spots[i + 1].x) <= 0.0:
+			continue
+		for n in PROFILE.size() - 1:
+			ink.quad(rows[i][n], rows[i][n + 1], rows[i + 1][n + 1], rows[i + 1][n], tones[i][n], tones[i][n + 1], tones[i + 1][n + 1], tones[i + 1][n])
 	ink.done()
 
 

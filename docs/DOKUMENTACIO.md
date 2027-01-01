@@ -47,7 +47,7 @@ A kódban és a jelenetekben a magyar szöveg áll, és ez a fordítás kulcsa i
 ## Letölthető változatok (Windows, Linux)
 `tools/windows/build.sh GODOT VERZIO KIMENETI_MAPPA [windows|linux|deb]` készíti el, a Godot 4.8 export sablonjai kellenek hozzá.
 A `.pc` végű sorok a `project.godot` fájlban csak számítógépen érvényesek: ott OpenGL-lel fut a játék.
-A kész csomag a `letoltes/Lamby-windows.zip`, a `letoltes/Lamby-linux.tar.gz`, a `letoltes/lamby.deb` és a `letoltes/Lamby.apk` (`tools/windows/build.sh … android`, az aláíró kulcs nincs a repóban), mindig csak a legfrissebb.
+A kész csomagok (`Lamby-windows.zip`, `Lamby-linux.tar.gz`, `lamby.deb`, `Lamby.apk`) a [GitHub kiadásoknál](https://github.com/PreasePow/lamby-godot4/releases) vannak (`tools/windows/build.sh … android`, az aláíró kulcs nincs a repóban), mindig csak a legfrissebb.
 A linuxos változathoz glibc 2.34 kell (Ubuntu 22.04, Debian 12, Mint 21 vagy újabb). A `.deb` leírója a `tools/windows/deb/` mappában van.
 A linuxos terminálparancsok a főoldalon vannak, a gombok alatt.
 Verzióváltáskor a főoldal gombjait is újra kell rajzolni: `python3 tools/letoltes_gombok.py VERZIO`, és a `README.md`-ben átírni a számot.
@@ -104,7 +104,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 - **Kinti beszélgetés:** a pálya `folk` listája `{who, x, y, reach, lines, again}`; a `RoomWorld` kezeli a gombot és a buborékot.
 - **Képütemezés:** a `FramePace` Androidon a beállított FPS-hez illő frissítést kér a kijelzőtől; ha az átáll, a motor korlátja kikapcsol.
 - **Kontroller:** a `PadControls` a `PlayerHUD` jeleit küldi. A kiosztás és a betanított leképezések a `user://controls.cfg`-ben vannak (`ControlBindings`).
-- **Víz:** a `water_cut.gdshader` sötétíti a mélységet, és Lamby körül (`figure_spot`) átlátszóbb marad; a nyílt víz háttere a `water_back.gdshader`. Úszni a `PlayerController.pull` irányába lehet.
+- **Víz:** a `water_cut.gdshader` sötétíti a mélységet, és Lamby körül (`figure_spot`) átlátszóbb marad; a nyílt víz háttere a `water_back.gdshader`. A fénykévék és a fényháló közösek (`water_light.gdshaderinc`). Úszni a `PlayerController.pull` irányába lehet.
 - **Terhelés:** egy képkocka kb. 0,2–0,35 millió háromszög. Kint a kamera mindig szemből néz, erre épül a takarékosság: a `LevelRoom.put()` külön hálót tesz ki a képhez, a körvonalhoz és az árnyékhoz, és ami sosem látszhat, azt kihagyja (`SolidMesh.slices`). Apró, felületre simuló részletnél az `ink.casts = false` kiveszi az árnyékból. A fák és füvek 700 képpontos szeletekben kerülnek ki. A z = -300-nál távolabbi fenyők egy-egy lapon állnak (`SpruceCard`); a rajzlapjukat a `tools/fenyolap/fotoz.gd` és `osszerak.py` készíti a `SpruceTree` fáiból, ha azok változnak, újra kell futtatni.
 
 ## Fájlok
@@ -144,6 +144,12 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/glow_mushroom.gd`, `scripts/cave_rubble.gd`, `scripts/cave_chest.gd` | leszedhető gomba, szétverhető kőomlás, láda |
 | `scripts/water_blast.gd`, `shaders/water_blast.gdshader` | a varázslat szétlöki a vizet |
 | `shaders/crystal.gdshader` | sugárkövetett kristály: tükröződés, fénytörés, színekre bomlás; az alakjuk táblázatát a `cave_room.gd` készíti |
+| `scripts/player_health.gd`, `ui/bar_notches.gd` | Lamby élete, és a csík halvány osztásai (`PlayerHealth`, `BarNotches`) |
+| `scripts/dive_sense.gd` | előre kiszámolja, mikor csobban Lamby a vízbe; ebből tudja, mikor vegye föl a maszkot (`DiveSense`) |
+| `scripts/water_splash.gd`, `tools/csobbanas/` | a csobbanás, és a képsorának elkészítése (`assets/world/csobbanas.png`) |
+| `tools/kellekek.gd` | a maszk, a lencséje, a kopoltyúk és a sál hálója: `godot --headless --path . -s tools/kellekek.gd` |
+| `tools/ritkitas/` | hálók ritkítása úgy, hogy a kép alig változzon |
+| `tools/water_music/` | a víz alatti zene elkészítése, lásd a [leírását](../tools/water_music/README.md) |
 | `scripts/swim_motion.gd` | Lamby kétféle úszása: lábtempó mellúszó karcsapásokkal, és delfinező testhullám (`SwimMotion`) |
 | `ui/sound_output.gd` | melyik hangeszközön szóljon a játék (`SoundOutput`) |
 | `ui/settings_menu.gd` | beállításpanel: hangerő, minőség, raytracing, FPS-limit, nyelv (`SettingsMenu`) |
@@ -179,7 +185,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/viz_hangok.py`, `tools/tyuk_hangok.py`, `tools/eso_hang.py`, `tools/csorgas_hang.py` | a víz, a tyúkok, az eső és az ereszcsatorna hangjainak előállítása |
 | `tools/mesebetu.py`, `assets/fonts/` | a táblák mesebetűje és a licence |
 | `tools/sziv_rajz.py` | a gondolatbuborék szívének rajza |
-| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése, és a kész csomagok |
+| `tools/windows/`, `letoltes/` | a windowsos és linuxos csomag készítése; hol vannak a kész csomagok |
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
@@ -196,7 +202,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 A `TODO_` kezdetű számok csak ideiglenes próbaértékek, szabadon átírhatók; a végleges erősséget még nem döntöttük el.
 - Mozgás: `TODO_run_speed`, `TODO_jump_velocity`, `TODO_gravity` stb.
 - Guggolás: `TODO_crouch_height` (0.65 = ekkora részére csökken a test magassága), `TODO_crouch_speed` (80).
-- Úszás: `TODO_swim_speed` (175), `TODO_swim_kick` (-265), `TODO_dive_speed` (210), `TODO_sink_speed` (130), `TODO_wade` (0.72 = ennyivel lassabb a fenéken), `TODO_stand_gap` (26 = ilyen közel a fenékhez áll lábra).
+- Úszás: `TODO_swim_speed` (175), `TODO_swim_kick` (-265), `TODO_dive_speed` (210), `TODO_wade` (0.72 = ennyivel lassabb a sekély vízben), `TODO_swim_depth` (26 = ennél mélyebben nincs járás és guggolás), `TODO_bottom_gap` (12 = ennyivel a fenék fölött úszik).
+- Élet: `PlayerHealth.MAXIMUM` (500), `PlayerHealth.TODO_HIT` (50 = ennyit visz el egy találat).
 - Idő: `TODO_hour_seconds` (45 = ennyi másodperc egy játékbeli óra), a bolt lámpája: `TODO_SHOP_LIGHTS` (17.9–21.0).
 - Időjárás: `TODO_dry_hours` (6–12 játékbeli óra két eső között), `TODO_rain_hours` (1.6–3), `TODO_wind` (0.9, 1.5, 3.1 m/s: nappal, este, esőben).
 - Vizes Lamby: `TODO_soak_seconds` (16 = ennyi alatt ázik át az esőben), `TODO_dry_seconds` (50 = ennyi alatt szárad meg).

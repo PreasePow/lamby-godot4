@@ -14,7 +14,7 @@ uniform vec3 trail_tone = vec3(0.69, 0.58, 0.44);
 
 // A házak anyagának rajza: r = vakolat, g = fa, b = kő és cserép. UV.y mondja meg, melyik kell (0 = egyik sem).
 uniform sampler2D surfaces : filter_linear_mipmap_anisotropic, repeat_enable;
-// A talaj rajza: r = gyep, g = kavicsos föld, b = szikla.
+// A talaj rajza: r = gyep, g = rétegzett föld, b = szikla.
 uniform sampler2D earth : filter_linear_mipmap_anisotropic, repeat_enable;
 
 varying float stuff;
