@@ -432,14 +432,26 @@ func _street() -> void:
 
 	# Macskaköves utca.
 	var cobble := SolidMesh.new()
+	# Az egyes kövek földszintje: {eddig a háromszögig, milyen magasan}.
+	var levels: Array[Vector2] = []
 	for i in 1150:
 		var x := _rng.randf_range(100, 2420)
 		var z := _rng.randf_range(-60, 78)
 		var s := _rng.randf_range(9, 17)
 		cobble.rock(Vector3(x, _floor(x, z) - 2.6, z), Vector3(s * 1.25, 4.4, s), Color(0.67, 0.62, 0.58).lightened(_rng.randf_range(-0.06, 0.1)), _rng, 6, 2)
+		levels.append(Vector2(cobble.count(), _floor(x, z)))
 		# Hogy a többi dolog a helyén maradjon: a hetedik oldal ennyi véletlenszámot kért.
 		for n in 6:
 			_rng.randf()
+	# A kövek földbe süllyedt alját nem kell kirajzolni.
+	var kinds := cobble._kinds
+	var which := 0
+	for i in kinds.size():
+		if i >= levels[which].x:
+			which += 1
+		if maxf(maxf(cobble._points[i * 3].y, cobble._points[i * 3 + 1].y), cobble._points[i * 3 + 2].y) < levels[which].y - 0.1:
+			kinds[i] = 0
+	cobble._kinds = kinds
 	put(cobble, false, false)
 	var stones := SolidMesh.new()
 	_pebbles(stones, 200.0, 3400.0, 60, func(x: float, z: float) -> bool: return z > 40.0 or (_is_free(x, z, 26.0) and _trail_gap(x, z) > 24.0))

@@ -65,7 +65,10 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 			var drop: Array = []
 			for point: Vector3 in spec.get("drop", []):
 				drop.append(at + point * Vector3(side, 1, 1))
-			RainGutter.gable(ink, end + way * 5.0 + up * 8.5, side, at.z + 26, back - 16, at + Vector3(side * (half - 5.0), 0, 9.6), drop, spec.get("fine", true), pipes.has(side))
+			RainGutter.gable(ink, end + way * 5.0 + up * 8.5, side, at.z + 26, back - 16, at + Vector3(side * (half - 5.0), 0, 9.6), drop, spec.get("fine", true), pipes.has(side) and spec.get("fine", true))
+			if pipes.has(side) and not spec.get("fine", true):
+				var hole := end + way * 5.0 + up * 8.5
+				_far_pipe(ink, Vector3(hole.x + side * 1.4, hole.y - 4.2 - RainGutter.WIDE, at.z + 9.6), at.x + side * (half - 5.0), drop, side)
 		# A régi tetősorok véletlenszámai: így a falu többi része a helyén marad.
 		for i in int(top.distance_to(end) / 26.0):
 			rng.randf_range(0.0, 0.1)
@@ -111,6 +114,28 @@ static func chimney(ink: SolidMesh, at: Vector3, tall: float) -> void:
 	for x: float in [-7.0, 7.0]:
 		ink.tube(PackedVector3Array([at + Vector3(x, tall + 1, 0), at + Vector3(x, tall + 12, 0), at + Vector3(x, tall + 14, 0)]), PackedFloat32Array([5.4, 4.6, 5.6]), Color(0.74, 0.46, 0.36), Color(0.78, 0.52, 0.42), 9)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
+
+
+# Távoli ház ejtőcsöve: ugyanott fut, mint a RainGutter.gable() csöve, de bilincsek és kerekítés nélkül.
+static func _far_pipe(ink: SolidMesh, hole: Vector3, corner_x: float, drop: Array, side: float) -> void:
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	var tin := RainGutter.TIN.lightened(0.06)
+	var line := PackedVector3Array([hole + Vector3(0, 2.4, 0), hole - Vector3(0, 9, 0), Vector3(corner_x, hole.y - 9.0 - absf(hole.x - corner_x) * 0.85, hole.z)])
+	for point: Vector3 in drop:
+		line.append(point)
+	var last := line[line.size() - 1]
+	var ground: float = ink.water.floor_at.call(last.x, last.z + 10.0)
+	var mouth := Vector3(last.x + side * 2.4, ground + 9.0, last.z + 11.0)
+	line.append(Vector3(last.x, ground + 17.0, last.z))
+	line.append(mouth)
+	var radii := PackedFloat32Array()
+	for i in line.size():
+		radii.append(RainGutter.PIPE if i > 0 else RainGutter.PIPE + 1.8)
+	ink.tube(line, radii, tin, tin, 5)
+	ink.stuff = SolidMesh.Stuff.STONE
+	ink.box(Vector3(mouth.x + side * 0.6, ground - 4.0, mouth.z + 11.0), Vector3(20, 6.4, 32), STONE.lightened(0.02), STONE.darkened(0.2))
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	ink.water.pour(mouth, Vector2(side * 0.12, 1.0).normalized(), 58.0)
 
 
 # Deszkaszegély a tető elülső élén.
@@ -504,7 +529,17 @@ static func wall(ink: SolidMesh, rng: RandomNumberGenerator, line: PackedVector2
 			# Néhány kiálló kő az oldalán.
 			for n in 3:
 				var chip := turn * Vector3(rng.randf_range(-step * 0.4, step * 0.4), 0, 12.5) + Vector3(0, rng.randf_range(6, tall - 16), 0)
-				ink.box(at + chip, Vector3(rng.randf_range(12, 20), rng.randf_range(8, 12), 3), stone.lightened(rng.randf_range(0.02, 0.12)), stone, turn)
+				var size := Vector3(rng.randf_range(12, 20), rng.randf_range(8, 12), 3)
+				var tint := stone.lightened(rng.randf_range(0.02, 0.12))
+				if at.z > -800.0:
+					ink.box(at + chip, size, tint, stone, turn)
+				else:
+					# Messziről a vastagsága egy képpont sincs: elég az eleje.
+					var left := at + chip + turn * Vector3(-size.x * 0.5, 0, 1.5)
+					var right := at + chip + turn * Vector3(size.x * 0.5, 0, 1.5)
+					ink.casts = false
+					ink.quad(left, right, right + Vector3(0, size.y, 0), left + Vector3(0, size.y, 0), stone, stone, tint, tint)
+					ink.casts = true
 			# Fedkő és minden második helyen egy kis orom.
 			ink.box(at + Vector3(0, tall, 0), Vector3(step + 3, 8, 32), stone.lightened(0.1), stone, turn)
 			if k % 2 == 0:
