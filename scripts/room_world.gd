@@ -518,6 +518,8 @@ func _on_scene(shot: Dictionary) -> void:
 		camera.let_go()
 		_bars(0.0)
 		if _stage == Stage.SCENE:
+			# Ami közben gyűlt fel (ugrás, Dash), az ne süljön el utána.
+			player.lead(0.0)
 			player.set_physics_process(true)
 			hud.show_all(true)
 			_stage = Stage.PLAY
@@ -606,6 +608,7 @@ func _follow_path(delta: float, at_once := false) -> void:
 	if ends <= 0.0:
 		_end_walk()
 		player.velocity = Vector2.ZERO
+		player.lead(0.0)
 		player.set_physics_process(true)
 		_stage = Stage.PLAY
 
