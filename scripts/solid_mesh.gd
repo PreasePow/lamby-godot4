@@ -668,6 +668,30 @@ func front(turn: float, line := false) -> ArrayMesh:
 	return some if some != null else ArrayMesh.new()
 
 
+## Kiveszi a megjelölt (háromszögenként egy bit) háromszögeket egy rajzolt lapokból álló hálóból.
+func drop(marks: PackedByteArray) -> void:
+	var count := _points.size() / 3
+	if marks.size() != (count + 7) / 8:
+		return
+	var kept := 0
+	for i in count:
+		if marks[i / 8] & (1 << (i % 8)):
+			continue
+		if kept < i:
+			for k in 3:
+				_points[kept * 3 + k] = _points[i * 3 + k]
+				_normals[kept * 3 + k] = _normals[i * 3 + k]
+				_colors[kept * 3 + k] = _colors[i * 3 + k]
+				_uvs[kept * 3 + k] = _uvs[i * 3 + k]
+				_outs[kept * 3 + k] = _outs[i * 3 + k]
+				_cells[kept * 3 + k] = _cells[i * 3 + k]
+		kept += 1
+	for list: Variant in [_points, _normals, _colors, _uvs, _outs, _cells]:
+		list.resize(kept * 3)
+	_kinds.clear()
+	_part = kept * 3
+
+
 ## Hozzáteszi egy másik háló másolatát a megadott helyen. Csak mozdulatlan, rajzlap nélküli formákhoz.
 func copy(other: SolidMesh, at: Transform3D) -> void:
 	other.done()

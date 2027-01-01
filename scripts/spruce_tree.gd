@@ -12,6 +12,15 @@ const SHAPES := [[0.225, 0.22, 0.5, 0.06], [0.185, 0.05, 0.7, 0.12], [0.25, 0.3,
 const CONE := Color(0.6, 0.41, 0.28)
 # A lap teli foltja: ezt kapják a rajz nélküli részek.
 const PLAIN := Vector2(0.06, 0.94)
+# A közeli fák azon lapjai (háromszögenként egy bit), amiket az elülső ágak minden nézetből eltakarnak. A tools/fenyolap/takaras.gd
+# méri ki; ha az ágak felépítése változik, újra kell mérni.
+const COVERED: Array[String] = [
+	"/B8PwAPwAP8/AgCAAgCMiwguIiwAAgCAAgAAAIAuAjgqgJoogAAqACAqMCDij/IrsIoKIAAKAAAqIAAKACAugCgAAAAqAAAKAAAKgAAOgLgggCjAIKgAAqgAADAAALgA4gIAoAAAoAKIowADAACAAgCAAwCOAgCAAgAIAAAKAKD/5QO/+v8KIAAKAAAKAAAOADAAwCiAiigAgCgAACgAALgAAAIAsAAqoAAAoAAA8F8M8K//DwiAAgDAXzPAr/6/AgCAAgDAf/nAr/4/ACgAACqAAKgAICoAgACAAgCgAgji//nAv/+/CqCAAqiIAoAAALgAqysACigAACoAAACAAqiACrgAAPiSC/38Ay78Dw==",
+	"PwAPwAP4AP//AqjCAgyAAgCAAiA+AgAAAAAKsAAKsAAIACAKADAChKzAACAAACgAACgA4rgA4gIAogAAoAAAoAAAogCJoAAAAACAAgCACwCuAgigAgiAAgAAAgAOgKAqsAgKAAAKAAAKAKAIACjAKigAACgAALgI4AAAoAALoAACgAAAoAAAogAAAgAIogAAoAAAsgAiAACKAgCIAgCIAgAAAKzCqyoAgCoAACAAACgAgAKAAgCoAqCAAgCKAoDoXzXAr/6/AgAoAiiACigAACgAACoAoDsAoAOACqiqAuiIAgCqgyg6AKiACiiAAgCICv//iz/gwv8=",
+	"/z8PwALwAP+/CgCICyDuD6yoCgiACgjAD/zgCqyACgCACgCACgiACgAIqrqqIAAIAAAIAAAuALgjIAIqAAArMIIKIAAIAAirAAAKAAAIAAAKAAAOgKgKkAoAgAAAoAAAsAAIoAAAAACAAgCICyCoAgCAAgCAAgAAAAAKACoKAAAIAAAKAKD/xQf/+v8CACjACijAACgAACgAwCiAyAqAoAAgoAAAoAAAoAAC+l888P//DwAAAgCACgjqf/nA//+/AoAAAAAKAAAKAAAKIAAKAAAAACiAwCoAyCoAACgAAACAAoCAAoCAAgCIArDq//nBv/4/gCiACigAACgAICqACiiACgCKCqmwCjDgwv8=",
+	"fAAPwAP8AP+/AsDuO6zqC6yqAgAAAgCAAgCAADAAAgwACgAACiAKACIKAAArsAIqAAAKAAAMALgCgKAAADAAoAAAogAAgAAAoAALACAAAgAAAiCiAgwgIAAIAAAKAAArICAAoAICoAAAgAAA4ACIqyCAiAAKIAB//QC//v8KAAAIAAAKAAAAACgAgCAAACAAAACAgACA+18+8K//jwAA+v/88K//rwAjoAAqAACAAgCAAgyAAqjAXz/Ar/6/AgCAACiACCiAACgAACoAgAKACoiIAoCAAoygAgDIf/HAr/4/CigAiuoAiP7Vi//6/ysAAPzXD/zq/ysAAACAAiiACqwAgCgAALj6j/sQAy78Dw==",
+	"PAAPwAL4AP//AqyIAgiIAgiAAyAOAACACgCIAgAMAwCOSzjuAqyCCggAwAiAAgCICyDuAoiCCgyACgCACgAAAAAq8AIKAAAKsAIMgDgCACiAACgAACgIgKgAgCgAIAIAoAAAoAAAoAAAgACAAACAAgCACgCIAgCAAwCuAqwAAAAKACAKAAAKgCAKAAAKAAAAACgAgCiAACgAACgAAAAAsAI4oAAioAACoAAAoAAA8F8+8K//LwCAAojAXz/w//+/AgjAXzHAr/6/AgCIAgDoACAKAAAKoAIKAAAKoLAKgCgAACgAgCgAgCoACAgAoAACoAAAqwAq8NcP8Pv/rwAgCgCAA4CqAoCAAgAAAAAKgAIKAAIOIP4KAKAAqAAKoAAAowAOAgAq5Moq7IEL/wM=",
+]
 
 # A kész formák; a pályák közösen használják őket.
 static var _made := {}
@@ -36,17 +45,25 @@ static func look() -> ShaderMaterial:
 static func leaves(which: int, dark: Color, light: Color, fine: int) -> SolidMesh:
 	var key := [which, dark, light, fine]
 	if not _made.has(key):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 90 + which
-		var ink := SolidMesh.new()
-		var shape: Array = SHAPES[which % 5]
-		_facing = fine == 2
-		grow(ink, tall(which), dark, light, rng, 0.15 if fine == 2 else 0.1, shape[0] * (1.0 if fine == 2 else 1.16), fine, shape[1], shape[2], shape[3])
-		_facing = false
-		if fine < 2:
-			_plain_trunk(ink, tall(which))
+		var ink := grown(which, dark, light, fine)
+		if fine == 2:
+			ink.drop(Marshalls.base64_to_raw(COVERED[which % 5]))
 		_made[key] = ink
 	return _made[key]
+
+
+## A teljes lomb, a takart lapjaival együtt.
+static func grown(which: int, dark: Color, light: Color, fine: int) -> SolidMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90 + which
+	var ink := SolidMesh.new()
+	var shape: Array = SHAPES[which % 5]
+	_facing = fine == 2
+	grow(ink, tall(which), dark, light, rng, 0.15 if fine == 2 else 0.1, shape[0] * (1.0 if fine == 2 else 1.16), fine, shape[1], shape[2], shape[3])
+	_facing = false
+	if fine < 2:
+		_plain_trunk(ink, tall(which))
+	return ink
 
 
 ## A közeli fák törzse.
