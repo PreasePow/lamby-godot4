@@ -10,6 +10,12 @@ const TODO_SHOP_LIGHTS := Vector2(17.9, 21.0)
 const RING: Array[Vector2] = [Vector2(40, -120), Vector2(-60, -420), Vector2(-240, -900), Vector2(-120, -1420), Vector2(300, -1790), Vector2(900, -1880), Vector2(1500, -1840), Vector2(2100, -1880), Vector2(2700, -1760), Vector2(3080, -1420), Vector2(3260, -960), Vector2(3340, -480), Vector2(3240, -120)]
 const MILL := Vector2(2560, -1400)
 const COOP := Vector2(2836, -236)
+# Hol járhat a kamera a térben (x és y, képpont): a pálya szélén megáll, és sosem megy a föld közelébe.
+const LENS_X := Vector2(440, EAST - 440)
+const LENS_Y := Vector2(40, 1100)
+const LENS_Z := 1200.0
+# Fél képszélesség a játék síkjában, a legszélesebb (32:9-es) kijelzőn is bőven.
+const LENS_REACH := 1250.0
 
 const CREAM := Color(0.91, 0.85, 0.74)
 const ROSE := Color(0.88, 0.75, 0.67)
@@ -24,6 +30,40 @@ var _plots: Array[Rect2] = []
 var _terraces: Array[Dictionary] = []
 # A hátsó házak terve: {look, at (x, z), number}.
 var _homes: Array[Dictionary] = []
+
+
+# A falu a pálya szélei között csak bizonyos irányokból látszik: ami onnan mindig háttal áll, azt ki sem rajzolja.
+func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
+	if look == null:
+		_trim(ink)
+	return super(ink, inked, shadow, look)
+
+
+# Kiveszi a képből azokat a lapokat, amiket a kamera a saját járható területéről soha nem láthat.
+static func _trim(ink: SolidMesh) -> void:
+	ink.done()
+	var points := ink._points
+	var kinds := ink._kinds
+	for i in kinds.size():
+		var a := points[i * 3]
+		var out := (points[i * 3 + 2] - a).cross(points[i * 3 + 1] - a)
+		if ink._uvs[i * 3].x + ink._uvs[i * 3 + 1].x + ink._uvs[i * 3 + 2].x != 0.0:
+			# Ami a szélben mozog, elfordulhat.
+			continue
+		var far := LENS_Z - a.z
+		var reach := LENS_REACH * far / LENS_Z
+		# A kamera helye a laphoz képest; csak addig számít, amíg a lap a képen van.
+		var left := maxf(LENS_X.x - a.x, -reach)
+		var right := minf(LENS_X.y - a.x, reach)
+		var most := maxf(left * out.x, right * out.x) + maxf((LENS_Y.x - a.y) * out.y, (LENS_Y.y - a.y) * out.y) + far * out.z
+		var least := minf(left * out.x, right * out.x) + minf((LENS_Y.x - a.y) * out.y, (LENS_Y.y - a.y) * out.y) + far * out.z
+		# Kis ráhagyás: a körvonal kicsit kijjebb tolja a sarkokat.
+		var slack := out.length() * far * 0.04
+		if most < 0.0:
+			kinds[i] &= ~SolidMesh.FRONT
+		if least > slack:
+			kinds[i] &= ~SolidMesh.BACK
+	ink._kinds = kinds
 
 
 func _build() -> void:
@@ -182,6 +222,13 @@ func _houses() -> void:
 	TownHouse.window(ink, b + Vector3(44, 134, 0), 40, 72, "arch")
 	TownHouse.balcony(ink, b + Vector3(44, 136, 0), 112)
 	TownHouse.window(ink, b + Vector3(-60, 150, 0), 34, 40)
+	# A magas oromfalon padlásablak, tőle gerinctartó oszlop, a hosszú oldalon még egy.
+	TownHouse.window(ink, b + Vector3(52, 262, 0), 30, 30, "round")
+	ink.stuff = SolidMesh.Stuff.WOOD
+	HouseKinds._stick(ink, b, Vector2(56, 297), Vector2(77, 390), 7, 1, [])
+	HouseKinds._stick(ink, b, Vector2(-30, 227), Vector2(-30, 292), 7, 1, [])
+	ink.stuff = SolidMesh.Stuff.SMOOTH
+	TownHouse.wall_lamp(ink, b + Vector3(6, 84, 0))
 	# 3. Pici ház nagyon meredek tetővel.
 	ink.lights = Vector2(18.4, 21.6)
 	var c := Vector3(940, _floor(940, z), z + 6)
@@ -189,6 +236,7 @@ func _houses() -> void:
 	TownHouse.door(ink, c + Vector3(-32, 2, 0), 46, 98, Color(0.6, 0.35, 0.3))
 	TownHouse.window(ink, c + Vector3(35, 44, 0), 34, 38, "arch")
 	TownHouse.window(ink, c + Vector3(0, 142, 0), 24, 30, "arch")
+	TownHouse.wall_lamp(ink, c + Vector3(7, 88, 0))
 	# 4. Magas ház, az emeletén végig erkéllyel.
 	ink.lights = Vector2(18.7, 24.5)
 	var d := Vector3(1240, _floor(1240, z), z - 4)
@@ -201,6 +249,7 @@ func _houses() -> void:
 		TownHouse.window(ink, d + Vector3(x, 146, 0), 40, 74, "arch")
 	TownHouse.balcony(ink, d + Vector3(0, 148, 0), 184)
 	TownHouse.window(ink, d + Vector3(0, 274, 0), 44, 62, "gable")
+	TownHouse.wall_lamp(ink, d + Vector3(6, 84, 0))
 	# 5. Széles, elnyúló tetejű ház: a bolt.
 	var e := Vector3(2030, _floor(2030, z), z)
 	var shop := {"w": 400, "h": 148, "roof": 148, "shift": -86, "wall": ROSE, "tile": SLATE, "frame": false, "chimney": true, "chimney_x": -146}
@@ -242,7 +291,10 @@ func _houses() -> void:
 		# Házanként máskor gyújtanak lámpát és fekszenek le.
 		row.lights = Vector2(18.3 + fposmod(number * 0.37, 1.3), 21.4 + fposmod(number * 0.83, 4.2))
 		var at := Vector3(home.at.x, _floor(home.at.x, home.at.y + 20.0) - 2.0, home.at.y)
-		HouseKinds.build(row, _rng, at, home.look)
+		# Mindegyiknek saját véletlenje van: ha az egyiken változik valami, a többi marad.
+		var own := RandomNumberGenerator.new()
+		own.seed = 910 + number
+		HouseKinds.build(row, own, at, home.look)
 		if home.look.chimney and number % 2 == 0:
 			_smoke(at + HouseKinds.smoke_spot(home.look))
 	put(row)
@@ -380,14 +432,26 @@ func _street() -> void:
 
 	# Macskaköves utca.
 	var cobble := SolidMesh.new()
+	# Az egyes kövek földszintje: {eddig a háromszögig, milyen magasan}.
+	var levels: Array[Vector2] = []
 	for i in 1150:
 		var x := _rng.randf_range(100, 2420)
 		var z := _rng.randf_range(-60, 78)
 		var s := _rng.randf_range(9, 17)
 		cobble.rock(Vector3(x, _floor(x, z) - 2.6, z), Vector3(s * 1.25, 4.4, s), Color(0.67, 0.62, 0.58).lightened(_rng.randf_range(-0.06, 0.1)), _rng, 6, 2)
+		levels.append(Vector2(cobble.count(), _floor(x, z)))
 		# Hogy a többi dolog a helyén maradjon: a hetedik oldal ennyi véletlenszámot kért.
 		for n in 6:
 			_rng.randf()
+	# A kövek földbe süllyedt alját nem kell kirajzolni.
+	var kinds := cobble._kinds
+	var which := 0
+	for i in kinds.size():
+		if i >= levels[which].x:
+			which += 1
+		if maxf(maxf(cobble._points[i * 3].y, cobble._points[i * 3 + 1].y), cobble._points[i * 3 + 2].y) < levels[which].y - 0.1:
+			kinds[i] = 0
+	cobble._kinds = kinds
 	put(cobble, false, false)
 	var stones := SolidMesh.new()
 	_pebbles(stones, 200.0, 3400.0, 60, func(x: float, z: float) -> bool: return z > 40.0 or (_is_free(x, z, 26.0) and _trail_gap(x, z) > 24.0))
