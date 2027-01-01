@@ -24,7 +24,7 @@ varying vec3 spot;
 void vertex() {
 	vec3 v = VERTEX;
 	float t = TIME * 3.0 + seed * 9.0;
-	v *= 1.0 + (0.035 + 0.10 * wobble) * (sin(v.y * 4.0 + t) * 0.6 + sin(v.x * 5.0 - t * 1.3) * 0.4);
+	v *= 1.0 + (mix(0.035, 0.006, mean) + 0.10 * wobble) * (sin(v.y * 4.0 + t) * 0.6 + sin(v.x * 5.0 - t * 1.3) * 0.4);
 	ball = NORMAL;
 	part = COLOR.rg;
 	// A fülei külön is meg-megrebbennek.
@@ -47,13 +47,13 @@ void fragment() {
 	float near = exp(-dot(to, to) / 62000.0);
 	vec3 lit = light * 1.3 + vec3(0.34, 0.42, 0.44) * near + 0.46;
 	vec3 color = tone * lit * (0.62 + 0.38 * n.y) + tone * rim * 0.55;
-	float alpha = mix(mix(0.72, 0.50, mean), 0.95, rim);
+	float alpha = mix(mix(0.72, 0.76, mean), mix(0.95, 0.99, mean), mix(rim, smoothstep(0.15, 0.75, 1.0 - face), mean));
 	// Alul átvilágít rajta a fény, ettől zselés.
 	color += tone * 0.34 * smoothstep(0.2, -0.9, n.y) * (1.0 - rim);
 	// Buborékok a belsejében.
 	for (int i = 0; i < 5; i++) {
 		float k = float(i) + seed * 3.0;
-		vec2 at = vec2(sin(k * 2.4 + TIME * 0.5) * 0.45, fract(k * 0.37 + TIME * (0.10 + 0.03 * float(i))) * 1.3 - 0.65);
+		vec2 at = vec2(sin(k * 2.4 + TIME * 0.5 * (1.0 - mean)) * 0.45, fract(k * 0.37 + TIME * (0.10 + 0.03 * float(i)) * (1.0 - mean)) * 1.3 - 0.65);
 		float d = length(n.xy - at) / (0.05 + 0.035 * fract(k * 0.71));
 		color += vec3(0.8, 1.0, 0.95) * (smoothstep(1.0, 0.8, d) * smoothstep(0.55, 0.9, d)) * 0.32;
 	}
@@ -96,6 +96,14 @@ void fragment() {
 	float gleam = (disc(n.xy, vec2(-0.42, 0.60), vec2(0.16, 0.08), 0.35) + disc(n.xy, vec2(-0.20, 0.72), vec2(0.06, 0.04), 0.4)) * mix(0.5, 1.0, skin);
 	color += vec3(0.95, 1.0, 1.0) * gleam * 0.8;
 	alpha = max(alpha, gleam * 0.9);
+	// A nagy feszes gumicukor: széles, éles szélű csillanás, sötétebb sűrű mag és fényes alsó ív.
+	float shell = disc(n.xy, vec2(-0.02, -0.02), vec2(0.90), 0.05) * (1.0 - disc(n.xy, vec2(0.10, -0.16), vec2(0.90), 0.06)) * smoothstep(0.1, 0.4, n.y - n.x) * skin * mean;
+	float under = smoothstep(0.20, 0.85, -n.y) * skin * mean;
+	color = mix(color, mix(tone, vec3(1.0), 0.55) * (lit + 0.25), shell * 0.55);
+	color += tone * lit * under * 0.30;
+	alpha = max(alpha, shell * 0.85);
+	// Határozott körvonal, hogy ne folyjon szét a vízben.
+	color = mix(color, tone * 0.16, mean * smoothstep(0.30, 0.16, face) * 0.85);
 	color = mix(color, vec3(1.0), flash * 0.6);
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);
 	ALPHA = alpha * fade;

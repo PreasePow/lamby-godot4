@@ -928,7 +928,7 @@ func _lurkers() -> void:
 		weed.settle(shape.reach(Vector2(x, TODO_WEEDS[x]), Vector2.DOWN), number)
 		lurkers.append(weed)
 		number += 1
-	var ink := SolidMesh.new()
+	var garden := SlimePlant.new()
 	for x: float in TODO_BLOOMS:
 		var bloom := SlimeBloom.new()
 		bloom.room = self
@@ -936,15 +936,16 @@ func _lurkers() -> void:
 		var feet: Array[Vector2] = []
 		for off: float in [-88.0, 88.0]:
 			var foot := shape.reach(Vector2(x + off, TODO_BLOOMS[x]), Vector2.DOWN)
-			SlimeBloom.plant(ink, Vector3(foot.x, -foot.y + 5.0, 82.0), func(color: Color, at: Vector3) -> Color: return _lit(color, at + Vector3(0, 30, 0), 1.5) + Color(color.r, color.g, color.b, 0.0) * 0.42, SlimeBloom.lean(shape, foot))
+			garden.add(Vector3(foot.x, -foot.y + 5.0, 82.0), SlimeBloom.lean(shape, foot), func(at: Vector3) -> Color: return _lit(Color.WHITE, at + Vector3(0, 30, 0), 1.5) + Color(0.42, 0.42, 0.42, 0.0))
 			feet.append(foot)
 		bloom.settle(feet, number)
 		lurkers.append(bloom)
 		number += 1
-	# Egyben, mert a leveleit a szeletelés a talaj mögé számolná.
 	var plants := MeshInstance3D.new()
-	plants.mesh = ink.mesh()
-	plants.material_override = _look
+	plants.mesh = garden.mesh()
+	var look := ShaderMaterial.new()
+	look.shader = SlimePlant.LOOK
+	plants.material_override = look
 	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(plants)
 

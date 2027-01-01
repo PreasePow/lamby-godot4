@@ -197,6 +197,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
 | `ui/flask_look.gd`, `shaders/flask.gdshader`, `shaders/flask_glow.gdshader` | a kuprit flaska: három fokozat, és a benne lötyögő vér. A képei (`assets/ui/flaska_*.png`) a `tools/flaska/kuprit.py` sugárkövetőjéből jönnek |
 | `ui/charge_mark.gd` | a töltetek rajzolt száma, a töltődő pajzs jele és a visszaszámláló |
+| `scripts/slime_plant.gd`, `shaders/slime_plant.gdshader` | a slime-ok növénye: a hálója, és a festett erek, átszűrődő fény, tusvonal |
 | `scripts/lamby_bag.gd` | Lamby hátizsákja: a modell, a rugós mozgása, és az ikonja (`tools/hatizsak/ikon.gd` → `assets/ui/hatizsak.png`) |
 | `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |

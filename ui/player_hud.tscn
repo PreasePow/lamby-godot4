@@ -61,9 +61,9 @@ mouse_filter = 2
 
 [node name="HealButton" type="Button" parent="TopRight"]
 unique_name_in_owner = true
-offset_left = 0.0
+offset_left = 40.0
 offset_right = 152.0
-offset_bottom = 152.0
+offset_bottom = 120.0
 tooltip_text = "Életputtony: 3/3 töltet"
 theme_override_styles/normal = SubResource("bare")
 theme_override_styles/hover = SubResource("bare")
@@ -73,19 +73,19 @@ theme_override_styles/focus = SubResource("bare")
 
 [node name="Flask" type="TextureRect" parent="TopRight/HealButton"]
 unique_name_in_owner = true
-offset_left = 6.0
-offset_top = -8.0
-offset_right = 146.0
-offset_bottom = 158.0
+offset_left = 3.0
+offset_top = -6.0
+offset_right = 109.0
+offset_bottom = 120.0
 mouse_filter = 2
 script = ExtResource("8_flask")
 
 [node name="ChargeMark" type="Control" parent="TopRight"]
 unique_name_in_owner = true
-offset_left = -78.0
-offset_top = 42.0
-offset_right = 44.0
-offset_bottom = 162.0
+offset_left = -20.0
+offset_top = 32.0
+offset_right = 102.0
+offset_bottom = 152.0
 mouse_filter = 2
 script = ExtResource("7_mark")
 

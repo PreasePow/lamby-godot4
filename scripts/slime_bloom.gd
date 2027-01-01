@@ -13,11 +13,6 @@ const STEMS: Array[Array] = [
 ]
 const HEADS: Array[Vector2] = [Vector2(-42, -71), Vector2(32, -73), Vector2(69, -39)]
 const TILTS: Array[float] = [0.06, -0.10, -0.42]
-# A levelek: tő, hajlítás, hegy, a két oldal szélessége, mélység.
-const LEAVES: Array[Array] = [
-	[Vector2(-4, 3), Vector2(-34, -6), Vector2(-42, -53), 14.0, 17.0, -6.0],
-	[Vector2(4, 3), Vector2(38, 4), Vector2(78, -25), 21.0, 12.0, 14.0],
-]
 const TODO_MERGE := 5
 const TODO_NOTICE := 215.0
 const TODO_LEAVE := 620.0
@@ -238,13 +233,14 @@ func _smother(player: PlayerController, delta: float) -> void:
 	position = _head if is_big() else root
 	if not is_big():
 		return
-	var breath := sin(_time * 3.4)
+	var breath := sin(_time * 1.9)
 	var size := BIG * smoothstep(0.0, 1.0, _grown) * (1.0 - 0.09 * _hits_big) * LevelStage.UNIT
-	var squash := 1.0 + 0.06 * breath + 0.22 * _wound * sin(_time * 40.0)
-	_big.global_transform = Transform3D(Basis(Vector3.BACK, 0.06 * sin(_time * 2.1)).scaled_local(Vector3(size / squash, size * squash, size)), Vector3(_head.x, -_head.y, 0.0) * LevelStage.UNIT)
+	# Feszes, mint a gumicukor: alig lélegzik, ütésre egyet rándul.
+	var squash := 1.0 + 0.012 * breath + 0.09 * _wound * sin(_time * 26.0)
+	_big.global_transform = Transform3D(Basis(Vector3.BACK, 0.025 * sin(_time * 1.3)).scaled_local(Vector3(size / squash, size * squash, size)), Vector3(_head.x, -_head.y, 0.0) * LevelStage.UNIT)
 	_big_look.set_shader_parameter("near_px", 112.0)
 	_big_look.set_shader_parameter("flash", _wound)
-	_big_look.set_shader_parameter("wobble", 0.5 + _wound)
+	_big_look.set_shader_parameter("wobble", 0.35 * _wound)
 	_big_look.set_shader_parameter("blink", 1.0 if fposmod(_time, 3.1) < 0.1 else 0.0)
 	_big_look.set_shader_parameter("gaze", Vector2(sin(_time * 0.9) * 0.5, -0.2))
 
@@ -352,87 +348,3 @@ static func lean(shape: CaveShape, foot: Vector2) -> float:
 	var left := shape.reach(foot + Vector2(-34, -60), Vector2.DOWN, 200.0)
 	var right := shape.reach(foot + Vector2(34, -60), Vector2.DOWN, 200.0)
 	return clampf((right - left).angle(), -0.75, 0.75) * 0.8
-
-
-# A fenéken: két nagy, erezett levél, köztük három hajló szár, a végükön gallérlevelek; ezekben ül egy-egy slime.
-static func plant(ink: SolidMesh, at: Vector3, paint: Callable, turn: float) -> void:
-	ink.smooth = true
-	ink.stuff = SolidMesh.Stuff.SMOOTH
-	# A pontokat itt fordítja el, hogy a lapok iránya is a helyén legyen.
-	var spin := Transform3D(Basis(Vector3.BACK, -turn), at)
-	var green := Color(0.30, 0.56, 0.32)
-	var tone := func(color: Color) -> Color: return paint.call(color, at)
-	for k in STEMS.size():
-		var stem: Array = STEMS[k]
-		var line := PackedVector3Array()
-		var fat := PackedFloat32Array()
-		for i in 15:
-			var t := i / 14.0
-			var p: Vector2 = (stem[0] as Vector2).bezier_interpolate(stem[1], stem[2], stem[3], t)
-			line.append(spin * Vector3(p.x, -p.y, 4.0 + 3.0 * k + 5.0 * sin(t * PI)))
-			fat.append(lerpf(3.3, 2.1, t))
-		ink.tube(line, fat, tone.call(green.darkened(0.18)), tone.call(green.lightened(0.18)), 9)
-		# Gallér: hegyes levélkék a fej mögött, kifelé hajolva.
-		var tip := line[-1]
-		var along := (line[-1] - line[-2]).normalized()
-		for spread: float in [-1.45, -0.65, 0.75, 1.5]:
-			var way := Vector3(along.x, along.y, 0).normalized().rotated(Vector3.BACK, spread)
-			_blade(ink, tip + Vector3(0, 0, -2.0), way, 15.5, 3.5, 0.35 * signf(spread), tone.call(green), tone.call(green.lightened(0.34)), 6)
-	# A két levél: a bal meredeken áll, a jobb szélesen elterül.
-	for leaf: Array in LEAVES:
-		_leaf(ink, spin, leaf, tone.call(green.darkened(0.10)), tone.call(green.lightened(0.20)), tone.call(green.darkened(0.42)))
-
-
-# Kis hegyes levél egy irányba; a bend oldalra hajlítja a hegyét.
-static func _blade(ink: SolidMesh, root: Vector3, way: Vector3, long: float, wide: float, bend: float, dark: Color, light: Color, parts: int) -> void:
-	var side := way.cross(Vector3.BACK).normalized()
-	var before: Array[Vector3] = []
-	for i in parts + 1:
-		var t := i / float(parts)
-		var half := wide * sin(PI * pow(t, 0.72)) + 0.4 * (1.0 - t)
-		var mid := root + way * long * t + side * bend * long * t * t + Vector3(0, 0, 3.0 * sin(t * PI))
-		var row: Array[Vector3] = [mid + side * half, mid + Vector3(0, 0, 0.8), mid - side * half]
-		if i > 0:
-			_strip(ink, before, row, dark.lerp(light, (i - 1.0) / parts), dark.lerp(light, t))
-		before = row
-
-
-static func _strip(ink: SolidMesh, before: Array[Vector3], row: Array[Vector3], a: Color, b: Color) -> void:
-	for s in 2:
-		ink.face(before[s], before[s + 1], row[s + 1], row[s], Vector3.BACK, a.darkened(0.10 * s), b.darkened(0.10 * s))
-
-
-# Nagy levél a középerével és az oldalereivel. A leaf: {tő, hajlítás, hegy, fölső és alsó szélesség}.
-static func _leaf(ink: SolidMesh, spin: Transform3D, leaf: Array, dark: Color, light: Color, vein: Color) -> void:
-	const PARTS := 16
-	var before: Array[Vector3] = []
-	var spine := PackedVector3Array()
-	var ribs: Array[PackedVector3Array] = []
-	for i in PARTS + 1:
-		var t := i / float(PARTS)
-		var p := (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], t)
-		var q := (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], minf(t + 0.02, 1.0)) - (leaf[0] as Vector2).bezier_interpolate(leaf[1], leaf[1], leaf[2], maxf(t - 0.02, 0.0))
-		var side := q.normalized().orthogonal()
-		var full := pow(sin(PI * clampf(pow(t, 0.80) * 0.97 + 0.03, 0.0, 1.0)), 0.80)
-		var deep: float = leaf[5]
-		var mid := Vector3(p.x, -p.y, deep + 7.0 * sin(t * PI))
-		var up: Vector2 = side * float(leaf[3]) * full
-		var low: Vector2 = -side * float(leaf[4]) * full
-		var wave := sin(t * 15.0) * 1.2 * full
-		var row: Array[Vector3] = [spin * (mid + Vector3(up.x, -up.y, 4.5 * full + wave)), spin * mid, spin * (mid + Vector3(low.x, -low.y, 5.5 * full - wave))]
-		var way := spin.basis * Vector3(q.x, -q.y, 0).normalized()
-		mid = spin * mid
-		if i > 0:
-			_strip(ink, before, row, dark.lerp(light, (i - 1.0) / PARTS), dark.lerp(light, t))
-		before = row
-		spine.append(mid + Vector3(0, 0, 1.0))
-		if i in [4, 7, 10]:
-			for edge: Vector3 in [row[0], row[2]]:
-				var ahead := way * 7.0
-				ribs.append(PackedVector3Array([mid + Vector3(0, 0, 1.0), mid.lerp(edge, 0.42) + ahead * 0.5 + Vector3(0, 0, 1.4), mid.lerp(edge, 0.76) + ahead + Vector3(0, 0, 1.6)]))
-	var fat := PackedFloat32Array()
-	for i in spine.size():
-		fat.append(lerpf(1.3, 0.35, i / float(PARTS)))
-	ink.tube(spine, fat, vein, vein, 5)
-	for rib in ribs:
-		ink.tube(rib, PackedFloat32Array([0.8, 0.7, 0.25]), vein, vein, 4)

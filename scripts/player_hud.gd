@@ -88,8 +88,8 @@ func _ready() -> void:
 	_countdown.small = 0.34
 	_health_bar.get_parent().add_child(_countdown)
 	_add_bag()
-	_charge_mark.small = 0.56
-	_charge_mark.scale = Vector2.ONE * 0.56
+	_charge_mark.small = 0.42
+	_charge_mark.scale = Vector2.ONE * 0.42
 	_charge_mark.pivot_offset = Vector2.ZERO
 	_heal_button.button_down.connect(func() -> void: _flask.self_modulate = Color(0.82, 0.82, 0.82))
 	_heal_button.button_up.connect(func() -> void: _flask.self_modulate = Color.WHITE)

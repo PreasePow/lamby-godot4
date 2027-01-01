@@ -202,10 +202,10 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 94, _on_struck 120, _on_drained 125, _fall 131, mend 155, _on_heal_requested 160, _recover 167, _load_all 186, tune 196, _tune 209, _cover 218, _uncover 229, _build_all 241, _build_more 280, _look 290, probe 297, _exit_tree 306, enter 319, _place 349, _physics_process 359, _mind_signs 417, _mind_folk 436, _mind_finds 453, _end_talk 468, _talk_on 477, act 491, _near_exit 529, _outside 537, _cross 542, _surface 570, _on_scene 582, _bars 605, _climb 625, _come_down 634, _start_walk 646, _follow_path 653, _end_walk 682, steer 690, _go_in 697, _on_left 719, _go_out 726, _settle 749, _process 759
 
-### scripts/rooms/cave_room.gd (1339 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1340 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 234, _wall_tone 250, _rock 254, _rock_at 300, _rock_tone 304, _flattest 309, _plain_rock 324, _front_tone 352, _things 359, _crystals 423, _collar 438, _crystal 456, _facet 477, _set_shards 488, _glow 524, _dripstone 529, _drip 603, _spike 615, _bones 635, _wall_z 669, _fossil 689, _weeds 737, _village 779, _floor_bits 859, _bucket 891, _own_look 902, _frogs 908, _lurkers 920, shred 953, _notification 957, _blockage 971, _fish 980, free_spot 990, blow 999, check_cleared 1010, _stage_drop 1032, puff 1073, _wisp 1079, cloud 1101, may_attack 1113, _siege 1130, _lift 1182, gave_up 1191, watch_place 1198, slam 1216, _physics_process 1225, _draw_wisp 1245, _draw 1251, _spears 1292, player 1301, stage_of 1306, throw_spear 1310, loose_spear 1318
+_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 234, _wall_tone 250, _rock 254, _rock_at 300, _rock_tone 304, _flattest 309, _plain_rock 324, _front_tone 352, _things 359, _crystals 423, _collar 438, _crystal 456, _facet 477, _set_shards 488, _glow 524, _dripstone 529, _drip 603, _spike 615, _bones 635, _wall_z 669, _fossil 689, _weeds 737, _village 779, _floor_bits 859, _bucket 891, _own_look 902, _frogs 908, _lurkers 920, shred 954, _notification 958, _blockage 972, _fish 981, free_spot 991, blow 1000, check_cleared 1011, _stage_drop 1033, puff 1074, _wisp 1080, cloud 1102, may_attack 1114, _siege 1131, _lift 1183, gave_up 1192, watch_place 1199, slam 1217, _physics_process 1226, _draw_wisp 1246, _draw 1252, _spears 1293, player 1302, stage_of 1307, throw_spear 1311, loose_spear 1319
 
 ### scripts/rooms/dig_room.gd (781 sor < OutdoorRoom)
 Dombtető az erdő fölött.
@@ -268,9 +268,13 @@ _init 38, crown 44, _process 48, swing 71, _part 81, _turned 90, _apron 106, _ro
 Kis, lágy slime macifülekkel: egy vízi virág hajtásán nő, és ha Lamby közel megy, vidáman utánaszökdécsel és rátapad.
 _init 39, _ready 43, ball 47, _bear 62, _bubble 74, settle 88, begin 102, is_alive 111, hit 115, pop 121, wake 129, shake_off 135, climb 143, step 149, _chase 201, _show 235, _physics_process 252, _draw 256
 
-### scripts/slime_bloom.gd (439 sor, SlimeBloom < RailEnemy)
+### scripts/slime_bloom.gd (351 sor, SlimeBloom < RailEnemy)
 Két vízi virág egymás mellett, mindegyiknek három hajtása van, és mindegyiken egy kis slime nő.
-_init 54, _ready 58, settle 62, begin 86, is_big 97, is_alive 101, hit 106, stuck 128, may_stick 133, may_pop 138, splash 146, _physics_process 151, home_of 211, _smother 216, _draw 252, _draw_air 265, _ring 332, _tube 343, lean 351, plant 358, _blade 387, _strip 400, _leaf 406
+_init 49, _ready 53, settle 57, begin 81, is_big 92, is_alive 96, hit 101, stuck 123, may_stick 128, may_pop 133, splash 141, _physics_process 146, home_of 206, _smother 211, _draw 248, _draw_air 261, _ring 328, _tube 339, lean 347
+
+### scripts/slime_plant.gd (148 sor, SlimePlant < RefCounted)
+A slime-ok növénye PreasePow rajza szerint: két nagy, erezett levél, három hajló szár, a végükön hegyes levélgallér és apró, derengő bibék.
+add 27, mesh 37, _point 51, _sheet 63, _leaf 85, _stem 107, _petal 133, _bead 142
 
 ### scripts/snare_weed.gd (431 sor, SnareWeed < RailEnemy)
 Rejtőző hínár: olyan, mint a többi, amíg Lamby a közelébe nem ér.
