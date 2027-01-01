@@ -66,8 +66,8 @@ static func build(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, rock:
 	_window(ink, at + Vector3(0, 218, 5), 26, 30)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 	# Lámpa.
-	ink.box(at + Vector3(44, 76, 14), Vector3(3, 3, 16), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25))
-	var lamp := at + Vector3(44, 60, 20)
+	ink.box(at + Vector3(36, 76, 14), Vector3(3, 3, 16), Color(0.2, 0.2, 0.25), Color(0.2, 0.2, 0.25))
+	var lamp := at + Vector3(36, 60, 20)
 	ink.box(lamp, Vector3(9, 15, 9), Color(0.3, 0.3, 0.36), Color(0.25, 0.25, 0.3))
 	# Egész éjjel ég, hogy az eltévedt mászók is odataláljanak.
 	ink.lights = Vector2(18.0, 30.4)
@@ -113,7 +113,7 @@ static func _window(ink: SolidMesh, at: Vector3, w: float, h: float) -> void:
 		var x := side * (w * 0.5 + 11.0)
 		ink.box(at + Vector3(x, 0, 2), Vector3(14, h + 7, 4), RED.lightened(0.05), RED.darkened(0.1))
 		var tilt := Basis(Vector3.BACK, 0.75 * side)
-		ink.box(at + Vector3(x, h * 0.5, 4.2), Vector3(17, 6, 1.4), Color(0.95, 0.92, 0.86), Color(0.92, 0.88, 0.82), tilt)
+		ink.box(at + Vector3(x, h * 0.5, 4.2), Vector3(12.4, 5, 1.4), Color(0.95, 0.92, 0.86), Color(0.92, 0.88, 0.82), tilt)
 	ink.box(at + Vector3(0, -5, 6), Vector3(w + 12, 5, 12), WOOD.darkened(0.15), WOOD.darkened(0.3))
 
 
@@ -138,6 +138,9 @@ static func _yard(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3) -> vo
 			ink.tube(PackedVector3Array([log + Vector3(0, 0, 14.2), log + Vector3(0, 0, 15.6)]), PackedFloat32Array([6.0, 5.8]), tone, tone, 9)
 	ink.box(at + Vector3(192, 60, -14), Vector3(98, 6, 74), ROOF.lightened(0.05), ROOF.darkened(0.1), Basis(Vector3.BACK, -0.06))
 	ink.stuff = SolidMesh.Stuff.WOOD
+	# A farakás tetejét a külső oldalán két oszlop tartja.
+	for z: float in [16.0, -44.0]:
+		ink.box(at + Vector3(234, -6, z), Vector3(6, 65, 6), WOOD.lightened(0.05), WOOD.darkened(0.25))
 	# Pad.
 	ink.box(at + Vector3(-92, 17, 26), Vector3(80, 5, 20), WOOD.lightened(0.16), WOOD)
 	for x: float in [-122.0, -62.0]:

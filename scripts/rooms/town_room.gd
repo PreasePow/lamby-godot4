@@ -222,11 +222,11 @@ func _houses() -> void:
 	TownHouse.window(ink, b + Vector3(44, 134, 0), 40, 72, "arch")
 	TownHouse.balcony(ink, b + Vector3(44, 136, 0), 112)
 	TownHouse.window(ink, b + Vector3(-60, 150, 0), 34, 40)
-	# A magas oromfalon padlásablak, tőle gerinctartó oszlop és két könyökfa.
+	# A magas oromfalon padlásablak, tőle gerinctartó oszlop, a hosszú oldalon még egy.
 	TownHouse.window(ink, b + Vector3(52, 262, 0), 30, 30, "round")
 	ink.stuff = SolidMesh.Stuff.WOOD
-	HouseKinds._stick(ink, b, Vector2(62, 300), Vector2(77, 384), 7, 1, [])
-	HouseKinds._stick(ink, b, Vector2(-34, 236), Vector2(-5, 300), 7, 1, [])
+	HouseKinds._stick(ink, b, Vector2(56, 297), Vector2(77, 390), 7, 1, [])
+	HouseKinds._stick(ink, b, Vector2(-30, 227), Vector2(-30, 292), 7, 1, [])
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 	TownHouse.wall_lamp(ink, b + Vector3(6, 84, 0))
 	# 3. Pici ház nagyon meredek tetővel.

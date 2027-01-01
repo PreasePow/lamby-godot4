@@ -302,7 +302,7 @@ static func _attic_fit(look: Dictionary) -> Dictionary:
 
 
 # Gerenda a fal síkjában a-tól b-ig; a blocks téglalapjainál megszakad.
-static func _stick(ink: SolidMesh, at: Vector3, a: Vector2, b: Vector2, wide: float, z: float, blocks: Array, least := 9.0) -> void:
+static func _stick(ink: SolidMesh, at: Vector3, a: Vector2, b: Vector2, wide: float, z: float, blocks: Array, least := 13.0) -> void:
 	var long := a.distance_to(b)
 	var cuts: Array[Vector2] = []
 	for block: Rect2 in blocks:
@@ -344,7 +344,10 @@ static func _timber(ink: SolidMesh, at: Vector3, look: Dictionary) -> void:
 	var w: float = look.w
 	var h: float = look.h
 	var half := w * 0.5
-	var blocks: Array = look.blocks
+	var blocks: Array = look.blocks.duplicate()
+	if look.extra == "tower" and look.body != "jetty":
+		# A saroktorony mögé nem fut be gerenda.
+		blocks.append(Rect2(half - 30.0 if look.side > 0.0 else -half - 20.0, 0, 50, h + float(look.roof)))
 	ink.stuff = SolidMesh.Stuff.WOOD
 	match look.timber:
 		"grid":
@@ -658,7 +661,7 @@ static func _long(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 			TownHouse.window(ink, at + Vector3(part.x + share * (i + 0.5), 42, 0), minf(28.0, share - 15.0), 40, spec.frame)
 	# Tetőablakok saját kis tetővel; rövid házon keskenyebbek, hogy ne érjenek össze.
 	var dormers: Array = [[], [0.05], [-0.22, 0.22], [-0.3, 0.0, 0.3]][spec.get("dormers", 2)]
-	var across := minf(46.0, long * 0.3 - 20.0) if dormers.size() == 3 else 46.0
+	var across := minf(46.0, long * 0.3 - 23.0) if dormers.size() == 3 else 46.0
 	if dormers.is_empty() and not spec.get("chimney", false):
 		_skylight(ink, at + Vector3(-signf(door_x + 0.01) * long * 0.2, h, 0), roof / (thick * 0.5))
 	for x: float in dormers:
@@ -735,9 +738,27 @@ static func _tower(ink: SolidMesh, foot: Vector3, spec: Dictionary, tall: float)
 		ink.tube(PackedVector3Array([foot + Vector3(0, tall - 4 + high * u, 0), foot + Vector3(0, tall - 1 + high * (u + 1.25 / rings), 0)]), PackedFloat32Array([(r + 14) * (1.0 - u) + 2.0, maxf(1.0, (r + 14) * (1.0 - u - 1.1 / rings))]), tone, tone.darkened(0.08), 14)
 	ink.stuff = SolidMesh.Stuff.SMOOTH
 	ink.tube(PackedVector3Array([foot + Vector3(0, tall + high - 4, 0), foot + Vector3(0, tall + high + 20, 0)]), PackedFloat32Array([2.2, 0.8]), Color(0.8, 0.64, 0.34), Color(0.9, 0.76, 0.46), 6)
-	for y: float in [0.34, 0.76]:
-		ink.place = Transform3D(Basis(Vector3.UP, turn), foot)
-		TownHouse.window(ink, Vector3(0, tall * y, r - 3.5), 20, 34, "arch")
+	# A főtető lelógó eresze alatt vagy fölött van hely az ablakainak.
+	var wall: float = spec.h + (JETTY if spec.body == "jetty" else 0.0)
+	var steep: float = spec.roof / (float(spec.w) * 0.5 - float(spec.shift) * float(spec.side))
+	var spots: Array[float] = [tall - 50.0]
+	if tall - 62.0 < wall + steep * 8.0:
+		spots = [wall - steep * 24.0 - 62.0]
+	if spots[0] > 96.0:
+		spots.append(minf(tall * 0.34, spots[0] - 62.0))
+	var there := Transform3D(Basis(Vector3.UP, turn), foot)
+	ink.place = there
+	if ink.glass == null:
+		ink.glass = SolidMesh.new()
+		ink.halo = SolidMesh.new()
+	var panes: Array[SolidMesh] = [ink.glass, ink.halo]
+	var before := [ink.glass.points(), ink.halo.points()]
+	for y in spots:
+		TownHouse.window(ink, Vector3(0, y, r - 3.5), 20, 34, "arch")
+	# Az üveg külön hálóban van, azt is a torony köré kell fordítani.
+	for i in 2:
+		for k in range(before[i], panes[i].points()):
+			panes[i]._points[k] = there * panes[i]._points[k]
 	ink.place = Transform3D.IDENTITY
 
 
