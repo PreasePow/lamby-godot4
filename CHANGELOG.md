@@ -8,7 +8,9 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 ## 0.143 – készülőben
 
 - **Életcsík:** kétszer olyan hosszú és jóval vaskosabb, mélyvörös, lassan áramló festett folyadékkal, apró buborékokkal és fényes, üvegszerű bevonattal, kovácsolt vas és kopott arany kerettel. Ha az élet nincs tele, a vér széle hullámzik és cseppek válnak le róla. Sérüléskor a veszített rész egy pillanatig halványabban ott marad, aztán elfogy.
-- **Pajzs:** az életcsík folytatása, három rész (150). Üresen halványkék és darabokra van törve, mint egy betört tükör. Töltéskor a darabok a helyükre siklanak; a törésekben közben éles fehér fény gyullad, és elalszik, amint a darab beilleszkedett. Az ütést előbb a pajzs fogja föl. Hogy mi tölti, még nincs eldöntve.
+- **Pajzs:** az életcsík folytatása, egyetlen tükör, osztás nélkül. Üresen halványkék és darabokra van törve. Töltéskor a darabok a helyükre siklanak; a törésekben közben éles fehér fény gyullad, és elalszik, amint a darab beilleszkedett. Az ütést előbb a pajzs fogja föl: a tükör megreped, de egyben marad, és amikor elfogy, egyszerre törik szét az egész.
+- **Gyógyítás:** a gomb már működik. Először Lamby életét tölti, és ami fölötte marad, az rakja össze a tükröt. Egy töltet nyugalomban 40, harcban 80 másodperc alatt jön vissza. Ha minden tele van, nem vész el töltet. Egy gyógyítás egyelőre 50-et ad (helyőrző).
+- **Lebegés a vízben:** egy helyben Lamby már nem ugrál föl-le. A törzse nyugodt, a keze vízszintes nyolcasokat ír le, a lábszára felváltva köröz.
 - **Nincs kuprit csík:** a helyét a pajzs vette át.
 - **Buborékok:** a vízben valószerűek, üvegesek, csillanással; a méretük és a mozgásuk a régi. A békák szájából is szállnak.
 

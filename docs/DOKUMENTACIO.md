@@ -18,7 +18,7 @@ A régi próbapálya a `scenes/player_test.tscn`, azt **F6**-tal lehet külön e
 | TÁMADÁS stick | húzás céloz, elengedés támad; koppintás: a nézés irányába, a kar középen marad |
 | TÁMADÁS stick nyomva tartva (mágia) | tölt, közben célozható, futhat és ugorhat is, elengedéskor lő |
 | SZABLYA / MÁGIA | fegyverváltás; a szablyát a háta mögül húzza elő, és oda teszi vissza |
-| GYÓGYÍTÁS | még nem csinál semmit |
+| GYÓGYÍTÁS | egy töltetért gyógyít: először az élet telik föl, a maradék a pajzsot rakja össze |
 | OLVASÁS, BEMEGYEK, MEGSZÓLÍTOM | a tábla, az ajtó vagy a szereplő fölött lebeg; beszélgetés közben a buborékban van a TOVÁBB |
 | Mozgató stick a boltban | minden irányba fut |
 | BEÁLLÍTÁS (felül középen, csak érintőképernyőn) | hangerő, zene hangereje, felbontás (720p / 1080p / 1440p / 2160p), árnyékok, raytracing (tükröződő víz), FPS-limit (30–144 vagy nincs), FPS-mérő (egyszerű, részletes vagy teljes), önbeállítás, mérőgomb, nyelv (magyar, angol); nyitva a játék megáll |
@@ -191,7 +191,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `kellekek/` | régi elemek, köztük az első Lamby önálló projektként ([leírás](../kellekek/README.md)) |
 | `marketing/tiktok/` | a TikTokra szánt videók ([leírás](../marketing/tiktok/README.md)) |
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
-| `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`) és pajzsidőzítő (`ShieldTimerController`), egyelőre csak a fenti vázban |
+| `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`, a játék is ezt használja) és pajzsidőzítő (`ShieldTimerController`, egyelőre csak a fenti vázban) |
 | `scripts/player_rig.gd` | korábbi 2D-s figura, nem használt |
 
 ## HUD-jelek

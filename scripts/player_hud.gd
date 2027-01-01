@@ -283,6 +283,7 @@ func _on_charges_changed(current_charges: int, maximum_charges: int) -> void:
 		current_charges, maximum_charges
 	]
 	_heal_button.disabled = current_charges <= 0
+	_heal_button.modulate = Color.WHITE
 
 
 func _on_heal_applied(_heal_amount: float) -> void:

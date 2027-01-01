@@ -1,7 +1,7 @@
 class_name PlayerShield
 extends Node
-## Lamby pajzsa: az életcsík folytatása, három osztásnyi. Üresen széttörve látszik, feltöltve összeáll.
-## Csak számol és szól; hogy mi tölti fel, az még nincs eldöntve, ezért most semmi nem hívja a charge-ot.
+## Lamby pajzsa: az életcsík folytatása, annyi, mint három osztás az életen. Az tölti, ami a gyógyításból az élete fölött marad.
+## Csak számol és szól; a tükröt a ShieldGlass rajzolja.
 
 signal changed(current: float, maximum: float)
 

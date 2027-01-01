@@ -25,5 +25,8 @@ func hurt(amount := TODO_HIT) -> void:
 	current -= maxf(0.0, amount)
 
 
-func heal(amount: float) -> void:
-	current += maxf(0.0, amount)
+## Ami már nem fér bele, azt visszaadja: az megy a pajzsba.
+func heal(amount: float) -> float:
+	var taken := minf(MAXIMUM - current, maxf(0.0, amount))
+	current += taken
+	return amount - taken

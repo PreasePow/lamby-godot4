@@ -17,6 +17,8 @@ const ROOMS := {
 	"dig": preload("res://scripts/rooms/dig_room.gd"),
 }
 # Ennyire a pálya szélétől veszi át a futást, és ennyivel a szélén túl tűnik el teljesen a képről.
+# Helyőrző, nem eldöntött érték: egy gyógyítás ennyit ad (most egy osztást a csíkon).
+const TODO_HEAL := 50.0
 const REACH := 110.0
 const GONE := 62.0
 const CLOSE_TIME := 0.5
@@ -79,6 +81,7 @@ var _built := {}
 
 var health := PlayerHealth.new()
 var shield := PlayerShield.new()
+var heal_bag := HealBag.new()
 
 
 func _ready() -> void:
@@ -96,6 +99,10 @@ func _ready() -> void:
 	hud.set_health(health.current, PlayerHealth.MAXIMUM)
 	add_child(shield)
 	shield.changed.connect(hud.set_shield)
+	add_child(heal_bag)
+	hud.bind_heal_bag(heal_bag)
+	hud.heal_requested.connect(_on_heal_requested)
+	heal_bag.heal_applied.connect(mend)
 	player.struck.connect(_on_struck)
 	_load_all()
 
@@ -103,6 +110,17 @@ func _ready() -> void:
 # A találatból először a pajzs fog föl, a többi az életéből megy le.
 func _on_struck() -> void:
 	health.hurt(shield.absorb(PlayerHealth.TODO_HIT))
+
+
+## Először az élete telik föl; ami fölötte marad, az a pajzsot rakja össze.
+func mend(amount: float) -> void:
+	shield.charge(health.heal(amount))
+
+
+# Ha nincs mit tölteni, nem vész kárba a töltet.
+func _on_heal_requested() -> void:
+	if health.current < PlayerHealth.MAXIMUM or shield.current < PlayerShield.MAXIMUM:
+		heal_bag.use_charge(TODO_HEAL)
 
 
 # Induláskor: takarásban megépíti a pályákat, és először a géphez is igazítja a beállításokat.
@@ -278,6 +296,7 @@ func _place(feet: Vector2, side: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	stage.sore = player.soreness()
+	heal_bag.refill(delta, ($Player/Rig as PlayerRig3D).is_fighting())
 	_mind_signs()
 	_mind_folk()
 	_mind_finds()

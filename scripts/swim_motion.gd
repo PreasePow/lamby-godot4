@@ -85,12 +85,13 @@ func _mix(still: float, moving: float) -> float:
 
 ## Mennyivel billen az egész teste előre. Az orra mindig arra néz, amerre épp halad: emelkedéskor föl, süllyedéskor le.
 func lean() -> float:
-	return _mix(0.05 * sin(_calm * 1.5), -0.075 * cos(beat - RISE) if style == Style.WAVE else 0.11 * _hump(0.26, 0.12) - 0.13 * _hump(0.54, 0.12) - 0.035 * cos(_calm * GENTLE))
+	return _mix(0.022 * sin(_calm * 0.9), -0.075 * cos(beat - RISE) if style == Style.WAVE else 0.11 * _hump(0.26, 0.12) - 0.13 * _hump(0.54, 0.12) - 0.035 * cos(_calm * GENTLE))
 
 
 ## A törzse elfordulása.
 func trunk() -> Vector3:
-	var still := Vector3(0.05 * sin(_calm * 1.5 + 0.8), 0.0, 0.05 * sin(_calm * 1.1))
+	# Egy helyben lebegve a törzse nyugodt, csak a karja és a lába dolgozik.
+	var still := Vector3(0.018 * sin(_calm * 0.9 + 0.8), 0.07 * sin(_calm * 0.8), 0.012 * sin(_calm * 0.7))
 	if style == Style.WAVE:
 		# A testhullám két pontját köti össze: a vállát és a csípőjét. Nyújtózáskor a mellkasa kicsit lebukik, húzáskor megemelkedik.
 		return still.lerp(Vector3(atan((_ripple(2.0) - _ripple(-12.0)) / 14.0) + 0.07 * cos(beat + 0.3), 0.0, 0.0), flow)
@@ -171,9 +172,9 @@ func foot(side: float, facing: float, hip: Vector3, trail: float) -> Vector3:
 	var leg := _leg(side, facing, trail)
 	var open := 3.2 * _step(0.1, 0.24) * (1.0 - _step(0.28, 0.4)) if style == Style.FLUTTER else 0.0
 	var kicks := Vector3((4.9 + open) * side, hip.y - BONE * (cos(leg.x) + cos(leg.y)) - 2.2, hip.z + BONE * (sin(leg.x) + sin(leg.y)))
-	# Egy helyben lebegve lassan, körözve tapossa a vizet.
-	var slow := _calm * 2.1 + (0.0 if side < 0.0 else PI)
-	return Vector3((7.5 + 1.8 * cos(slow)) * side, -27.5 + 2.6 * sin(slow), 2.0 + 6.0 * cos(slow)).lerp(kicks, flow)
+	# Egy helyben lebegve nem fut a vízben: széttárt, hajlított térddel, felváltva köröz a lábszára, majdnem vízszintesen.
+	var slow := _calm * 1.7 + (0.0 if side < 0.0 else PI)
+	return Vector3((8.4 + 2.6 * cos(slow)) * side, -26.4 + 0.6 * sin(slow), -2.2 + 3.4 * sin(slow)).lerp(kicks, flow)
 
 
 ## Mennyire feszíti le a lábfejét: siklás közben spiccel, csapáskor a hullám végeként utánalendül.
@@ -182,10 +183,10 @@ func point(side: float, facing: float, trail: float) -> float:
 	var moving := 1.05 - clampf(leg.z - leg.y, -0.5, 0.5)
 	if style == Style.FLUTTER:
 		moving = lerpf(moving, 0.1, _tuck())
-	return _mix(0.35 + 0.3 * sin(_calm * 2.1 + (0.0 if side < 0.0 else PI) - 0.8), moving)
+	return _mix(0.45 + 0.18 * sin(_calm * 1.7 + (0.0 if side < 0.0 else PI) - 0.8), moving)
 
 
-## A keze helye a törzséhez képest. Egy helyben lebegve lapos nyolcasokat ír le vele.
+## A keze helye a törzséhez képest. Egy helyben lebegve mellmagasságban, lefelé néző tenyérrel vízszintes nyolcasokat ír le.
 func hand(side: float, facing: float) -> Vector3:
 	var to: Vector3
 	if style == Style.WAVE:
@@ -195,15 +196,15 @@ func hand(side: float, facing: float) -> Vector3:
 		# A teste mellett sem merev: a keze finoman lapátol, a könyöke lazán követi.
 		var loose := 1.0 - _step(0.0, 0.08) * (1.0 - _step(0.86, 1.0))
 		to += Vector3(0.7 * sin(_calm * 2.3 + side), 0.5 * sin(_calm * 1.7), 1.5 * sin(_calm * 2.9 + 1.4 * side)) * loose
-	var slow := _calm * 1.9 + 0.5 * side
-	var at := Vector3(19.0 + 4.0 * sin(slow), -3.0 + 2.6 * sin(slow * 2.0), 7.0 + 4.0 * cos(slow)).lerp(to, flow)
+	var slow := _calm * 1.5 + 0.12 * side
+	var at := Vector3(18.6 + 3.6 * sin(slow), -5.0 + 0.4 * sin(slow * 2.0 + 0.6), 8.5 + 2.8 * sin(slow * 2.0)).lerp(to, flow)
 	return Vector3(at.x * side, at.y, at.z)
 
 
 ## A sálja hullámzása: a teste ütemét viszi tovább hátrafelé.
 func scarf(link: int, tail: int) -> float:
 	var moving := sin(beat * 2.0 + BEAT - 2.0 - link * 0.42 + tail * 0.7) * 62.0 if style == Style.WAVE else sin(_calm * 7.0 - link * 0.48 + tail * 0.7) * 58.0
-	return _mix(sin(_calm * 3.0 - link * 0.5 + tail * 1.3) * 24.0, moving)
+	return _mix(sin(_calm * 1.6 - link * 0.5 + tail * 1.3) * 16.0, moving)
 
 
 # Körbeérő, sima görbe a megadott pontokon át, a hozzájuk tartozó időpontokkal.

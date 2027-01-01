@@ -1,6 +1,7 @@
 class_name ShieldGlass
 extends Node2D
-## A pajzs a csík végén: törött tükör, ami töltéskor darabonként összeáll. A darabokat egyszer vágja ki, a mozgásuk a shaderben van.
+## A pajzs a csík végén: egyetlen tükör. Töltéskor darabonként összeáll; ha ütés éri, megreped, és amikor elfogy, egyszerre törik szét az egész.
+## A darabokat egyszer vágja ki, a mozgásuk a shaderben van.
 
 const LOOK := preload("res://shaders/shield_glass.gdshader")
 # Ennyi sugárirányú repedés fut szét, és ezeknél a távolságoknál köti össze őket körbefutó repedés (képpont).
@@ -16,6 +17,10 @@ var _shown := 0.0
 var _goal := 0.0
 var _flare := 0.0
 var _heat := 0.0
+# Egyben van-e; mennyire futottak szét rajta a repedések, és hol tart a széttörés (0..1).
+var _whole := false
+var _cracks := 0.0
+var _fall := 0.0
 
 
 func _ready() -> void:
@@ -43,25 +48,48 @@ func show_share(share: float, at_once := false) -> void:
 	_goal = clampf(share, 0.0, 1.0)
 	if at_once:
 		_shown = _goal
+		_whole = _goal >= 1.0
+		_cracks = 0.0
+		_fall = 0.0
 	set_process(true)
 
 
 func _process(delta: float) -> void:
-	if _shown < _goal:
+	var mending := false
+	if _fall > 0.0:
+		_fall += delta / 0.6
+		if _fall >= 1.0:
+			_shown = 0.0
+			_whole = false
+			_cracks = 0.0
+			_fall = 0.0
+	elif _goal <= 0.0 and _shown > 0.0:
+		_fall = 0.001
+	elif _whole:
+		# Egyben marad, csak a repedései futnak szét, vagy forrnak be.
+		var hurt := 1.0 - _goal
+		mending = _cracks > hurt
+		_cracks = move_toward(_cracks, hurt, delta * (0.75 if mending else 5.0))
+		if mending and _cracks == 0.0:
+			_flare = 1.0
+	elif _shown < _goal:
+		mending = true
 		_shown = move_toward(_shown, _goal, delta * 0.75)
-		_heat = 1.0
-		if _shown == _goal and _goal >= 1.0:
+		if _shown >= 1.0:
+			_whole = true
 			_flare = 1.0
 	else:
-		# Törni gyorsabban törik, mint ahogy összeáll.
-		_heat = 0.0 if _shown > _goal else move_toward(_heat, 0.0, delta * 2.6)
 		_shown = move_toward(_shown, _goal, delta * 4.0)
+	_heat = 1.0 if mending else move_toward(_heat, 0.0, delta * (2.6 if _fall == 0.0 else 20.0))
 	_flare = move_toward(_flare, 0.0, delta * 1.8)
 	_look.set_shader_parameter("flare", _flare * _flare)
+	_look.set_shader_parameter("cracks", _cracks)
+	_look.set_shader_parameter("fall", _fall)
 	for look: ShaderMaterial in [_look, bed]:
 		look.set_shader_parameter("charge", _shown)
 		look.set_shader_parameter("heat", _heat)
-	if _shown == _goal and _flare == 0.0 and _heat == 0.0:
+	var still := _cracks == 1.0 - _goal if _whole else _shown == _goal
+	if still and _fall == 0.0 and _flare == 0.0 and _heat == 0.0:
 		set_process(false)
 
 

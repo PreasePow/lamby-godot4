@@ -415,6 +415,11 @@ func reach_out() -> void:
 		_action_t = 0.0
 
 
+## Harcban van: az előbb ütött, vagy ellenség van a közelében.
+func is_fighting() -> bool:
+	return _combat > 0.0
+
+
 # Nulla irány = vízszintesen arra, amerre néz.
 func attack(direction := Vector2.ZERO) -> void:
 	if _led():
@@ -668,7 +673,7 @@ func _physics_process(delta: float) -> void:
 	# Guggolva nem fut, hanem kúszó léptekkel megy.
 	var run := clampf(absf(velocity.x) / 260.0, 0.0, 1.0) * maxf(0.0, 1.0 - _crouch)
 	var creep := _creep_weight()
-	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired)
+	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired) * (1.0 - 0.7 * _swim)
 	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
 	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch - _duck * 0.75
 	var twist := 0.0
@@ -1648,7 +1653,7 @@ func _targets() -> Dictionary:
 	var upright := Basis.from_euler(_torso.rotation * Vector3(0.35, 1, 1))
 	var t := {"head": _torso.position + upright * Vector3(0, 21.0 * _torso.scale.y - 5.0 * _crouch - 0.25 * _duck, 1.8 + 5.0 * _crouch + 0.2 * _duck)}
 	if _swim > 0.0:
-		t["head"] = t["head"].lerp(Vector3(0, STAND + 21.0, 1.8 + _motion.head_shift()), _swim * _motion.flow)
+		t["head"] = t["head"].lerp(Vector3(0, STAND + 21.0, 1.8 + _motion.head_shift()), _swim * maxf(_motion.flow, 0.8))
 	# Lopakodás közben a feje szintben marad, nem bólogat a testével.
 	t["head"].y += 0.9 * cos(2.0 * _phase - 1.0) * creep
 	for side: float in [-1.0, 1.0]:
@@ -1707,8 +1712,8 @@ func _targets() -> Dictionary:
 				carried.y += sin(_breath_phase - 0.8) * (1.0 - run)
 			if _swim > 0.0:
 				# A szablyás keze a teste mellett, kisebb ívben evez.
-				var beat := _motion.beat - 0.5 if _motion.flow > 0.5 else _time * 1.9
-				carried = carried.lerp(Vector3((19.5 + 1.5 * sin(beat)) * side, -8.5 + 4.5 * cos(beat), 1.0 + 5.0 * cos(beat - 0.8)), _swim)
+				var beat := _motion.beat - 0.5 if _motion.flow > 0.5 else _time * 1.5
+				carried = carried.lerp(Vector3((19.5 + 1.5 * sin(beat)) * side, -8.5 + 4.5 * cos(beat) * _motion.flow, 1.0 + lerpf(3.0, 5.0, _motion.flow) * cos(beat - 0.8)), _swim)
 			hand = _sabre_hand(side, hand, carried)
 		if _wall_hold > 0.0:
 			hand = hand.lerp(_wall_point(side), _hand_on_wall(side))
