@@ -22,6 +22,8 @@ const SCALES := preload("res://assets/world/pikkely.png")
 const LINE := preload("res://shaders/deep_line.gdshader")
 # A tools/szornyek/szobor.py szobrai: egybefüggő test, csontokhoz súlyozva.
 const SHAPES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos.res"), preload("res://assets/world/melysegi_landzsas.res")]
+# Ugyanezek ritkább hálóval a körvonalhoz (tools/szornyek/vonal.gd): abból csak a széle látszik.
+const EDGES: Array[ArrayMesh] = [preload("res://assets/world/melysegi_karmos_vonal.res"), preload("res://assets/world/melysegi_landzsas_vonal.res")]
 # A gerinc csontjai a mellkastól hátra, és a köztük lévő távolság.
 const CHAIN: Array[String] = ["chest", "waist", "pelvis", "tail", "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7"]
 const LINKS: Array[float] = [24.0, 20.0, 9.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0, 23.0]
@@ -118,6 +120,7 @@ var _moved := {}
 var _in_hand: MeshInstance3D
 var _stock: Array[MeshInstance3D] = []
 var _look := skin()
+var _line: Material
 var _rng := RandomNumberGenerator.new()
 
 
@@ -1301,14 +1304,17 @@ func _build() -> void:
 		_frame.set_bone_rest(_bones[bone], Transform3D(Basis.IDENTITY, _rest[bone]))
 	_frame.reset_bone_poses()
 	_body.add_child(_frame)
-	var hide := MeshInstance3D.new()
-	hide.mesh = shape
-	hide.material_override = _look
-	hide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Széttárt karral és rúgó lábbal is a képen maradjon.
-	hide.custom_aabb = AABB(Vector3(-300, -300, -140), Vector3(600, 600, 280))
-	_frame.add_child(hide)
-	hide.skeleton = NodePath("..")
+	_line = _look.next_pass
+	_look.next_pass = null
+	for part: Array in [[shape, _look], [EDGES[kind], _line]]:
+		var hide := MeshInstance3D.new()
+		hide.mesh = part[0]
+		hide.material_override = part[1]
+		hide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Széttárt karral és rúgó lábbal is a képen maradjon.
+		hide.custom_aabb = AABB(Vector3(-300, -300, -140), Vector3(600, 600, 280))
+		_frame.add_child(hide)
+		hide.skeleton = NodePath("..")
 	_body.add_child(_pack)
 	if kind == Kind.SPEAR:
 		for i in TODO_spears:
@@ -1324,6 +1330,7 @@ func _spear_node(parent: Node3D) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = DeepSpear.shaft()
 	node.material_override = _look
+	node.material_overlay = _line
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
 	return node

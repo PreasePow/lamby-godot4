@@ -21,15 +21,15 @@ func build(where: CaveRoom, look: Material, seed_: int) -> void:
 	var ink := SolidMesh.new()
 	ink.smooth = true
 	var back: Color = [Color(0.3, 0.55, 0.62), Color(0.75, 0.42, 0.24), Color(0.5, 0.45, 0.72)][seed_ % 3]
-	ink.tube(PackedVector3Array([Vector3(-6, 0, 0), Vector3(-3, 0, 0), Vector3(1, 0.2, 0), Vector3(4.5, 0, 0), Vector3(6.6, -0.2, 0)]), PackedFloat32Array([0.5, 1.5, 2.5, 1.8, 0.4]), back, back.lightened(0.35), 7)
+	ink.tube(PackedVector3Array([Vector3(-6, 0, 0), Vector3(-3, 0, 0), Vector3(1, 0.2, 0), Vector3(4.5, 0, 0), Vector3(6.6, -0.2, 0)]), PackedFloat32Array([0.5, 1.5, 2.5, 1.8, 0.4]), back, back.lightened(0.35), 6)
 	ink.done()
 	ink.smooth = false
 	for side: float in [1.0, -1.0]:
 		var out := Vector3(0, 0, side)
 		ink.face(Vector3(-5.4, 0, 0), Vector3(-10.4, 3.9, 0), Vector3(-8.6, 0, 0), Vector3(-10.4, -3.9, 0), out, back.lightened(0.2), back.lightened(0.4))
 		ink.face(Vector3(1.5, 2.2, 0), Vector3(-0.5, 4.6, 0), Vector3(-2.4, 3.4, 0), Vector3(-2.4, 1.6, 0), out, back, back.lightened(0.3))
-		ink.ball(Vector3(4.4, 0.6, side * 1.3), Vector3(1.4, 1.4, 0.8), Color(0.95, 0.98, 0.9, 0.0), 6, 4)
-		ink.ball(Vector3(4.8, 0.6, side * 1.7), Vector3(0.8, 0.9, 0.5), Color(0.02, 0.02, 0.03), 5, 4)
+		ink.ball(Vector3(4.4, 0.6, side * 1.3), Vector3(1.4, 1.4, 0.8), Color(0.95, 0.98, 0.9, 0.0), 5, 3)
+		ink.ball(Vector3(4.8, 0.6, side * 1.7), Vector3(0.8, 0.9, 0.5), Color(0.02, 0.02, 0.03), 4, 2)
 	_many.transform_format = MultiMesh.TRANSFORM_3D
 	_many.use_colors = true
 	_many.mesh = ink.mesh()

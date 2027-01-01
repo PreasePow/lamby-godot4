@@ -23,11 +23,16 @@ func _shade(color: Color, at: Vector3) -> Color:
 
 
 func _rod(points: Array, radii: Array, color := BONE, sides := 6) -> void:
+	# A vékony csontoknak kevesebb oldal is elég: ennyi képpont vastagon már nem látszik a különbség.
+	var fat: float = (radii.max() as float) * ink.place.basis.x.length()
+	sides = mini(sides, 3 if fat < 1.3 else 4 if fat < 2.2 else 5 if fat < 3.6 else 6 if fat < 5.0 else 99)
 	ink.tube(PackedVector3Array(points), PackedFloat32Array(radii), _shade(color.darkened(0.12), points[0]), _shade(color, points[-1]), sides)
 
 
 func _ball(at: Vector3, size: Vector3, color := BONE, sides := 9) -> void:
-	ink.ball(at, size, _shade(color, at), sides, 6)
+	var wide := maxf(size.x, maxf(size.y, size.z)) * ink.place.basis.x.length()
+	var rows := 3 if wide < 6.0 else 4 if wide < 11.0 else 6
+	ink.ball(at, size, _shade(color, at), mini(sides, 5 if wide < 6.0 else 7 if wide < 11.0 else 99), rows)
 
 
 # Hosszú csont két bütyökkel.

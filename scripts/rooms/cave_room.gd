@@ -105,6 +105,8 @@ func _build() -> void:
 	_things()
 	_weeds()
 	_village()
+	_floor_bits()
+	CaveBands.split(_scene)
 	_blockage()
 	_frogs()
 	_fish()
@@ -248,20 +250,10 @@ func _rock() -> void:
 	var front := SolidMesh.new()
 	front.stuff = SolidMesh.Stuff.CRAG
 	const C := CaveShape.CELL
+	var plain := _plain_rock(front)
 	for y in shape.size.y - 1:
-		var run := -1
-		for x in shape.size.x:
-			# A fal messzi belseje sávonként egyetlen lap.
-			var far := x < shape.size.x - 1 and maxf(maxf(shape.corner(x, y), shape.corner(x + 1, y)), maxf(shape.corner(x, y + 1), shape.corner(x + 1, y + 1))) < -150.0
-			if far:
-				if run < 0:
-					run = x
-				continue
-			if run >= 0:
-				var tone := _front_tone(Vector2(run, y) * C)
-				front.quad(Vector3(run * C, -(y + 1) * C, FRONT + 40.0), Vector3(x * C, -(y + 1) * C, FRONT + 40.0), Vector3(x * C, -y * C, FRONT + 40.0), Vector3(run * C, -y * C, FRONT + 40.0), tone, tone, tone, tone)
-				run = -1
-			if x == shape.size.x - 1:
+		for x in shape.size.x - 1:
+			if plain[y * shape.size.x + x] == 1:
 				continue
 			for hollow: bool in [true, false]:
 				var spots: PackedVector2Array = shape.piece(x, y, hollow).spots
@@ -270,16 +262,13 @@ func _rock() -> void:
 				var points := PackedVector3Array()
 				var tones := PackedColorArray()
 				for p in spots:
-					if hollow:
-						var at := Vector3(p.x, -p.y, _depth(p))
-						points.append(at)
-						tones.append(_wall_tone(p, at.z))
-					else:
-						points.append(Vector3(p.x, -p.y, FRONT + 40.0 * smoothstep(0.0, -90.0, shape.at(p))))
-						tones.append(_front_tone(p))
+					points.append(_rock_at(p, hollow))
+					tones.append(_rock_tone(p, points[-1], hollow))
 				var ink := back if hollow else front
-				for i in range(1, points.size() - 1):
-					ink.tri(points[0], points[i + 1], points[i], tones[0], tones[i + 1], tones[i])
+				var n := points.size()
+				var s := _flattest(points)
+				for i in range(s + 1, s + n - 1):
+					ink.tri(points[s], points[(i + 1) % n], points[i % n], tones[s], tones[(i + 1) % n], tones[i % n])
 	# A járatok fala: elölről a játék síkja mögé.
 	for wall in _walls:
 		var a: Vector2 = wall.a
@@ -298,6 +287,58 @@ func _rock() -> void:
 	back.quad(Vector3(-900, -AREA.y - 900, -640), Vector3(AREA.x + 900, -AREA.y - 900, -640), Vector3(AREA.x + 900, 900, -640), Vector3(-900, 900, -640), night, night, night, night)
 	put(back, false, false, _deep_look)
 	put(front, false, false, _look)
+
+
+# A szikla felszínének egy pontja: a hátfal (hollow) vagy az elülső metszet.
+func _rock_at(p: Vector2, hollow: bool) -> Vector3:
+	return Vector3(p.x, -p.y, _depth(p) if hollow else FRONT + 40.0 * smoothstep(0.0, -90.0, shape.at(p)))
+
+
+func _rock_tone(p: Vector2, at: Vector3, hollow: bool) -> Color:
+	return _wall_tone(p, at.z) if hollow else _front_tone(p)
+
+
+# Melyik sarkából szétnyitva a legsimább a lap: a rossz irányú átlók fűrészfogas éleket rajzolnának a fal tövébe.
+static func _flattest(points: PackedVector3Array) -> int:
+	var best := 0
+	var least := INF
+	var n := points.size()
+	for s in n:
+		var sum := 0.0
+		for i in range(2, n - 1):
+			sum += absf(points[s].z - points[(s + i) % n].z)
+		if sum < least - 0.01:
+			least = sum
+			best = s
+	return best
+
+
+# A fal messzi belseje teljesen sík és egyszínű: nagy téglalapokban teszi ki. Visszaadja, melyik rácsnégyzetek vannak így meg.
+func _plain_rock(front: SolidMesh) -> PackedByteArray:
+	const C := CaveShape.CELL
+	var wide := shape.size.x
+	var left := PackedByteArray()
+	left.resize(wide * shape.size.y)
+	for y in shape.size.y - 1:
+		for x in wide - 1:
+			left[y * wide + x] = int(maxf(maxf(shape.corner(x, y), shape.corner(x + 1, y)), maxf(shape.corner(x, y + 1), shape.corner(x + 1, y + 1))) < -91.0)
+	var plain := left.duplicate()
+	for y in shape.size.y - 1:
+		for x in wide - 1:
+			if left[y * wide + x] == 0:
+				continue
+			var to := x
+			while left[y * wide + to] == 1:
+				to += 1
+			var row := left.slice(y * wide + x, y * wide + to)
+			var down := y
+			while left.slice(down * wide + x, down * wide + to) == row:
+				for k in range(x, to):
+					left[down * wide + k] = 0
+				down += 1
+			var tone := _front_tone(Vector2(x, y) * C)
+			front.quad(Vector3(x * C, -down * C, FRONT + 40.0), Vector3(to * C, -down * C, FRONT + 40.0), Vector3(to * C, -y * C, FRONT + 40.0), Vector3(x * C, -y * C, FRONT + 40.0), tone, tone, tone, tone)
+	return plain
 
 
 # Az elülső metszet: a járat peremén még dereng, befelé koromsötét.
@@ -342,7 +383,7 @@ func _things() -> void:
 						Vector3(sin(b) * rows[n + 1][1], rows[n + 1][0], cos(b) * rows[n + 1][1]) * wide, Vector3(sin(a) * rows[n + 1][1], rows[n + 1][0], cos(a) * rows[n + 1][1]) * wide, low, low, high, high)
 			for q in 5:
 				var a := q * 1.7 + tall
-				cap.ball(Vector3(sin(a) * 0.62, 0.58, cos(a) * 0.62) * wide, Vector3.ONE * wide * 0.24, _glow(tone.lightened(0.5)), 5, 3)
+				cap.ball(Vector3(sin(a) * 0.62, 0.58, cos(a) * 0.62) * wide, Vector3.ONE * wide * 0.24, _glow(tone.lightened(0.5)), 5, 2)
 			caps.append({"at": tip, "mesh": cap.mesh()})
 			_sample_cap = caps[-1].mesh
 		if not caps.is_empty():
@@ -521,7 +562,9 @@ func _dripstone(ink: SolidMesh) -> void:
 		var foot := shape.reach(Vector2(x, 1508), Vector2.DOWN)
 		var s := _rng.randf_range(7, 24) if i % 3 else _rng.randf_range(30, 72)
 		var at := Vector3(x, -foot.y + s * 0.42, _rng.randf_range(-200, -64) if s > 28.0 else _rng.randf_range(-150, 30))
-		ForestThings.boulder(ink, _rng, at, Vector3(s * 1.4, s, s * 1.1), _lit(STONE.darkened(_rng.randf() * 0.2), at), _lit(Color(0.36, 0.5, 0.42), at), 8, _rng.randf_range(0.1, 0.5))
+		# Meredek lejtőn vagy egy szikla csúcsán félig a levegőben lógna: ott kimarad (a véletlen sora ettől nem csúszik el).
+		var lower := maxf(shape.reach(Vector2(x - s * 0.6, 1508), Vector2.DOWN).y, shape.reach(Vector2(x + s * 0.6, 1508), Vector2.DOWN).y)
+		ForestThings.boulder(ink if lower - foot.y < s * 0.55 else SolidMesh.new(), _rng, at, Vector3(s * 1.4, s, s * 1.1), _lit(STONE.darkened(_rng.randf() * 0.2), at), _lit(Color(0.36, 0.5, 0.42), at), 8, _rng.randf_range(0.1, 0.5))
 
 
 # Egy cseppkő: gyűrűs, a tövénél kiszélesedő csap, a végén csillanó vízcseppel.
@@ -533,7 +576,27 @@ func _drip(ink: SolidMesh, at: Vector3, long: float, fat: float) -> void:
 		var t := i / 5.0
 		line.append(at + (Vector3.UP + lean) * long * t)
 		thick.append(fat * (0.34 + 1.05 * pow(1.0 - t, 2.4) + 0.05 * (i % 2)) * (1.0 - 0.72 * t) + 0.5)
-	ink.tube(line, thick, _lit(STONE.darkened(0.1), at), _lit(STONE.lightened(0.34), line[5]), 7)
+	_spike(ink, line, thick, _lit(STONE.darkened(0.1), at), _lit(STONE.lightened(0.34), line[5]), [0, 1, 2, 5] if fat < 4.5 else [0, 1, 2, 3, 5], 5 if fat < 4.5 else 7)
+
+
+# Hegyes cső a megadott gyűrűkkel: a töve a sziklában van, ezért nincs fedele, a vége pedig egyetlen pont.
+func _spike(ink: SolidMesh, line: PackedVector3Array, thick: PackedFloat32Array, from: Color, to: Color, rings: Array, sides: int) -> void:
+	var last: int = rings[-1]
+	for n in rings.size() - 1:
+		var i: int = rings[n]
+		var j: int = rings[n + 1]
+		var low := from.lerp(to, float(i) / last)
+		var high := from.lerp(to, float(j) / last)
+		for k in sides:
+			var a := Vector3(cos(TAU * k / sides), 0, sin(TAU * k / sides))
+			var b := Vector3(cos(TAU * (k + 1) / sides), 0, sin(TAU * (k + 1) / sides))
+			if j < last:
+				ink.face(line[i] + a * thick[i], line[i] + b * thick[i], line[j] + b * thick[j], line[j] + a * thick[j], a + b, low, high)
+			elif line[last].y > line[0].y:
+				ink.tri(line[i] + b * thick[i], line[i] + a * thick[i], line[j], low, low, high)
+			else:
+				ink.tri(line[i] + a * thick[i], line[i] + b * thick[i], line[j], low, low, high)
+	ink.done()
 
 
 # Csontok: ahány hal, annyiféle; emberek maradványai, a falban pedig egy ősi ragadozó hüllő és csigakövek.
@@ -577,11 +640,16 @@ func _wall_z(p: Vector2) -> float:
 	var f := p / C - cell
 	var z := func(x: float, y: float) -> float: return _depth((cell + Vector2(x, y)) * C)
 	var a: float = z.call(0, 0)
+	var b: float = z.call(1, 0)
 	var c: float = z.call(1, 1)
-	if f.x >= f.y:
-		var b: float = z.call(1, 0)
-		return a + (b - a) * f.x + (c - b) * f.y
 	var d: float = z.call(0, 1)
+	# Az átló ugyanarra fut, mint amit a _flattest() választ.
+	if absf(b - d) < absf(a - c) - 0.01:
+		if f.x + f.y <= 1.0:
+			return a + (b - a) * f.x + (d - a) * f.y
+		return c + (d - c) * (1.0 - f.x) + (b - c) * (1.0 - f.y)
+	if f.x >= f.y:
+		return a + (b - a) * f.x + (c - b) * f.y
 	return a + (d - a) * f.y + (c - d) * f.x
 
 
@@ -593,6 +661,8 @@ func _fossil(at: Vector2) -> void:
 	var hollow: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var stuff := PackedVector2Array()
 	stuff.resize(points.size())
+	var buried := PackedByteArray()
+	buried.resize(points.size())
 	for i in points.size():
 		var p := points[i]
 		var flat := at + Vector2(p.x, -p.y)
@@ -609,6 +679,16 @@ func _fossil(at: Vector2) -> void:
 		var shade := lerpf(1.0, hollow[i].x, 0.75)
 		tones[i] = Color((stone * shade).lerp(bone, tone.a * 0.92), 1.0)
 		stuff[i] = Vector2(0.0, float(SolidMesh.Stuff.CRAG))
+		buried[i] = int(rise < -2.0)
+	# Ami a falban marad, vagy sosem fordul a kamera felé, az kimarad.
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var seen := PackedInt32Array()
+	for i in range(0, order.size(), 3):
+		var a := points[order[i]]
+		var out := (points[order[i + 2]] - a).cross(points[order[i + 1]] - a).normalized()
+		if buried[order[i]] + buried[order[i + 1]] + buried[order[i + 2]] < 3 and out.z + absf(out.x) + absf(out.y) * 0.6 > 0.0:
+			seen.append_array(order.slice(i, i + 3))
+	arrays[Mesh.ARRAY_INDEX] = seen
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_COLOR] = tones
 	arrays[Mesh.ARRAY_TEX_UV] = stuff
@@ -695,6 +775,9 @@ func _village() -> void:
 	# A kút aknája: sorban rakott kövek félkörben, a széle nyitva, hogy belássunk.
 	var row := 0
 	var y := 70.0
+	# Ahonnan egy kő kiesett, ott az alatta lévőknek sincs mibe kapaszkodniuk: így nem lebeg egy sem.
+	var fallen := PackedByteArray()
+	fallen.resize(18)
 	while y < 1560.0:
 		var tall := 25.0
 		for k in 9:
@@ -710,7 +793,11 @@ func _village() -> void:
 			var down := Vector3(0, -tall + 2.0, 0)
 			var middle := (p + q) * 0.5 + down * 0.5
 			# Néhol már kiestek a kövek.
+			var half := 2 * k + row % 2
 			if y > 1370.0 and _rng.randf() < (y - 1370.0) / 200.0:
+				fallen[half] = 1
+				fallen[mini(half + 1, 17)] = 1
+			if fallen[half] + fallen[mini(half + 1, 17)] > (1 if row % 2 else 0):
 				continue
 			ink.face(p, q, q + down, p + down, Vector3(WELL, middle.y, 60) - middle, _lit(stone, p), _lit(stone.darkened(0.08), p + down))
 		y += tall
@@ -733,6 +820,39 @@ func _village() -> void:
 	_bucket(ink, Vector3(725, -foot.y + 14.0, -36), 1.25)
 	put(ink, true, false)
 	_own_look()
+
+
+# Apró kavicsok és csigaházak a járatok és a terem alján. Saját véletlennel, hogy semmi más ne mozduljon el.
+func _floor_bits() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 64
+	var pebbles := SolidMesh.new()
+	pebbles.smooth = true
+	for one: Vector4 in [Vector4(0, 0, 0, 9), Vector4(9, 0, 5, 5.5), Vector4(-8, 0, 3, 4.5)]:
+		pebbles.rock(Vector3(one.x, -one.w * 0.3, one.z), Vector3(one.w * 1.3, one.w * 0.85, one.w), STONE.lightened(0.25), dice, 6, 2)
+	# Csavart csigaház: egyre szűkülő menetek, a szája elöl.
+	var shell := SolidMesh.new()
+	shell.smooth = true
+	var line := PackedVector3Array()
+	var fat := PackedFloat32Array()
+	for i in 9:
+		var left := 1.0 - i / 8.5
+		line.append(Vector3(i * 0.95 - 3.0 + cos(i * 1.7) * 2.2 * left, 2.6 + sin(i * 1.7) * 2.2 * left, 0.6 * cos(i * 1.7 + 1.5)))
+		fat.append(2.6 * left + 0.2)
+	shell.tube(line, fat, Color(0.86, 0.76, 0.62), Color(0.6, 0.45, 0.4), 5)
+	var spots: Array = [[] as Array[Transform3D], [] as Array[Transform3D]]
+	var tones: Array[PackedColorArray] = [PackedColorArray(), PackedColorArray()]
+	for wall in _walls:
+		if wall.out.y > -0.8 or dice.randf() > 0.3 or (wall.at.x < 780.0 and wall.at.y < 1400.0):
+			continue
+		var which := int(dice.randf() < 0.3)
+		var at := Vector3(wall.at.x, -wall.at.y, dice.randf_range(-40, 52))
+		var size := dice.randf_range(0.6, 1.25)
+		var turn := Basis(Vector3.BACK, -atan2(wall.out.x, -wall.out.y)) * Basis(Vector3.UP, dice.randf_range(-0.7, 0.7))
+		spots[which].append(Transform3D(turn.scaled(Vector3.ONE * size), at))
+		tones[which].append(_lit(Color(1.25, 1.25, 1.25), at))
+	scatter(pebbles, spots[0], tones[0], false, false, _look)
+	scatter(shell, spots[1], tones[1], false, false, _look)
 
 
 func _bucket(ink: SolidMesh, at: Vector3, tilt: float) -> void:

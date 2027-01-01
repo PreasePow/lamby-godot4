@@ -36,10 +36,10 @@ static func shaft() -> ArrayMesh:
 	var ink := SolidMesh.new()
 	ink.smooth = true
 	var wood := Color(0.5, 0.4, 0.3)
-	ink.tube(PackedVector3Array([Vector3(-LONG * 0.52, 0, 0), Vector3(-20, 0.8, 0), Vector3(LONG * 0.36, 0, 0)]), PackedFloat32Array([1.7, 2.4, 2.1]), wood.darkened(0.2), wood, 7)
+	ink.tube(PackedVector3Array([Vector3(-LONG * 0.52, 0, 0), Vector3(-20, 0.8, 0), Vector3(LONG * 0.36, 0, 0)]), PackedFloat32Array([1.7, 2.4, 2.1]), wood.darkened(0.2), wood, 6)
 	# Kötés, aztán a pattintott hegy két szakállal.
 	for i in 4:
-		ink.tube(PackedVector3Array([Vector3(33 + i * 2.2, 0, 0), Vector3(34.6 + i * 2.2, 0, 0)]), PackedFloat32Array([3.2, 3.2]), Color(0.72, 0.66, 0.5), Color(0.6, 0.54, 0.4), 7)
+		ink.tube(PackedVector3Array([Vector3(33 + i * 2.2, 0, 0), Vector3(34.6 + i * 2.2, 0, 0)]), PackedFloat32Array([3.2, 3.2]), Color(0.72, 0.66, 0.5), Color(0.6, 0.54, 0.4), 5)
 	ink.done()
 	ink.smooth = false
 	var stone := Color(0.8, 0.86, 0.88)
