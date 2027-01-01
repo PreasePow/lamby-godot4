@@ -5,6 +5,14 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.148 – Új barlangfal, mélység
+
+![A barlang új fala](docs/media/v0.148_barlang.jpg)
+
+- **A barlang fala:** festett szikla halványan kirajzolódó tömbökkel, rétegekkel és repedésekkel a sima sötét foltok helyett. Lamby körül vele együtt vándorol rajta a fény.
+- **Mélység:** az elülső szikla pereme tusvonalat és megvilágított élt kapott, mögé árnyék vetül, a hátfal pedig a víz párájában halványabb, kékebb és apróbb mintájú. Így egyből látszik, mi van elöl, mi hátul, és merre lehet úszni.
+- **A slime-ok növénye:** ugyanolyan tompa olajzöld, és ugyanazt a fényt kapja, mint a többi hínár; már nem világít ki a barlangból.
+
 ## 0.147 – Kidolgozott növény, feszes nagy slime, kisebb flaska
 
 ![A slime-ok növénye](docs/media/v0.147_noveny.png)

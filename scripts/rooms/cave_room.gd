@@ -122,7 +122,7 @@ func _build() -> void:
 func _cave_look(specks: float) -> ShaderMaterial:
 	var look := ShaderMaterial.new()
 	look.shader = LOOK
-	look.set_shader_parameter("earth", EARTH)
+	look.set_shader_parameter("rock", preload("res://assets/world/barlang_szikla.png"))
 	look.set_shader_parameter("specks", specks)
 	return look
 
@@ -246,9 +246,10 @@ func _depth(p: Vector2) -> float:
 	return -46.0 - maxf(0.0, deep + rough * smoothstep(0.0, 120.0, open))
 
 
+# (A járat széle mögött árnyékos: oda az elülső szikla vet árnyékot.)
 # A hátfal színe egy ponton: rétegenként más árnyalat, a mélyén és a fülkékben elsötétül.
 func _wall_tone(p: Vector2, z: float) -> Color:
-	return _lit(STONE.lightened(0.1 * _bump.get_noise_2d(p.x * 3.0, p.y * 9.0)), Vector3(p.x, -p.y, z + 24.0), lerpf(1.0, 0.62, smoothstep(-60.0, -330.0, z)) * (1.0 - 0.7 * smoothstep(-380.0, -500.0, z)))
+	return _lit(STONE.lightened(0.1 * _bump.get_noise_2d(p.x * 3.0, p.y * 9.0)), Vector3(p.x, -p.y, z + 24.0), lerpf(1.0, 0.72, smoothstep(-60.0, -330.0, z)) * (1.0 - 0.25 * smoothstep(-360.0, -520.0, z)) * (1.0 - 0.72 * smoothstep(58.0, 4.0, shape.at(p))))
 
 
 func _rock() -> void:
@@ -289,11 +290,38 @@ func _rock() -> void:
 			if not before.is_empty():
 				back.face(before[0], before[1], row[1], row[0], Vector3(wall.out.x, -wall.out.y, 0.2), _lit(STONE, before[0], 0.75 if z == 14.0 else 1.0), _lit(STONE, row[0]))
 			before = row
+	_lip(front)
 	# A lapok hézagain se látszódjon át az ég.
 	var night := Color(0.02, 0.03, 0.045)
 	back.quad(Vector3(-900, -AREA.y - 900, -640), Vector3(AREA.x + 900, -AREA.y - 900, -640), Vector3(AREA.x + 900, 900, -640), Vector3(-900, 900, -640), night, night, night, night)
 	put(back, false, false, _deep_look)
 	put(front, false, false, _look)
+
+
+# Az elülső szikla pereme: vékony tusvonal, mögötte megvilágított él, ami befelé elhalványul. Ez választja el a háttértől.
+func _lip(ink: SolidMesh) -> void:
+	const STEPS: Array[float] = [-1.5, 2.6, 3.4, 11.0, 30.0]
+	for wall in _walls:
+		var rows: Array[Array] = []
+		for p: Vector2 in [wall.a, wall.b]:
+			var into := -shape.away(p).normalized()
+			var line := []
+			for i in STEPS.size():
+				var q := p + into * STEPS[i]
+				line.append(Vector3(q.x, -q.y, FRONT + 2.5 + 40.0 * smoothstep(0.0, 90.0, maxf(STEPS[i], 0.0))))
+			rows.append(line)
+		var edge: Vector2 = (wall.a + wall.b) * 0.5
+		# Fölülről jön a fény: a padlók éle világos, a mennyezeteké alig.
+		var up := 0.5 - 0.5 * (wall.out as Vector2).normalized().y
+		var tones: Array[Color] = []
+		var at := Vector3(edge.x, -edge.y, FRONT)
+		for share: float in [0.05, 0.05, lerpf(1.0, 2.1, up), lerpf(0.8, 1.35, up)]:
+			tones.append(_lit(STONE, at, share) + (Color(0.012, 0.018, 0.026, 0.0) if share > 0.1 else Color(0, 0, 0, 0)))
+		tones.append(_front_tone(edge - (wall.out as Vector2).normalized() * 30.0))
+		for i in STEPS.size() - 1:
+			var a: Vector3 = rows[0][i]
+			var b: Vector3 = rows[1][i]
+			ink.face(a, b, rows[1][i + 1], rows[0][i + 1], Vector3.BACK, tones[i], tones[i + 1])
 
 
 # A szikla felszínének egy pontja: a hátfal (hollow) vagy az elülső metszet.
@@ -936,7 +964,7 @@ func _lurkers() -> void:
 		var feet: Array[Vector2] = []
 		for off: float in [-88.0, 88.0]:
 			var foot := shape.reach(Vector2(x + off, TODO_BLOOMS[x]), Vector2.DOWN)
-			garden.add(Vector3(foot.x, -foot.y + 5.0, 82.0), SlimeBloom.lean(shape, foot), func(at: Vector3) -> Color: return _lit(Color.WHITE, at + Vector3(0, 30, 0), 1.5) + Color(0.42, 0.42, 0.42, 0.0))
+			garden.add(Vector3(foot.x, -foot.y + 5.0, 82.0), SlimeBloom.lean(shape, foot), _plant_light)
 			feet.append(foot)
 		bloom.settle(feet, number)
 		lurkers.append(bloom)
@@ -948,6 +976,13 @@ func _lurkers() -> void:
 	plants.material_override = look
 	plants.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_scene.add_child(plants)
+
+
+# Ugyanaz a tompított fény, mint a hínárosoké; csak annyival több, hogy a sötétben is kivehető legyen az alakja.
+func _plant_light(at: Vector3) -> Color:
+	var light := light_at(at + Vector3(0, 30, 0))
+	var bright := maxf(light.r, maxf(light.g, light.b))
+	return light.lerp(Color(bright, bright, bright), 0.45) * minf(1.0, 0.80 / bright) * lerpf(1.45, 2.2, smoothstep(0.5, 0.2, bright))
 
 
 ## Egy levágott levéldarab, ami lassan lesüllyed.

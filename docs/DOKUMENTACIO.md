@@ -154,6 +154,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `tools/kellekek.gd` | a maszk, a lencséje, a kopoltyúk és a sál hálója: `godot --headless --path . -s tools/kellekek.gd` |
 | `tools/ritkitas/` | hálók ritkítása úgy, hogy a kép alig változzon |
 | `tools/town_music/` | a város zenéje, lásd a [leírását](VAROS_ZENE.md) |
+| `tools/barlang/szikla.py` | a barlang falának festett, domború sziklafelülete (`assets/world/barlang_szikla.png`), a `shaders/cave.gdshader` teszi a falra |
 | `tools/flaska/` | a kuprit flaska képeinek sugárkövetője |
 | `tools/water_music/` | a víz alatti zene elkészítése, lásd a [leírását](../tools/water_music/README.md) |
 | `scripts/swim_motion.gd` | Lamby kétféle úszása: lábtempó mellúszó karcsapásokkal, és delfinező testhullám (`SwimMotion`) |
