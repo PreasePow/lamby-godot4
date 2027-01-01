@@ -220,9 +220,9 @@ A bolt belseje.
 Jelek: left
 _build 101, _own_look 129, arrive 138, steer 164, offer 169, act 179, speech 193, _near 197, view 205, foot 210, shown_heading 217, stand 222, glance 227, light_on_figure 234, step 245, _free_way 292, _follow_path 306, _is_free 321, _height 329, _map 334, _cell 344, _walk_to 356, _is_clear 371, _aim 381, _process 393, _play 414, _beat_now 421, _smith_works 430, _light 449, _people 475, _shell 505, _workshop 605, _horseshoe 719, _counter 728, _goods 764, _shelf_thing 793, _bottle 819, _jar 827, _pot 835, _cheese 843, _scales 855, _box_crate 872, _sack 895, _pumpkin 904, _floor_things 915, _lamp 966, _rug 983, _diamond 1011
 
-### scripts/rooms/town_room.gd (476 sor < OutdoorRoom)
+### scripts/rooms/town_room.gd (475 sor < OutdoorRoom)
 Lamby városa: békés kisváros óratoronnyal, bolttal és gyakorlótérrel, körülötte alacsony kőfal.
-put 36, _trim 43, _build 69, _plan 108, _level 157, _slope 162, _ground_height 170, _is_free 182, _is_taken 193, _houses 204, _yards 304, _shop_front 373, _city_gate 388, _street 416
+put 36, _trim 43, _build 69, _plan 108, _level 157, _slope 162, _ground_height 170, _is_free 182, _is_taken 193, _houses 204, _yards 303, _shop_front 372, _city_gate 387, _street 415
 
 ### scripts/sabre_guard.gd (166 sor, SabreGuard < RefCounted)
 A szablya szilárd tárgyként viselkedik: a penge kikerüli a figura testét, a puha füleket pedig eltolja az útjából.
