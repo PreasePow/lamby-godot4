@@ -7,6 +7,12 @@ const LAND := preload("res://shaders/land.gdshader")
 const OUTLINE := preload("res://shaders/land_outline.gdshader")
 # Ilyen széles szeletekben kerülnek ki a fák és a füvek.
 const SLICE := 700.0
+# A kamera távolsága a játék síkjától (LevelStage.distance), képpontban.
+const AWAY := 1200.0
+# A sokszorozott dolgok mélységi sávjai: mindegyikben legfeljebb ennyiszer szélesebb a látómező, mint az elején.
+const DEEPER := 1.6
+# Körülbelül ennyi háromszög jusson egy cellára: kevesebbért nem éri meg külön rajzolni.
+const CELL_LOAD := 2200.0
 const GLASS := preload("res://shaders/glass.gdshader")
 const HALO := preload("res://shaders/halo.gdshader")
 const SURFACES := preload("res://assets/world/feluletek.png")
@@ -156,7 +162,8 @@ func _smoke(at: Vector3) -> void:
 	puff.rock(Vector3(0, -1, 0), Vector3(2, 2, 2), Color.WHITE, rng, 9, 5)
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = puff.mesh()
+	# A túloldaluk sosem látszik.
+	many.mesh = puff.front(0.0)
 	many.instance_count = 9
 	for i in 9:
 		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(i / 9.0, 0, 0)))
@@ -196,15 +203,31 @@ func _notification(what: int) -> void:
 		post.node = put(letters)
 
 
-## Kitesz egy hálót a színpadra. Az inked körvonalat is kap; a look saját anyagot ad neki.
-func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
+# Hol kezdődik és hol ér véget, amit z mélységben a kamera valaha is láthat: (bal, jobb, alja), képpontban.
+# A kamera a pálya szélén megáll; a legszélesebb (21:9) és a legmagasabb (4:3) kijelzővel számol.
+func _reach(z: float) -> Vector3:
+	var more := -z / AWAY
+	var side := (800.0 if z < 0.0 else 576.0) * more
+	return Vector3(bounds.position.x - side - 60.0, bounds.end.x + side + 60.0, -bounds.end.y - (602.0 if z < 0.0 else 494.0) * more - 60.0)
+
+
+# Sehonnan nem látszik-e ez a háromszög, mert kilóg a kamera által bejárható részből.
+func _unseen(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var back := _reach(minf(a.z, minf(b.z, c.z)))
+	var front := _reach(maxf(a.z, maxf(b.z, c.z)))
+	return (maxf(a.x, maxf(b.x, c.x)) < minf(back.x, front.x) or minf(a.x, minf(b.x, c.x)) > maxf(back.y, front.y)
+		or maxf(a.y, maxf(b.y, c.y)) < minf(back.z, front.z))
+
+
+## Kitesz egy hálót a színpadra. Az inked körvonalat is kap (a line a sajátja); a look saját anyagot ad neki.
+func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null, line: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	if _facing:
 		# Külön háló a képhez, a körvonalhoz és az árnyékhoz: mindegyikbe csak az kerül, ami ott látszhat.
-		for part: Array in ink.slices(SLICE, true):
+		for part: Array in ink.slices(SLICE, true, _unseen):
 			_piece(node, part[0], look if look != null else _plain)
 			if inked and look == null:
-				_piece(node, part[1], _inked.next_pass)
+				_piece(node, part[1], line if line != null else _inked.next_pass)
 			if shadow:
 				_piece(node, part[2], ShadeMap.look())
 	else:
@@ -258,41 +281,90 @@ static func glass_look() -> ShaderMaterial:
 	return _glass
 
 
-## Ugyanaz a forma sok helyen (fák, füvek). Szeletekre bontja, így csak a képernyőn látszó rész rajzolódik ki.
+## Ugyanaz a forma sok helyen (fák, füvek). Cellákra bontja, így csak a képernyőn látszó rész rajzolódik ki.
 func scatter(ink: SolidMesh, places: Array[Transform3D], tints := PackedColorArray(), inked := false, shadow := true, look: Material = null) -> Array[MultiMeshInstance3D]:
 	var made: Array[MultiMeshInstance3D] = []
-	# Az alig elfordított, árnyék és körvonal nélküli dolgoknak (fű, virág) a háta sosem látszik.
-	var most := 0.0
+	if places.is_empty():
+		return made
+	var turn := 0.0
 	for spot in places:
 		var way := spot.basis.get_euler()
-		most = maxf(most, absf(way.y) + absf(way.x) + absf(way.z))
-	var mesh := ink.front(most) if _facing and not inked and not shadow and look == null and most < 0.75 else ink.mesh()
-	var slices := {}
-	for i in places.size():
-		var key := floori(places[i].origin.x / SLICE)
-		if not slices.has(key):
-			slices[key] = PackedInt32Array()
-		slices[key].append(i)
-	for slice: PackedInt32Array in slices.values():
-		var many := MultiMesh.new()
-		many.transform_format = MultiMesh.TRANSFORM_3D
-		many.use_colors = not tints.is_empty()
-		many.mesh = mesh
-		many.instance_count = slice.size()
-		for n in slice.size():
-			many.set_instance_transform(n, places[slice[n]])
-			if many.use_colors:
-				many.set_instance_color(n, tints[slice[n]])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = many
-		node.material_override = look if look != null else (_fine if inked else _plain)
-		_flat(node)
-		_scene.add_child(node)
-		made.append(node)
-		if shadow:
-			var caster := MultiMeshInstance3D.new()
-			caster.multimesh = many
-			caster.material_override = ShadeMap.look()
-			_flat(caster)
-			_scene.add_child(caster)
+		turn = maxf(turn, absf(way.y) + absf(way.x) + absf(way.z))
+	# Az alig elfordított dolgoknak (fű, virág, bokor) a háta sosem látszik, a körvonalukhoz viszont csak az kell.
+	var halved := _facing and look == null and turn < 0.75
+	var mesh := ink.front(turn) if halved else ink.mesh()
+	var line := ink.front(turn, true) if halved and inked else null
+	var box := ink.box_around()
+	for cell: PackedInt32Array in _cells(places, box, ink.count(), look == ShadeMap.look()):
+		var many := _many(mesh, cell, places, tints)
+		if halved:
+			made.append(_stand(many, _plain))
+			if line != null:
+				made.append(_stand(_many(line, cell, places, PackedColorArray()), _fine.next_pass))
+		else:
+			made.append(_stand(many, look if look != null else (_fine if inked else _plain)))
+	if shadow:
+		var whole := ink.mesh() if halved else mesh
+		for cell: PackedInt32Array in _cells(places, box, ink.count(), true):
+			_stand(_many(whole, cell, places, PackedColorArray()), ShadeMap.look())
 	return made
+
+
+# Milyen csoportokban kerüljön ki sok egyforma dolog. Mélységi sávonként a látómezővel együtt szélesednek a cellák, és
+# annál keskenyebbek, minél több háromszög jut rájuk. Amit sehonnan nem látni, kimarad. Árnyékhoz csak széltében oszt.
+func _cells(places: Array[Transform3D], box: AABB, weight: int, shade: bool) -> Array:
+	var bands := {}
+	for i in places.size():
+		var at := places[i].origin
+		var band := 0
+		if _facing and not shade:
+			var own := places[i] * box
+			var middle := own.get_center()
+			var half := own.size * 0.5
+			if _unseen(middle - Vector3(half.x, -half.y, half.z), middle + half, middle):
+				continue
+			band = maxi(0, floori(log(1.0 - at.z / AWAY) / log(DEEPER)))
+		if not bands.has(band):
+			bands[band] = PackedInt32Array()
+		bands[band].append(i)
+	var made := []
+	for band: int in bands:
+		var all: PackedInt32Array = bands[band]
+		var width := SLICE
+		if _facing and not shade:
+			var from := INF
+			var to := -INF
+			for i in all:
+				from = minf(from, places[i].origin.x)
+				to = maxf(to, places[i].origin.x)
+			width = clampf(CELL_LOAD * (to - from + 1.0) / (all.size() * weight), 320.0, 1400.0) * pow(DEEPER, band)
+		var cells := {}
+		for i in all:
+			var key := floori(places[i].origin.x / width)
+			if not cells.has(key):
+				cells[key] = PackedInt32Array()
+			cells[key].append(i)
+		made.append_array(cells.values())
+	return made
+
+
+static func _many(mesh: ArrayMesh, cell: PackedInt32Array, places: Array[Transform3D], tints: PackedColorArray) -> MultiMesh:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = not tints.is_empty()
+	many.mesh = mesh
+	many.instance_count = cell.size()
+	for n in cell.size():
+		many.set_instance_transform(n, places[cell[n]])
+		if many.use_colors:
+			many.set_instance_color(n, tints[cell[n]])
+	return many
+
+
+func _stand(many: MultiMesh, look: Material) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = look
+	_flat(node)
+	_scene.add_child(node)
+	return node

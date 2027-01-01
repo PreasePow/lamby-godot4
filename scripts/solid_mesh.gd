@@ -7,10 +7,14 @@ extends RefCounted
 # A sarkoknál is folytonos normál: ezzel nő ki a körvonal a formából.
 # Ennyi sarokpont alatt nem éri meg szeletelni.
 const SLICED_FROM := 9000
+# Ennyi háromszög fölött képpontonként már sűrűbben szeletel.
+const DENSE := 3.0
 # A háromszögek fajtái: szemből látszhat, hátulról látszhat (a körvonalhoz), árnyékot vet.
 const FRONT := 1
 const BACK := 2
 const CASTS := 4
+# Csak a körvonalhoz és az árnyékhoz kell, a képen nem.
+const UNSEEN := 8
 const OUT := Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
 # Sima felület (igaz) vagy szögletes lapok (hamis).
@@ -27,6 +31,10 @@ var _cells := PackedVector2Array()
 var _kinds := PackedByteArray()
 # A következő formák vetnek-e árnyékot. Az apró, felületre simuló részletekhez nem kell.
 var casts := true
+# A következő lapok csak a körvonalhoz kellenek.
+var outline_only := false
+# Kell-e fedél a következő csövek elejére és végére; ami földben vagy törzsben végződik, annak nem.
+var caps := Vector2i.ONE
 var _cell := Vector2.ZERO
 var _flutter := Vector2.ZERO
 
@@ -71,11 +79,7 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		return
 	normal = normal.normalized()
 	var turned := place.basis * normal
-	# Merre fordulhat a kamerához képest: az legfeljebb ennyire néz oldalról, fölülről és alulról.
-	var side := absf(turned.x)
-	_kinds.append((FRONT if turned.z + side + maxf(turned.y * 0.5, turned.y * -0.2) > 0.0 else 0)
-		| (BACK if -turned.z + side + maxf(turned.y * -0.5, turned.y * 0.2) > 0.0 else 0)
-		| (CASTS if casts else 0))
+	_kinds.append((_kind(turned) & ~FRONT | UNSEEN if outline_only else _kind(turned)) | (CASTS if casts else 0))
 	for pair: Array in ([[a, ca], [b, cb], [c, cc]] if _mirrored else [[a, ca], [c, cc], [b, cb]]):
 		var at: Vector3 = pair[0]
 		_points.append(place * at)
@@ -85,6 +89,14 @@ func tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) ->
 		var up := clampf((at.y - _sway_base) / _sway_height, 0.0, 1.2) if _sway_height > 0.0 else 0.0
 		_uvs.append(Vector2(up * up * _sway, stuff))
 		_cells.append(_cell if stuff == Stuff.SMOOTH or stuff >= Stuff.GROUND else _on_surface(at, normal))
+
+
+# Szemből, hátulról vagy mindkettőről látszhat-e egy lap. A kamera mindig szemből néz; a képernyő legszélén is
+# legfeljebb ennyire látszik oldalról (a 21:9-es kijelzőn is), fölülről és alulról.
+static func _kind(normal: Vector3) -> int:
+	var side := absf(normal.x) * 0.76
+	return ((FRONT if normal.z + side + maxf(normal.y * 0.5, normal.y * -0.22) > 0.0 else 0)
+		| (BACK if -normal.z + side + maxf(normal.y * -0.5, normal.y * 0.22) > 0.0 else 0))
 
 
 # Hol van a pont a felület rajzán, képpontban: fánál az erezet mentén, egyébként a lap síkjában.
@@ -151,15 +163,29 @@ func beam(from: Vector3, to: Vector3, thick: float, top: Color, bottom: Color) -
 ## Lezárja az eddigi formát: a közös pontjaiban kiszámolja a folytonos normálokat.
 func done() -> void:
 	var sums := {}
-	for i in range(_part, _points.size()):
-		var key := Vector3i((_points[i] * 8.0).round())
-		sums[key] = sums.get(key, Vector3.ZERO) + _normals[i]
-	for i in range(_part, _points.size()):
-		var normal: Vector3 = sums[Vector3i((_points[i] * 8.0).round())]
-		normal = normal.normalized() if normal.length_squared() > 0.0001 else _normals[i]
-		_outs[i] = normal
+	# Mely sarkokhoz ér olyan lap, ami szemből látszhat.
+	var shown := {}
+	var known := _kinds.size() * 3 == _points.size()
+	var keys: Array[Vector3i] = []
+	keys.resize(_points.size() - _part)
+	for i in keys.size():
+		var key := Vector3i((_points[_part + i] * 8.0).round())
+		keys[i] = key
+		sums[key] = sums.get(key, Vector3.ZERO) + _normals[_part + i]
+		if known and _kinds[(_part + i) / 3] & FRONT:
+			shown[key] = true
+	for i in keys.size():
+		var at := _part + i
+		var normal: Vector3 = sums[keys[i]]
+		normal = normal.normalized() if normal.length_squared() > 0.0001 else _normals[at]
+		_outs[at] = normal
 		if smooth:
-			_normals[i] = normal
+			_normals[at] = normal
+	# A körvonal a hátsó lapokból nő ki, de csak a forma szélén látszik: ami a háta közepén van, azt a teste eltakarja.
+	if known:
+		for i in range(0, keys.size(), 3):
+			if not (shown.has(keys[i]) or shown.has(keys[i + 1]) or shown.has(keys[i + 2])):
+				_kinds[(_part + i) / 3] &= ~BACK
 	_part = _points.size()
 
 
@@ -222,8 +248,10 @@ func tube(line: PackedVector3Array, radii: PackedFloat32Array, from: Color, to: 
 			quad(rings[i][k], rings[i][n], rings[i + 1][n], rings[i + 1][k], ca, ca, cb, cb)
 	for k in sides:
 		var n := (k + 1) % sides
-		tri(line[0], rings[0][n], rings[0][k], from, from, from)
-		tri(line[last], rings[last][k], rings[last][n], to, to, to)
+		if caps.x:
+			tri(line[0], rings[0][n], rings[0][k], from, from, from)
+		if caps.y:
+			tri(line[last], rings[last][k], rings[last][n], to, to, to)
 	done()
 
 
@@ -384,13 +412,13 @@ func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumber
 				var out := Vector3(cos(a), sin(a) * 0.9, 0.28)
 				var wide := Vector3(-sin(a), cos(a) * 0.9, 0) * 1.7
 				quad(tip, tip + out * 3.6 - wide, tip + out * 6.4, tip + out * 3.6 + wide, petal.darkened(0.08), petal, petal, petal)
-			_heart(tip + Vector3(0, 0, 1.6), 2.0, heart, rng)
+			_heart(tip + Vector3(0, 0, 1.6), 2.0, heart, rng, 0.8, far)
 		1:
 			for k in 6:
 				var y := tall * (0.42 + 0.1 * k)
 				var side := -1.0 if k % 2 == 0 else 1.0
 				var size := 4.8 - k * 0.5
-				_heart(Vector3(tip.x * y / tall + side * 2.6, y - 1.5 + size * 0.6, 2.4), size * 0.56, petal.lightened(0.05 * (k % 3)), rng, 1.25)
+				_heart(Vector3(tip.x * y / tall + side * 2.6, y - 1.5 + size * 0.6, 2.4), size * 0.56, petal.lightened(0.05 * (k % 3)), rng, 1.25, far)
 		_:
 			for k in 4:
 				var a := TAU * k / 4.0 + 0.5
@@ -398,16 +426,22 @@ func bloom(kind: int, petal: Color, heart: Color, tall: float, rng: RandomNumber
 				var wide := Vector3(-sin(a), 0.2, cos(a) * 0.7) * 3.6
 				quad(tip, tip + out * 4.4 - wide, tip + out * 6.6, tip + out * 4.4 + wide, petal.darkened(0.2), petal, petal.lightened(0.08), petal)
 				quad(tip, tip + out * 4.4 + wide, tip + out * 6.6, tip + out * 4.4 - wide, petal.darkened(0.25), petal.darkened(0.1), petal, petal.darkened(0.1))
-			_heart(tip + Vector3(0, 1.7, 1.4), 1.4, heart, rng)
+			_heart(tip + Vector3(0, 1.7, 1.4), 1.4, heart, rng, 0.8, far)
 	done()
 	sway(0, 0, 0)
 
 
 # Kis domború, szembenéző ötszög (virág közepe, harang): alul sötétebb, a közepe előreáll.
-func _heart(at: Vector3, size: float, color: Color, rng: RandomNumberGenerator, tall := 0.8) -> void:
+func _heart(at: Vector3, size: float, color: Color, rng: RandomNumberGenerator, tall := 0.8, far := false) -> void:
 	# Ennyi véletlenszámot használt el a régi, kidolgozott forma; így a pályán minden a helyén marad.
 	for i in 36:
 		rng.randf()
+	if far:
+		# Messziről pár képpont: egy csúcsára állított rombusz.
+		var side := Vector3(size * 1.1, 0, 0)
+		var up := Vector3(0, size * tall * 1.1, 0)
+		quad(at - up, at + side, at + up, at - side, color.darkened(0.32), color.darkened(0.12), color.darkened(0.02), color.darkened(0.12))
+		return
 	var middle := at + Vector3(0, 0, size * 0.7)
 	for k in 5:
 		var a := TAU * k / 5.0 + 0.3
@@ -417,14 +451,15 @@ func _heart(at: Vector3, size: float, color: Color, rng: RandomNumberGenerator, 
 		tri(middle, low, next, color.lightened(0.08), color.darkened(0.2 - 0.18 * sin(a)), color.darkened(0.2 - 0.18 * sin(b)))
 
 
-## Fenyő a (0, 0, 0) ponttól felfelé, rojtos szélű ágsorokkal. A height a magassága.
-func spruce(height: float, dark: Color, light: Color, rng: RandomNumberGenerator, bare := 0.14, sides := 12, most := 13) -> void:
+## Fenyő a (0, 0, 0) ponttól felfelé, rojtos szélű ágsorokkal. A height a magassága. A shade_only csak árnyékot vet:
+## annak nem kell alja, mert a nap mindig fölülről süt.
+func spruce(height: float, dark: Color, light: Color, rng: RandomNumberGenerator, bare := 0.14, sides := 12, most := 13, shade_only := false) -> void:
 	sway(0.0, height, height * 0.014)
 	var bark := Color(0.27, 0.19, 0.16)
 	tube(PackedVector3Array([Vector3(0, -10, 0), Vector3(0, height * 0.06, 0), Vector3(0, height * 0.9, 0)]),
 		PackedFloat32Array([height * 0.036, height * 0.024, height * 0.006]), bark.darkened(0.25), bark, 7)
 	var wide := height * rng.randf_range(0.2, 0.25)
-	var tiers := clampi(int(height / 30.0), mini(7, most), most)
+	var tiers := _tiers(height, most)
 	for i in tiers:
 		var t := float(i) / (tiers - 1)
 		var y := height * lerpf(bare, 0.92, pow(t, 0.95))
@@ -447,13 +482,27 @@ func spruce(height: float, dark: Color, light: Color, rng: RandomNumberGenerator
 			var edge := glow.lightened(0.12) if k % 2 == 0 else glow
 			tri(top, middle[n], middle[k], glow, glow, glow)
 			quad(middle[k], middle[n], rim[n], rim[k], glow, glow, edge, edge)
-			tri(Vector3(0, y + tall * 0.05, 0), rim[k], rim[n], dark.darkened(0.45), dark.darkened(0.2), dark.darkened(0.2))
+			if not shade_only:
+				tri(Vector3(0, y + tall * 0.05, 0), rim[k], rim[n], dark.darkened(0.45), dark.darkened(0.2), dark.darkened(0.2))
 		done()
 	sway(0, 0, 0)
 
 
-## Fűcsomó a (0, 0, 0) pontból.
-func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumberGenerator, thin := 1.0) -> void:
+static func _tiers(height: float, most: int) -> int:
+	return clampi(int(height / 30.0), mini(7, most), most)
+
+
+## Annyi véletlenszámot húz, amennyit a spruce() kérne, de nem épít semmit.
+static func spruce_dice(height: float, rng: RandomNumberGenerator, sides := 12, most := 13) -> void:
+	rng.randf_range(0.2, 0.25)
+	for i in _tiers(height, most):
+		rng.randf()
+		for k in sides * 3:
+			rng.randf_range(0.0, 1.0)
+
+
+## Fűcsomó a (0, 0, 0) pontból. A far = messziről látszik: a szálai egyetlen háromszögből állnak.
+func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumberGenerator, thin := 1.0, far := false) -> void:
 	sway(0.0, tall, tall * 0.1)
 	for i in blades:
 		var a := rng.randf() * TAU
@@ -463,6 +512,9 @@ func tuft(tall: float, blades: int, light: Color, dark: Color, rng: RandomNumber
 		var half := Vector3(tall * 0.055 * thin, 0, 0)
 		var bend := root.lerp(tip, 0.55) + Vector3(0, tall * 0.1, 0)
 		var tone := dark.lerp(light, rng.randf_range(0.4, 1.0))
+		if far:
+			tri(root - half * 1.2, root + half * 1.2, tip + half * (-0.25 if out.x > 0.0 else 0.25), dark, dark, light)
+			continue
 		# A hajlás felé eső élén törik meg, így két háromszög is íves szálat ad.
 		if out.x > 0.0:
 			tri(root - half * 1.2, root + half * 1.2, bend - half * 0.9, dark, dark, tone)
@@ -520,6 +572,16 @@ func count() -> int:
 	return _points.size() / 3
 
 
+## A befoglaló doboza.
+func box_around() -> AABB:
+	var low := _points[0]
+	var high := low
+	for p in _points:
+		low = low.min(p)
+		high = high.max(p)
+	return AABB(low, high - low)
+
+
 ## Hol tart a pontlista; a puff() innen indulhat.
 func points() -> int:
 	return _points.size()
@@ -537,24 +599,40 @@ func mesh() -> ArrayMesh:
 	return _surface(_arrays())
 
 
-## Ugyanaz a háló width széles függőleges szeletekre bontva, hogy a képernyőn kívüli részt ne kelljen kirajzolni.
-## Szeletenként három háló: [ami szemből látszhat, ami a körvonalhoz kell, ami árnyékot vet].
-## Ahol a kamera mindig szemből néz (facing), ott kimarad, ami sosem fordulhat felé; a kép így is ugyanaz.
-func slices(width: float, facing: bool) -> Array[Array]:
+## Ugyanaz a háló függőleges szeletekre bontva, hogy a képernyőn kívüli részt ne kelljen kirajzolni. A width a
+## szeletek szélessége; a sűrű hálóké feleakkora. Szeletenként három háló: [ami szemből látszhat, ami a körvonalhoz kell,
+## ami árnyékot vet]. Ahol a kamera mindig szemből néz (facing), ott kimarad, ami sosem fordulhat felé, és amit a
+## hidden(pont) szerint sehonnan nem látni; a kép így is ugyanaz.
+func slices(width: float, facing: bool, hidden := Callable()) -> Array[Array]:
 	done()
 	var arrays := _arrays()
 	var count := _points.size() / 3
 	var known := _kinds.size() == count
 	var parts := {}
 	var whole := _points.size() < SLICED_FROM
+	if not whole:
+		var from := INF
+		var to := -INF
+		for i in range(0, _points.size(), 30):
+			from = minf(from, _points[i].x)
+			to = maxf(to, _points[i].x)
+		if count > DENSE * (to - from):
+			width *= 0.5
 	for i in count:
-		var key := 0 if whole else floori((_points[i * 3].x + _points[i * 3 + 1].x + _points[i * 3 + 2].x) / 3.0 / width)
+		var a := _points[i * 3]
+		var b := _points[i * 3 + 1]
+		var c := _points[i * 3 + 2]
+		var key := 0 if whole else floori((a.x + b.x + c.x) / 3.0 / width)
 		if not parts.has(key):
 			parts[key] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 		var kind: int = _kinds[i] if known else FRONT | BACK | CASTS
+		if not facing:
+			kind |= FRONT | BACK
+		elif hidden.is_valid() and kind & (FRONT | BACK) and hidden.call(a, b, c):
+			kind &= CASTS
 		var lists: Array = parts[key]
 		for which in 3:
-			if kind & (1 << which) or (which < 2 and not facing):
+			if kind & (1 << which):
 				lists[which].append(i)
 	var made: Array[Array] = []
 	for lists: Array in parts.values():
@@ -562,18 +640,83 @@ func slices(width: float, facing: bool) -> Array[Array]:
 	return made
 
 
-## Csak azok a lapok, amik legfeljebb turn szöggel elfordítva is látszhatnak szemből.
-func front(turn: float) -> ArrayMesh:
+## Csak azok a lapok, amik legfeljebb turn szöggel elfordítva is látszhatnak szemből. A line = a körvonalé: amik hátulról.
+func front(turn: float, line := false) -> ArrayMesh:
 	done()
 	# A képernyő szélén ennyire oldalról látszanak a dolgok.
-	var side := tan(minf(turn + 0.72, 1.5))
+	var side := tan(minf(turn + 0.65, 1.5))
+	var steep := 1.0 + side * 0.4
+	var known := _kinds.size() * 3 == _points.size()
 	var kept := PackedInt32Array()
+	# Mely sarkokhoz ér olyan lap, ami szemből látszhat: a körvonal csak ezek mellett bújik elő.
+	var shown := {}
 	for i in _points.size() / 3:
 		var normal := (_points[i * 3 + 2] - _points[i * 3]).cross(_points[i * 3 + 1] - _points[i * 3]).normalized()
-		if normal.z + absf(normal.x) * side + maxf(normal.y * 0.5, normal.y * -0.2) * (1.0 + side * 0.4) > 0.0:
+		if line:
+			if normal.z + absf(normal.x) * side + maxf(normal.y * 0.5, normal.y * -0.22) * steep > 0.0:
+				for k in 3:
+					shown[Vector3i((_points[i * 3 + k] * 8.0).round())] = true
+			normal = -normal
+		elif known and _kinds[i] & UNSEEN:
+			continue
+		if normal.z + absf(normal.x) * side + maxf(normal.y * 0.5, normal.y * -0.22) * steep > 0.0:
 			kept.append(i)
+	if line:
+		kept = PackedInt32Array(Array(kept).filter(func(i: int) -> bool:
+			return range(3).any(func(k: int) -> bool: return shown.has(Vector3i((_points[i * 3 + k] * 8.0).round())))))
 	var some := _picked(_arrays(), kept)
 	return some if some != null else ArrayMesh.new()
+
+
+## Kiveszi a megjelölt (háromszögenként egy bit) háromszögeket egy rajzolt lapokból álló hálóból.
+func drop(marks: PackedByteArray) -> void:
+	var count := _points.size() / 3
+	if marks.size() != (count + 7) / 8:
+		return
+	var kept := 0
+	for i in count:
+		if marks[i / 8] & (1 << (i % 8)):
+			continue
+		if kept < i:
+			for k in 3:
+				_points[kept * 3 + k] = _points[i * 3 + k]
+				_normals[kept * 3 + k] = _normals[i * 3 + k]
+				_colors[kept * 3 + k] = _colors[i * 3 + k]
+				_uvs[kept * 3 + k] = _uvs[i * 3 + k]
+				_outs[kept * 3 + k] = _outs[i * 3 + k]
+				_cells[kept * 3 + k] = _cells[i * 3 + k]
+		kept += 1
+	for list: Variant in [_points, _normals, _colors, _uvs, _outs, _cells]:
+		list.resize(kept * 3)
+	_kinds.clear()
+	_part = kept * 3
+
+
+## Hozzáteszi egy másik háló másolatát a megadott helyen. Csak mozdulatlan, rajzlap nélküli formákhoz.
+func copy(other: SolidMesh, at: Transform3D) -> void:
+	other.done()
+	done()
+	var from := _points.size()
+	_points.append_array(at * other._points)
+	_colors.append_array(other._colors)
+	_uvs.append_array(other._uvs)
+	_cells.append_array(other._cells)
+	var turn := Transform3D(at.basis.inverse().transposed(), Vector3.ZERO)
+	_normals.append_array(turn * other._normals)
+	_outs.append_array(turn * other._outs)
+	var shown := {}
+	for i in range(from, _points.size(), 3):
+		var kind := _kind((_points[i + 2] - _points[i]).cross(_points[i + 1] - _points[i]).normalized())
+		var own := other._kinds[(i - from) / 3] & UNSEEN
+		_kinds.append((kind & ~FRONT if own else kind) | own | (CASTS if casts else 0))
+		for k in 3:
+			_normals[i + k] = _normals[i + k].normalized()
+			if kind & FRONT:
+				shown[Vector3i((_points[i + k] * 8.0).round())] = true
+	for i in range(from, _points.size(), 3):
+		if not range(3).any(func(k: int) -> bool: return shown.has(Vector3i((_points[i + k] * 8.0).round()))):
+			_kinds[i / 3] &= ~BACK
+	_part = _points.size()
 
 
 # A felsorolt háromszögekből álló háló.
