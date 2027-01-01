@@ -5,6 +5,10 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.143 – készülőben
+
+- **Életcsík:** kétszer olyan hosszú.
+
 ## 0.142 – Búvármaszk és mesebeli víz
 
 - **Búvármaszk:** Lamby a vízben egyrészes, szürkésfekete maszkot hord, beépített szemüveggel és apró piros kopoltyúkkal. Amint a játék kiszámolja, hogy vízbe fog ugrani, futtában vagy a levegőben fölveszi, és a csobbanáskor már rajta van; a parton leteszi.
