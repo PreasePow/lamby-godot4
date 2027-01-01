@@ -5,6 +5,18 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.145 – Ragadozó hínár, slime-ok, vonósok a városban
+
+[Videó a hínárról és a slime-okról](docs/media/v0.145_hinar_es_slime.mp4)
+
+- **Rejtőző hínár (barlang):** olyan, mint a többi, amíg a közelébe nem érsz. Ekkor összehúzza magát, az erei fölizzanak, suhog, aztán lecsap, és kígyóként Lamby köré tekeredik. A szorításában egyre gyorsabban fogy az élet: 2,3 másodpercenként gyorsul. Három szablyavágás szabadít ki. Ha a harc előtti életed ötöde marad, a falhoz csap, és vége.
+- **Slime-ok (barlang):** a vízi virágok három hajtásán egy-egy pici, lágy, macifülű slime nő. Ha közel mész, utánad szökdécselnek és rád tapadnak, ettől lassabb leszel. Ha öten rajtad vannak, fölmásznak a fejedre, és egy nagy slime-má olvadnak: fogy a levegőd (buborékok a fejed fölött), a felénél már sebződsz, és ha elfogy, meghalsz. A szablya vágásonként kettőt pukkaszt, a Dash lerázza őket, a nagyot négy vágás szedi szét.
+- **Hangok:** minden hangjukból három változat van, és ugyanaz sosem szól kétszer egymás után. Amíg szólnak, a víz alatti zene félrehúzódik.
+- **Elfogyó élet:** Lamby kiterül, a kép elsötétül, és a pálya elejéről indul újra, teli élettel (helyőrző, még nincs eldöntve).
+- **A város zenéje:** az első ötven másodperc nyugodt építkezés, rétegről rétegre. Vonósok és szólóhegedű a bolt trombitájának áthajlásával, laza basszusgitár adja az alapot, magas furulya felelget, és 1:45-től emelkedik. [Meghallgatom](docs/media/varos_zene.mp3)
+- **Pajzs jele:** a töltődő pajzs kicsiben a pajzscsík végénél látszik, a flaska mellett mindig a szám marad.
+- **Flaska:** a vér jóval kevésbé leng ki, és hamarabb megnyugszik.
+
 ## 0.144 – Kuprit flaska, folyamatos gyógyulás, géphez igazodó kép
 
 [Rövid videó a flaskáról](docs/media/v0.144_flaska.mp4)

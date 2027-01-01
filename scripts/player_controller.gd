@@ -38,6 +38,8 @@ signal pushed_off_wall(side: float)
 
 # Eltalálták. Az ütés meglöki; az életerejéből a PlayerHealth vesz el.
 signal struck
+# Lassan fogy az élete (szorítás, fulladás); az INF mindent elvisz.
+signal drained(amount: float)
 
 # A pálya vize; ha nincs, null.
 var water: WaterZone
@@ -72,6 +74,18 @@ var _round := CircleShape2D.new()
 # Ennyi ideig sodorja az ütés, és ennyi ideig nem lehet újra eltalálni.
 var _reeling := 0.0
 var _safe := 0.0
+## Mennyi élete van épp; a RoomWorld írja, hogy a lények tudják, meddig bírja.
+var vitality := 0.0
+## Kiterült: nem irányítható, lassan lesüllyed.
+var fallen := false
+## Rátapadt dolgok lassítják (0..1).
+var burden := 0.0
+## Ennyit érzett belőle az utolsó lépésben.
+var slowed := 0.0
+# Ahol egy lény fogva tartja; INF = szabad.
+var _held := Vector2.INF
+var _grip := 10.0
+var _ache := 0.0
 
 @onready var _shape: CollisionShape2D = $Shape
 
@@ -128,9 +142,16 @@ func calm_down() -> void:
 	_set_crouch(false)
 
 
+## Mint a calm_down(), de a lendülete megmarad.
+func calm_down_softly() -> void:
+	var carried := velocity
+	calm_down()
+	velocity = carried
+
+
 ## Eltalálja valami, és a push irányába löki. Hamis, ha épp nem sebezhető.
 func strike(push: Vector2) -> bool:
-	if _safe > 0.0 or is_led() or not is_physics_processing():
+	if _safe > 0.0 or fallen or is_led() or not is_physics_processing():
 		return false
 	_safe = 1.1
 	_reeling = 0.24
@@ -140,8 +161,35 @@ func strike(push: Vector2) -> bool:
 	return true
 
 
+## Egy lény megfogja, és itt tartja; a grip a rántás ereje.
+func hold(at: Vector2, grip := 10.0) -> void:
+	_held = at
+	_grip = grip
+	_dash_left = 0.0
+
+
+func release() -> void:
+	_held = Vector2.INF
+
+
+func is_held() -> bool:
+	return _held.is_finite()
+
+
+func can_be_held() -> bool:
+	return not is_held() and not fallen and not is_led() and is_physics_processing()
+
+
+## Fogy az élete, lökés nélkül.
+func drain(amount: float) -> void:
+	_ache = 1.0
+	drained.emit(amount)
+
+
 ## Mennyire látszik rajta az ütés (0..1, villogva halványul).
 func soreness() -> float:
+	if _safe <= 0.0 and _ache > 0.0:
+		return _ache * (0.22 + 0.16 * sin(_clock * 9.0))
 	return _safe / 1.1 * (0.65 + 0.35 * sin(_clock * 34.0)) if _safe > 0.0 else 0.0
 
 
@@ -210,6 +258,8 @@ func _swim(direction: float, depth: float, delta: float) -> void:
 		rise = -26.0 if depth < 300.0 else 6.0
 		if want.x != 0.0 and is_on_wall() and signf(get_wall_normal().x) == -signf(want.x) and absf(get_wall_normal().x) > 0.3:
 			rise = -TODO_swim_speed * 0.8
+	slowed = clampf(burden, 0.0, 1.0)
+	want *= 1.0 - 0.45 * slowed
 	velocity.x = move_toward(velocity.x, want.x * TODO_swim_speed, TODO_acceleration * 0.4 * delta)
 	# Ha lefelé húzza, nem tartja el a fenéktől: különben a lejtős járatokban nem lehetne lefelé úszni.
 	if rise > -40.0 and depth > TODO_swim_depth:
@@ -335,6 +385,23 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	_finish_drop()
 	_safe = maxf(0.0, _safe - delta)
+	_ache = maxf(0.0, _ache - delta * 2.5)
+	if fallen:
+		var sunk := _depth() > 4.0
+		velocity.x *= exp(-(1.6 if sunk else 6.0) * delta)
+		velocity.y = move_toward(velocity.y, 62.0, 260.0 * delta) if sunk else velocity.y + TODO_gravity * delta
+		move_and_slide()
+		return
+	if is_held():
+		_swimming = _depth() > 4.0
+		_reeling = 0.0
+		_buffer_left = 0.0
+		_dash_buffer_left = 0.0
+		# Vergődik, de nem jut messzire.
+		var tug := pull.limit_length(1.0) * 7.0
+		velocity = ((_held + tug - global_position) * _grip).limit_length(2400.0)
+		move_and_slide()
+		return
 	if _reeling > 0.0:
 		_reeling -= delta
 		velocity *= exp(-3.0 * delta)

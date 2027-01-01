@@ -21,6 +21,8 @@ const ROOMS := {
 const TODO_HEAL := 50.0
 # Helyőrző: ilyen gyorsan gyógyul, miután megnyomta (élet másodpercenként).
 const TODO_HEAL_PACE := 40.0
+# Ennyi ideig látszik kiterülve, mielőtt elsötétül a kép.
+const TODO_LIE_SECONDS := 2.2
 const REACH := 110.0
 const GONE := 62.0
 const CLOSE_TIME := 0.5
@@ -42,7 +44,7 @@ const WALK_VIEW := 96.0
 # Betöltéskor ekkora lépésekben néz végig egy pályát.
 const LOOK_STEP := 1100.0
 
-enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE, WALKING, SCENE }
+enum Stage { PLAY, LEAVING, CLOSING, ENTERING, INSIDE, WALKING, SCENE, FALLEN }
 
 @export var first_room := "town"
 
@@ -109,6 +111,7 @@ func _ready() -> void:
 	hud.heal_requested.connect(_on_heal_requested)
 	heal_bag.heal_applied.connect(func(amount: float) -> void: _healing += amount)
 	player.struck.connect(_on_struck)
+	player.drained.connect(_on_drained)
 	add_child(place_music)
 	_load_all()
 
@@ -116,6 +119,36 @@ func _ready() -> void:
 # A találatból először a pajzs fog föl, a többi az életéből megy le.
 func _on_struck() -> void:
 	health.hurt(shield.absorb(PlayerHealth.TODO_HIT))
+
+
+# Szorítás vagy fulladás: ezt is előbb a pajzs fogja föl, de a végét (INF) már nem.
+func _on_drained(amount: float) -> void:
+	health.hurt(shield.absorb(amount) if is_finite(amount) else PlayerHealth.MAXIMUM)
+
+
+# Elfogyott az élete: kiterül, a kép elsötétül, és a pálya elejéről indul újra, teli élettel.
+# Helyőrző: hogy pontosan honnan és mennyi élettel, még nincs eldöntve.
+func _fall() -> void:
+	if loading or _stage != Stage.PLAY:
+		return
+	_stage = Stage.FALLEN
+	_healing = 0.0
+	($Player/Rig as PlayerRig3D).hold_attack(false)
+	player.release()
+	player.calm_down_softly()
+	player.fallen = true
+	await get_tree().create_timer(TODO_LIE_SECONDS).timeout
+	iris.close(0.9)
+	while not iris.is_closed():
+		await get_tree().process_frame
+	var here: String = _built.find_key(room)
+	enter(here)
+	player.fallen = false
+	player.velocity = Vector2.ZERO
+	health.current = PlayerHealth.MAXIMUM
+	await get_tree().create_timer(0.35).timeout
+	_stage = Stage.PLAY
+	iris.open(OPEN_TIME)
 
 
 ## Először az élete telik föl; ami fölötte marad, az a pajzsot rakja össze.
@@ -318,6 +351,10 @@ func _place(feet: Vector2, side: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	stage.sore = player.soreness()
+	player.vitality = health.current
+	player.burden = 0.0
+	if health.current <= 0.0 and _stage == Stage.PLAY:
+		_fall()
 	_recover(delta)
 	_mind_signs()
 	_mind_folk()

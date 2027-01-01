@@ -33,6 +33,9 @@ const ROCKS: Array[Dictionary] = [
 ]
 # Hínárosok a teremben {x, félszélesség, magasság}: ezekben alig látnak a békák.
 const THICKETS: Array[Vector3] = [Vector3(3740, 95, 350), Vector3(2930, 140, 480), Vector3(1960, 125, 420)]
+# Hol bújik meg hínár, és hol nyílik slime-os virág {x: ilyen magasról keresi a talajt}.
+const TODO_WEEDS := {6150.0: 1600.0, 2960.0: 1450.0, 860.0: 1560.0}
+const TODO_BLOOMS := {3990.0: 1363.0, 2480.0: 1450.0}
 const FOSSIL := preload("res://assets/world/oslenylelet.res")
 const TEAL := Color(0.2, 0.75, 0.68)
 const VIOLET := Color(0.55, 0.35, 0.95)
@@ -61,6 +64,9 @@ var _beds: Array[float] = []
 var _puffs: Array[Dictionary] = []
 var _haze := _wisp()
 var frogs: Array[DeepFrog] = []
+var lurkers: Array[RailEnemy] = []
+## A próbák kikapcsolhatják velük a rejtőző lényeket.
+static var calm := false
 var _rng := RandomNumberGenerator.new()
 var _bump := FastNoiseLite.new()
 # A világító dolgok: {at: Vector3, tone: Color, wide}.
@@ -110,6 +116,7 @@ func _build() -> void:
 	_blockage()
 	_frogs()
 	_fish()
+	_lurkers()
 
 
 func _cave_look(specks: float) -> ShaderMaterial:
@@ -909,6 +916,40 @@ func _frogs() -> void:
 		number += 1
 
 
+# A rejtőző hínár és a slime-os virágok. Helyőrző helyek.
+func _lurkers() -> void:
+	if calm:
+		return
+	var number := 0
+	for x: float in TODO_WEEDS:
+		var weed := SnareWeed.new()
+		weed.room = self
+		add_child(weed)
+		weed.settle(shape.reach(Vector2(x, TODO_WEEDS[x]), Vector2.DOWN), number)
+		lurkers.append(weed)
+		number += 1
+	var ink := SolidMesh.new()
+	for x: float in TODO_BLOOMS:
+		var bloom := SlimeBloom.new()
+		bloom.room = self
+		add_child(bloom)
+		var feet: Array[Vector2] = []
+		for off: float in [-70.0, 70.0]:
+			var foot := shape.reach(Vector2(x + off, TODO_BLOOMS[x]), Vector2.DOWN)
+			SlimeBloom.flower(ink, Vector3(foot.x, -foot.y, -6.0), func(color: Color, at: Vector3) -> Color: return _lit(color, at + Vector3(0, 30, 0), 1.5) + Color(color.r, color.g, color.b, 0.0) * 0.34, _rng, SlimeBloom.shoots(shape, foot))
+			feet.append(foot)
+		bloom.settle(feet, number)
+		lurkers.append(bloom)
+		number += 1
+	put(ink, false, false)
+	_own_look()
+
+
+## Egy levágott levéldarab, ami lassan lesüllyed.
+func shred(at: Vector2) -> void:
+	_puffs.append({"at": at, "speed": Vector2(randf_range(-120, 120), randf_range(-110, 50)), "size": randf_range(5, 11), "age": 0.0, "last": randf_range(0.9, 1.9), "bubble": false, "leaf": randf() * TAU})
+
+
 func _notification(what: int) -> void:
 	# Visszatérve mindenki újra a helyén van, és a szétszórt lándzsák is eltűnnek.
 	if what == NOTIFICATION_ENTER_TREE and _made:
@@ -918,6 +959,8 @@ func _notification(what: int) -> void:
 			shoal.begin()
 		for frog in frogs:
 			frog.begin()
+		for one in lurkers:
+			one.begin()
 
 
 # A továbbvezető járat szája kőomlással van eltorlaszolva.
@@ -1188,7 +1231,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for one in _puffs:
 		one.age += delta
-		one.speed = one.speed * exp(-2.0 * delta) + Vector2(0, -60.0 if one.bubble else 260.0 if one.has("stone") else 6.0) * delta
+		one.speed = one.speed * exp(-2.0 * delta) + Vector2(0, -60.0 if one.bubble else 260.0 if one.has("stone") else 34.0 if one.has("leaf") else 6.0) * delta
 		one.at += one.speed * delta
 	_puffs = _puffs.filter(func(one: Dictionary) -> bool: return one.age < one.last)
 	queue_redraw()
@@ -1223,7 +1266,11 @@ func _draw() -> void:
 	for one in _puffs:
 		var t: float = one.age / one.last
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-		if one.has("stone"):
+		if one.has("leaf"):
+			draw_set_transform(one.at, one.leaf + one.age * 2.2, Vector2(1.0, 0.42 + 0.25 * sin(one.age * 6.0 + one.leaf)))
+			draw_circle(Vector2.ZERO, one.size, Color(0.25, 0.36, 0.16, 1.0 - t * t), true, -1.0, true)
+			draw_line(Vector2(-one.size, 0), Vector2(one.size, 0), Color(0.5, 0.56, 0.26, 1.0 - t * t), 1.2, true)
+		elif one.has("stone"):
 			draw_circle(one.at, one.size, Color(0.2, 0.23, 0.27, 1.0 - t * t), true, -1.0, true)
 		elif one.has("thick"):
 			var tone := Color(0.17, 0.215, 0.255).lerp(Color(0.27, 0.33, 0.38), fposmod(one.size * 0.37, 1.0))

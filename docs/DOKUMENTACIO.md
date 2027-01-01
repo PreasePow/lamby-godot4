@@ -196,6 +196,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scenes/main_game.tscn`, `scripts/main_game.gd` | a gyógyítás és a pajzs korai váza, a játék nem használja |
 | `ui/flask_look.gd`, `shaders/flask.gdshader`, `shaders/flask_glow.gdshader` | a kuprit flaska: három fokozat, és a benne lötyögő vér. A képei (`assets/ui/flaska_*.png`) a `tools/flaska/kuprit.py` sugárkövetőjéből jönnek |
 | `ui/charge_mark.gd` | a töltetek rajzolt száma, illetve a töltődő pajzs jele |
+| `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
+| `scripts/slime.gd`, `scripts/slime_bloom.gd`, `shaders/slime.gdshader` | a kis slime-ok, a virágjuk, és a fejre olvadó nagy slime a levegővel |
+| `scripts/creature_voice.gd` | a vízi lények hangjai, három változatból (`tools/vizi_lenyek_hangjai.py` készíti) |
 | `scripts/place_music.gd` | a szabadtéri pályák zenéje, egyelőre a városé |
 | `scripts/machine_care.gd` | játék közben a géphez igazítja a térbeli kép felbontását, és megmondja, hány pálya épülhet egyszerre |
 | `scripts/heal_bag.gd`, `scripts/shield_timer_controller.gd` | gyógyító töltetek (`HealBag`, a játék is ezt használja) és pajzsidőzítő (`ShieldTimerController`, egyelőre csak a fenti vázban) |

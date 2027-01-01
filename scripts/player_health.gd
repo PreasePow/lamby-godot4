@@ -16,7 +16,7 @@ var current := MAXIMUM:
 		if current == before:
 			return
 		changed.emit(current, MAXIMUM)
-		# TODO: Mi történjen, ha elfogy? Még nincs eldöntve, ezért most csak jelez.
+		# Hogy ilyenkor mi történik, azt a RoomWorld intézi.
 		if current == 0.0:
 			emptied.emit()
 

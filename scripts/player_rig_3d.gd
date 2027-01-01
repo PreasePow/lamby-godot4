@@ -191,6 +191,8 @@ var gaze := Vector2.INF
 var lids := 0.0
 # Ennyivel fordul el a dereka, ha hátranéz (radián).
 var twisted := 0.0
+# Kiterülve hanyatt fekszik (0..1).
+var _sprawl := 0.0
 # Ösvényen a mélybe futva: merre néz (radián, 0 = a néző felé, PI = háttal); NAN = a játék síkjában mozog.
 var heading := NAN
 # Milyen mélyen van a játék síkja mögött (képpont, a mélybe negatív).
@@ -590,6 +592,11 @@ func side() -> float:
 	return _facing
 
 
+## A feje közepe a pályán (képpont).
+func head_at() -> Vector2:
+	return _body.global_position + _on_screen(_head.position + Vector3(0, 2, 2))
+
+
 func _glide(key: String, mats: Array, param: StringName, value: Variant) -> void:
 	var before: Variant = _glides[key].to if _glides.has(key) else value
 	_glides[key] = {"mats": mats, "name": param, "from": before, "to": value}
@@ -674,7 +681,8 @@ func _physics_process(delta: float) -> void:
 			_model.rotation.y, deg_to_rad(turn) * _facing, delta * 12.0
 		)
 	_model.position.x += _glide_by.x
-	_model.rotation.x = _pitch + _swim * _motion.lean()
+	_sprawl = move_toward(_sprawl, float(_body is PlayerController and (_body as PlayerController).fallen), delta * (1.5 if _sprawl < 1.0 else 9.0))
+	_model.rotation.x = lerpf(_pitch + _swim * _motion.lean(), -1.46, smoothstep(0.0, 1.0, _sprawl))
 	_yaw = _model.rotation.y
 	if _roll != 0.0:
 		_model.basis = _model.basis * Basis(Vector3.UP, _roll)
@@ -1746,6 +1754,11 @@ func _targets() -> Dictionary:
 			hand = hand.lerp(_wall_point(side), _hand_on_wall(side))
 		if _action != -1:
 			hand = _action_hand(side, hand)
+		if _sprawl > 0.0:
+			# Elernyedve, széttárt tagokkal.
+			hand = hand.lerp(Vector3(21.0 * side, 6.0 + 4.0 * side, -4.0), _sprawl)
+			foot = foot.lerp(Vector3(11.0 * side, -27.0, -2.0 - 3.0 * side), _sprawl)
+			t["foot_" + s] = foot
 		t["hand_" + s] = _torso.transform * hand
 		if side == _facing and _masked > 0.0 and _action == -1:
 			# Az övétől az arcáig viszi a maszkot.
@@ -1864,7 +1877,7 @@ func _pose() -> void:
 	# Állva töltés közben a figura megemelkedik a földről.
 	var lifting := _action == MAGIC and _action_t < MagicBurst.CHARGE_TIME and _body.is_on_floor() and absf(_body.velocity.x) < 20.0
 	_lift = move_toward(_lift, 7.0 if lifting else 0.0, 0.6)
-	_model.position.y = _lift - _dip + _glide_by.y
+	_model.position.y = _lift - _dip + _glide_by.y - 15.0 * smoothstep(0.3, 1.0, _sprawl)
 
 	_pose_mask()
 	_pose_scarf()
@@ -1881,7 +1894,7 @@ func _pose() -> void:
 		var ear := "ear_left" if i == 0 else "ear_right"
 		_glide(ear, [paint, paint.next_pass], ear, angles)
 	var blink := sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0))
-	_glide("blink", [paint], "blink", maxf(maxf(blink, lids), _fidgets.eyes_closed()))
+	_glide("blink", [paint], "blink", maxf(maxf(blink, maxf(lids, smoothstep(0.35, 0.8, _sprawl))), _fidgets.eyes_closed()))
 
 
 # Két sálvég: a középvonaluk pontokból álló lánc. Szárazon súlyuk van, a levegő fékezi őket, futáskor maguktól lobognak hátra,

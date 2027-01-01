@@ -110,7 +110,7 @@ func run() -> void:
 	player.struck.connect(func() -> void: hits[0] += 1)
 	var bar: ProgressBar = world.hud._health_bar
 	check("500 az élete, a csíkon szám nélkül", world.health.current == 500.0 and bar.max_value == 500.0 and bar.value == 500.0 and not bar.show_percentage, bar.value)
-	check("induláskor a pajzs magától tölt, a szám helyén pajzs", world.heal_bag.charges == 3 and world.shield.current > 0.0, world.shield.current)
+	check("induláskor a pajzs magától tölt", world.heal_bag.charges == 3 and world.shield.current > 0.0, world.shield.current)
 	# Innen ne töltődjön közben.
 	world.heal_bag.charges = 2
 	world.shield.current = 0.0
@@ -145,12 +145,12 @@ func run() -> void:
 	check("tele puttonynál harcban fele olyan gyorsan megy a pajzsba", is_equal_approx(world.heal_bag.refill(8.0, true), 0.1) and is_equal_approx(world.heal_bag.refill(8.0, false), 0.2))
 	var before: float = world.shield.current
 	await steps(60)
-	check("a pajzs magától töltődik, a szám helyén pajzs", world.shield.current > before and world.hud._charge_mark._filling, world.shield.current)
+	check("a pajzs magától töltődik, a csík végénél kis pajzs", world.shield.current > before and world.hud._shield_mark.visible, world.shield.current)
 	world.shield.charge(1000.0)
 	await steps(6)
 	check("töltéskor ég a fény a törésekben", glass._heat > 0.9 and glass._shown < 1.0, glass._heat)
 	await steps(150)
-	check("tele pajzsnál visszajön a szám", not world.hud._charge_mark._filling)
+	check("tele pajzsnál eltűnik a kis pajzs", not world.hud._shield_mark.visible)
 	check("összeállt, és elaludt a fény", world.shield.current == PlayerShield.MAXIMUM and glass._whole and glass._heat == 0.0, glass._heat)
 	world.hud.heal_requested.emit()
 	check("ha minden tele van, nem vész kárba töltet", world.heal_bag.charges == HealBag.MAX_CHARGES, world.heal_bag.charges)

@@ -20,6 +20,8 @@ const VISCOSITY := 0.00335
 # Lassú mozgásnál a vörösvértestek összetapadnak, és a vér ennyiszer sűrűbben folyik; ettől nyugszik el hamar.
 const THICKENING := 9.0
 const GRAVITY := 9.81
+# A szűk, szögletes üregben a falak is fékezik: ennyivel gyorsabban csitul (1/mp).
+const CORK := 2.2
 # Az üreg sugara méterben (tenyérnyi flaska), és ugyanez a képen mért egységben.
 const RADIUS := 0.045
 const DRAWN_RADIUS := 0.365
@@ -81,10 +83,10 @@ func show_stage(stage: int) -> void:
 		# Kortyol belőle: fölkavarodik, és a falon vékony hártya marad.
 		_film = 1.0
 		_film_top = _surface
-		_lean_speed += 1.5
+		_lean_speed += 0.5
 		_ripple = 0.5
 	else:
-		_heave_speed += 0.5
+		_heave_speed += 0.16
 		_ripple = maxf(_ripple, 0.3)
 	_stage = stage
 	set_process(true)
@@ -118,7 +120,7 @@ static func slosh(shape: float, depth: float, pace := 10.0) -> Vector2:
 	# A fal mentén ilyen vastag rétegben súrlódik a folyadék; minél sűrűbben folyik, annál hamarabb áll meg.
 	var thick := VISCOSITY * (1.0 + THICKENING / (1.0 + absf(pace) * 2.5))
 	var skin := sqrt(2.0 * thick / DENSITY / omega)
-	return Vector2(omega, omega * skin / (2.0 * RADIUS) * (1.0 + 2.0 * shape / 1.841 * 0.8))
+	return Vector2(omega, omega * skin / (2.0 * RADIUS) * (1.0 + 2.0 * shape / 1.841 * 0.8) + CORK)
 
 
 func _process(delta: float) -> void:
@@ -129,16 +131,16 @@ func _process(delta: float) -> void:
 	var tilt := slosh(TILTING, depth, _lean_speed)
 	var swell := slosh(HEAVING, depth, _heave_speed * 6.0)
 	# Nagy lökésnél sem csap ki: a dőlés egy határhoz simul.
-	var lean_goal := -0.42 * tanh(_push.x * 0.40)
-	var heave_goal := 0.05 * tanh(_push.y * 0.4)
+	var lean_goal := -0.15 * tanh(_push.x * 0.30)
+	var heave_goal := 0.014 * tanh(_push.y * 0.3)
 	for i in 4:
 		var step := delta / 4.0
 		_lean_speed += ((lean_goal - _lean) * tilt.x * tilt.x - _lean_speed * 2.0 * tilt.y) * step
 		_lean += _lean_speed * step
 		_heave_speed += ((heave_goal - _heave) * swell.x * swell.x - _heave_speed * 2.0 * swell.y) * step
 		_heave += _heave_speed * step
-	_lean = clampf(_lean, -0.75, 0.75)
-	_heave = clampf(_heave, -0.06, 0.06)
+	_lean = clampf(_lean, -0.24, 0.24)
+	_heave = clampf(_heave, -0.02, 0.02)
 	_push = _push.lerp(Vector2.ZERO, 1.0 - exp(-delta * 6.0))
 	_ripple = maxf(move_toward(_ripple, 0.0, delta * 0.9), minf(absf(_lean_speed) * 0.03, 0.25))
 	_flash = move_toward(_flash, 0.0, delta * 1.6)

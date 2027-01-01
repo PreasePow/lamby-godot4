@@ -1,6 +1,6 @@
 class_name ChargeMark
 extends Control
-## A gyógyító töltetek nagy, rajzolt száma a gomb mellett: 0X–3X. Amíg a tele puttony után a pajzs tölt, a szám helyén pajzs áll.
+## A gyógyító töltetek nagy, rajzolt száma a flaska mellett: 0X–3X. Kicsiben, pajzsként, a pajzscsík végénél is ez látszik, amíg a pajzs tölt.
 ## Csak azt rajzolja, amit a PlayerHUD mond neki.
 
 const INK := Color(0.10, 0.05, 0.07)
@@ -19,6 +19,8 @@ const STROKES := {
 }
 const FEATHER := 1.1
 
+## Ekkora az eredetihez képest.
+var small := 1.0
 var _count := 0
 var _filling := false
 var _share := 0.0
@@ -30,7 +32,8 @@ var _tones := PackedColorArray()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pivot_offset = size * 0.5
+	pivot_offset = size * 0.5 if small == 1.0 else Vector2.ZERO
+	scale = Vector2.ONE * small
 	set_process(false)
 	_redo()
 
@@ -68,9 +71,9 @@ func _jump() -> void:
 
 func _process(delta: float) -> void:
 	_pop = move_toward(_pop, 0.0, delta * 2.6)
-	scale = Vector2.ONE * (1.0 + 0.28 * _pop * _pop * cos((1.0 - _pop) * 9.0))
+	scale = Vector2.ONE * small * (1.0 + 0.28 * _pop * _pop * cos((1.0 - _pop) * 9.0))
 	if _pop == 0.0:
-		scale = Vector2.ONE
+		scale = Vector2.ONE * small
 		set_process(false)
 
 

@@ -93,4 +93,4 @@ func run() -> void:
 		await steps(1)
 		most = maxf(most, absf(flask._lean))
 	player.set_move_left(false)
-	check("induláskor megdől a vér", most > 0.05 and most < 0.76, most)
+	check("induláskor megdől a vér", most > 0.03 and most < 0.25, most)

@@ -17,6 +17,9 @@ var _leave := AudioStreamPlayer.new()
 var _stroke := AudioStreamPlayer.new()
 var _music := AudioStreamPlayer.new()
 var _score := AudioStreamSynchronized.new()
+# Mennyire húzódik félre a zene a lények hangja elől (0..1), és ennyivel halkul ilyenkor.
+var _aside := 0.0
+const ASIDE_DB := -12.0
 # Mennyire szól a zene: lassabban jön és megy, mint a víz zúgása.
 var _tune := 0.0
 # 0 = a víz fölött, 1 = teljesen a víz alatt.
@@ -78,7 +81,8 @@ func _play_tune(depth: float, goal: float, delta: float) -> void:
 	if not _music.playing:
 		_music.play()
 	_music.stream_paused = false
-	_music.volume_db = linear_to_db(_tune * _tune)
+	_aside = move_toward(_aside, float(CreatureVoice.busy()), delta * (4.0 if CreatureVoice.busy() else 0.5))
+	_music.volume_db = linear_to_db(_tune * _tune) + ASIDE_DB * _aside
 	_score.set_sync_stream_volume(1, lerpf(-9.0, 0.0, smoothstep(40.0, 420.0, depth)))
 
 

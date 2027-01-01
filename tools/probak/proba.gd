@@ -16,6 +16,7 @@ func _go() -> void:
 	seed(7)
 	# Kép nélkül az ablak négyzet alakú; így is 16:9-es részt lásson.
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	CaveRoom.calm = not lurkers()
 	change_scene_to_file("res://scenes/world.tscn")
 	await process_frame
 	await process_frame
@@ -28,6 +29,11 @@ func _go() -> void:
 	await run()
 	print("ÖSSZESEN: %d jó, %d HIBÁS" % [good, bad])
 	quit(1 if bad > 0 else 0)
+
+
+# Kellenek-e a barlang rejtőző lényei: a többi próbát csak zavarnák.
+func lurkers() -> bool:
+	return false
 
 
 # Megvárja-e a betöltést, mielőtt a run() elindul.

@@ -39,6 +39,8 @@ var _shield_controller: ShieldTimerController
 var _zone_base_positions: Array[Vector2] = []
 var _slot_index := 0
 var _shield_share := 0.0
+# A töltődő pajzs kis jele a pajzscsík végénél.
+var _shield_mark := ChargeMark.new()
 var _bubble := SpeechBubble.new()
 var _prompt := ActPrompt.new()
 var _peaceful := false
@@ -72,6 +74,10 @@ func _ready() -> void:
 	%AttackStick.aim_changed.connect(func(direction: Vector2) -> void: aim_changed.emit(direction))
 	%WeaponButton.pressed.connect(next_weapon)
 	_heal_button.pressed.connect(func() -> void: heal_requested.emit())
+	_shield_mark.size = Vector2(122, 120)
+	_shield_mark.small = 0.46
+	_shield_mark.hide()
+	_health_bar.get_parent().add_child(_shield_mark)
 	_heal_button.button_down.connect(func() -> void: _flask.self_modulate = Color(0.82, 0.82, 0.82))
 	_heal_button.button_up.connect(func() -> void: _flask.self_modulate = Color.WHITE)
 	_prompt.pressed.connect(func() -> void: act_requested.emit())
@@ -280,9 +286,13 @@ func carry_flask(velocity: Vector2, delta: float) -> void:
 	_flask.carry(velocity, delta)
 
 
-## Tele puttonynál a pajzs tölt: addig a szám helyén pajzs látszik.
+## Tele flaskánál a pajzs tölt: addig a pajzscsík végénél kis pajzs látszik.
 func set_shield_filling(filling: bool) -> void:
-	_charge_mark.show_shield(filling, _shield_share)
+	_shield_mark.show_shield(filling, _shield_share)
+	_shield_mark.visible = filling
+	if filling:
+		var place := _life_look.get_global_rect()
+		_shield_mark.global_position = Vector2(place.end.x + 6.0, place.get_center().y) - Vector2(0, 60.0 * _shield_mark.small)
 
 
 func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
