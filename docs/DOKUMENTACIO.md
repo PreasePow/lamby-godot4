@@ -124,6 +124,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/rooms/shop_room.gd`, `scripts/shop_folk.gd`, `shaders/room.gdshaderinc` | a bolt belseje, a két embere és a lámpafény (`ShopRoom`, `ShopFolk`) |
 | `scripts/town_things.gd` | lámpa, hordó, kút, láda, muskátli, kaptárak (`TownThings`) |
 | `shaders/glass.gdshader`, `shaders/halo.gdshader`, `shaders/lights_on.gdshaderinc` | tükröződő ablaküveg, esti fényudvarok, a napszak közös számításai |
+| `scripts/cave_bands.gd` | a barlang hálóinak sávokra bontása, hogy a képen kívüli rész ne rajzolódjon ki (`CaveBands`) |
 | `scripts/town_house.gd`, `scripts/house_kinds.gd`, `scripts/mountain_hut.gd` | a házak részei, az egyedi összeállítások és a menedékház (`TownHouse`, `HouseKinds`, `MountainHut`) |
 | `scripts/wood_sign.gd` | domború fatábla kiemelkedő betűkkel (`WoodSign`) |
 | `shaders/water_top.gdshaderinc` | a tó felszíne, egyszerű és sugárkövetett változatban |

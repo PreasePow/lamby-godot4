@@ -33,10 +33,10 @@ var _homes: Array[Dictionary] = []
 
 
 # A falu a pálya szélei között csak bizonyos irányokból látszik: ami onnan mindig háttal áll, azt ki sem rajzolja.
-func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null) -> MeshInstance3D:
+func put(ink: SolidMesh, inked := false, shadow := true, look: Material = null, line: Material = null) -> MeshInstance3D:
 	if look == null:
 		_trim(ink)
-	return super(ink, inked, shadow, look)
+	return super(ink, inked, shadow, look, line)
 
 
 # Kiveszi a képből azokat a lapokat, amiket a kamera a saját járható területéről soha nem láthat.

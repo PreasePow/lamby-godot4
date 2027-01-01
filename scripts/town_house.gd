@@ -39,7 +39,8 @@ static func shell(ink: SolidMesh, rng: RandomNumberGenerator, at: Vector3, spec:
 		# Gerincoszlop: a padlásablak tetejétől (ha nincs, az eresz gerendájától) a gerincig.
 		var post: Vector2 = spec.get("post_from", Vector2(0, h))
 		var up_to := Vector2(shift, h + roof - 6.0) - post
-		if up_to.y > 12.0:
+		# Ha az ablak nem a gerinc alatt van, a ferde oszlop furcsa lenne: inkább elmarad.
+		if up_to.y > 12.0 and absf(up_to.x) < 6.0:
 			ink.box(at + Vector3(post.x, post.y, 1), Vector3(7, up_to.length(), 4), beam, beam.darkened(0.1), Basis(Vector3.BACK, -atan2(up_to.x, up_to.y)))
 	# Melyik oldalán van ereszcsatorna: alapból mindkettőn.
 	var gutters: Array = spec.get("gutters", [-1.0, 1.0]) if ink.water != null else []

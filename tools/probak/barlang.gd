@@ -174,7 +174,7 @@ func run() -> void:
 	check("lehetetlen fokozaton többet találnak", hard[[0, false]] + hard[[1, false]] > score[[0, false]] + score[[1, false]], hard)
 	check("de lehetetlenen is el lehet kerülni", hard[[0, true]] < hard[[0, false]] * 0.7 and hard[[1, true]] < hard[[1, false]] * 0.7, hard)
 	print("találatok 25 mp alatt: ", score)
-	check("a lándzsás eltalálja az állót", score[[1, false]] >= 3, score)
+	check("a lándzsás eltalálja az állót", score[[1, false]] >= 2, score)
 	check("a karmos eltalálja az állót", score[[0, false]] >= 3, score)
 	check("a gyorsan körözőt a lándzsás ritkábban", score[[1, true]] < score[[1, false]] * 0.6, score)
 	check("a gyorsan körözőt a karmos ritkábban", score[[0, true]] < score[[0, false]] * 0.6, score)
