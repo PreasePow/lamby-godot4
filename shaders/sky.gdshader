@@ -5,6 +5,8 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled, fog_disabled;
 #include "noise.gdshaderinc"
 
+global uniform float hdr;
+
 uniform vec4 high : source_color;
 uniform vec4 middle : source_color;
 uniform vec4 low : source_color;
@@ -75,5 +77,8 @@ void fragment() {
 		sky = mix(sky, cloud.rgb * mix(0.62, 1.22, gray), overcast * smoothstep(0.72, 0.4, down));
 	}
 	sky += (fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
+	// HDR-ben a nap környéke és a hold a fehérnél is fényesebb.
+	sky += glow.rgb * glow.a * (hdr - 1.0) * (1.0 - overcast) * (1.0 - night) * exp(-away * away * 90.0);
+	sky += vec3(0.95, 0.94, 0.86) * (hdr - 1.0) * 0.5 * night * (1.0 - overcast) * (1.0 - smoothstep(0.031, 0.034, length((UV - vec2(0.8, 0.15)) * vec2(aspect, 1.0))));
 	ALBEDO = sky;
 }

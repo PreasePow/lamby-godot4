@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "canvas_tone.gdshaderinc"
 // Gondolatfelhő és a hozzá vezető kis buborékok. Távolságból rajzol, ezért mindig éles.
 
 uniform vec3 trail[3];
@@ -35,5 +36,5 @@ void fragment() {
 	float w = max(length(vec2(dFdx(at.x), dFdy(at.y))) * 0.7, 0.0001);
 	float inner = 1.0 - smoothstep(-w, w, d);
 	float outer = 1.0 - smoothstep(-w, w, d - 1.8);
-	COLOR = vec4(mix(line_color, paper, inner), outer);
+	COLOR = vec4(canvas_tone(mix(line_color, paper, inner)), outer);
 }

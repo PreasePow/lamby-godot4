@@ -132,7 +132,7 @@ void fragment() {
 		float bead = smoothstep(0.962, 0.975, dot(out_, vec3(-0.36, 0.50, 0.788))) + 0.35 * smoothstep(0.988, 0.994, dot(out_, vec3(0.30, -0.42, 0.856)));
 		glow = mix(color, vec3(0.94, 1.0, 1.0), bead * 0.85);
 	}
-	color = mix(glow, skin, paint.a);
+	color = mix(glow * (1.0 + 0.9 * (hdr - 1.0)), skin, paint.a);
 	color = mix(color, vec3(1.0, 0.93, 0.85), flash);
 	color = mix(color, vec3(0.03, 0.045, 0.07), gone);
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);

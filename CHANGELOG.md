@@ -5,6 +5,15 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.149 – HDR, ragyogó gombák és slime-ok
+
+![HDR-rel éjjel](docs/media/v0.149_hdr.jpg)
+
+- **HDR (Beállítás, Grafika):** a fények a fehérnél is fényesebbek lehetnek, és szétsugárzanak: ablakok, lámpák, a nap és a hold, kristályok, gombák, slime-ok, a békák szeme. OpenGL-en is működik, telefonon és számítógépen, újraindítás nélkül. Alapból ki van kapcsolva.
+- **HDR-kép a kijelzőre (Windows):** ha a monitor HDR-es, és a Windowsban is be van kapcsolva, a játék valódi HDR-jelet küld. Ehhez Direct3D 12-vel indul újra, mert a Godot OpenGL-ből nem tud; a menü kiírja, hogy tényleg él-e. HDR-es monitoron még nincs kipróbálva. Androidra a Godot még nem tud HDR-jelet adni.
+- **Gombák:** alig világítják meg a falat, inkább maguk derengenek, lágy, lélegző fénnyel.
+- **Slime-ok:** mindegyik a saját színében ragyog, a nagy is.
+
 ## 0.148 – Új barlangfal, mélység
 
 ![A barlang új fala](docs/media/v0.148_barlang.jpg)

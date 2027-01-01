@@ -1,6 +1,7 @@
 // Valószerű buborék: a pereme tükrözi a gyér fényt, fölül erősebben; a belseje átlátszó, benne parányi csúcsfény és alul
 // halvány ív. COLOR: r = véletlen, g = mennyi fény éri, b = mennyire sodrós a széle, a = takarás.
 shader_type canvas_item;
+#include "canvas_tone.gdshaderinc"
 #include "lights_on.gdshaderinc"
 
 void fragment() {
@@ -25,5 +26,5 @@ void fragment() {
 	vec3 tone = mix(vec3(0.34, 0.50, 0.60), vec3(0.74, 0.90, 0.96), light);
 	vec3 color = mix(tone, vec3(0.94, 0.99, 1.0), clamp(glint * (1.0 - 0.6 * tiny), 0.0, 1.0));
 	float show = clamp(body + glint * (1.0 - 0.5 * tiny), 0.0, 1.0) * mix(0.62, 1.0, light);
-	COLOR = vec4(color * mix(vec3(1.0), day_tint.rgb, 0.7), show * cover * COLOR.a);
+	COLOR = vec4(canvas_tone(color * mix(vec3(1.0), day_tint.rgb, 0.7)), show * cover * COLOR.a);
 }

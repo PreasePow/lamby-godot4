@@ -297,12 +297,16 @@ func run() -> void:
 	check("addig nem számít célpontnak", not scout.is_alive())
 
 	# Ha mind legyőzve, átvezető jön, és lezuhan a láda.
+	# Az eddigi ütésektől Lamby majdnem halott lehet: ha itt meghalna, a barlang (helyesen) elölről kezdődne.
+	print("élete ezen a ponton: ", world.health.current, ", kiterült: ", player.fallen)
+	await until(func() -> bool: return world._stage == RoomWorld.Stage.PLAY and not player.fallen, 900)
+	world.health.current = 500.0
 	for frog in cave.frogs:
 		frog.set_physics_process(true)
 		while frog.is_alive():
 			frog.hit()
 	await steps(400)
-	check("átvezető indul", world._stage == RoomWorld.Stage.SCENE and not hud.visible)
+	check("átvezető indul", world._stage == RoomWorld.Stage.SCENE and not hud.visible, [world._stage, cave._drop_time, cave.chest, cave.frogs.map(func(frog: DeepFrog) -> Array: return [frog.is_over(), DeepFrog.Mood.keys()[frog.mood], frog._t, frog._body.visible])])
 	await steps(420)
 	check("vége az átvezetőnek", world._stage == RoomWorld.Stage.PLAY and hud.visible and player.is_physics_processing(), world._stage)
 	check("a láda a földön van", cave.chest != null and cave.chest.landed)

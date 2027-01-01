@@ -75,6 +75,7 @@ func settle(where: Array[Vector2], number: int) -> void:
 	_big_look.set_shader_parameter("mean", 1.0)
 	_big_look.set_shader_parameter("seed", 0.6 + number)
 	scene.add_child(_big)
+	_big.add_child(SoftGlow.new(Color(0.50, 0.92, 0.80), 5.5, 0.55))
 	begin()
 
 

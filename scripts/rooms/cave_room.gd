@@ -182,7 +182,7 @@ func light_at(p: Vector3) -> Color:
 		var far: float = (p - one.at).length() / float(one.wide)
 		if far < 2.2:
 			# Közel erős, de gyorsan elnyeli a sötét víz.
-			sum += (one.tone as Color) * (0.72 * exp(-far * far * 2.6) + 0.2 * exp(-far * far))
+			sum += (one.get("cast", one.tone) as Color) * (0.72 * exp(-far * far * 2.6) + 0.2 * exp(-far * far))
 	return sum
 
 
@@ -228,6 +228,10 @@ func _place_lights() -> void:
 		# Többnyire kristály; a gomba ritkább, a teremben beteges zöld is akad.
 		var kind := 1 if _rng.randf() < 0.62 else (2 if hall and _rng.randf() < 0.5 else 0)
 		_lights.append({"at": Vector3(p.x + wall.out.x * 30.0, -p.y - wall.out.y * 30.0, -30.0), "tone": [TEAL, [VIOLET, ICE, VIOLET.lerp(ROSE, 0.6), ICE.lerp(TEAL, 0.5)][_rng.randi() % 4], SICK][kind], "wide": _rng.randf_range(210, 300) if hall else _rng.randf_range(130, 190), "wall": wall, "kind": kind})
+		# A gomba alig világítja meg a falat: inkább maga dereng (SoftGlow).
+		if kind != 1:
+			_lights[-1].cast = (_lights[-1].tone as Color) * 0.34
+			_lights[-1].wide *= 0.72
 
 
 # Milyen mélyen van a barlang hátfala: a szélénél közel, a közepén messze.
@@ -425,7 +429,7 @@ func _things() -> void:
 			_sample_cap = caps[-1].mesh
 		if not caps.is_empty():
 			var bunch := GlowMushroom.new()
-			bunch.build(caps, overlay, _inked.next_pass)
+			bunch.build(caps, overlay, _inked.next_pass, tone)
 			_scene.add_child(bunch)
 			finds.append({"at": wall.at + wall.out * 44.0, "high": Vector3(wall.at.x + wall.out.x * 30.0, -wall.at.y - wall.out.y * 30.0 + 46.0, 20.0), "reach": 82.0, "words": "LESZEDEM",
 				"ready": func() -> bool: return not bunch.picked, "use": func(who: PlayerController) -> int: return bunch.pick(who)})
@@ -1044,7 +1048,7 @@ func blow(at: Vector2, wide: float, pace: float) -> void:
 
 # Ha mind legyőzve hever, megszakad a mennyezet, és lezuhan egy láda; onnantól nem térnek vissza, amíg Lamby el nem hagyja a barlangot.
 func check_cleared() -> void:
-	if chest != null or _drop_time >= 0.0 or frogs.any(func(frog: DeepFrog) -> bool: return not frog.is_over()):
+	if chest != null or _drop_time >= 0.0 or frogs.is_empty() or frogs.any(func(frog: DeepFrog) -> bool: return not frog.is_over()):
 		return
 	var here := player()
 	var x := clampf(here.global_position.x + 120.0 if here != null else 2610.0, 1710.0, 3450.0)
@@ -1066,6 +1070,9 @@ func check_cleared() -> void:
 # Az átvezető: kivár, amíg az utolsó béka lesüllyed; a kamera fölnéz, a mennyezet megrepedezik és morajlik, beszakad,
 # a láda lezuhan, a kamera követi, aztán visszatér Lambyhez.
 func _stage_drop(delta: float) -> void:
+	# Biztosíték: ha az utolsó béka eltűnésekor valamiért elmaradt, itt akkor is elindul.
+	if _drop_time < 0.0 and chest == null and Engine.get_physics_frames() % 60 == 0:
+		check_cleared()
 	if _drop_time < 0.0:
 		return
 	var before := _drop_time

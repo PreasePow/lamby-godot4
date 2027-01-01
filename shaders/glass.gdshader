@@ -91,5 +91,5 @@ void fragment() {
 		color = mix(color, twin.rgb / max(twin.a, 0.01) * day_tint.rgb, twin.a * mix(0.5, 0.16, lit));
 	}
 	color = mix(clamp(color, 0.0, 1.0), mist_tone.rgb, mist_at(-VERTEX.z) * (1.0 - 0.6 * lit));
-	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);
+	ALBEDO = to_screen(color * (1.0 + 0.55 * (hdr - 1.0) * lit), OUTPUT_IS_SRGB);
 }

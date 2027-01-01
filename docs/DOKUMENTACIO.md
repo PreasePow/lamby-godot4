@@ -200,6 +200,8 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `ui/charge_mark.gd` | a töltetek rajzolt száma, a töltődő pajzs jele és a visszaszámláló |
 | `scripts/slime_plant.gd`, `shaders/slime_plant.gdshader` | a slime-ok növénye: a hálója, és a festett erek, átszűrődő fény, tusvonal |
 | `scripts/lamby_bag.gd` | Lamby hátizsákja: a modell, a rugós mozgása, és az ikonja (`tools/hatizsak/ikon.gd` → `assets/ui/hatizsak.png`) |
+| `ui/hdr_mode.gd` | HDR: a fehér fölötti fény (`hdr` globális shader-érték) és a ragyogás be- és kikapcsolása; Windowson a Direct3D 12-es újraindítás a kijelzős HDR-hez (`user://kep.cfg`) |
+| `scripts/soft_glow.gd`, `shaders/soft_glow.gdshader` | lágy ragyogás a gombák és a slime-ok körül |
 | `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
 | `scripts/slime.gd`, `scripts/slime_bloom.gd`, `shaders/slime.gdshader` | a kis slime-ok, a virágjuk, és a fejre olvadó nagy slime a levegővel |

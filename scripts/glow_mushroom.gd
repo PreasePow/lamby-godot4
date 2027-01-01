@@ -12,7 +12,7 @@ var _hand: PlayerController
 
 
 ## caps: {at: a kalap helye, mesh: a formája (a helye körül)}.
-func build(caps: Array[Dictionary], look: Material, line: Material) -> void:
+func build(caps: Array[Dictionary], look: Material, line: Material, tone: Color) -> void:
 	many = caps.size()
 	for one in caps:
 		var node := MeshInstance3D.new()
@@ -22,6 +22,10 @@ func build(caps: Array[Dictionary], look: Material, line: Material) -> void:
 		node.material_overlay = line
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+		var box := (one.mesh as Mesh).get_aabb()
+		var glow := SoftGlow.new(tone, box.size.x * 4.6, 0.85, node.position.x)
+		glow.position = box.get_center()
+		node.add_child(glow)
 		_caps.append(node)
 
 

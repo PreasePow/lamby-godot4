@@ -1,6 +1,7 @@
 // Az életcsík: vastag üvegcső kovácsolt vaskeretben, kopott arany vonallal, két végén rombusszal; benne mélyvörös, festett vér,
 // apró felszálló buborékokkal. Ha nincs teli, a vér jobb széle hullámzik. A csík folytatása a pajzs helye; a szilánkokat a ShieldGlass rajzolja.
 shader_type canvas_item;
+#include "canvas_tone.gdshaderinc"
 
 // A rajzlap mérete képpontban, mennyivel nagyobb a csíknál körben, és milyen hosszú a pajzs része.
 uniform vec2 box = vec2(516.0, 64.0);
@@ -216,5 +217,5 @@ void fragment() {
 	color = mix(color, gold * 0.8, strap * (1.0 - smoothstep(0.3, 0.3 + pixel, abs(band + 0.7))) * wear);
 	float boss = 1.0 - smoothstep(-pixel, 0.0, lozenge);
 	color = mix(color, mix(iron, gold, 1.0 - smoothstep(0.35, 0.35 + pixel, abs(lozenge + 1.3))), boss);
-	COLOR = vec4(mix(vec3(0.0), color, frame), max(frame, shadow)) * COLOR;
+	COLOR = vec4(canvas_tone(mix(vec3(0.0), color, frame)), max(frame, shadow)) * COLOR;
 }

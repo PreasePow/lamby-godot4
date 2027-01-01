@@ -66,7 +66,7 @@ void fragment() {
 	// Az erei: nyugalomban alig sejthetők, támadáskor végigfut rajtuk a vöröses fény.
 	float wave = 0.5 + 0.5 * sin(place.x * 42.0 - TIME * (5.0 + 9.0 * rage));
 	float vein = (1.0 - paint.a) * (0.05 + rage * (0.35 + 0.65 * wave));
-	color += vec3(0.95, 0.16, 0.30) * vein;
+	color += vec3(0.95, 0.16, 0.30) * vein * (1.0 + rage * (hdr - 1.0));
 	color += vec3(0.8, 0.9, 0.6) * flash * 0.5;
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);
 }

@@ -83,9 +83,9 @@ _ready 44, snap 52, look_at_point 69, jolt 78, let_go 82, closeness 87, _physics
 Az erdő tárgyai: sziklatömbök, letörések, kidőlt fák gyökértányérral, tuskók, holt fa, farakás.
 boulder 15, crag 58, trunk 84, shelf 106, uprooted 121, stump 166, snag 181, woodpile 201
 
-### scripts/glow_mushroom.gd (62 sor, GlowMushroom < Node3D)
+### scripts/glow_mushroom.gd (66 sor, GlowMushroom < Node3D)
 Egy leszedhető gombacsokor kalapjai; a szárak csonkja a falon marad.
-build 15, _ready 28, pick 32, _process 44
+build 15, _ready 32, pick 36, _process 48
 
 ### scripts/heal_bag.gd (53 sor, HealBag < Node)
 Jelek: charges_changed, heal_applied, heal_denied
@@ -115,17 +115,17 @@ build 21, carry 45, rod 54, _part 58, _pillow 67, _wrap 78, _band 96
 Térbeli talaj a pálya járható vonalából.
 _init 25, rough 33, lip 38, strip 43, front 82, _sew 120, field 141, rim 173, height_at 215
 
-### scripts/languages.gd (261 sor, Languages < RefCounted)
+### scripts/languages.gd (267 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 236, guess 249, choose 253
+prepare 242, guess 255, choose 259
 
 ### scripts/level_room.gd (371 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
 _ready 68, prepare 73, _with_line 92, _build 105, floor_height 110, set_raytracing 115, ground 120, platform 130, _solid 136, door_point 148, _smoke 157, sign_post 182, _notification 190, _reach 208, _unseen 215, put 223, _piece 259, _flat 270, glass_look 277, scatter 285, _cells 315, _many 351, _stand 364
 
-### scripts/level_stage.gd (341 sor, LevelStage < Node3D)
+### scripts/level_stage.gd (354 sor, LevelStage < Node3D)
 A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
-_ready 87, show_rig 152, set_mood 161, _light_up 168, aim_at 193, set_quality 200, set_lines 207, _fit_lines 212, set_details 221, shade 230, has_shade 234, set_raytracing 238, _smooth_edges 246, _process 260, _show_inside 325, on_screen 339
+set_hdr 58, _ready 93, show_rig 165, set_mood 174, _light_up 181, aim_at 206, set_quality 213, set_lines 220, _fit_lines 225, set_details 234, shade 243, has_shade 247, set_raytracing 251, _smooth_edges 259, _process 273, _show_inside 338, on_screen 352
 
 ### scripts/machine_care.gd (230 sor, MachineCare < Node)
 Játék közben figyeli a gépet, és a térbeli kép felbontását ahhoz igazítja, amennyit a videókártya épp bír: ha késik a kép, kicsit kisebben rajzol, ha van tartalék, visszanő.
@@ -202,10 +202,10 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 94, _on_struck 120, _on_drained 125, _fall 131, mend 155, _on_heal_requested 160, _recover 167, _load_all 186, tune 196, _tune 209, _cover 218, _uncover 229, _build_all 241, _build_more 280, _look 290, probe 297, _exit_tree 306, enter 319, _place 349, _physics_process 359, _mind_signs 417, _mind_folk 436, _mind_finds 453, _end_talk 468, _talk_on 477, act 491, _near_exit 529, _outside 537, _cross 542, _surface 570, _on_scene 582, _bars 605, _climb 625, _come_down 634, _start_walk 646, _follow_path 653, _end_walk 682, steer 690, _go_in 697, _on_left 719, _go_out 726, _settle 749, _process 759
 
-### scripts/rooms/cave_room.gd (1375 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1382 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 234, _wall_tone 251, _rock 255, _lip 302, _rock_at 328, _rock_tone 332, _flattest 337, _plain_rock 352, _front_tone 380, _things 387, _crystals 451, _collar 466, _crystal 484, _facet 505, _set_shards 516, _glow 552, _dripstone 557, _drip 631, _spike 643, _bones 663, _wall_z 697, _fossil 717, _weeds 765, _village 807, _floor_bits 887, _bucket 919, _own_look 930, _frogs 936, _lurkers 948, _plant_light 982, shred 989, _notification 993, _blockage 1007, _fish 1016, free_spot 1026, blow 1035, check_cleared 1046, _stage_drop 1068, puff 1109, _wisp 1115, cloud 1137, may_attack 1149, _siege 1166, _lift 1218, gave_up 1227, watch_place 1234, slam 1252, _physics_process 1261, _draw_wisp 1281, _draw 1287, _spears 1328, player 1337, stage_of 1342, throw_spear 1346, loose_spear 1354
+_build 84, _cave_look 122, floor_height 130, murk 135, out_of_weeds 148, in_hall 168, light_at 173, _lit 189, _collect_walls 194, _place_lights 213, _depth 238, _wall_tone 255, _rock 259, _lip 306, _rock_at 332, _rock_tone 336, _flattest 341, _plain_rock 356, _front_tone 384, _things 391, _crystals 455, _collar 470, _crystal 488, _facet 509, _set_shards 520, _glow 556, _dripstone 561, _drip 635, _spike 647, _bones 667, _wall_z 701, _fossil 721, _weeds 769, _village 811, _floor_bits 891, _bucket 923, _own_look 934, _frogs 940, _lurkers 952, _plant_light 986, shred 993, _notification 997, _blockage 1011, _fish 1020, free_spot 1030, blow 1039, check_cleared 1050, _stage_drop 1072, puff 1116, _wisp 1122, cloud 1144, may_attack 1156, _siege 1173, _lift 1225, gave_up 1234, watch_place 1241, slam 1259, _physics_process 1268, _draw_wisp 1288, _draw 1294, _spears 1335, player 1344, stage_of 1349, throw_spear 1353, loose_spear 1361
 
 ### scripts/rooms/dig_room.gd (781 sor < OutdoorRoom)
 Dombtető az erdő fölött.
@@ -264,13 +264,13 @@ start_shield 30, cancel_shield 66, _process 72, _end_shield 87
 A bolt két embere: az eladónő és a férje, a dagi kovács.
 _init 38, crown 44, _process 48, swing 71, _part 81, _turned 90, _apron 106, _rod 124, _patch 129, _face_eyes 136, be_seller 148, be_smith 204, _build_arm 261
 
-### scripts/slime.gd (258 sor, Slime < RailEnemy)
+### scripts/slime.gd (259 sor, Slime < RailEnemy)
 Kis, lágy slime macifülekkel: egy vízi virág hajtásán nő, és ha Lamby közel megy, vidáman utánaszökdécsel és rátapad.
-_init 39, _ready 43, ball 47, _bear 62, _bubble 74, settle 88, begin 102, is_alive 111, hit 115, pop 121, wake 129, shake_off 135, climb 143, step 149, _chase 201, _show 235, _physics_process 252, _draw 256
+_init 39, _ready 43, ball 47, _bear 62, _bubble 74, settle 88, begin 103, is_alive 112, hit 116, pop 122, wake 130, shake_off 136, climb 144, step 150, _chase 202, _show 236, _physics_process 253, _draw 257
 
-### scripts/slime_bloom.gd (351 sor, SlimeBloom < RailEnemy)
+### scripts/slime_bloom.gd (352 sor, SlimeBloom < RailEnemy)
 Két vízi virág egymás mellett, mindegyiknek három hajtása van, és mindegyiken egy kis slime nő.
-_init 49, _ready 53, settle 57, begin 81, is_big 92, is_alive 96, hit 101, stuck 123, may_stick 128, may_pop 133, splash 141, _physics_process 146, home_of 206, _smother 211, _draw 248, _draw_air 261, _ring 328, _tube 339, lean 347
+_init 49, _ready 53, settle 57, begin 82, is_big 93, is_alive 97, hit 102, stuck 124, may_stick 129, may_pop 134, splash 142, _physics_process 147, home_of 207, _smother 212, _draw 249, _draw_air 262, _ring 329, _tube 340, lean 348
 
 ### scripts/slime_plant.gd (148 sor, SlimePlant < RefCounted)
 A slime-ok növénye PreasePow rajza szerint: két nagy, erezett levél, három hajló szár, a végükön hegyes levélgallér és apró, derengő bibék.
@@ -279,6 +279,10 @@ add 27, mesh 37, _point 51, _sheet 63, _leaf 85, _stem 107, _petal 133, _bead 14
 ### scripts/snare_weed.gd (431 sor, SnareWeed < RailEnemy)
 Rejtőző hínár: olyan, mint a többi, amíg Lamby a közelébe nem ér.
 _init 54, _ready 58, settle 62, begin 79, is_alive 98, holds 102, hit 106, _free 123, _go 129, _rest 143, _exit_tree 149, _physics_process 155, _squeeze 204, _pick_wall 224, _swing 239, _move 263, _coil 330, _show 350, _shreds 361, _draw 366, _mesh 372, _quad 426
+
+### scripts/soft_glow.gd (22 sor, SoftGlow < MeshInstance3D)
+Lágy ragyogás egy világító dolog (gomba, slime) körül.
+_init 10
 
 ### scripts/solid_mesh.gd (773 sor, SolidMesh < RefCounted)
 Térbeli formákat gyűjt egyetlen hálóba: dobozt, csövet, sziklát, talajt.

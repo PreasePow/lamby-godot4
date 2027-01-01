@@ -92,6 +92,7 @@ func settle(which: int, where: Vector2, light: Color, scene: Node3D) -> void:
 	_ball = ball(_look)
 	scene.add_child(_ball)
 	var tone := TONES[which % TONES.size()]
+	_ball.add_child(SoftGlow.new(tone, 7.5, 0.70, which * 0.37))
 	_look.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b))
 	_look.set_shader_parameter("light", Vector3(light.r, light.g, light.b))
 	_look.set_shader_parameter("seed", which * 0.37)

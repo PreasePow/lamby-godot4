@@ -1,6 +1,7 @@
 // A kuprit flaska: kifúrt kristály, benne mozgó vér. Három kirajzolt képből (üres, tele, a vér tükre) rakja össze a mostanit;
 // a térkép mondja meg, hogy az adott képpontnál milyen magasan van az üreg elülső (R) és hátsó (G) fala, és hol látszik az üreg (B).
 shader_type canvas_item;
+#include "canvas_tone.gdshaderinc"
 
 uniform sampler2D empty_look : filter_linear_mipmap;
 uniform sampler2D sheet_look : filter_linear_mipmap;
@@ -31,6 +32,8 @@ float hash(float n) { return fract(sin(n * 91.7) * 4375.5); }
 
 void fragment() {
 	vec4 full = texture(TEXTURE, UV);
+	// Lineáris vásznon a saját képét már átszámolva kapja, a többit nem: közös nevezőre hozza.
+	full.rgb = mix(full.rgb, pow(full.rgb, vec3(1.0 / 2.2)), canvas_linear);
 	vec4 bare = texture(empty_look, UV);
 	vec4 sheet = texture(sheet_look, UV);
 	vec3 map = texture(depths, UV).rgb;
@@ -71,5 +74,5 @@ void fragment() {
 		look.rgb += vec3(1.0, 0.90, 0.86) * star * beat * glow * 0.95 * full.a;
 	}
 	look.rgb += vec3(0.9, 0.34, 0.30) * flash * look.a * (0.25 + 0.75 * full.r);
-	COLOR = look * tint;
+	COLOR = vec4(canvas_tone(look.rgb), look.a) * tint;
 }

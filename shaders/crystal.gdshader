@@ -264,5 +264,6 @@ void fragment() {
 	sum += mix(tone, vec3(1.0), 0.6) * smoothstep(0.035, 0.0, edge) * 0.3 * dice(vec2(seed, float(face)));
 	// A nagyon erős csillanás nem vág le, hanem fehérbe fut.
 	sum = min(sum, 0.55) + max(vec3(0.0), sum - 0.55) / (1.0 + max(vec3(0.0), sum - 0.55) * 2.6);
+	sum *= 1.0 + 0.9 * (hdr - 1.0) * smoothstep(0.25, 0.9, bright);
 	ALBEDO = to_screen(sum, OUTPUT_IS_SRGB);
 }

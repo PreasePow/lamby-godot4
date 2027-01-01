@@ -54,6 +54,12 @@ var inside: ShopRoom:
 		_sun.visible = not out
 		_environment.background_color = Color.BLACK if out else Color(0.085, 0.07, 0.1)
 		rig.stand_in(null if out else _stand)
+## HDR: a gain annyiszorosa lehet a fehérnek a legfényesebb pont (1 = nincs HDR).
+func set_hdr(gain: float) -> void:
+	RenderingServer.global_shader_parameter_set("hdr", gain)
+	_environment.glow_enabled = gain > 1.0
+
+
 # Van-e tó az épp látható pályán.
 # A pálya területe (méter, felfelé), az árnyéktérképhez.
 var area := Rect2(-1000, -1000, 2000, 2000):
@@ -110,6 +116,13 @@ func _ready() -> void:
 	_environment.background_mode = Environment.BG_COLOR
 	_environment.background_color = Color.BLACK
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	# HDR-ben ami a fehérnél fényesebb, az szétsugárzik a képen.
+	_environment.glow_hdr_threshold = 1.0
+	_environment.glow_hdr_scale = 2.0
+	_environment.glow_intensity = 0.9
+	_environment.glow_strength = 1.0
+	_environment.glow_bloom = 0.0
+	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	var world := WorldEnvironment.new()
 	world.environment = _environment
 	add_child(world)

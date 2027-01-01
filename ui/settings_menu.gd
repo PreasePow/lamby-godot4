@@ -36,6 +36,8 @@ var _paced := -1
 # Játék közben magától igazodik-e a felbontás a géphez.
 var _care := true
 var _machine_care := MachineCare.new()
+var _hdr := HdrMode.new()
+var _hdr_words := Label.new()
 # Melyik videókártyához állította be magát a játék; üres, ha még egyikhez sem.
 var _tuned := ""
 var _language := Languages.guess()
@@ -63,6 +65,7 @@ func _ready() -> void:
 	add_child(_pace)
 	_machine_care.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_machine_care)
+	add_child(_hdr)
 	add_child(_output)
 	_output.gave_up.connect(func() -> void:
 		_show_output()
@@ -214,6 +217,17 @@ func _build() -> void:
 	_row(graphics, _title("Raytracing (tükröződő víz)", 24), _choices("Raytracing", ["Ki", "Be"] as Array[String], int(_raytracing), func(i: int) -> void:
 		_raytracing = i == 1
 		_apply()))
+	_row(graphics, _title("HDR (ragyogó fények)", 24), _choices("Hdr", ["Ki", "Be"] as Array[String], int(_hdr.on), func(i: int) -> void:
+		_hdr.on = i == 1
+		_hdr.apply()))
+	if HdrMode.can_display():
+		_hdr_words = _title("HDR-kép a kijelzőre (a játék újraindul)", 24)
+		_row(graphics, _hdr_words, _choices("HdrScreen", ["Ki", "Be"] as Array[String], int(_hdr.display), func(i: int) -> void:
+			_hdr.on = _hdr.on or i == 1
+			_hdr.set_display(i == 1)
+			_save()
+			_hdr.restart()))
+		visibility_changed.connect(func() -> void: _hdr_words.text = _hdr.status() if _hdr.display else "HDR-kép a kijelzőre (a játék újraindul)")
 	if _desktop:
 		var screens := _choices("Screen", SCREEN_NAMES, _screen, func(i: int) -> void:
 			_screen = i
@@ -518,6 +532,7 @@ func _apply() -> void:
 	get_tree().call_group("graphics", "set_details", _shadows, _smoothing)
 	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
 	_machine_care.manage(_care, _quality, _max_fps)
+	_hdr.apply()
 
 
 func _load() -> void:
@@ -536,6 +551,8 @@ func _load() -> void:
 	_smoothing = clampi(config.get_value("graphics", "smoothing", _smoothing), 0, SMOOTH_NAMES.size() - 1)
 	_vsync = bool(config.get_value("graphics", "vsync", _vsync))
 	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
+	_hdr.on = bool(config.get_value("graphics", "hdr", false))
+	_hdr.display = HdrMode.can_display() and FileAccess.file_exists(HdrMode.OVERRIDE)
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
 	if saved in _fps_values:
 		_max_fps = saved
@@ -561,6 +578,7 @@ func _save() -> void:
 	config.set_value("graphics", "smoothing", _smoothing)
 	config.set_value("graphics", "vsync", _vsync)
 	config.set_value("graphics", "raytracing", _raytracing)
+	config.set_value("graphics", "hdr", _hdr.on)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "fps_meter", _meter)
 	config.set_value("graphics", "screen", _screen)

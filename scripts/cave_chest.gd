@@ -108,7 +108,7 @@ func open(who: PlayerController) -> int:
 	for i in TODO_mushrooms:
 		caps.append({"at": position + Vector3((i - (TODO_mushrooms - 1) * 0.5) * 12.0, 40.0, 4.0), "mesh": _cap})
 	var bunch := GlowMushroom.new()
-	bunch.build(caps, _look, _line)
+	bunch.build(caps, _look, _line, CaveRoom.TEAL)
 	bunch.slow = 0.9
 	get_parent().add_child(bunch)
 	bunch.pick(who)

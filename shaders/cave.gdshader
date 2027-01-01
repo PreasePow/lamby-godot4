@@ -105,5 +105,7 @@ void fragment() {
 			color += smoothstep(0.35, 0.65, abs(out_.z)) * smoothstep(0.045, 0.018, length(fract(grid) - seat)) * step(0.5, dice(floor(grid) + 9.1)) * specks * (0.08 + near * 0.4);
 		}
 	}
+	// A gombák és kristályok HDR-ben a fehérnél is fényesebbek.
+	color *= 1.0 + 1.1 * (hdr - 1.0) * step(paint.a, 0.5);
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);
 }

@@ -3,6 +3,7 @@
 // és amikor elfogy, egyszerre törik szét az egész.
 // A csúcsokban: UV = a darab közepe (képpont), COLOR = (véletlen, véletlen, hányadikként ér a helyére, 1 a darab szélén).
 shader_type canvas_item;
+#include "canvas_tone.gdshaderinc"
 
 uniform vec2 span = vec2(108.0, 32.0);
 // Honnan indultak a repedések, mennyire van feltöltve (0..1), és épp most változik-e (0..1).
@@ -93,5 +94,5 @@ void fragment() {
 	// A széttörés pillanatában megcsillan az ütés helye.
 	color += vec3(0.75, 0.88, 1.0) * exp(-length(rest - blow) / 16.0) * exp(-fall * 11.0) * step(0.0005, fall);
 	float seal = smoothstep(0.0, 1.0, inner);
-	COLOR = vec4(color, max(mix(0.66 * seal, 1.0, home), weld * 0.9));
+	COLOR = vec4(canvas_tone(color), max(mix(0.66 * seal, 1.0, home), weld * 0.9));
 }

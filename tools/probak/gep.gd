@@ -94,3 +94,21 @@ func run() -> void:
 		most = maxf(most, absf(flask._lean))
 	player.set_move_left(false)
 	check("induláskor megdől a vér", most > 0.03 and most < 0.25, most)
+	# HDR: a kapcsoló tényleg átállítja a képet, és megmarad a beállításokban.
+	var hdr: HdrMode = hud.settings()._hdr
+	check("HDR alapból ki van kapcsolva", not hdr.on and not world.stage._environment.glow_enabled)
+	(hud.settings().find_child("Hdr1", true, false) as Button).pressed.emit()
+	await process_frame
+	check("bekapcsolva HDR-ben számol és ragyog", hdr.on and world.stage._environment.glow_enabled and hdr._gain > 2.0, hdr._gain)
+	hud.settings()._save()
+	var kept := ConfigFile.new()
+	kept.load(SettingsMenu.PATH)
+	check("a beállítás megmarad", kept.get_value("graphics", "hdr", false))
+	(hud.settings().find_child("Hdr0", true, false) as Button).pressed.emit()
+	await process_frame
+	check("kikapcsolva visszaáll", not hdr.on and not world.stage._environment.glow_enabled)
+	hdr.set_display(true)
+	var over := ConfigFile.new()
+	check("a kijelzős HDR Direct3D 12-t kér a következő induláskor", over.load(HdrMode.OVERRIDE) == OK and over.get_value("rendering", "rendering_device/driver.windows") == "d3d12" and over.get_value("rendering", "renderer/rendering_method") == "mobile")
+	hdr.set_display(false)
+	check("kikapcsolva visszatér az OpenGL-hez", not FileAccess.file_exists(HdrMode.OVERRIDE))

@@ -104,6 +104,8 @@ void fragment() {
 	alpha = max(alpha, shell * 0.85);
 	// Határozott körvonal, hogy ne folyjon szét a vízben.
 	color = mix(color, tone * 0.16, mean * smoothstep(0.30, 0.16, face) * 0.85);
+	// Saját, lágy fénye van: belülről dereng, az arca sötét marad.
+	color += tone * (0.16 + 0.20 * rim) * (1.0 - dark * ahead) * (1.0 + 2.2 * (hdr - 1.0));
 	color = mix(color, vec3(1.0), flash * 0.6);
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);
 	ALPHA = alpha * fade;
