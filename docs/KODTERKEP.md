@@ -43,9 +43,9 @@ setup 25, update 33, _capture 67, _kick_dust 78, _draw 84
 A játékvilág órája: múlik az idő, és ezzel változik a fény, az ég és a pára.
 _enter_tree 12, _process 16, running_hour 21, night 26, _dusk 31, _sun_power 35, _moon_power 39, mood_now 44
 
-### scripts/deep_frog.gd (1316 sor, DeepFrog < RailEnemy)
+### scripts/deep_frog.gd (1330 sor, DeepFrog < RailEnemy)
 Mélységi béka: a barlang nagy termében tanyázó, csontsovány, dülledt szemű lény, félig béka, félig hal.
-_by 123, life 128, skin 132, _init 143, _ready 148, settle 153, begin 162, is_alive 184, is_over 189, hit 193, shove 217, pry 233, _go 241, _draw 251, _physics_process 255, _watch 274, _act 303, _hunger 450, _on_path 457, _force 468, _look_on 531, _keep_away 546, _steer 552, now_moving 586, _move 590, _sink 635, _convulse 660, _quake 672, _smooth 680, _spring 685, _pose 691, _straighten 710, _wanted_heading 727, _bend_spine 742, _muscle_bend 824, _place_bones 860, _look_at_prey 952, _tongue 978, _frame_at 1011, _hold 1020, _turn 1027, _set_moved 1032, _arms 1039, _legs 1172, _limb 1229, _axes 1273, _build 1281, _spear_node 1309
+_by 125, life 130, skin 134, _init 145, _ready 150, settle 155, begin 164, is_alive 186, is_over 191, hit 195, shove 219, pry 235, _go 243, _draw 253, _physics_process 257, _breathe 277, _watch 288, _act 317, _hunger 464, _on_path 471, _force 482, _look_on 545, _keep_away 560, _steer 566, now_moving 600, _move 604, _sink 649, _convulse 674, _quake 686, _smooth 694, _spring 699, _pose 705, _straighten 724, _wanted_heading 741, _bend_spine 756, _muscle_bend 838, _place_bones 874, _look_at_prey 966, _tongue 992, _frame_at 1025, _hold 1034, _turn 1041, _set_moved 1046, _arms 1053, _legs 1186, _limb 1243, _axes 1287, _build 1295, _spear_node 1323
 
 ### scripts/deep_spear.gd (139 sor, DeepSpear < Node2D)
 A mélységi békák lándzsája a vízben.
@@ -146,7 +146,7 @@ hurt 24, heal 28
 
 ### scripts/player_hud.gd (313 sor, PlayerHUD < CanvasLayer)
 Jelek: move_left_changed, move_right_changed, move_down_changed, move_changed, jump_requested, attack_held_changed, attack_requested, aim_changed, slot_selected, heal_requested, act_requested
-_enter_tree 45, _exit_tree 51, _ready 55, _notification 91, settings 111, _on_orientation_changed 115, _release_held_buttons 121, _update_safe_layout 128, _apply_safe_layout 143, offer 181, show_sign 189, show_touch 194, show_all 202, set_peaceful 209, say 218, bind_heal_bag 222, bind_shield_controller 238, set_health 257, set_resource 261, _set_bar_value 265, weapon 270, next_weapon 274, _on_charges_changed 280, _on_heal_applied 288, _on_heal_denied 292, _on_shield_started 296, _on_shield_tick 304, _on_shield_ended 310
+_enter_tree 45, _exit_tree 51, _ready 55, _notification 91, settings 111, _on_orientation_changed 115, _release_held_buttons 121, _update_safe_layout 128, _apply_safe_layout 143, offer 181, show_sign 189, show_touch 194, show_all 202, set_peaceful 209, say 218, bind_heal_bag 222, bind_shield_controller 238, set_health 257, set_shield 261, _set_bar_value 265, weapon 270, next_weapon 274, _on_charges_changed 280, _on_heal_applied 288, _on_heal_denied 292, _on_shield_started 296, _on_shield_tick 304, _on_shield_ended 310
 
 ### scripts/player_rig.gd (235 sor, PlayerRig < Node2D)
 Csak látvány: fej, test, karok, lábak rugós utánlengéssel.
@@ -155,6 +155,11 @@ _ready 37, _physics_process 44, _animate_torso 78, _targets 112, _draw 132, _arm
 ### scripts/player_rig_3d.gd (2199 sor, PlayerRig3D < Node2D)
 3D-s Lamby a 2D játékban: a modell egy SubViewportban renderelődik.
 _ready 273, set_quality 335, _fit_resolution 341, select_slot 355, preview_aim 360, hold_attack 368, _led 380, _charging 384, _hold_spell 390, _aim_at 405, reach_out 412, attack 419, _build 444, _mesh_node 499, _process 510, leave_canvas 520, is_swimming 524, picture 528, view_rid 532, rest 537, stand_in 543, light_inside 557, shown_at 565, shown_depth 570, side 575, _glide 579, _physics_process 584, _feel_water 772, _wear_mask 822, _pose_mask 857, _mask_hold 871, _bank 876, _feel_wet 895, _shiver 942, _feel_slope 949, _touch_wall 965, _on_pushed_off_wall 980, _wall_point 988, _hand_on_wall 999, _fit_space 1008, _swing_ears 1034, _ear_hold_point 1094, _peek_angle 1107, _limit_swing 1113, _animate_dash 1123, _live 1136, _advance_action 1179, _blade_room 1205, _carry_sabre 1219, _scabbard_place 1235, _sabre_hand 1247, _arc 1262, _place_sabre 1268, _hang_sheath 1322, _gather_body 1338, _push_ears 1361, _wall_grip 1398, _held_basis 1405, _slash_hits 1410, _slash_span 1437, _blade_at 1442, _action_hand 1450, _slash_hand 1468, _slash_angle 1487, _slash_weight 1505, _on_screen 1519, _elevation 1525, _draw_trail 1529, _build_sabre 1564, _blade_mesh 1582, _scabbard_mesh 1604, _box 1632, _targets 1643, _trailing 1727, _creep_step 1740, _creep_weight 1753, _stride 1757, _pose 1781, _swing_scarf 1861, _float_speed 1954, _turn_scarf 1967, _place_in_space 1986, _scarf_rods 1991, _pose_scarf 2004, _draw_scarf 2033, _scarf_strip 2046, _strip_rows 2079, _limb_basis 2101, _joint 2108, _bend 2116, _limb 2124, _limb_mesh 2133, _between 2163, _capsule 2170, _paint 2182, _outline 2193
+
+### scripts/player_shield.gd (27 sor, PlayerShield < Node)
+Lamby pajzsa: az életcsík folytatása, három osztásnyi.
+Jelek: changed
+charge 18, absorb 23
 
 ### scripts/rail_enemy.gd (83 sor, RailEnemy < Node2D)
 Próbacélpont: sínen jár oda-vissza, reagál a találatra, majd visszatér.
@@ -172,10 +177,10 @@ _ready 42, _show 79, follow 87, muffle 133, _splash 143, _run 150, _pour 155, _t
 Az esővíz útja a házakon: lefut a tetőn, az ejtőcső végén kiömlik, és a földön elfolyik.
 _init 22, roof 27, pour 35, _quad 77, is_empty 85, mesh 89
 
-### scripts/room_world.gd (698 sor, RoomWorld < Node2D)
+### scripts/room_world.gd (706 sor, RoomWorld < Node2D)
 A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
-_ready 83, _load_all 101, tune 111, _tune 124, _cover 133, _uncover 144, _build_all 156, _build_more 195, _look 205, probe 212, _exit_tree 221, enter 234, _place 261, _physics_process 271, _mind_signs 324, _mind_folk 343, _mind_finds 360, _end_talk 375, _talk_on 384, act 398, _near_exit 436, _outside 444, _cross 449, _surface 477, _on_scene 489, _bars 510, _climb 530, _come_down 539, _start_walk 551, _follow_path 558, _end_walk 586, steer 594, _go_in 601, _on_left 623, _go_out 630, _settle 653, _process 663
+_ready 84, _on_struck 104, _load_all 109, tune 119, _tune 132, _cover 141, _uncover 152, _build_all 164, _build_more 203, _look 213, probe 220, _exit_tree 229, enter 242, _place 269, _physics_process 279, _mind_signs 332, _mind_folk 351, _mind_finds 368, _end_talk 383, _talk_on 392, act 406, _near_exit 444, _outside 452, _cross 457, _surface 485, _on_scene 497, _bars 518, _climb 538, _come_down 547, _start_walk 559, _follow_path 566, _end_walk 594, steer 602, _go_in 609, _on_left 631, _go_out 638, _settle 661, _process 671
 
 ### scripts/rooms/cave_room.gd (1142 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
@@ -283,9 +288,13 @@ build 63, _room 119, _hang 124, _point 163, _bend 169, _tie 175, poles 182, _exi
 A varázslat robbanása a víz alatt: az üreg kitágul, túllendül, a víz nyomása visszaroppantja, aztán még egyet lüktet, ahogy az igazi víz alatti robbanásoknál.
 burst 21, _ready 29, opening 45, _physics_process 53, _spray 78, _draw 84, _exit_tree 91
 
-### scripts/water_fx.gd (159 sor, WaterFx < Node2D)
+### scripts/water_bubbles.gd (68 sor, WaterBubbles < Node2D)
+Buborékok a vízben: a szereplők lélegzése, a mozgásuk és a penge nyoma.
+_ready 17, breathe 24, fizz 30, count 34, _physics_process 38, _draw 56, _bubble 64
+
+### scripts/water_fx.gd (148 sor, WaterFx < Node2D)
 Buborékok a víz alatt, csobbanás és gyűrűk a felszínen, és ezek hangja.
-_ready 21, _physics_process 26, blade 85, trail 95, pull 102, count_up 108, _paddle 114, _splash 125, _draw 139
+_ready 19, _physics_process 25, breathe 73, blade 79, trail 89, pull 96, count_up 102, _paddle 108, _splash 119, _draw 133
 
 ### scripts/water_sound.gd (89 sor, WaterSound < Node)
 A víz hangjai: zúgás, amíg a feje a víz alatt van, csobbanás beugráskor, zubogás kiugráskor, karcsapás.

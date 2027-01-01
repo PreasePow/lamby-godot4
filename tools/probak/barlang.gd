@@ -114,6 +114,18 @@ func run() -> void:
 	check("a találat elvesz belőle, a csík követi", world.health.current == 500.0 - PlayerHealth.TODO_HIT and bar.value == world.health.current, bar.value)
 	world.health.heal(1000.0)
 	check("500 fölé nem gyógyul", world.health.current == 500.0 and bar.value == 500.0, bar.value)
+	var glass: ShieldGlass = world.hud._life_look.glass
+	check("a pajzs üresen, törötten indul", world.shield.current == 0.0 and glass._shown == 0.0, glass._shown)
+	world.shield.charge(1000.0)
+	await steps(6)
+	check("töltéskor ég a fény a törésekben", glass._heat > 0.9 and glass._shown < 1.0, glass._heat)
+	await steps(150)
+	check("összeállt, és elaludt a fény", world.shield.current == PlayerShield.MAXIMUM and glass._shown == 1.0 and glass._heat == 0.0, glass._heat)
+	world._on_struck()
+	check("az ütést előbb a pajzs fogja föl", world.health.current == 500.0 and world.shield.current == PlayerShield.MAXIMUM - PlayerHealth.TODO_HIT, world.shield.current)
+	world.shield.absorb(1000.0)
+	await steps(60)
+	check("elfogyva megint törött", glass._shown == 0.0, glass._shown)
 	await steps(80)
 	var score := {}
 	var hard := {}
@@ -223,7 +235,11 @@ func run() -> void:
 	scout.set_physics_process(false)
 	scout.position = Vector2(2552, 1305)
 	await at(Vector2(2482, 1310))
-	world.player.get_node("Rig").attack()
+	var rig = world.player.get_node("Rig")
+	# Szembefordul vele: háttal állva nem érné el.
+	rig._facing = 1.0
+	await steps(20)
+	rig.attack(Vector2.RIGHT)
 	for i in 60:
 		player.global_position = Vector2(2482, 1310)
 		await steps(1)

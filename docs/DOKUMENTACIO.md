@@ -129,6 +129,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `shaders/water_top.gdshaderinc` | a tó felszíne, egyszerű és sugárkövetett változatban |
 | `scripts/farm_yard.gd`, `scripts/yard_hen.gd`, `scripts/hen_house.gd`, `scripts/turning_part.gd` | a falu udvarai, a tyúkok, az ól sora és a forgó vitorla (`FarmYard`, `YardHen`, `HenHouse`, `TurningPart`) |
 | `scripts/water_zone.gd`, `scripts/water_fx.gd`, `scripts/water_sound.gd` | hol van víz, buborékok és csobbanás, a víz hangjai (`WaterZone`, `WaterFx`, `WaterSound`) |
+| `scripts/water_bubbles.gd`, `shaders/bubble.gdshader` | a buborékok mozgása és üveges rajza (`WaterBubbles`) |
 | `scripts/player_controller.gd` | mozgás, ugrás, úszás, Dash, guggolás, leugrás a platformról (`PlayerController`) |
 | `scripts/player_rig_3d.gd` | 3D-s Lamby SubViewportban, animáció, szablya (`PlayerRig3D`) |
 | `scripts/step_variety.gd` | nincs két egyforma futólépés: a lépések hossza, magassága, üteme (`StepVariety`) |
@@ -145,6 +146,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/water_blast.gd`, `shaders/water_blast.gdshader` | a varázslat szétlöki a vizet |
 | `shaders/crystal.gdshader` | sugárkövetett kristály: tükröződés, fénytörés, színekre bomlás; az alakjuk táblázatát a `cave_room.gd` készíti |
 | `scripts/player_health.gd`, `ui/life_bar.gd`, `shaders/life_bar.gdshader` | Lamby élete, és az életcsík rajza (`PlayerHealth`, `LifeBar`) |
+| `scripts/player_shield.gd`, `ui/shield_glass.gd`, `shaders/shield_glass.gdshader` | Lamby pajzsa, és a törött üveg, ami töltéskor összeáll (`PlayerShield`, `ShieldGlass`) |
 | `scripts/dive_sense.gd` | előre kiszámolja, mikor csobban Lamby a vízbe; ebből tudja, mikor vegye föl a maszkot (`DiveSense`) |
 | `scripts/water_splash.gd`, `tools/csobbanas/` | a csobbanás, és a képsorának elkészítése (`assets/world/csobbanas.png`) |
 | `tools/kellekek.gd` | a maszk, a lencséje, a kopoltyúk és a sál hálója: `godot --headless --path . -s tools/kellekek.gd` |

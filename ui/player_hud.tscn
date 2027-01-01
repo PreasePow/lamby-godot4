@@ -13,44 +13,30 @@ script = ExtResource("1_hud")
 [node name="TopLeft" type="Control" parent="."]
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 436.0
+offset_right = 560.0
 offset_bottom = 208.0
 mouse_filter = 2
 
 [node name="HealthLabel" type="Label" parent="TopLeft"]
+offset_top = 7.0
 offset_right = 36.0
-offset_bottom = 22.0
+offset_bottom = 29.0
 text = "HP"
 mouse_filter = 2
 
 [node name="HealthBar" type="ProgressBar" parent="TopLeft"]
 unique_name_in_owner = true
-offset_left = 48.0
+offset_left = 60.0
 offset_top = 2.0
-offset_right = 408.0
-offset_bottom = 20.0
+offset_right = 420.0
+offset_bottom = 34.0
 show_percentage = false
 mouse_filter = 2
 
 [node name="Look" type="ColorRect" parent="TopLeft/HealthBar"]
+unique_name_in_owner = true
 mouse_filter = 2
 script = ExtResource("6_life")
-
-[node name="ResourceLabel" type="Label" parent="TopLeft"]
-offset_top = 32.0
-offset_right = 60.0
-offset_bottom = 50.0
-text = "KUPRIT"
-mouse_filter = 2
-
-[node name="ResourceBar" type="ProgressBar" parent="TopLeft"]
-unique_name_in_owner = true
-offset_left = 64.0
-offset_top = 34.0
-offset_right = 184.0
-offset_bottom = 48.0
-show_percentage = false
-mouse_filter = 2
 
 [node name="FpsMeter" type="Control" parent="TopLeft"]
 offset_top = 62.0

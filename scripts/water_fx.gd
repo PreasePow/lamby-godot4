@@ -3,12 +3,10 @@ extends Node2D
 ## Buborékok a víz alatt, csobbanás és gyűrűk a felszínen, és ezek hangja.
 
 var player: PlayerController
-var _bubbles: Array[Dictionary] = []
+var bubbles := WaterBubbles.new()
 var _drops: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _timer := 0.0
-# Apró, gyors buborékok a kard nyomában.
-var _fizz: Array[Dictionary] = []
 # Hány gombát szedett le: egy pillanatra a feje fölött látszik.
 var _count := ""
 var _count_age := 9.0
@@ -20,19 +18,14 @@ var _next_stroke := 0.0
 
 func _ready() -> void:
 	add_child(_sound)
+	add_child(bubbles)
 	add_to_group("water_fx")
 
 
 func _physics_process(delta: float) -> void:
 	_count_age += delta
-	for f in _fizz:
-		f.age += delta
-		f.speed = f.speed * exp(-4.0 * delta) + Vector2(0, -60.0 * delta)
-		f.at += f.speed * delta
-	_fizz = _fizz.filter(func(f: Dictionary) -> bool: return f.age < f.last)
+	bubbles.water = player.water if player != null else null
 	if player == null or player.water == null:
-		_bubbles.clear()
-		_fizz.clear()
 		_drops.clear()
 		_rings.clear()
 		_was = -INF
@@ -60,17 +53,12 @@ func _physics_process(delta: float) -> void:
 		_timer -= delta
 		if _timer <= 0.0:
 			_timer = randf_range(0.25, 1.3)
-			for i in randi_range(1, 3):
-				_bubbles.append({"at": here + Vector2(randf_range(-6, 6) + 12.0 * signf(player.velocity.x), -18 + randf_range(-4, 4)), "size": randf_range(1.6, 4.2), "age": randf() * 6.0})
+			bubbles.breathe(here + Vector2(12.0 * signf(player.velocity.x), -18.0))
 	elif player.is_swimming() and absf(player.velocity.x) > 60.0:
 		_timer -= delta
 		if _timer <= 0.0:
 			_timer = 0.22
 			_rings.append({"at": Vector2(here.x - 20.0 * signf(player.velocity.x), level), "age": 0.3, "wide": 22.0})
-	for b in _bubbles:
-		b.age += delta
-		b.at += Vector2(sin(b.age * 5.0) * 14.0, -58.0 - b.size * 6.0) * delta
-	_bubbles = _bubbles.filter(func(b: Dictionary) -> bool: return b.age < 14.0 and player.water.holds(b.at))
 	for d in _drops:
 		d.speed.y += 900.0 * delta
 		d.at += d.speed * delta
@@ -81,21 +69,27 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Egy másik szereplő lélegzik a vízben: a szájától buborékok szállnak föl. A size a nagyobb állatoké.
+func breathe(at: Vector2, size := 1.0) -> void:
+	if player != null and player.water != null and player.water.holds(at):
+		bubbles.breathe(at, size)
+
+
 ## A penge a vízben a from-tól a to-ig ér, és push sebességgel suhan: apró buborékok pezsegnek a nyomában.
 func blade(from: Vector2, to: Vector2, push: Vector2) -> void:
-	if player == null or player.water == null or _fizz.size() > 260:
+	if player == null or player.water == null or bubbles.count() > 260:
 		return
 	for i in 9:
 		var at := from.lerp(to, randf_range(0.2, 1.02)) + Vector2(randf_range(-2.5, 2.5), randf_range(-2.5, 2.5))
 		if player.water.holds(at):
-			_fizz.append({"at": at, "speed": push * randf_range(0.05, 0.3) + Vector2(randf_range(-22, 22), randf_range(-22, 22)), "size": randf_range(0.5, 1.7), "age": 0.0, "last": randf_range(0.45, 1.5)})
+			bubbles.fizz(at, push * randf_range(0.05, 0.3) + Vector2(randf_range(-22, 22), randf_range(-22, 22)), randf_range(0.5, 1.7), randf_range(0.45, 1.5))
 
 
 ## Egyetlen apró buborék Lamby keze vagy lába nyomában.
 func trail(at: Vector2, push: Vector2) -> void:
-	if player == null or player.water == null or _fizz.size() > 200 or not player.water.holds(at):
+	if player == null or player.water == null or bubbles.count() > 200 or not player.water.holds(at):
 		return
-	_fizz.append({"at": at + Vector2(randf_range(-3, 3), randf_range(-3, 3)), "speed": push + Vector2(randf_range(-14, 14), randf_range(-14, 14)), "size": randf_range(0.5, 1.5), "age": 0.0, "last": randf_range(0.5, 1.4)})
+	bubbles.fizz(at + Vector2(randf_range(-3, 3), randf_range(-3, 3)), push + Vector2(randf_range(-14, 14), randf_range(-14, 14)), randf_range(0.5, 1.5), randf_range(0.5, 1.4))
 
 
 ## Lamby húzni kezd a karjával: halk karcsapás.
@@ -133,12 +127,10 @@ func _splash(at: Vector2, power: float, enters: bool) -> void:
 	if enters:
 		# A test levegőt ránt magával: sűrű buborékfelhő követi lefelé, aztán fölszáll.
 		for i in int(10 + 30 * power):
-			_fizz.append({"at": at + Vector2(randf_range(-15, 15), randf_range(3, 16)), "speed": player.velocity * randf_range(0.25, 0.95) + Vector2(randf_range(-70, 70), randf_range(-20, 60)), "size": randf_range(0.7, 2.7), "age": 0.0, "last": randf_range(0.5, 1.7)})
+			bubbles.fizz(at + Vector2(randf_range(-15, 15), randf_range(3, 16)), player.velocity * randf_range(0.25, 0.95) + Vector2(randf_range(-70, 70), randf_range(-20, 60)), randf_range(0.7, 2.7), randf_range(0.5, 1.7))
 
 
 func _draw() -> void:
-	for f in _fizz:
-		draw_circle(f.at, f.size, Color(0.88, 0.97, 1.0, 0.85 * (1.0 - f.age / f.last)), true, -1.0, true)
 	if _count_age < 1.9 and player != null:
 		var font := ThemeDB.fallback_font
 		var wide := font.get_string_size(_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
@@ -146,9 +138,6 @@ func _draw() -> void:
 		var fade := 1.0 - smoothstep(1.3, 1.9, _count_age)
 		draw_string_outline(font, at, _count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0.03, 0.05, 0.08, 0.85 * fade))
 		draw_string(font, at, _count, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.8, 1.0, 0.92, fade))
-	for b in _bubbles:
-		draw_circle(b.at, b.size, Color(0.85, 0.96, 1.0, 0.22), true, -1.0, true)
-		draw_arc(b.at, b.size, 0.0, TAU, 14, Color(0.93, 0.99, 1.0, 0.75), 0.9, true)
 	for d in _drops:
 		draw_circle(d.at, d.size, Color(0.9, 0.97, 1.0, 0.85), true, -1.0, true)
 	for r in _rings:

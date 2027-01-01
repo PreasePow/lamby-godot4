@@ -62,7 +62,7 @@ pajzsot ad.
 **Az isten:** egy kimerült isten a Kuprittal táplálkozhat, hogy ne haljon meg,
 Lamby pedig cserébe plusz képességet kap.
 
-**Most a játékban:** csak a helye van meg, a HUD KUPRIT-sávja és a `3x HEAL` gomb.
+**Most a játékban:** a pajzs helye az életcsík végén (törött tükör, ami feltöltve összeáll) és a `3x HEAL` gomb.
 Az övén lévő flaska, a töltés és a pajzs még terv.
 
 **Még nincs eldöntve:** a pajzs erőssége és időtartama, és hogy egy gyógyítás

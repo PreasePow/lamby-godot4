@@ -78,6 +78,7 @@ var _built := {}
 @onready var hud: PlayerHUD = $PlayerHUD
 
 var health := PlayerHealth.new()
+var shield := PlayerShield.new()
 
 
 func _ready() -> void:
@@ -93,8 +94,15 @@ func _ready() -> void:
 	add_child(health)
 	health.changed.connect(hud.set_health)
 	hud.set_health(health.current, PlayerHealth.MAXIMUM)
-	player.struck.connect(health.hurt)
+	add_child(shield)
+	shield.changed.connect(hud.set_shield)
+	player.struck.connect(_on_struck)
 	_load_all()
+
+
+# A találatból először a pajzs fog föl, a többi az életéből megy le.
+func _on_struck() -> void:
+	health.hurt(shield.absorb(PlayerHealth.TODO_HIT))
 
 
 # Induláskor: takarásban megépíti a pályákat, és először a géphez is igazítja a beállításokat.

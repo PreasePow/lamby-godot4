@@ -53,7 +53,8 @@ motívum később átnevezhető legyen a kód átírása nélkül.
 
 - Android biztonsági margóval elhelyezett HUD-régiók: `TopLeft`, `TopRight`,
   `BottomLeft`, `BottomRight` és `TopCenter` a beállítás gombbal. Számítógépen nincs beállítás gomb, ott az Esc nyitja.
-- Bal felül HP-sáv és kisebb erőforrás-/kuprit-sáv.
+- Bal felül az életcsík (500, szám nélkül, 50-enként halvány osztással), a folytatása a pajzs: három osztásnyi, használaton
+  kívül halványkék törött tükör, feltöltve összeáll. Kuprit-sáv nincs.
 - Jobb felül 3x töltetjelző és kattintható gyógyításgomb.
 - A `ShieldTimerController` külön időzítő-visszajelzést ad (gyűrű/sáv/shader
   lehet). A példaként említett 60%-os sebzéscsökkentés **TODO / példa, nem

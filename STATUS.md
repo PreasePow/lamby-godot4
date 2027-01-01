@@ -39,7 +39,7 @@ Elkészült, de még nincs a játékban:
 ## Ismert hiányok
 - A falu alatti barlangban (`cave_room.gd`) a mélységi békák ütése meglöki Lambyt, és 50-et elvesz az 500 életéből. Az ütés ereje, a gyorsaságuk, a találataik száma és a visszatérésük `TODO_` helyőrző, a kút rácsa mögé egyelőre nem lehet jutni.
 - Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
-- Ha Lamby élete elfogy, még nem történik semmi (`PlayerHealth.emptied`). A GYÓGYÍTÁS gomb, a KUPRIT-sáv és a pajzsjelző sem csinál még semmit.
+- Ha Lamby élete elfogy, még nem történik semmi (`PlayerHealth.emptied`). A GYÓGYÍTÁS gomb sem csinál még semmit, és a pajzsot (`PlayerShield`) semmi nem tölti fel.
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
 - Egyelőre csak a víznek, az esőnek és a tyúkoknak van hangja, a boltban pedig zene szól; a futás, az ütés és a varázslat még néma.
 - A városban az utcán még nincsenek lakók, a menedékház nem nyitható, küldetések és tárgyak sincsenek. A bolt éjjel is nyitva van, erről még nincs döntés.

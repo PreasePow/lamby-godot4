@@ -78,6 +78,8 @@ var _shake := Vector2.ZERO
 var _stretch := Vector2(1, 0)
 var _flare := Vector2.ZERO
 var _upside := 0.0
+# Mikor fújja ki legközelebb a levegőt.
+var _breath := randf_range(0.3, 1.6)
 # Pörgő támadás: ennyit fordul még a hossztengelye körül.
 var _whirl := 0.0
 var _whirls := false
@@ -268,6 +270,18 @@ func _physics_process(delta: float) -> void:
 	_act(player, delta)
 	_move(delta)
 	_pose(delta)
+	_breathe(player, delta)
+
+
+# Ugyanúgy szállnak a buborékok a szája elől, mint Lambynek; üldözés közben sűrűbben.
+func _breathe(player: PlayerController, delta: float) -> void:
+	_breath -= delta * (1.8 if sure > 0.6 else 1.0)
+	if _breath > 0.0:
+		return
+	_breath = randf_range(0.5, 2.2)
+	if position.distance_to(player.global_position) < 1100.0:
+		var nose := position + Vector2.from_angle(aim) * 62.0 + Vector2(0, -12)
+		get_tree().call_group("water_fx", "breathe", nose, 1.15)
 
 
 # Mit lát Lambyből. A sejtése lassan követi a valódi helyét: minél rosszabbul látja, annál lassabban.

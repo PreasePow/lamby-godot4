@@ -27,7 +27,7 @@ const MAX_ZONE_SCALE: float = 1.25
 
 @onready var _zones: Array[Control] = [$TopLeft, $TopRight, $BottomLeft, $BottomRight, $TopCenter]
 @onready var _health_bar: ProgressBar = %HealthBar
-@onready var _resource_bar: ProgressBar = %ResourceBar
+@onready var _life_look: LifeBar = %Look
 @onready var _heal_button: Button = %HealButton
 @onready var _shield_indicator: ProgressBar = %ShieldIndicator
 @onready var _shield_label: Label = %ShieldLabel
@@ -258,8 +258,8 @@ func set_health(current: float, maximum: float) -> void:
 	_set_bar_value(_health_bar, current, maximum)
 
 
-func set_resource(current: float, maximum: float) -> void:
-	_set_bar_value(_resource_bar, current, maximum)
+func set_shield(current: float, maximum: float) -> void:
+	_life_look.glass.show_share(current / maximum if maximum > 0.0 else 0.0)
 
 
 func _set_bar_value(bar: ProgressBar, current: float, maximum: float) -> void:
