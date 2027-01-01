@@ -351,6 +351,7 @@ func _front_tone(p: Vector2) -> Color:
 # Gombák, kristályok, cseppkövek, kövek és halcsontok.
 func _things() -> void:
 	var ink := SolidMesh.new()
+	var collars := SolidMesh.new()
 	var overlay := _look.duplicate() as ShaderMaterial
 	for one in _lights:
 		if one.has("gem"):
@@ -362,6 +363,7 @@ func _things() -> void:
 		var caps: Array[Dictionary] = []
 		if one.kind == 1:
 			_crystals(Vector3(wall.at.x, -wall.at.y, 0), out, side, tone)
+			_collar(collars, out, side)
 			continue
 		for k in _rng.randi_range(3, 5):
 			var at := Vector3(wall.at.x, -wall.at.y, 0) + side * _rng.randf_range(-46, 46) + Vector3(0, 0, _rng.randf_range(-44, -8) if k % 3 else _rng.randf_range(34, 60)) - out * 8.0
@@ -395,6 +397,7 @@ func _things() -> void:
 	_dripstone(ink)
 	_bones(ink)
 	put(ink, true, false, null)
+	put(collars, false, false, _look)
 	_own_look()
 	for one in WALL_GEMS:
 		var p: Vector2 = one[0]
@@ -422,6 +425,23 @@ func _crystals(at: Vector3, out: Vector3, side: Vector3, tone: Color) -> void:
 		var small := big * _rng.randf_range(0.2, 0.56) * (1.0 - 0.3 * absf(a))
 		var root := at + side * a * big * 0.44 + Vector3(0, 0, depth + _rng.randf_range(-16, 26)) - out * small * 0.14
 		_crystal(root, (out + side * (a * 0.95 + _rng.randf_range(-0.2, 0.2)) + Vector3(0, 0, _rng.randf_range(-0.1, 0.35))).normalized(), small, small * _rng.randf_range(0.12, 0.19), tone.lerp(Color.WHITE, 0.12 * _rng.randf()).darkened(0.25 * _rng.randf()), bunch)
+
+
+# Kövek a legutóbbi csokor nagy kristályának tövénél: így a sziklából nő ki, nem levágottan áll rajta.
+func _collar(ink: SolidMesh, out: Vector3, side: Vector3) -> void:
+	var last: int = _gems[-1].bunch
+	var heart: Dictionary = _gems.filter(func(one: Dictionary) -> bool: return one.bunch == last)[0]
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 90 + last
+	var fat: float = heart.fat
+	for k in 7:
+		var a := lerpf(-1.0, 1.0, k / 6.0) + dice.randf_range(-0.1, 0.1)
+		var from: Vector3 = heart.root + side * a * fat * 1.9
+		# A szikla valódi felszínén ül, a kristály előtt.
+		var foot := shape.reach(Vector2(from.x, -from.y) + Vector2(out.x, -out.y) * fat * 1.6, -Vector2(out.x, -out.y).normalized(), fat * 5.0)
+		var size := fat * dice.randf_range(0.42, 0.78) * (1.15 - 0.45 * absf(a))
+		var at := Vector3(foot.x, -foot.y, float(heart.root.z) + fat * (1.75 - 0.9 * absf(a)))
+		ink.rock(at, Vector3(size * 1.25, size, size), _lit(STONE.darkened(dice.randf() * 0.15), at + out * size), dice, 7, 3)
 
 
 # Hatszögletű kristály ferdén csiszolt heggyel. A képét a crystal.gdshader sugárkövetéssel számolja, ezért a pontos alakja

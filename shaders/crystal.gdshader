@@ -90,7 +90,9 @@ vec3 rock(vec3 o, vec3 d, vec3 root, vec3 up, vec3 tone, float reach) {
 	if (c < -0.01) t = dot(root - o, up) / c;
 	if (d.z < -0.01) t = min(t, (root.z - 130.0 - o.z) / d.z);
 	vec3 color = vec3(0.012, 0.018, 0.028);
-	if (t > 0.0 && t < 4000.0) {
+	// A tövénél a pont már a talaj síkja alatt van: ott maga a szikla látszik, nem a sötét.
+	t = max(t, 0.0);
+	if (t < 4000.0) {
 		vec3 at = o + d * t;
 		float far = length(at - root - up * reach * 0.4) / (reach * 1.9);
 		float grain = 0.45 + 0.9 * texture(earth, (at.xy + at.z * vec2(0.6, 0.35)) / 430.0).b;
@@ -120,8 +122,9 @@ vec4 lamby(vec3 o, vec3 d) {
 	return best;
 }
 
+// shine: mennyire látszanak a fények. A lapokon átnézve csak derengenek, különben egy egész lap fehérre égne.
 // Mit talál a sugár a kristályon kívül? near: nézze-e meg a csokor többi kristályát is.
-vec3 outside(vec3 from, vec3 go, int me, int first, int many, bool near, vec3 heart, vec3 out_, vec3 tone, float reach) {
+vec3 outside(vec3 from, vec3 go, int me, int first, int many, bool near, vec3 heart, vec3 out_, vec3 tone, float reach, float shine) {
 	vec3 seen = vec3(0.0);
 	float hit = 1e5;
 	if (near) {
@@ -144,14 +147,14 @@ vec3 outside(vec3 from, vec3 go, int me, int first, int many, bool near, vec3 he
 				hit = t * r.w;
 				float high = clamp((o.z + (go * frame).z * t) / a.w, 0.0, 1.0);
 				vec3 m = frame * n;
-				seen = p.rgb * (0.08 + 0.55 * high * high) * (0.5 + 0.5 * dot(m, vec3(-0.45, 0.55, 0.7))) + lamps(reflect(go, m)) * 0.16;
+				seen = p.rgb * (0.30 + 0.36 * high * high) * (0.76 + 0.24 * dot(m, vec3(-0.45, 0.55, 0.7))) + lamps(reflect(go, m)) * 0.16;
 			}
 		}
 	}
 	vec4 figure = lamby(from, go);
 	if (figure.w < hit) return figure.rgb;
 	if (hit < 9e4) return seen;
-	return rock(from, go, heart, out_, tone, reach) + lamps(go);
+	return rock(from, go, heart, out_, tone, reach) + lamps(go) * shine;
 }
 
 void fragment() {
@@ -198,7 +201,7 @@ void fragment() {
 	vec3 rough = normalize(n + vec3(0.0, 0.0, 0.012 * sin(o.z * 23.0 + sin(o.z * 7.0 + seed) * 2.0) * step(0.55, dice(vec2(floor(o.z * 2.0), seed + float(face))))));
 	float grazing = 1.0 - clamp(-dot(d, rough), 0.0, 1.0);
 	float mirror = 0.09 + 0.91 * pow(grazing, 5.0);
-	vec3 sum = mirror * outside(spot, frame * reflect(d, rough), me, first, many, true, heart, out_, tone, bunch.z);
+	vec3 sum = mirror * outside(spot, frame * reflect(d, rough), me, first, many, true, heart, out_, tone, bunch.z, 0.8);
 
 	// Belül a három alapszín külön sugáron megy, mindegyik egy hajszálnyit másképp törik: ettől halvány színes szélük van a fényeknek.
 	vec3 thirst = (1.0 - tone) * 0.3;
@@ -232,7 +235,9 @@ void fragment() {
 			left *= exp(-thirst[c] * t);
 			at += way * t;
 			if (sunk) {
-				got += left * tone[c] * 0.16;
+				// Ugyanazt a megvilágított sziklát látja ott, mint az oldallapokon át: különben fekete, éles sáv lenne a tövében.
+				vec3 floor_ = root.xyz + frame * at * fat + out_ * bunch.z;
+				got += left * (rock(floor_, -out_, heart, out_, tone, bunch.z)[c] + tone[c] * 0.04);
 				left = 0.0;
 				break;
 			}
@@ -241,7 +246,7 @@ void fragment() {
 			if (dot(go, go) > 0.5) {
 				float slant = 1.0 - dot(go, m);
 				pass = 1.0 - (0.047 + 0.953 * slant * slant * slant * slant * slant);
-				if (left * pass > 0.02) got += left * pass * outside(root.xyz + frame * at * fat, frame * go, me, first, many, hop < 2, heart, out_, tone, bunch.z)[c];
+				if (left * pass > 0.02) got += left * pass * outside(root.xyz + frame * at * fat, frame * go, me, first, many, hop < 2, heart, out_, tone, bunch.z, 0.11)[c];
 			}
 			left *= 1.0 - pass;
 			if (left < 0.04) break;
@@ -252,7 +257,9 @@ void fragment() {
 	}
 	// A színbontás csak a fények szélén látszik: egyik alapszín sem szaladhat el a kristály saját színétől.
 	float bright = max(sum.r, max(sum.g, sum.b));
-	sum = max(sum, mix(tone / max(tone.r, max(tone.g, tone.b)), vec3(1.0), 0.75 * smoothstep(0.4, 2.2, bright)) * bright * 0.72);
+	sum = max(sum, mix(tone / max(tone.r, max(tone.g, tone.b)), vec3(1.0), 0.75 * smoothstep(0.4, 2.2, bright)) * bright * 0.9);
+	// A halvány részek mindig a kristály saját színében derengenek: sárga vagy rózsaszín folt nem maradhat rajta.
+	sum = mix(tone / max(tone.r, max(tone.g, tone.b)) * bright, sum, 0.2 + 0.8 * smoothstep(0.5, 1.6, bright));
 	// A csiszolt élek hajszálvékonyan elkapják a fényt.
 	sum += mix(tone, vec3(1.0), 0.6) * smoothstep(0.035, 0.0, edge) * 0.3 * dice(vec2(seed, float(face)));
 	// A nagyon erős csillanás nem vág le, hanem fehérbe fut.

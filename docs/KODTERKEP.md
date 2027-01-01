@@ -11,9 +11,9 @@ _init 35, sense 41, _foresee 73, _height 92, _wall 100, _is_one_way 113, is_tigh
 Magas pályák (barlang, tó) hálóit vízszintes sávokra bontja, hogy a képernyő fölötti és alatti részüket ne kelljen kirajzolni.
 split 10, _cut 17, _kept 45
 
-### scripts/cave_bones.gd (209 sor, CaveBones < RefCounted)
+### scripts/cave_bones.gd (212 sor, CaveBones < RefCounted)
 A barlang csontjai: halak csontváza (mind más fajta és méret), emberi csontok, csigakövek.
-_init 15, _shade 21, _rod 25, _ball 32, _long 39, _along 48, fish 55, _skull 117, human_skull 137, human 154, _cage 189, ammonite 199
+_init 15, _shade 21, _rod 25, _ball 32, _long 39, _along 48, fish 55, _skull 117, human_skull 137, human 156, _cage 192, ammonite 202
 
 ### scripts/cave_chest.gd (142 sor, CaveChest < Node3D)
 A láda, ami a barlang legyőzött lakói után a mennyezetről lezuhan.
@@ -186,10 +186,10 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 87, _on_struck 111, mend 116, _on_heal_requested 121, _load_all 127, tune 137, _tune 150, _cover 159, _uncover 170, _build_all 182, _build_more 221, _look 231, probe 238, _exit_tree 247, enter 260, _place 287, _physics_process 297, _mind_signs 351, _mind_folk 370, _mind_finds 387, _end_talk 402, _talk_on 411, act 425, _near_exit 463, _outside 471, _cross 476, _surface 504, _on_scene 516, _bars 539, _climb 559, _come_down 568, _start_walk 580, _follow_path 587, _end_walk 616, steer 624, _go_in 631, _on_left 653, _go_out 660, _settle 683, _process 693
 
-### scripts/rooms/cave_room.gd (1268 sor, CaveRoom < LevelRoom)
+### scripts/rooms/cave_room.gd (1288 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
 Jelek: jolt, scene
-_build 78, _cave_look 115, floor_height 123, murk 128, out_of_weeds 141, in_hall 161, light_at 166, _lit 182, _collect_walls 187, _place_lights 206, _depth 227, _wall_tone 243, _rock 247, _rock_at 293, _rock_tone 297, _flattest 302, _plain_rock 317, _front_tone 345, _things 352, _crystals 413, _crystal 429, _facet 450, _set_shards 461, _glow 497, _dripstone 502, _drip 576, _spike 588, _bones 608, _wall_z 642, _fossil 662, _weeds 710, _village 752, _floor_bits 832, _bucket 864, _own_look 875, _frogs 881, _notification 892, _blockage 904, _fish 913, free_spot 923, blow 932, check_cleared 943, _stage_drop 965, puff 1006, _wisp 1012, cloud 1034, may_attack 1046, _siege 1063, _lift 1115, gave_up 1124, watch_place 1131, slam 1149, _physics_process 1158, _draw_wisp 1178, _draw 1184, _spears 1221, player 1230, stage_of 1235, throw_spear 1239, loose_spear 1247
+_build 78, _cave_look 115, floor_height 123, murk 128, out_of_weeds 141, in_hall 161, light_at 166, _lit 182, _collect_walls 187, _place_lights 206, _depth 227, _wall_tone 243, _rock 247, _rock_at 293, _rock_tone 297, _flattest 302, _plain_rock 317, _front_tone 345, _things 352, _crystals 416, _collar 431, _crystal 449, _facet 470, _set_shards 481, _glow 517, _dripstone 522, _drip 596, _spike 608, _bones 628, _wall_z 662, _fossil 682, _weeds 730, _village 772, _floor_bits 852, _bucket 884, _own_look 895, _frogs 901, _notification 912, _blockage 924, _fish 933, free_spot 943, blow 952, check_cleared 963, _stage_drop 985, puff 1026, _wisp 1032, cloud 1054, may_attack 1066, _siege 1083, _lift 1135, gave_up 1144, watch_place 1151, slam 1169, _physics_process 1178, _draw_wisp 1198, _draw 1204, _spears 1241, player 1250, stage_of 1255, throw_spear 1259, loose_spear 1267
 
 ### scripts/rooms/dig_room.gd (781 sor < OutdoorRoom)
 Dombtető az erdő fölött.

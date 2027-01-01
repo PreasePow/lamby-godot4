@@ -15,6 +15,7 @@ készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 - **Erdő:** a távolabbi fák töve nem levágott csonk, a kidőlt fák nem lógnak sziklába; tobozok, gallyak és taplógombák.
 - **Tó és barlang:** eltűntek a rések, a villódzó foltok, a lebegő kövek és a fűrészfogas falélek; a barlang alján kavicsok és csigaházak, a havas párkányokon jégcsapok.
 - **Csontvázak a barlangban:** új, emberi koponya szemüreggel, orral és fogsorral; az ülő csontváz feje nem bukik előre, a vödör nem lóg a lábába.
+- **Kristályok:** nincsenek bennük fekete lyukak és sávok, sárga folt vagy egészen kifehéredő lap; a nagyok tövét kövek fogják körbe.
 - **Bolt és udvar:** a tyúkok nem lógnak egymásba, és leér a csőrük csipegetéskor; az eladónő és a kovács arcfoltjai a bőrükre simulnak; a füzéreknek van zsinórja.
 - **Javítva:** betöltés és átvezető közben az egér és a Szóköz már nem indít támadást vagy ugrást.
 - **Lebegés a vízben:** egy helyben Lamby már nem ugrál föl-le. A törzse nyugodt, a keze vízszintes nyolcasokat ír le, a lábszára felváltva köröz.
