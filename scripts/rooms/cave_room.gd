@@ -723,8 +723,9 @@ func _weeds() -> void:
 			var tall := one.z / (300.0 if kind < 2 else 215.0 if kind < 4 else 150.0) * _rng.randf_range(0.66, 1.05) * (1.0 - 0.35 * smoothstep(0.6, 1.2, absf(x - one.x) / one.y))
 			var at := Vector3(x, -foot.y - 5.0, z)
 			var light := light_at(at + Vector3(0, one.z * 0.4, 0))
-			places[kind].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.9, 0.9) + (PI if kind < 2 else 0.0)).scaled(Vector3(tall, tall, tall)), at))
-			# (A levelek egyoldalasak: a moszaté a túloldaláról látszik, azért van megfordítva.) Az elülsők sötétek; a fényesek se világítsanak ki a barlangból.
+			places[kind].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.9, 0.9) + (PI if kind < 2 and not front else 0.0)).scaled(Vector3(tall, tall, tall)), at))
+			# (A levelek egyoldalasak: a moszaté a túloldaláról látszik, azért van megfordítva. Elöl kopasz
+			# marad, hogy ne takarja el Lambyt.) Az elülsők sötétek; a fényesek se világítsanak ki a barlangból.
 			var bright := maxf(light.r, maxf(light.g, light.b))
 			var dim := (0.34 if front else 0.86) * minf(1.0, 0.72 / bright) * lerpf(1.0, 1.5, smoothstep(0.5, 0.2, bright))
 			tints[kind].append(Color(light.lerp(Color(bright, bright, bright), 0.45) * dim, 1.0))
