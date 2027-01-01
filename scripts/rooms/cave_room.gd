@@ -564,7 +564,12 @@ func _dripstone(ink: SolidMesh) -> void:
 		var at := Vector3(x, -foot.y + s * 0.42, _rng.randf_range(-200, -64) if s > 28.0 else _rng.randf_range(-150, 30))
 		# Meredek lejtőn vagy egy szikla csúcsán félig a levegőben lógna: ott kimarad (a véletlen sora ettől nem csúszik el).
 		var lower := maxf(shape.reach(Vector2(x - s * 0.6, 1508), Vector2.DOWN).y, shape.reach(Vector2(x + s * 0.6, 1508), Vector2.DOWN).y)
-		ForestThings.boulder(ink if lower - foot.y < s * 0.55 else SolidMesh.new(), _rng, at, Vector3(s * 1.4, s, s * 1.1), _lit(STONE.darkened(_rng.randf() * 0.2), at), _lit(Color(0.36, 0.5, 0.42), at), 8, _rng.randf_range(0.1, 0.5))
+		# A csontvázon se feküdjön át kő.
+		var begun := ink.points()
+		ForestThings.boulder(ink if lower - foot.y < s * 0.55 and absf(x - 5800.0) > 80.0 else SolidMesh.new(), _rng, at, Vector3(s * 1.4, s, s * 1.1), STONE.darkened(_rng.randf() * 0.2), Color(0.36, 0.5, 0.42), 8, _rng.randf_range(0.1, 0.5))
+		# A fényt utólag kapja: a tömb a lapjait világosítja, és a sötét színből kirívó, fehér foltok lennének.
+		for n in range(begun, ink.points()):
+			ink._colors[n] = _lit(ink._colors[n], ink._points[n])
 
 
 # Egy cseppkő: gyűrűs, a tövénél kiszélesedő csap, a végén csillanó vízcseppel.
@@ -718,8 +723,8 @@ func _weeds() -> void:
 			var tall := one.z / (300.0 if kind < 2 else 215.0 if kind < 4 else 150.0) * _rng.randf_range(0.66, 1.05) * (1.0 - 0.35 * smoothstep(0.6, 1.2, absf(x - one.x) / one.y))
 			var at := Vector3(x, -foot.y - 5.0, z)
 			var light := light_at(at + Vector3(0, one.z * 0.4, 0))
-			places[kind].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.9, 0.9) + PI * (i % 2)).scaled(Vector3(tall, tall, tall)), at))
-			# Az elülsők sötétek; a fényesek se világítsanak ki a barlangból.
+			places[kind].append(Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.9, 0.9) + (PI if kind < 2 else 0.0)).scaled(Vector3(tall, tall, tall)), at))
+			# (A levelek egyoldalasak: a moszaté a túloldaláról látszik, azért van megfordítva.) Az elülsők sötétek; a fényesek se világítsanak ki a barlangból.
 			var bright := maxf(light.r, maxf(light.g, light.b))
 			var dim := (0.34 if front else 0.86) * minf(1.0, 0.72 / bright) * lerpf(1.0, 1.5, smoothstep(0.5, 0.2, bright))
 			tints[kind].append(Color(light.lerp(Color(bright, bright, bright), 0.45) * dim, 1.0))

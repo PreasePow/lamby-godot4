@@ -64,7 +64,8 @@ void fragment() {
 		if (specks > 0.0) {
 			vec2 grid = vec2(spot.x + sin(TIME * 0.3 + spot.y * 0.01) * 8.0, spot.y - TIME * 6.0) / 46.0;
 			vec2 seat = 0.2 + 0.6 * vec2(dice(floor(grid)), dice(floor(grid) + 5.3));
-			color += smoothstep(0.045, 0.018, length(fract(grid) - seat)) * step(0.5, dice(floor(grid) + 9.1)) * specks * (0.08 + near * 0.4);
+			// A szemcsék csak a szembenéző falon pöttyök: a padlón és az oldalfalon hosszú fehér csíkká nyúlnának.
+			color += smoothstep(0.35, 0.65, abs(out_.z)) * smoothstep(0.045, 0.018, length(fract(grid) - seat)) * step(0.5, dice(floor(grid) + 9.1)) * specks * (0.08 + near * 0.4);
 		}
 	}
 	ALBEDO = to_screen(color, OUTPUT_IS_SRGB);

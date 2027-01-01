@@ -29,9 +29,10 @@ const BED: Array[Vector2] = [
 	Vector2(4500, 520), Vector2(4620, 310), Vector2(4760, 160), Vector2(4900, 70), Vector2(4980, 30),
 ]
 # A barlang a tó fenekén: szűk hasadék, abból jobbra egy járat, kis kamra, a végén pedig a nagy barlangba vezető nyílás. A CAVE az alja, a ROOF a mennyezete.
+# (Az utolsó fala majdnem függőleges: fél képpontnál szélesebb lejtőn a földmetszet csíkja átütne az üledéken.)
 const CAVE: Array[Vector2] = [
 	Vector2(3418, 1469), Vector2(3426, 1640), Vector2(3452, 1800), Vector2(3540, 1836), Vector2(3680, 1828), Vector2(3800, 1852),
-	Vector2(3950, 1866), Vector2(4050, 1852), Vector2(4170, 1884), Vector2(4330, 1916), Vector2(4336, 836),
+	Vector2(3950, 1866), Vector2(4050, 1852), Vector2(4170, 1884), Vector2(4330, 1916), Vector2(4330.4, 836),
 ]
 const ROOF: Array[Vector2] = [
 	Vector2(3556, 1465), Vector2(3550, 1600), Vector2(3574, 1700), Vector2(3690, 1712), Vector2(3772, 1640), Vector2(3880, 1560),
@@ -548,15 +549,15 @@ func _cave() -> void:
 			continue
 		var high := -_bed(x)
 		var low: float = -under.call(x) if c > 0 else -1690.0
-		# A széle egy hajszállal a víz elé lóg, a jobb vége pedig simán a földfalba fut.
+		# A széle egy hajszállal túllóg a víz metszetének szélén, a jobb vége pedig simán a földfalba fut.
 		var ends := smoothstep(ROOF[-1].x, ROOF[-1].x - 90.0, x)
-		var row := PackedVector3Array([Vector3(x, high, -330), Vector3(x, high + _land.rough(x, high, -100.0) * 5.0, -80), Vector3(x, high + 2.0, Landscape.FRONT)])
+		var row := PackedVector3Array([Vector3(x, high, -330), Vector3(x, high + _land.rough(x, high, -100.0) * 5.0, -80), Vector3(x, high + 2.0, Landscape.FRONT - 2.5)])
 		for k in range(1, 6):
 			var t := k / 6.0
 			var y := lerpf(high, low, t)
 			var at: float = x + _land.rough(x, low * t, 60.0) * 10.0 * ends if c > 0 else left.call(y) - 2.0
 			row.append(Vector3(at, y, Landscape.FRONT - 3.0 * (1.0 - ends) + (46.0 * sin(PI * t) * (1.0 if c > 0 else 0.3) + _land.rough(x * 2.0, high * t * 2.0, 90.0) * 14.0) * ends))
-		row.append_array([Vector3(x, low - 2.0, Landscape.FRONT), Vector3(x, low, 0), Vector3(x, low - 8.0, -110), Vector3(x, low - 30.0, -230)])
+		row.append_array([Vector3(x, low - 2.0, Landscape.FRONT - 2.5), Vector3(x, low, 0), Vector3(x, low - 8.0, -110), Vector3(x, low - 30.0, -230)])
 		if c > 0:
 			for k in row.size() - 1:
 				var tone := (stone if k < 2 else dark).darkened(dice.randf_range(0.0, 0.16))
@@ -571,6 +572,9 @@ func _cave() -> void:
 				var b := lerpf(high, low, k / 5.0)
 				ink.quad(Vector3(left.call(b), b, -230), Vector3(left.call(b) - 2.0, b, row[2 + k].z), Vector3(left.call(a) - 2.0, a, row[1 + k].z), Vector3(left.call(a), a, -230), dark, dark.darkened(0.75), dark.darkened(0.75), stone)
 		before = row
+	# A függőleges falnál a földmetszet két darabja közt hajszálnyi hézag marad: mögötte ugyanolyan sötét föld van.
+	var soil := Color(0.045, 0.042, 0.06)
+	ink.quad(Vector3(4329.6, -2300, 84), Vector3(4344, -2300, 84), Vector3(4344, -836, 84), Vector3(4329.6, -836, 84), soil, soil, soil, soil)
 	# A barlang hátfala: egyenetlen, sötét szikla.
 	var back: Array[PackedVector3Array] = []
 	for n in 9:
@@ -654,24 +658,30 @@ func _logs() -> void:
 
 # Egy rönk: hordósan vastagodó törzs, a két vágott végén világos bütü évgyűrűvel.
 func _log(ink: SolidMesh, at: Vector3, half: float, tone: Color) -> void:
-	const SIDES := 10
+	var pale := Color(0.86, 0.71, 0.51)
+	var heart := Color(0.67, 0.49, 0.33)
+	var bark := tone.darkened(0.08)
+	_hoop(ink, at, [-half, 12.0], [0.0, 12.5], tone, tone.lerp(bark, 0.5), 0.0)
+	_hoop(ink, at, [0.0, 12.5], [half, 11.5], tone.lerp(bark, 0.5), bark, 0.0)
+	ink.done()
 	for end: float in [-1.0, 1.0]:
-		var rim := 11.5 if end > 0.0 else 12.0
-		var skin := tone.darkened(0.08 if end > 0.0 else 0.0)
-		var pale := Color(0.86, 0.71, 0.51)
-		# Gyűrűnként: milyen messze van a közepétől, a sugara, és a belőle induló sáv színe.
-		var rings: Array[Array] = [[0.0, 12.5, skin], [half, rim, skin], [half + 1.0, 10.3, pale], [half + 1.8, 5.0, Color(0.67, 0.49, 0.33)], [half + 2.0, 0.0, skin]]
-		for n in rings.size() - 1:
-			var a := rings[n]
-			var b := rings[n + 1]
-			for k in SIDES:
-				var u := Vector3(0, cos(TAU * k / SIDES), sin(TAU * k / SIDES))
-				var v := Vector3(0, cos(TAU * (k + 1) / SIDES), sin(TAU * (k + 1) / SIDES))
-				var near := at + Vector3(end * float(a[0]), 0, 0)
-				var next := at + Vector3(end * float(b[0]), 0, 0)
-				ink.face(near + u * float(a[1]), near + v * float(a[1]), next + v * float(b[1]), next + u * float(b[1]), (u + v) + Vector3(end * (4.0 if n > 0 else 0.0), 0, 0), a[2], a[2])
-			# A törzs, a bütü és az évgyűrű éle éles marad.
-			ink.done()
+		# A pereme alig szűkül, ezért elölről is világos csíknak látszik.
+		_hoop(ink, at, [end * (half + 0.2), 11.4], [end * (half + 1.6), 10.2], pale, pale, 0.0)
+		ink.done()
+		_hoop(ink, at, [end * (half + 1.6), 10.2], [end * (half + 1.7), 5.0], pale, pale, end)
+		_hoop(ink, at, [end * (half + 1.7), 5.0], [end * (half + 1.8), 0.0], heart, heart, end)
+		ink.done()
+
+
+# Egy gyűrű az x tengely körül {távolság, sugár} és {távolság, sugár} között; az end merre néz, ha lapos (-1, 1), különben 0.
+func _hoop(ink: SolidMesh, at: Vector3, a: Array, b: Array, from: Color, to: Color, end: float) -> void:
+	const SIDES := 10
+	var near := at + Vector3(a[0], 0, 0)
+	var next := at + Vector3(b[0], 0, 0)
+	for k in SIDES:
+		var u := Vector3(0, cos(TAU * k / SIDES), sin(TAU * k / SIDES))
+		var v := Vector3(0, cos(TAU * (k + 1) / SIDES), sin(TAU * (k + 1) / SIDES))
+		ink.face(near + u * float(a[1]), near + v * float(a[1]), next + v * float(b[1]), next + u * float(b[1]), (u + v) * (1.0 - absf(end)) + Vector3(end, 0, 0), from, to)
 
 
 # A hegy pici platformjai.

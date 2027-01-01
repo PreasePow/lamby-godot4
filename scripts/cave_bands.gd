@@ -10,7 +10,7 @@ const TALL := 560.0
 static func split(scene: Node3D) -> void:
 	for node: Node in scene.get_children():
 		for one: Node in [node] + node.get_children():
-			if one is MeshInstance3D and one.mesh is ArrayMesh and one.mesh.get_surface_count() == 1 and one.skeleton == NodePath("..") and one.mesh.get_aabb().size.y > TALL * 1.5 and one.mesh.surface_get_array_index_len(0) > 900:
+			if one is MeshInstance3D and one.mesh is ArrayMesh and one.mesh.get_surface_count() == 1 and one.mesh.get_aabb().size.y > TALL * 1.5 and one.mesh.surface_get_array_index_len(0) > 900:
 				_cut(one)
 
 
