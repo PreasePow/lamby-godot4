@@ -21,6 +21,13 @@ uniform vec3 ear_inner : source_color = vec3(0.79, 0.62, 0.41);
 uniform vec3 blush : source_color = vec3(0.93, 0.55, 0.52);
 uniform vec3 patch_color : source_color = vec3(0.6, 0.61, 0.69);
 uniform vec3 ink : source_color = vec3(0.1, 0.075, 0.1);
+// A kötése alól már nem szivárog semmi.
+uniform bool healed = false;
+// Könny: mennyire telt meg a szeme, és meddig gördült le a csepp az arcán (0..1).
+uniform float tears = 0.0;
+uniform float tear_run = 0.0;
+// A szemében tükröződő alacsony nap (0..1).
+uniform float low_sun = 0.0;
 uniform vec3 blood : source_color = vec3(0.52, 0.035, 0.035);
 uniform vec3 cloth : source_color = vec3(0.15, 0.15, 0.17);
 uniform vec3 trim : source_color = vec3(0.47, 0.48, 0.52);
@@ -90,6 +97,11 @@ float star(vec2 p, float size) {
 	return (pow(p.x + 0.0001, 0.55) + pow(p.y + 0.0001, 0.55) - 1.0) * size * 0.4;
 }
 
+// A könny útjának íve az arcon.
+float bow_at(float along) {
+	return 0.49 + 0.045 * along + 0.008 * sin(along * 11.0);
+}
+
 // Visszaadja a színt, az "a" pedig azt, mennyire ne érje árnyék (szem, csillogás).
 vec4 paint_head() {
 	vec2 face = vec2(atan(at.x, at.z), atan(at.y, length(at.xz)));
@@ -130,6 +142,7 @@ vec4 paint_head() {
 	drip = min(drip, length(run - vec2(-0.505, -0.52)) - 0.046);
 	drip = min(drip, segment(run, vec2(-0.29, -0.1), vec2(-0.3, -0.34)) - 0.022);
 	drip = min(drip, length(run - vec2(-0.3, -0.35)) - 0.034);
+	drip = healed ? 1.0 : drip;
 	color = mix(color, blood, fill(drip));
 	color = mix(color, blood * 1.7 + 0.06, 0.6 * (1.0 - smoothstep(-0.03, -0.014, drip)));
 
@@ -156,8 +169,56 @@ vec4 paint_head() {
 	shine = max(shine, 0.9 * fill(length(e - vec2(0.13, 0.11)) - 0.028));
 	iris = mix(iris, vec3(1.0), shine);
 	float seen = fill(eye) * open;
+	if (low_sun > 0.0) {
+		vec2 q = e - vec2(-0.02, -0.03);
+		// A fény útja lefelé szélesedő, szakadozott csíkokból áll.
+		float row = floor(-q.y / 0.034);
+		float odd = fract(sin(row * 12.9898) * 43758.5);
+		float half_wide = (0.05 + 0.02 * row * 0.55) * (0.5 + 0.7 * odd);
+		float thick = abs(fract(-q.y / 0.034) - 0.5) + 0.42 * pow(abs(q.x - (odd - 0.5) * 0.05) / half_wide, 2.0);
+		float path = step(q.y, 0.0) * smoothstep(0.38, 0.3, thick);
+		vec3 dusk = mix(vec3(0.85, 0.3, 0.16), vec3(0.3, 0.08, 0.2), smoothstep(0.0, 0.16, q.y));
+		iris = mix(iris, dusk, low_sun * 0.8 * smoothstep(-0.01, 0.01, q.y) * smoothstep(0.2, 0.05, q.y));
+		iris = mix(iris, vec3(1.0, 0.66, 0.25), low_sun * path);
+		iris = mix(iris, vec3(1.0, 0.9, 0.6), low_sun * step(length(q), 0.085) * step(0.0, q.y));
+	}
+	// A megtelt szem alján vízréteg ül: átlátszik, a pereme vékonyan csillan.
+	float brim = length((e - vec2(0.0, -0.02)) / vec2(0.3, 0.37));
+	float level = smoothstep(-0.1, -0.16, e.y + 0.02 * cos(e.x * 9.0));
+	iris = mix(iris, iris * 1.25 + vec3(0.10, 0.12, 0.16), tears * level);
+	iris += vec3(0.9, 0.85, 0.75) * tears * smoothstep(0.012, 0.0, abs(e.y + 0.13 + 0.02 * cos(e.x * 9.0))) * smoothstep(0.2, 0.08, abs(e.x));
+	iris += vec3(0.8, 0.75, 0.7) * tears * smoothstep(0.045, 0.0, abs(brim - 0.9)) * smoothstep(-0.18, -0.3, e.y);
 	color = mix(color, iris, seen);
 	flat_light = max(flat_light, seen);
+	if (tear_run > 0.0) {
+		// A csepp a szeme aljából indul, és az arca ívén, kicsit kanyarogva gördül le.
+		float fall = mix(-0.37, -0.92, tear_run);
+		float along = clamp((face.y + 0.37) / -0.55, 0.0, 1.0);
+		float bow = bow_at(along);
+		// A nedves csík kicsit sötétebb bőr, az egyik szélén vékony fénnyel.
+		float wide = 0.017 + 0.005 * sin(along * 23.0);
+		float wet = smoothstep(wide, wide - 0.006, abs(face.x - bow)) * step(fall, face.y) * step(face.y, -0.33);
+		color = mix(color, color * vec3(0.86, 0.82, 0.84), wet * 0.8);
+		color += vec3(0.5, 0.42, 0.34) * wet * smoothstep(0.006, 0.0, abs(face.x - bow - wide * 0.45)) * (0.55 + 0.45 * sin(along * 31.0));
+		// A csepp maga domború lencse: n a felszínének lejtése.
+		vec2 b = face - vec2(bow_at(tear_run), fall);
+		float drop = b.y > 0.0 ? 0.046 * sqrt(max(0.0, 1.0 - b.y / 0.15)) : 0.046;
+		vec2 n = vec2(b.x / max(drop, 0.001), b.y > 0.0 ? b.y / 0.15 : b.y / 0.052);
+		float r = b.y > 0.0 ? max(abs(n.x), n.y) : length(n);
+		float soft = fwidth(b.x) / 0.046;
+		// Az árnyéka a bőrön, a fénytől távolabbi oldalán.
+		color *= 1.0 - 0.38 * smoothstep(0.065, 0.03, length((b - vec2(-0.018, -0.018)) * vec2(1.0, 0.8)));
+		float inside = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r);
+		vec3 under = color;
+		// Fordítva töri meg a fényt: felül sötétebb, alul összegyűlik benne.
+		vec3 water = under * mix(1.25, 0.72, smoothstep(-0.9, 0.9, n.y));
+		water += vec3(0.55, 0.42, 0.28) * smoothstep(0.55, 0.0, length(n - vec2(-0.25, -0.5)));
+		water *= 1.0 - 0.45 * smoothstep(0.72, 1.0, r);
+		water += vec3(0.35, 0.36, 0.42) * smoothstep(0.1, 0.0, abs(r - 0.86)) * smoothstep(0.0, -0.8, n.y);
+		water += vec3(1.3) * smoothstep(0.24, 0.12, length((n - vec2(0.34, 0.05)) * vec2(1.0, 0.7)));
+		water += vec3(0.7) * smoothstep(0.12, 0.05, length(n - vec2(-0.45, -0.62)));
+		color = mix(color, water, inside);
+	}
 
 	float along = clamp((e.x + 0.33) / 0.7, 0.0, 1.0);
 	float lash = max(abs(e.y - lid) - mix(0.012, 0.045, along), abs(e.x - 0.01) - 0.33);

@@ -5,7 +5,9 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
-## 0.143 – készülőben
+## 0.143 – Tükörpajzs, gyógyítás és szabad úszás
+
+[Rövid videó a tükörpajzsról és a lebegésről](docs/media/v0.143_tukor_es_lebeges.mp4)
 
 - **Életcsík:** kétszer olyan hosszú és jóval vaskosabb, mélyvörös, lassan áramló festett folyadékkal, apró buborékokkal és fényes, üvegszerű bevonattal, kovácsolt vas és kopott arany kerettel. Ha az élet nincs tele, a vér széle hullámzik és cseppek válnak le róla. Sérüléskor a veszített rész egy pillanatig halványabban ott marad, aztán elfogy.
 - **Pajzs:** az életcsík folytatása, egyetlen tükör, osztás nélkül. Üresen halványkék és darabokra van törve. Töltéskor a darabok a helyükre siklanak; a törésekben közben éles fehér fény gyullad, és elalszik, amint a darab beilleszkedett. Az ütést előbb a pajzs fogja föl: a tükör megreped, de egyben marad, és amikor elfogy, egyszerre törik szét az egész.

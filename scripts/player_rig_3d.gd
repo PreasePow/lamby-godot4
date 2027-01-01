@@ -183,6 +183,14 @@ var at_ease := false
 var inside_at := Transform3D.IDENTITY
 # Bent futás közben ennyivel fordítja a fejét a jobb keze felé (radián), hogy látsszon az arca.
 var glance := 0.0
+# Ül a földön, átkarolt térddel (0..1), és a szél, ami a sálát viszi (képpont/mp).
+var sitting := 0.0
+var breeze := Vector3.ZERO
+# Jelenetben merre néz (oldalra, fölfelé; INF = magától nézelődik), és mennyire hunyja le a szemét.
+var gaze := Vector2.INF
+var lids := 0.0
+# Ennyivel fordul el a dereka, ha hátranéz (radián).
+var twisted := 0.0
 # Ösvényen a mélybe futva: merre néz (radián, 0 = a néző felé, PI = háttal); NAN = a játék síkjában mozog.
 var heading := NAN
 # Milyen mélyen van a játék síkja mögött (képpont, a mélybe negatív).
@@ -677,13 +685,14 @@ func _physics_process(delta: float) -> void:
 	var breath := sin(_breath_phase) * (0.05 + 0.04 * _tired) * (1.0 - 0.7 * _swim)
 	# Futás: a talajon belerugózik a lépésbe, aztán a két láb között felrepül.
 	_torso.position.y = STAND - _squash * 16.0 - CROUCH_DROP * _crouch - _duck * 0.75
+	_torso.position.y = lerpf(_torso.position.y, -13.5, sitting)
 	var twist := 0.0
 	if on_floor:
 		var bounce := 0.5 - 0.5 * cos(2.0 * (_phase - STANCE * PI))
 		_torso.position.y += (bounce * _steps.hop - 0.4) * bob_height * run
 		twist = -0.22 * cos(_phase) * _steps.pump[0] * run
 	# Falnál a vállával is arra fordul, hogy mindkét keze elérje.
-	twist += 0.62 * _wall_side * _wall_hold
+	twist += 0.62 * _wall_side * _wall_hold + twisted
 	# Az előző lépés úszóhullámát leveszi, mielőtt a többi mozdulat hozzásimul.
 	_torso.rotation -= _wave
 	_wave = Vector3.ZERO
@@ -705,6 +714,7 @@ func _physics_process(delta: float) -> void:
 	_torso.rotation.x = lerpf(_torso.rotation.x, 0.5 + 0.25 * minf(0.0, swing), minf(1.0, _crouch))
 	_torso.position.y -= 1.3 * cos(2.0 * _phase - 1.0) * creep
 	_torso.rotation.y -= 0.16 * cos(_phase) * creep
+	_torso.rotation.x = lerpf(_torso.rotation.x, 0.12, sitting)
 	# Belégzéskor a mellkas előre és felfelé tágul.
 	var wide := 1.0 + _squash
 	_torso.scale = Vector3(
@@ -1162,7 +1172,7 @@ func _live(velocity: Vector2, on_floor: bool, delta: float) -> void:
 	_fidgets.update(_idle if _crouch < 0.1 else 0.0, delta)
 	_bubble.update(_fidgets.weight(IdleFidgets.Kind.DREAM), _facing, delta)
 	goal = _fidgets.look(goal, _facing)
-	_look = _look.lerp(goal, 1.0 - exp(-7.0 * delta))
+	_look = _look.lerp(gaze if gaze.is_finite() else goal, 1.0 - exp(-7.0 * delta))
 
 	_blink_timer -= delta
 	if _blink_timer < -0.12:
@@ -1727,6 +1737,11 @@ func _targets() -> Dictionary:
 				var beat := _motion.beat - 0.5 if _motion.flow > 0.5 else _time * 1.5
 				carried = carried.lerp(Vector3((19.5 + 1.5 * sin(beat)) * side, -8.5 + 4.5 * cos(beat) * _motion.flow, 1.0 + lerpf(3.0, 5.0, _motion.flow) * cos(beat - 0.8)), _swim)
 			hand = _sabre_hand(side, hand, carried)
+		if sitting > 0.0:
+			# Ülve fölhúzza a térdét, és átkulcsolja.
+			foot = foot.lerp(Vector3(5.5 * side, -28.0, 15.5), sitting)
+			t["foot_" + s] = foot
+			hand = hand.lerp(Vector3(5.2 * side, -9.5 + 1.2 * side, 17.5), sitting)
 		if _wall_hold > 0.0:
 			hand = hand.lerp(_wall_point(side), _hand_on_wall(side))
 		if _action != -1:
@@ -1798,6 +1813,8 @@ func _stride(step: float, leg: int) -> Vector3:
 func _pose() -> void:
 	var head: Vector3 = _pos["head"]
 	_head.position = head
+	# Ülve maga elé néz, nem forgatja a fejét.
+	_look *= 1.0 - sitting
 	# Futás közben az arcát kicsit a néző felé tartja.
 	var show := (glance if at_ease else 0.24 * _facing) * clampf(absf(_body.velocity.x) / 260.0, 0.0, 1.0)
 	# Úszva a feje nyugodt: előrenéz, a teste alatta hullámzik; kanyarban előbb fordul, mint a teste.
@@ -1864,7 +1881,7 @@ func _pose() -> void:
 		var ear := "ear_left" if i == 0 else "ear_right"
 		_glide(ear, [paint, paint.next_pass], ear, angles)
 	var blink := sin(PI * clampf(-_blink_timer / 0.12, 0.0, 1.0))
-	_glide("blink", [paint], "blink", maxf(blink, _fidgets.eyes_closed()))
+	_glide("blink", [paint], "blink", maxf(maxf(blink, lids), _fidgets.eyes_closed()))
 
 
 # Két sálvég: a középvonaluk pontokból álló lánc. Szárazon súlyuk van, a levegő fékezi őket, futáskor maguktól lobognak hátra,
@@ -1911,7 +1928,7 @@ func _swing_scarf(run: float, delta: float) -> void:
 				var speed := (now[i] - was[i]) / step
 				if _afloat < 1.0:
 					# Álló helyzetben alig érezhető szellő, futás közben lágy hullám fut végig rajta.
-					var air := Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
+					var air := breeze * (1.0 + 0.5 * sin(_time * 3.1 - i * 0.5 + tail * 2.0)) + Vector3(0, sin(_time * 5.3 - i * 0.7 + tail) * breeze.length() * 0.4, 0) + Vector3(sin(_time * 1.3 + tail) * 7.0, 0, 0) + Vector3(0.3, 1, 0.5) * (
 						sin(_time * 9.0 - i * 0.45 + tail * 1.7) * 60.0 * f * run * (1.0 - _swim))
 					# Függőlegesen kevésbé kap bele a szél, így eséskor nem csapódik az arcába.
 					var dry := speed + Vector3(0, -520.0 + 480.0 * wet, 0) * step
