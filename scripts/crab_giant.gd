@@ -2,14 +2,21 @@ class_name CrabGiant
 extends RailEnemy
 ## A páncélos rákszörny, az óriási terem főnöke. Szembenéz velünk, és oldalazva jár; a hátán romokkal benőtt kőpáncél, a száján a templom kulcsa lóg.
 ## Erős, de balga: oldalazó rohamában nem néz a lába elé, ezért bele lehet csalni a durranógubókba, amik a hátára fordítják.
-## A hínár és a slime-ok nem segítenek ellene: azok csak Lambyt bántják. A penge csak kábultan, fölfordulva vagy pihenés közben fogja.
-## Három szakasza van; az élete harmadainál leszakad a páncélja egy darabja, hosszan megnyugszik, aztán másképp harcol tovább:
-##  0. páncélosan: lesújt az ollójával, és végigrohan a fenéken;
-##  1. megragadja Lambyt: gyors nyomkodással lehet szétfeszíteni az ollóját; követ is dobál;
-##  2. beássa magát a homokba, a föld alatt követi Lambyt, és alóla robban elő.
+## A hínár és a slime-ok nem segítenek ellene: azok csak Lambyt bántják.
+## Ahol megsebezhető, ott izzik:
+##  - a hasán ülő mag mindig az: aki alá mer úszni, kivághatja, de ha ott marad, ráül; fölfordulva a mag fölülre kerül, és a legtöbbet sebzi;
+##  - az ollója, ha mellécsap, és a homokba szorul;
+##  - a feje kábultan és pihenés közben, beásva pedig a kilógó szeme.
+## Öt életcsíkja van, és mindegyikben más harcmodorral rukkol elő, amit másképp kell legyőzni; a csíkok közt letörik a páncélja egy
+## darabja, és hosszan megnyugszik:
+##  0. kőpáncél: lesújt és végigrohan – térj ki, vágd a beszorult ollóját, vagy csald gubóba, hogy a hátára essen;
+##  1. ollók: követ hajít, és megragad – a követ vissza lehet ütni az arcába, az ollóját nyomkodással szétfeszíteni;
+##  2. fiókák: megemelkedik, és kicsinyeket ont magából – közben a hasa alatt védtelen a mag;
+##  3. homok: beássa magát, és alulról robban elő – a kilógó szemét kell megvágni;
+##  4. őrjöngés: ledobta a páncélját, izzik, és pörögve pattog a falak közt – kikerülve elszédül, és hanyatt esik.
 ## Nem hal meg: a végén lehull a kulcs, ő pedig szégyenkezve beássa magát. A TODO_ értékek helyőrzők, nem balanszdöntések.
 
-enum Act { SLEEP, WAKE, STALK, RAISE, SLAM, BRACE, CHARGE, REACH, GRAB, THROW, FLIPPED, DAZED, CALM, DIG, UNDER, ERUPT, LEAVE, GONE }
+enum Act { SLEEP, WAKE, STALK, RAISE, SLAM, STUCK, SQUASH, BRACE, CHARGE, REACH, GRAB, THROW, FLIPPED, DAZED, CALM, DIG, UNDER, ERUPT, BROOD, WHIRL, LEAVE, GONE }
 
 const SHAPE := preload("res://assets/world/rak.res")
 const EDGE := preload("res://assets/world/rak_vonal.res")
@@ -17,7 +24,10 @@ const PLATES: Array[ArrayMesh] = [preload("res://assets/world/rak_pancel0.res"),
 const PLATE_EDGES: Array[ArrayMesh] = [preload("res://assets/world/rak_pancel0_vonal.res"), preload("res://assets/world/rak_pancel1_vonal.res"), preload("res://assets/world/rak_pancel2_vonal.res")]
 const BIG := 3.0
 # A teste mélysége, és hogy mennyire lapított a kép mélységében (különben kilógna a falon és Lamby elé).
-const DEPTH := -72.0
+const SKIN := preload("res://shaders/crab.gdshader")
+const COLORS := preload("res://assets/world/rak_szin.webp")
+const RELIEF := preload("res://assets/world/rak_felszin.webp")
+const DEPTH := -150.0
 const FLAT := 0.6
 const MIDDLE := Vector3(0, 74, 0)
 # Az ollók közepe a csuklótól, és a két olló mérete (jobb, bal), ahogy a rak.py-ban.
@@ -25,15 +35,29 @@ const PALM := 74.0
 const GIRTH: Array[float] = [1.18, 0.96]
 const SIDES: Array[String] = ["r", "l"]
 
+## Ennyi életcsíkja van, és egy csíkban ennyi élet.
+const BARS := 5
 const TODO_LIFE := 100.0
-const TODO_CUT := 2.6
-const TODO_POD := 9.0
-const TODO_PRIED := 5.0
-const TODO_EYE := 6.0
+const TODO_CUT := 4.0
+const TODO_CORE := 5.0
+# Fölfordulva ennyiszer többet ér a magra mért vágás.
+const TODO_BARED := 1.4
+const TODO_POD := 16.0
+const TODO_PRIED := 12.0
+const TODO_EYE := 14.0
+# A visszaütött kő.
+const TODO_RETURNED := 15.0
+const TODO_BROOD := 5
+const TODO_BROOD_MOST := 7
+const TODO_WHIRL := 560.0
+const TODO_BOUNCES := 4
 const TODO_NOTICE := 1000.0
 const TODO_WALK := 175.0
 const TODO_CHARGE := 760.0
 const TODO_RAISE := 0.95
+const TODO_STUCK := 2.3
+# Ennyi ideig tűri meg maga alatt Lambyt.
+const TODO_UNDERFOOT := 1.2
 const TODO_BRACE := 1.3
 const TODO_REACH := 0.9
 # Egy nyomás ennyit feszít az ollón, másodpercenként ennyit zár vissza, és ennyi idő után vágja a földhöz.
@@ -46,7 +70,6 @@ const TODO_FLIPPED := 5.0
 const TODO_CALM := 4.5
 const TODO_LONG_CALM := 8.0
 const TODO_UNDER := 3.2
-const STAGES: Array[float] = [2.0 / 3.0, 1.0 / 3.0]
 # Ilyen mélyen alszik, és ennyi látszik ki belőle a föld alatt.
 const ASLEEP := -292.0
 const BURIED := -350.0
@@ -61,6 +84,8 @@ var beaten := false
 var key: Node3D
 var key_at := Vector2.ZERO
 var face := Spot.new()
+var core := Spot.new()
+var pincer := Spot.new()
 ## Mennyire feszítette szét Lamby az ollóját (0..1).
 var pried := 0.0
 ## Mennyivel van a teste a talaj fölött (negatív: beásva).
@@ -89,6 +114,8 @@ var _shed: Array[Dictionary] = []
 var _roll := Vector2.ZERO
 var _squat := Vector2.ZERO
 var _swing := Vector2.ZERO
+var _tip := Vector2.ZERO
+var _under := 0.0
 var _jaw := Vector2.ZERO
 # Ollónként: a közepe (a testéhez képest), a sebessége, az iránya és a nyitása.
 var _claws: Array[Dictionary] = []
@@ -104,9 +131,10 @@ var _look: ShaderMaterial
 var _plates: Array[Node3D] = []
 var _hang := Node3D.new()
 var _glint: SoftGlow
+var _ember: SoftGlow
 
 
-# Amit a szablya elér: a feje (fölfordulva a hasa), illetve beásva a kilógó szeme.
+# Amit a szablya elér: a feje (beásva a szeme), a hasán a mag, és a beszorult ollója.
 class Spot extends RailEnemy:
 	var live := Callable()
 	var struck := Callable()
@@ -156,6 +184,12 @@ func begin() -> void:
 	_plan = 0
 	_awake = 0.0
 	_clear_stones()
+	for one in brood:
+		if is_instance_valid(one):
+			one.leave()
+	brood.clear()
+	_yaw = 0.0
+	_yaw_speed = 0.0
 	for one in _shed:
 		(one.node as Node3D).queue_free()
 	_shed.clear()
@@ -190,18 +224,18 @@ func hit() -> void:
 
 ## Most fogja-e a penge.
 func is_open() -> bool:
-	return act in [Act.FLIPPED, Act.DAZED, Act.CALM]
+	return act in [Act.FLIPPED, Act.STUCK, Act.DAZED, Act.CALM]
 
 
 ## Ennyit mutat belőle a kijelző: az élete, a szakaszhatárok, és ha épp fogja Lambyt, mennyire van szétfeszítve az ollója (különben -1).
 func status() -> Dictionary:
 	if not is_awake():
 		return {}
-	return {"life": life / TODO_LIFE, "marks": STAGES, "open": is_open(), "pried": pried if act == Act.GRAB else -1.0}
+	return {"life": life / TODO_LIFE, "left": BARS - 1 - stage, "of": BARS, "open": is_open(), "pried": pried if act == Act.GRAB else -1.0}
 
 
 func _haste() -> float:
-	return (1.0 + 0.1 * stage) * ([0.85, 1.0, 1.15, 1.3][DeepFrog.level] as float)
+	return (1.0 + 0.06 * stage) * ([0.85, 1.0, 1.15, 1.3][DeepFrog.level] as float)
 
 
 # ------------------------------------------------------------------ sebzés
@@ -215,16 +249,31 @@ func _cut() -> void:
 		_daze(3.8)
 		_lose(TODO_EYE)
 		return
-	if not is_open():
+	if not act in [Act.DAZED, Act.CALM]:
 		# A páncélról lepattan.
 		CreatureVoice.play(self, "lanc", face.position, -6.0, 1.5)
 		return
-	CreatureVoice.play(self, "hinar_vagas", face.position, -3.0, 0.75)
-	room.puff(face.position, 5)
+	_wound(face.position, TODO_CUT)
+
+
+# A mag: alulról mindig elérhető, fölfordulva teljesen védtelen.
+func _cut_core() -> void:
+	_core_hurt = 1.0
+	_wound(core.position, TODO_CORE * (TODO_BARED if act == Act.FLIPPED else 1.0))
+	room.jolt.emit(3.0)
+
+
+func _cut_pincer() -> void:
+	_wound(pincer.position, TODO_CUT)
+
+
+func _wound(at: Vector2, amount: float) -> void:
+	CreatureVoice.play(self, "hinar_vagas", at, -3.0, 0.75)
+	room.puff(at, 6)
 	_flash = 0.18
 	var rested := act == Act.CALM
 	var was := stage
-	_lose(TODO_CUT)
+	_lose(amount)
 	if rested and stage == was and act == Act.CALM:
 		# Fölverték a pihenéséből.
 		_roar(-2.0, 1.25)
@@ -234,19 +283,27 @@ func _cut() -> void:
 
 func _lose(amount: float) -> void:
 	life = maxf(0.0, life - amount)
-	if life <= 0.0:
-		_free_lamby()
-		_break_plate(2)
+	if life > 0.0:
+		return
+	_free_lamby()
+	if stage >= BARS - 1:
+		for one in brood:
+			if is_instance_valid(one):
+				one.flee()
 		_do(Act.LEAVE)
-	elif stage < STAGES.size() and life <= TODO_LIFE * STAGES[stage]:
-		# Szakaszváltás: leszakad egy darab a páncéljából, nagyot bömböl, és egy jó ideig békén hagyja Lambyt.
-		_break_plate(stage)
-		stage += 1
-		_plan = 0
-		_free_lamby()
-		_roar(3.0, 0.75)
-		_do(Act.CALM)
-		_lasts = TODO_LONG_CALM
+		return
+	# Elfogyott egy csík: letörik egy darab a páncéljából, nagyot bömböl, és egy jó ideig békén hagyja Lambyt.
+	if stage < 3:
+		_break_plate([0, 1, 2][stage])
+	else:
+		room.jolt.emit(12.0)
+		room.puff(face.position, 26)
+	stage += 1
+	life = TODO_LIFE
+	_plan = 0
+	_roar(3.0, 0.75)
+	_do(Act.CALM)
+	_lasts = TODO_LONG_CALM
 
 
 # A kőlemez leválik, pörögve elrepül, és a földön szétporlad.
@@ -305,6 +362,11 @@ func _do(next: Act) -> void:
 			room.jolt.emit(3.5)
 		Act.GRAB:
 			pried = 0.0
+		Act.BROOD:
+			_hatched = -1
+			_roar(-2.0, 1.15)
+		Act.WHIRL:
+			_roar(1.0, 1.2)
 		Act.CALM:
 			_since_rest = 0
 			_lasts = TODO_CALM
@@ -354,6 +416,8 @@ func _physics_process(delta: float) -> void:
 	if player == null or act == Act.GONE or world != null and world.loading:
 		return
 	var there := player.global_position
+	_core_hurt = move_toward(_core_hurt, 0.0, delta * 3.0)
+	_under = _under + delta if absf(there.x - position.x) < 190.0 and there.y > _ground - 200.0 and not act in [Act.FLIPPED, Act.DAZED, Act.STUCK] else maxf(0.0, _under - delta * 2.0)
 	match act:
 		Act.SLEEP:
 			if not player.fallen and absf(there.x - position.x) < TODO_NOTICE and there.y > 700.0:
@@ -366,6 +430,17 @@ func _physics_process(delta: float) -> void:
 			_raise(there, delta)
 		Act.SLAM:
 			_slam(player)
+		Act.STUCK:
+			_pace *= exp(-5.0 * delta)
+			if Engine.get_physics_frames() % 26 == 0:
+				room.puff(claw(_hand), 3)
+				_roll.y += 0.9 * (1.0 if _hand == 0 else -1.0)
+			if _a > TODO_STUCK / _haste():
+				room.puff(claw(_hand), 8)
+				_cool = 0.5
+				_do(Act.STALK)
+		Act.SQUASH:
+			_squash(player, delta)
 		Act.BRACE:
 			_brace(there, delta)
 		Act.CHARGE:
@@ -395,6 +470,10 @@ func _physics_process(delta: float) -> void:
 			_tunnel(there, delta)
 		Act.ERUPT:
 			_erupt(player, delta)
+		Act.BROOD:
+			_spawn(delta)
+		Act.WHIRL:
+			_whirl(player, delta)
 		Act.LEAVE:
 			_leave(there, delta)
 	_step(delta)
@@ -436,9 +515,13 @@ func _stalk(player: PlayerController, delta: float) -> void:
 	if absf(to) > 40.0:
 		_side = signf(to)
 	_walk(signf(absf(to) - gap) * _side * TODO_WALK * _haste() * smoothstep(20.0, 120.0, absf(absf(to) - gap)) * (1.0 + 1.2 * smoothstep(700.0, 1400.0, absf(to))), 3.0, delta)
-	if player.fallen or player.is_held() or _cool > 0.0:
+	if _under > TODO_UNDERFOOT:
+		_under = 0.0
+		_do(Act.SQUASH)
 		return
-	if _since_rest >= [3, 3, 2][stage]:
+	if player.fallen or player.is_held() or _cool > 0.0 or _under > 0.0:
+		return
+	if _since_rest >= [3, 3, 3, 3, 2][stage]:
 		_do(Act.CALM)
 		return
 	_hand = 0 if to > 0.0 else 1
@@ -447,13 +530,18 @@ func _stalk(player: PlayerController, delta: float) -> void:
 		return
 	_since_rest += 1
 	_plan += 1
+	var grabs := Act.REACH if near else Act.THROW
 	match stage:
 		0:
 			_do(Act.RAISE if _plan % 2 == 1 and near else Act.BRACE)
 		1:
-			_do([Act.THROW, Act.REACH, Act.BRACE][_plan % 3] if near else [Act.THROW, Act.THROW, Act.BRACE][_plan % 3])
+			_do([Act.THROW, grabs, Act.THROW][_plan % 3])
+		2:
+			_do([Act.RAISE if near else Act.BRACE, Act.BROOD, grabs][_plan % 3])
+		3:
+			_do([Act.BRACE, Act.DIG, Act.THROW, Act.DIG][_plan % 4])
 		_:
-			_do([Act.BRACE, Act.DIG, Act.REACH if near else Act.THROW][_plan % 3])
+			_do([Act.BROOD, Act.WHIRL, Act.RAISE if near else Act.BRACE, Act.WHIRL][_plan % 4])
 
 
 func _walk(want: float, quick: float, delta: float) -> void:
@@ -478,21 +566,53 @@ func _raise(there: Vector2, delta: float) -> void:
 
 func _slam(player: PlayerController) -> void:
 	var at := claw(_hand)
-	if _a < 0.3 and not _struck and at.distance_to(player.global_position) < 125.0:
+	if _a < 0.34 and not _struck and at.distance_to(player.global_position) < 125.0:
 		_struck = true
 		player.strike((_mark - _shoulder(_hand)).normalized() * 620.0)
-	if _a > 0.17 and not _stomped:
+	if _a > 0.26 and not _stomped:
 		_stomped = true
-		room.jolt.emit(6.0)
+		room.slam(at, 7.0)
+		room.puff(at, 12)
 		CreatureVoice.play(self, "hinar_csap", at, 2.0, 0.65)
-		room.puff(at, 8)
-	if _a > 0.85:
+	if _a > 0.42:
 		_stomped = false
-		_cool = 1.0 / _haste()
+		if _struck:
+			_cool = 1.0 / _haste()
+			_do(Act.STALK)
+		else:
+			# Mellécsapott: a hegye a homokba szorult.
+			CreatureVoice.play(self, "lanc", at, -4.0, 0.7)
+			_do(Act.STUCK)
+
+
+# Megemelkedik, aztán ráül arra, aki alatta matat.
+func _squash(player: PlayerController, delta: float) -> void:
+	_walk(0.0, 6.0, delta)
+	var there := player.global_position
+	if _a < 0.8:
+		_warn(_a / 0.8, 0.55)
+	elif not _stomped:
+		if _squat.x < -1.1:
+			_stomped = true
+			room.slam(Vector2(position.x, _ground - 20.0), 9.0)
+			CreatureVoice.play(self, "hinar_csap", position, 3.0, 0.5)
+			if absf(there.x - position.x) < 290.0 and there.y > _ground - 230.0:
+				player.strike(Vector2(signf(there.x - position.x + 0.1) * 680.0, -160.0))
+	if _a > 1.7:
+		_stomped = false
+		_cool = 0.9
 		_do(Act.STALK)
 
 
 var _stomped := false
+var _core_hurt := 0.0
+var brood: Array[Crablet] = []
+var _hatched := -1
+var _bounces := 0
+var _yaw := 0.0
+var _yaw_speed := 0.0
+var _rage := 0.0
+var _small_look: ShaderMaterial
 
 
 # Az utolsó pillanat előtt megvillan: ekkor kell elugrani.
@@ -625,10 +745,10 @@ func _throw(there: Vector2) -> void:
 	for one in _stones:
 		if one.held:
 			one.at = claw(_hand)
-			if _a >= 1.12:
+			if _a >= 1.0:
 				one.held = false
 				var way: Vector2 = _mark - one.at
-				var flies := clampf(way.length() / 640.0, 0.35, 1.3)
+				var flies := clampf(way.length() / 520.0, 0.75, 1.5)
 				one.speed = way / flies - Vector2(0, 0.5 * STONE_WEIGHT * flies)
 				CreatureVoice.play(self, "hinar_suhog", one.at, 0.0, 0.6)
 	if _a > 1.7:
@@ -684,6 +804,67 @@ func _erupt(player: PlayerController, delta: float) -> void:
 	lift += 0.0 * delta
 
 
+# Hátraágaskodik, hogy látszik a hasa, a mag lüktet, és kicsinyeket ont magából. Közben a mag szabadon van: be lehet úszni alá.
+func _spawn(delta: float) -> void:
+	_walk(0.0, 5.0, delta)
+	for i in range(brood.size() - 1, -1, -1):
+		if not is_instance_valid(brood[i]) or not brood[i].is_alive():
+			brood.remove_at(i)
+	var due := int((_a - 1.1) / 0.28) if _a > 1.1 else -1
+	if due >= 0 and due > _hatched and _hatched < TODO_BROOD - 1 and brood.size() < TODO_BROOD_MOST:
+		_hatched = due
+		var side := 1.0 if due % 2 else -1.0
+		var child := Crablet.new()
+		room.add_child(child)
+		child.hatch(self, core.position + Vector2(side * 26.0, 10.0), Vector2(side * _rng.randf_range(160, 420), _rng.randf_range(-260, -40)), due + brood.size(), _small_look)
+		brood.append(child)
+		_core_hurt = 0.7
+		room.puff(core.position, 5)
+		room.jolt.emit(2.2)
+	if _a > 3.9:
+		_cool = 1.2
+		_do(Act.STALK)
+
+
+# Behúzza a lábait, megpördül, és a falak közt pattog, mint egy búgócsiga. A végén elszédül, és a hátára esik.
+func _whirl(player: PlayerController, delta: float) -> void:
+	var there := player.global_position
+	if _a < 1.3:
+		_side = signf(there.x - position.x) if absf(there.x - position.x) > 10.0 else _side
+		_walk(0.0, 6.0, delta)
+		_yaw_speed = move_toward(_yaw_speed, 15.0, 15.0 * delta)
+		if _a > 0.9:
+			_warn(_a / 1.3, 0.69)
+		_bounces = 0
+		return
+	var fast := TODO_WHIRL * _haste() * (1.0 + 0.10 * _bounces)
+	_pace = move_toward(_pace, _side * fast, 2600.0 * delta)
+	_struck = _struck and absf(there.x - position.x) < 420.0
+	if Engine.get_physics_frames() % 4 == 0:
+		room.puff(Vector2(position.x + _rng.randf_range(-220, 220), _ground - 14.0), 2)
+		room.jolt.emit(1.8)
+	if not _struck and absf(there.x - position.x) < 300.0 and there.y > _ground - 360.0:
+		_struck = true
+		player.strike(Vector2(signf(there.x - position.x + 0.1) * 640.0, -420.0))
+	for pod in room.pods:
+		if pod.is_ripe() and absf(pod.root.x - position.x) < 230.0:
+			_yaw_speed = 0.0
+			pod.burst()
+			return
+	if position.x + _side * 300.0 > ArenaRoom.RIGHT + 200.0 or position.x + _side * 300.0 < ArenaRoom.LEFT - 200.0:
+		_bounces += 1
+		_side = -_side
+		_pace = _side * fast * 0.6
+		room.slam(Vector2(position.x - _side * 300.0, _ground - 180.0), 10.0)
+		CreatureVoice.play(self, "hinar_csap", position, 3.0, 0.6)
+		if _bounces >= TODO_BOUNCES:
+			_pace = _side * 240.0
+			_rise = 420.0
+			_roar(0.0, 1.4)
+			_do(Act.FLIPPED)
+			_lasts = TODO_FLIPPED + 1.0
+
+
 func _throw_sand(count: int) -> void:
 	if Engine.get_physics_frames() % 5 == 0:
 		room.puff(Vector2(position.x + _rng.randf_range(-260, 260), _ground - 12.0), count)
@@ -704,29 +885,66 @@ func _add_stone(at: Vector2, speed: Vector2, wide: float, held: bool) -> void:
 	node.material_overlay = look.get_meta("line")
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	room.stage_of(self).add_child(node)
-	_stones.append({"node": node, "at": at, "speed": speed, "wide": wide, "held": held, "spin": _rng.randf_range(-4, 4)})
+	_stones.append({"node": node, "at": at, "speed": speed, "wide": wide, "held": held, "spin": _rng.randf_range(-4, 4), "back": false, "spot": null})
+	var one: Dictionary = _stones.back()
+	var spot := Spot.new()
+	spot.reach = wide + 26.0
+	spot.live = func() -> bool: return not one.held and not one.back
+	spot.struck = func() -> void: _return_stone(one)
+	one.spot = spot
+	room.add_child(spot)
+
+
+# Lamby visszaüti: egyenesen az arcába repül.
+func _return_stone(one: Dictionary) -> void:
+	one.back = true
+	one.spin = 14.0
+	one.speed = (face.position - one.at as Vector2).normalized() * 1150.0
+	room.jolt.emit(5.0)
+	room.puff(one.at, 8)
+	CreatureVoice.play(self, "lanc", one.at, 1.0, 0.75)
 
 
 func _fly_stones(delta: float) -> void:
 	var player := room.player()
 	for one in _stones.duplicate():
 		if not one.held:
-			one.speed.y += STONE_WEIGHT * delta
+			if one.back:
+				one.speed = one.speed.lerp((face.position - one.at as Vector2).normalized() * 1150.0, 1.0 - exp(-6.0 * delta))
+			else:
+				one.speed.y += STONE_WEIGHT * delta
 			one.at += one.speed * delta
 			(one.node as Node3D).rotate_z(one.spin * delta)
-			if player != null and player.global_position.distance_to(one.at) < one.wide + 24.0 and player.strike((one.speed as Vector2).limit_length(520.0)) or room.shape.at(one.at) < one.wide * 0.4 and one.speed.y > 0.0:
-				room.puff(one.at, 7)
+			var done := false
+			if one.back:
+				if face.position.distance_to(one.at) < 130.0 or one.at.y > _ground:
+					done = true
+					if is_awake() and not act in [Act.UNDER, Act.ERUPT, Act.FLIPPED]:
+						_flash = 0.3
+						_free_lamby()
+						_roar(0.0, 1.35)
+						_daze(3.4)
+						_lose(TODO_RETURNED)
+			elif player != null and player.global_position.distance_to(one.at) < one.wide + 24.0:
+				done = player.strike((one.speed as Vector2).limit_length(520.0))
+			if done or not one.back and room.shape.at(one.at) < one.wide * 0.4 and one.speed.y > 0.0:
+				room.puff(one.at, 9)
 				CreatureVoice.play(self, "hinar_csap", one.at, -5.0, 1.2)
-				(one.node as Node3D).queue_free()
-				_stones.erase(one)
+				_drop_stone(one)
 				continue
 		(one.node as Node3D).position = Vector3(one.at.x, -one.at.y, 44.0)
+		(one.spot as Spot).position = one.at
+
+
+func _drop_stone(one: Dictionary) -> void:
+	(one.node as Node3D).queue_free()
+	(one.spot as Spot).queue_free()
+	_stones.erase(one)
 
 
 func _clear_stones() -> void:
-	for one in _stones:
-		(one.node as Node3D).queue_free()
-	_stones.clear()
+	for one in _stones.duplicate():
+		_drop_stone(one)
 
 
 func _fly_plates(delta: float) -> void:
@@ -849,9 +1067,15 @@ func _pose(delta: float) -> void:
 		Act.RAISE:
 			squat = 0.4
 			lean = -(1.0 if _hand == 0 else -1.0) * 0.14
-		Act.SLAM:
+		Act.SLAM, Act.STUCK:
 			squat = -0.5
-			lean = (1.0 if _hand == 0 else -1.0) * 0.16
+			lean = (1.0 if _hand == 0 else -1.0) * -0.17 + (0.05 * sin(_time * 21.0) * maxf(0.0, sin(_time * 3.1)) if act == Act.STUCK else 0.0)
+		Act.BROOD:
+			squat = 1.35 + 0.22 * sin(_time * 11.0)
+		Act.WHIRL:
+			squat = -0.8
+		Act.SQUASH:
+			squat = 1.3 if _a < 0.8 else -2.1 if _a < 1.3 else -0.6
 		Act.REACH:
 			squat = 0.5
 			lean = (1.0 if _hand == 0 else -1.0) * (-0.10 if _a < TODO_REACH else 0.12)
@@ -869,12 +1093,19 @@ func _pose(delta: float) -> void:
 			squat = -0.6
 	if delta > 0.0:
 		_roll = DeepFrog._spring(_roll, lean, 1.5 if act != Act.FLIPPED else 1.1, 0.6, delta)
-		_squat = DeepFrog._spring(_squat, squat, 2.4, 0.5, delta)
+		_squat = DeepFrog._spring(_squat, squat, 2.4 if act != Act.SQUASH or _a < 0.8 else 5.5, 0.5, delta)
+		_tip = DeepFrog._spring(_tip, 0.72 * (1.0 - smoothstep(_lasts - 1.1, _lasts - 0.4, _a)) if act == Act.FLIPPED else -0.85 * smoothstep(0.0, 0.7, _a) * (1.0 - smoothstep(3.3, 3.9, _a)) if act == Act.BROOD else -0.10 if act in [Act.WAKE, Act.ERUPT] else 0.0, 1.4, 0.7, delta)
 		_swing = DeepFrog._spring(_swing, clampf(-_pace * 0.0009, -0.8, 0.8) - _roll.x, 1.1, 0.2, delta)
 	_awake = move_toward(_awake, 1.0, delta * 2.0) if is_awake() else _awake
 	var up := lift + _squat.x * 42.0 + (2.5 * sin(_time * 1.7) if act != Act.FLIPPED else 0.0)
 	# A közepe körül dől; fölfordulva a háta ér le.
-	var turned := Basis(Vector3.BACK, _roll.x)
+	if act != Act.WHIRL:
+		# Kipörög, és a legközelebbi szemközti állásba tér vissza.
+		_yaw_speed = 0.0
+		_yaw = lerp_angle(_yaw, 0.0, 1.0 - exp(-5.0 * delta))
+	_yaw = wrapf(_yaw + _yaw_speed * _side * delta, -PI, PI)
+	_rage = move_toward(_rage, 1.0 if stage >= BARS - 1 and act != Act.LEAVE else 0.0, delta * 0.4)
+	var turned := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _tip.x) * Basis(Vector3.BACK, _roll.x)
 	var base := Basis.from_scale(Vector3(1, 1, FLAT)) * turned * Basis.from_scale(Vector3.ONE * BIG)
 	_body.transform = Transform3D(base, Vector3(position.x, -_ground + up + 74.0 * BIG, DEPTH) - base * MIDDLE)
 	_set_moved("body", Transform3D.IDENTITY)
@@ -885,20 +1116,33 @@ func _pose(delta: float) -> void:
 		_plates[i].transform = Transform3D.IDENTITY
 	_hang.position = Vector3(0, 84, 74)
 	_hang.rotation = Vector3(0, 0, _swing.x if act != Act.FLIPPED else PI - 0.2 * sin(_time * 3.0))
-	# A célpont a feje; fölfordulva a hasa, beásva a kilógó szeme.
-	var weak := Vector3(0, 84, 40)
-	if act == Act.FLIPPED:
-		weak = Vector3(0, 46, 20)
-	elif act == Act.UNDER:
-		weak = Vector3(0, 122, 60)
-	face.position = _spot_of(weak)
+	face.position = _spot_of(Vector3(0, 84, 40) if act != Act.UNDER else Vector3(0, 124, 60))
+	core.position = _spot_of(Vector3(0, 34, 6))
+	pincer.position = claw(_hand)
+	# Ahol épp a legjobban fogja a penge, ott izzik.
 	_glint.visible = (is_open() or act == Act.UNDER) and _body.visible
-	_glint.position = Vector3(0, weak.y + 2.0, 92)
-	_glint.scale = Vector3.ONE * (74.0 + 12.0 * sin(_time * 10.0))
+	match act:
+		Act.FLIPPED:
+			_glint.position = Vector3(0, 30, 30)
+		Act.STUCK:
+			_glint.position = (_claws[_hand].at as Vector3) + Vector3(0, 0, 40)
+		Act.UNDER:
+			_glint.position = Vector3(0, 122, 92)
+		_:
+			_glint.position = Vector3(0, 86, 92)
+	_glint.scale = Vector3.ONE * (74.0 + 12.0 * sin(_time * 10.0)) * (1.5 if act == Act.FLIPPED else 1.0)
+	_ember.position = Vector3(0, 30, 14)
+	_ember.scale = Vector3.ONE * (62.0 + 7.0 * sin(_time * 4.4) + 40.0 * _core_hurt)
+	_ember.visible = _awake > 0.5 and _body.visible and lift > -60.0
 	var light := room.light_at(Vector3(position.x, -_ground + 200.0, 0.0))
 	_look.set_shader_parameter("light", Vector3(maxf(light.r, 0.46), maxf(light.g, 0.50), maxf(light.b, 0.56)))
 	_look.set_shader_parameter("flash", minf(0.8, _flash / 0.22 * 0.7))
 	_look.set_shader_parameter("awake", _awake)
+	_look.set_shader_parameter("rage", _rage * (0.8 + 0.2 * sin(_time * 7.0)))
+	_small_look.set_shader_parameter("light", Vector3(maxf(light.r, 0.50), maxf(light.g, 0.54), maxf(light.b, 0.58)))
+	# A mag lüktet; ha bántják, összerándul.
+	var beat := pow(0.5 + 0.5 * sin(_time * 4.4), 3.0)
+	_turned("core", Basis.from_scale(Vector3.ONE * (1.0 + 0.09 * beat * _awake - 0.22 * _core_hurt)))
 
 
 func _set_moved(bone: String, moved: Transform3D) -> void:
@@ -963,10 +1207,12 @@ func _arms(delta: float) -> void:
 					way = Vector3(-s * 0.15, 1, 0)
 					open = 0.1 + 0.5 * absf(sin(_time * 9.0))
 					quick = 2.4
-			Act.SLAM:
+			Act.SLAM, Act.STUCK:
 				if busy:
-					to = _to_body(_mark)
-					way = to - (_rest["upper_" + who] as Vector3)
+					# Lambyn át ívben le, a homokba.
+					var down := Vector2(_mark.x, _ground - 46.0)
+					to = _to_body(_mark.lerp(down, smoothstep(0.08, 0.24, _a)) if act == Act.SLAM else down)
+					way = Vector3(s * 0.55, 0.3, 0).lerp(Vector3(s * 0.38, -1, 0), smoothstep(0.03, 0.2, _a) if act == Act.SLAM else 1.0)
 					open = -0.12
 					quick = 7.0
 			Act.REACH:
@@ -1005,6 +1251,17 @@ func _arms(delta: float) -> void:
 				to = Vector3(s * (176 if leads else 120), 66 if leads else 104, 56)
 				way = Vector3(s, 0.35 if leads else 1.1, 0)
 				open = 0.05
+			Act.BROOD:
+				to = Vector3(s * 168, 40 + 5 * sin(_time * 11.0), 58)
+				way = Vector3(s * 0.5, -0.85, 0)
+				open = 0.3
+				quick = 2.4
+			Act.WHIRL:
+				# Szétcsapott ollókkal pörög.
+				to = Vector3(s * 178, 74, 40)
+				way = Vector3(s, 0.1, 0)
+				open = 0.9
+				quick = 3.0
 			Act.FLIPPED:
 				to = Vector3(s * (150 + 16 * sin(_time * 7.0 + which)), 120 + 24 * sin(_time * 5.0 + which * 2.0), 56)
 				way = Vector3(s, 0.5 * sin(_time * 5.0 + which), 0)
@@ -1067,7 +1324,7 @@ func _legs(delta: float) -> void:
 			at = spot + Vector3(s * 16 * sin(beat), 26 + 22 * cos(beat), 0)
 			one.at = _body.transform * at
 			one.t = 1.0
-		elif lift < -30.0:
+		elif lift < -30.0 or act == Act.WHIRL:
 			at = _rest["foot%d_%s" % [i, who]] + Vector3(-s * 20, 26, 0)
 			one.at = _foot_home(side, i)
 			one.t = 1.0
@@ -1103,6 +1360,17 @@ func _face(delta: float) -> void:
 			turn.x += 0.35
 		turn = turn.lerp(Vector3(0.9, 0, -s * 0.5), 1.0 - _awake)
 		_turned("eye_" + SIDES[side], Basis.from_euler(turn))
+	# A csápjai tapogatóznak: minden íz késve követi az előzőt.
+	for side in 2:
+		var s := 1.0 if side == 0 else -1.0
+		var base: Transform3D = _moved["body"]
+		for i in 3:
+			var bone := "horn%d_%s" % [i, SIDES[side]]
+			var late := _time * 1.7 - i * 0.8 + side * 1.3
+			var joint: Vector3 = _rest[bone]
+			var bend := Basis.from_euler(Vector3(0.16 * sin(late * 0.8), 0, s * (0.14 * sin(late) - 0.05 * i) + _pace * 0.00035 - _roll.y * 0.02 + (0.5 * s if act in [Act.BRACE, Act.CHARGE] and i == 0 else 0.0) * -1.0))
+			base = base * Transform3D(bend, joint - bend * joint)
+			_set_moved(bone, base)
 	var chews := 0.10 * sin(_time * 3.0)
 	match act:
 		Act.CALM:
@@ -1118,7 +1386,19 @@ func _face(delta: float) -> void:
 
 func _build() -> void:
 	room.stage_of(self).add_child(_body)
-	_look = _shiny(Vector3(0.5, 0.55, 0.6))
+	_look = ShaderMaterial.new()
+	_look.shader = SKIN
+	_look.set_shader_parameter("skin", COLORS)
+	_look.set_shader_parameter("relief", RELIEF)
+	var ink_line := ShaderMaterial.new()
+	ink_line.shader = DeepFrog.LINE
+	ink_line.set_shader_parameter("width", 0.6)
+	_look.set_meta("line", ink_line)
+	# A kicsinyek ugyanazt a festést viselik, de nem villannak föl vele együtt.
+	_small_look = _look.duplicate()
+	var thin := ink_line.duplicate() as ShaderMaterial
+	thin.set_shader_parameter("width", 0.28)
+	_small_look.set_meta("line", thin)
 	_rest = SHAPE.get_meta("joints")
 	for bone: String in _rest:
 		_bones[bone] = _frame.add_bone(bone)
@@ -1163,10 +1443,19 @@ func _build() -> void:
 	_hang.add_child(toy)
 	_glint = SoftGlow.new(Color(1.0, 0.70, 0.32), 70.0, 0.8)
 	_body.add_child(_glint)
-	face.reach = 150.0
-	face.live = is_awake
+	_ember = SoftGlow.new(Color(1.0, 0.36, 0.10), 60.0, 0.9)
+	_body.add_child(_ember)
+	face.reach = 140.0
+	face.live = func() -> bool: return is_awake() and not act in [Act.FLIPPED, Act.DIG]
 	face.struck = _cut
-	room.add_child(face)
+	core.reach = 84.0
+	core.live = func() -> bool: return is_awake() and not act in [Act.DIG, Act.UNDER, Act.DAZED, Act.CALM]
+	core.struck = _cut_core
+	pincer.reach = 120.0
+	pincer.live = func() -> bool: return act == Act.STUCK
+	pincer.struck = _cut_pincer
+	for one: Spot in [face, core, pincer]:
+		room.add_child(one)
 
 
 # A páncél nem hajlik: a csontsúlyok nélkül használja.

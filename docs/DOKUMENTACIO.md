@@ -205,7 +205,9 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/soft_glow.gd`, `shaders/soft_glow.gdshader` | lágy ragyogás a gombák és a slime-ok körül |
 | `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
-| `scripts/crab_giant.gd` | a páncélos rákszörny: szakaszok, támadások, megragadás, kulcs; a lábai a talajon állnak és felváltva lépnek, az ollói rugón követik a célt. A testét és a letörő páncélját a `tools/szornyek/rak.py` készíti (közös kellékek: `agyag.py`), a hálót a `ment.gd`, a körvonalát a `vonal.gd` |
+| `scripts/crab_giant.gd` | a páncélos rákszörny: öt életcsík (`stage`), támadások, gyenge pontok (`face`, `core`, `pincer`, a repülő kövek), megragadás, kulcs; a lábai a talajon állnak és felváltva lépnek, az ollói rugón követik a célt. A testét, a letörő páncélját, a kicsinyeit és a közös 4K-s textúrát a `tools/szornyek/rak.py` készíti (formázás: `agyag.py`, festés: `festo.py`, kell hozzá numba és xatlas), a hálót a `ment_festett.gd`, a körvonalát a `vonal.gd` |
+| `scripts/crablet.gd` | a rákszörny kicsinye: kirepül, odarohan, ráugrik Lambyre és rágja; a Dash lerázza |
+| `shaders/crab.gdshader` | a rákok festett páncélja: domborzat, nedves csillogás, izzó mag és repedések, az utolsó csíkban izzás |
 | `scripts/burst_pod.gd` | durranógubó: nekirohanásra vagy vágásra robban |
 | `scripts/water_temple.gd`, `shaders/temple_mark.gdshader` | a víztemplom homlokzata és a kapu nyitása |
 | `ui/foe_bar.gd` | a főnök életcsíkja és a nyomkodás jele; a `LevelRoom.foe()` mondja meg, mit mutasson |

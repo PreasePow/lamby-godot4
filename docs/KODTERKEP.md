@@ -43,9 +43,13 @@ build 10, _process 20
 Egy mozgó figura árnyéka a földön.
 under 7
 
-### scripts/crab_giant.gd (1223 sor, CrabGiant < RailEnemy)
+### scripts/crab_giant.gd (1512 sor, CrabGiant < RailEnemy)
 A páncélos rákszörny, az óriási terem főnöke.
-_ready 131, settle 136, begin 144, is_awake 179, is_alive 183, hit 187, is_open 192, status 197, _haste 203, _cut 209, _lose 235, _break_plate 253, blasted 269, _daze 283, _free_lamby 288, _do 293, _roar 315, _floor 321, _spot_of 326, claw 332, _to_body 337, _physics_process 343, _wake 405, _stalk 432, _walk 459, _shoulder 463, _raise 468, _slam 479, _warn 499, _brace 504, _charge 518, _reach 549, _squeeze 569, _input 591, press 599, _throw 617, _rest_a_while 640, _tunnel 649, _erupt 668, _throw_sand 687, _add_stone 697, _fly_stones 710, _clear_stones 726, _fly_plates 732, _leave 749, _drop_key 770, _sink_key 789, _step 804, _bubbles 821, _foot_home 834, _pose 840, _set_moved 904, _turned 910, _reach_out 916, _arms 936, _legs 1054, _face 1091, _build 1119, _unboned 1173, _piece 1182, _shiny 1191, key_model 1200
+_ready 159, settle 164, begin 172, is_awake 213, is_alive 217, hit 221, is_open 226, status 231, _haste 237, _cut 243, _cut_core 260, _cut_pincer 266, _wound 270, _lose 284, _break_plate 310, blasted 326, _daze 340, _free_lamby 345, _do 350, _roar 377, _floor 383, _spot_of 388, claw 394, _to_body 399, _physics_process 405, _wake 484, _stalk 511, _walk 547, _shoulder 551, _raise 556, _slam 567, _squash 589, _warn 619, _brace 624, _charge 638, _reach 669, _squeeze 689, _input 711, press 719, _throw 737, _rest_a_while 760, _tunnel 769, _erupt 788, _spawn 808, _whirl 830, _throw_sand 868, _add_stone 878, _return_stone 899, _fly_stones 908, _drop_stone 939, _clear_stones 945, _fly_plates 950, _leave 967, _drop_key 988, _sink_key 1007, _step 1022, _bubbles 1039, _foot_home 1052, _pose 1058, _set_moved 1148, _turned 1154, _reach_out 1160, _arms 1180, _legs 1311, _face 1348, _build 1387, _unboned 1462, _piece 1471, _shiny 1480, key_model 1489
+
+### scripts/crablet.gd (245 sor, Crablet < RailEnemy)
+A páncélos rákszörny kicsinye: kirepül az anyja alól, oldalazva Lambyhez rohan, ráugrik, belecsípődik és rágja.
+_init 39, _ready 43, hatch 47, is_alive 75, clings 79, hit 83, burst 98, leave 106, flee 113, fling 118, _go 124, _physics_process 129, _pose 213, _bend 239, _draw 243
 
 ### scripts/creature_voice.gd (40 sor, CreatureVoice < RefCounted)
 A víz alatti lények hangjai.
@@ -123,9 +127,9 @@ build 21, carry 45, rod 54, _part 58, _pillow 67, _wrap 78, _band 96
 Térbeli talaj a pálya járható vonalából.
 _init 25, rough 33, lip 38, strip 43, front 82, _sew 120, field 141, rim 173, height_at 215
 
-### scripts/languages.gd (269 sor, Languages < RefCounted)
+### scripts/languages.gd (268 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 244, guess 257, choose 261
+prepare 243, guess 256, choose 260
 
 ### scripts/level_room.gd (383 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).

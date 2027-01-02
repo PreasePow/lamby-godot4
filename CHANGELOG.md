@@ -5,6 +5,23 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.151 – A páncélos rákszörny kidolgozva, öt életcsík
+
+![A rákszörny kicsinyeket ont magából](docs/media/v0.151_fiokak.jpg)
+
+- **Új modell és 4K-s festés:** szemcsés, kopott páncél, ízületek, csápok, kacsakagylók, szőrök, romos kőpáncél mohával és korallal. Ahol letörik a páncél, izzó repedések látszanak.
+- **Öt életcsík, mindegyikben más harcmodor:**
+  1. *Kőpáncél:* lesújt és végigrohan. Ha az ollója mellémegy, beszorul, és ott megvágható; rohanás közben durranógubóba csalható.
+  2. *Ollók:* követ hajít, ami karddal visszaüthető az arcába, és megragadja Lambyt.
+  3. *Fiókák:* hátraágaskodik, és kicsinyeket lök ki magából; közben a hasán szabadon izzik a mag.
+  4. *Homok:* beássa magát, csak a szeme lóg ki, és alulról robban elő.
+  5. *Őrjöngés:* izzani kezd, pörögve pattog a falak közt, aztán elszédül, és a hátára esik.
+- **Mag a hasán:** izzó gyenge pont, alulról mindig sebezhető. Aki viszont sokáig alatta marad, arra ráül.
+- **Kis rákok:** odarohannak, ráugranak Lambyre, belecsípődnek és marcangolják. Egy vágás szétpukkasztja őket, a Dash mindet lerázza.
+- **Nincs kiírás:** a játék nem írja ki, mit kell csinálni. A gyenge pontok fölizzanak, a támadások előtt pedig a mozdulat árulkodik.
+- **Életcsík:** egyszerre egy csík látszik, fölötte gyöngyök mutatják, hány van még hátra.
+- **Lamby mindig a rák előtt látszik,** nem tűnik el az ollója vagy a hasa mögött.
+
 ## 0.150 – Óriási terem, páncélos rákszörny, víztemplom
 
 ![A páncélos rákszörny](docs/media/v0.150_rak.jpg)
