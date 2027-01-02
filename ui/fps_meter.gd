@@ -122,7 +122,7 @@ func show_level(value: int) -> void:
 	_gpu = 0.0
 	_rows = [["FPS", "–", VALUE]]
 	if is_inside_tree():
-		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), level >= Level.DETAILED)
+		SharpView.measure(get_tree(), level >= Level.DETAILED)
 	_fit()
 
 
@@ -142,7 +142,7 @@ func _process(_delta: float) -> void:
 	_since += spent / 1000.0
 	_frames += 1
 	if level >= Level.DETAILED:
-		_gpu += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+		_gpu += SharpView.spent(get_tree())
 		_graph.queue_redraw()
 	if _since >= REFRESH_SECONDS:
 		_write()
@@ -198,6 +198,9 @@ func _write_load() -> void:
 		var used: float = (memory["physical"] - memory["available"]) / 1073741824.0
 		_load_rows.append([tr("RAM, gép"), "%.1f / %.1f GB" % [used, memory["physical"] / 1073741824.0], VALUE])
 	var drawn := Vector2(get_viewport().get_visible_rect().size * get_viewport().get_final_transform().get_scale()) * get_viewport().scaling_3d_scale
+	var world := get_tree().get_first_node_in_group("world") as RoomWorld
+	if world != null and world.stage.sharp.on:
+		drawn = world.stage.sharp.view.size
 	_load_rows.append([tr("Kép"), "%d × %d" % [roundi(drawn.x), roundi(drawn.y)], VALUE])
 	_feel_heat()
 	if _heat > 0.0:

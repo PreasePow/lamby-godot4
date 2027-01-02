@@ -5,6 +5,12 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.153 – Éles nagyítás
+
+![Balra a sima, jobbra az éles nagyítás, ugyanakkora felbontásból](docs/media/v0.153_nagyitas.jpg)
+
+- **Éles nagyítás (Beállítás, Teljesítmény):** ha a térbeli kép kisebb a kijelzőnél, nem elmosva nagyítja, hanem az élek mentén húzza ki, és óvatosan élesít. Így gyengébb gépen, kisebb felbontással is szép marad a kép. OpenGL-en is fut, az AMD FSR 1 nyílt módszere alapján. Számítógépen alapból be, telefonon ki van kapcsolva, mert telefonon még nincs megmérve, mennyibe kerül.
+
 ## 0.152 – Nagyobb terem, homok, új támadások
 
 ![A rákszörny előbújik a homokból](docs/media/v0.152_homok.jpg)

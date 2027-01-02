@@ -26,6 +26,8 @@ var _screen := 0
 var _music := 1.0
 var _shadows := 2
 var _smoothing := 2
+# Telefonon alapból ki van kapcsolva: ott a nagyítás maga is sokba kerülhet.
+var _sharpen := OS.has_feature("pc")
 var _vsync := true
 # Hallatszik-e, amikor más ablak van elöl.
 var _behind := true
@@ -256,6 +258,9 @@ func _build() -> void:
 	_row(performance, _title("A felbontás igazodjon a géphez játék közben", 24), _choices("Care", ["Ki", "Be"] as Array[String], int(_care), func(i: int) -> void:
 		_care = i == 1
 		_apply()))
+	_row(performance, _title("Éles nagyítás kisebb felbontásnál", 24), _choices("Sharpen", ["Ki", "Be"] as Array[String], int(_sharpen), func(i: int) -> void:
+		_sharpen = i == 1
+		_apply()))
 	var meters := _choices("Meter", METER_NAMES, _meter, func(i: int) -> void:
 		_meter = i
 		_apply())
@@ -383,6 +388,7 @@ func _build_credits(page: VBoxContainer) -> void:
 		"Lamby, © 2026 PreasePow. Minden jog fenntartva.",
 		"Szaxofonhangok: MTG, CC BY 4.0 (freesound.org/people/MTG), rövidítve és átalakítva.",
 		"A többi hangszer: VSCO 2 CE, War Tuba és Swirly Drums (CC0). A táblák betűje: EaronMese (OFL).",
+		"Éles nagyítás: az AMD FidelityFX Super Resolution 1.0 (© 2021 Advanced Micro Devices, Inc.) és atyuwen változata (© 2021) alapján, MIT licenc; a feltételei ugyanazok, mint lent a Godoté.",
 		"Godot Engine: " + Engine.get_license_text(),
 	]:
 		var line := _title(text, 20)
@@ -531,6 +537,7 @@ func _apply() -> void:
 	get_tree().call_group("graphics", "set_quality", _quality)
 	get_tree().call_group("graphics", "set_details", _shadows, _smoothing)
 	get_tree().call_group("raytracing", "set_raytracing", _raytracing)
+	get_tree().call_group("graphics", "set_sharpen", _sharpen)
 	_machine_care.manage(_care, _quality, _max_fps)
 	_hdr.apply()
 
@@ -551,6 +558,7 @@ func _load() -> void:
 	_smoothing = clampi(config.get_value("graphics", "smoothing", _smoothing), 0, SMOOTH_NAMES.size() - 1)
 	_vsync = bool(config.get_value("graphics", "vsync", _vsync))
 	_raytracing = bool(config.get_value("graphics", "raytracing", _raytracing))
+	_sharpen = bool(config.get_value("graphics", "sharpen", _sharpen))
 	_hdr.on = bool(config.get_value("graphics", "hdr", false))
 	_hdr.display = HdrMode.can_display() and FileAccess.file_exists(HdrMode.OVERRIDE)
 	var saved := int(config.get_value("graphics", "max_fps", _max_fps))
@@ -578,6 +586,7 @@ func _save() -> void:
 	config.set_value("graphics", "smoothing", _smoothing)
 	config.set_value("graphics", "vsync", _vsync)
 	config.set_value("graphics", "raytracing", _raytracing)
+	config.set_value("graphics", "sharpen", _sharpen)
 	config.set_value("graphics", "hdr", _hdr.on)
 	config.set_value("graphics", "max_fps", _max_fps)
 	config.set_value("graphics", "fps_meter", _meter)

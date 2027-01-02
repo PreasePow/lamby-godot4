@@ -39,7 +39,12 @@ A telefon 29–36 °C között maradt, a rendszer nem lassította a meleg miatt.
 - **Blood nyelv.** A hálók simítása 8-szor gyorsabb lett vele (110 helyett 14 ms az erdőben), de ez a betöltésnek csak kis része:
   az erdő 1,15 helyett 1,09 mp, a tó 0,91 helyett 0,85, a bolt 0,34 helyett 0,29. FPS-t nem ad. Nem került be;
   a kódja a [`tools/blood_proba`](../tools/blood_proba) mappában van.
-- **FSR.** A telefonos megjelenítőben nincs.
+- **FSR.** A Godot saját FSR-je csak a Forward+ megjelenítőben van, OpenGL-en nincs. A 0.153-tól saját éles nagyítás pótolja
+  (`SharpView`, `shaders/sharp_view.gdshader`): a térbeli kép külön, kisebb nézetbe készül, és egyetlen shader nagyítja. 720p-ből 1080p-re
+  a képpontok közti különbség (élesség) az eredeti 1080p 100–114%-a, sima nagyítással 72–75%. Telefonon még nincs megmérve, mennyi idő.
+- **Nagyítás Blood nyelven.** A Blood a processzoron fut, a kép viszont a videókártyán van. Ugyanez a számolás processzoron (C-ben, egy magon)
+  98 ms egy 1080p-s képre, és ehhez még a kép oda-vissza másolása is hozzájön. A Blood `shader` csomagja WGSL-ben írt shadert kezel, és WGSL-t vagy
+  Metalt ad ki, a Godotnak viszont GLSL-szerű shader kell.
 - **Alacsonyabb prioritású szálak a betöltéshez.** Két magon semmit nem gyorsítottak, mert egyszerre csak egy futott.
 
 ## Folyamatos igazítás játék közben (0.144)

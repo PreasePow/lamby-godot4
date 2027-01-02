@@ -64,12 +64,22 @@ func run() -> void:
 	check("kevés szabad memória: kettő", MachineCare.builders(8, 250.0) == 2)
 	check("egy mag: egy", MachineCare.builders(1, 4000.0) == 1)
 	# A beállítás tényleg a képre hat.
+	world.stage.set_sharpen(false)
 	world.stage.set_lines(root.size.y)
 	var before: float = root.scaling_3d_scale
 	world.stage.set_lines(root.size.y * 0.5)
 	check("a kért sorok számával rajzol", is_equal_approx(root.scaling_3d_scale, before * 0.5), root.scaling_3d_scale)
 	world.stage.set_lines(0.0)
 	check("nullára visszaáll a beállított", is_equal_approx(root.scaling_3d_scale, clampf(PlayerRig3D.TIERS[world.stage._quality] / root.size.y, 0.25, 2.0)), root.scaling_3d_scale)
+	# Éles nagyítás: a kisebb kép külön nézetbe kerül, és ha nincs rá szükség, visszaáll.
+	var sharp: SharpView = world.stage.sharp
+	world.stage.set_sharpen(true)
+	world.stage.set_lines(root.size.y * 0.5)
+	check("kisebb képnél bekapcsol az éles nagyítás", sharp.on and root.disable_3d and absi(sharp.view.size.y - maxi(36, root.size.y / 2)) <= 1 and sharp.view.get_camera_3d() != null, sharp.view.size)
+	check("ugyanazt a teret rajzolja", sharp.view.find_world_3d() == root.find_world_3d())
+	world.stage.set_lines(root.size.y)
+	check("teljes képnél visszaadja a gyökérnézetnek", not sharp.on and not root.disable_3d and root.get_camera_3d() != null)
+	world.stage.set_lines(0.0)
 	# A város zenéje.
 	var music: PlaceMusic = world.place_music
 	check("a városban szól a zene, ismétlődve", music.playing and not music.stream_paused and (music.stream as AudioStreamOggVorbis).loop)

@@ -140,14 +140,14 @@ func _process(_delta: float) -> void:
 	var first := _last == 0
 	_last = now
 	if first:
-		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+		SharpView.measure(get_tree(), true)
 		return
 	# Egyszeri megakadás (betöltés, mentés) nem a felbontáson múlik.
 	if spent > 0.25:
 		return
 	_since += spent
 	_frames += 1
-	_gpu += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	_gpu += SharpView.spent(get_tree())
 	if _since < WINDOW:
 		return
 	var skipped := _skip

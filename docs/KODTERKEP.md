@@ -135,17 +135,17 @@ build 21, carry 45, rod 54, _part 58, _pillow 67, _wrap 78, _band 96
 Térbeli talaj a pálya járható vonalából.
 _init 25, rough 33, lip 38, strip 43, front 82, _sew 120, field 141, rim 173, height_at 215
 
-### scripts/languages.gd (268 sor, Languages < RefCounted)
+### scripts/languages.gd (270 sor, Languages < RefCounted)
 A játék nyelvei.
-prepare 243, guess 256, choose 260
+prepare 245, guess 258, choose 262
 
 ### scripts/level_room.gd (383 sor, LevelRoom < Node2D)
 Egy pálya: a területe, a talaja, a platformjai (síkban) és a látványa (térben).
 _ready 70, prepare 75, _with_line 94, _build 107, floor_height 112, set_raytracing 117, ground 122, platform 132, _solid 138, door_point 150, _smoke 159, sign_post 184, _notification 192, _reach 210, _unseen 217, put 225, _piece 261, _flat 272, glass_look 279, scatter 287, _cells 317, _many 353, _stand 366, foe 376, company 381
 
-### scripts/level_stage.gd (354 sor, LevelStage < Node3D)
+### scripts/level_stage.gd (370 sor, LevelStage < Node3D)
 A pálya térbeli színpada: kamera, fény, ég, és Lamby képe a térben.
-set_hdr 58, _ready 93, show_rig 165, set_mood 174, _light_up 181, aim_at 206, set_quality 213, set_lines 220, _fit_lines 225, set_details 234, shade 243, has_shade 247, set_raytracing 251, _smooth_edges 259, _process 273, _show_inside 338, on_screen 352
+set_hdr 61, _ready 96, show_rig 170, set_mood 179, _light_up 186, aim_at 211, set_quality 218, set_lines 225, _fit_lines 230, set_sharpen 244, set_details 250, shade 259, has_shade 263, set_raytracing 267, _smooth_edges 275, _process 289, _show_inside 354, on_screen 368
 
 ### scripts/machine_care.gd (230 sor, MachineCare < Node)
 Játék közben figyeli a gépet, és a térbeli kép felbontását ahhoz igazítja, amennyit a videókártya épp bír: ha késik a kép, kicsit kisebben rajzol, ha van tartalék, visszanő.
@@ -288,6 +288,10 @@ look 31, _init 38, _ready 55, set_detail 60, refresh 67, follow 72, _aim 92, _ro
 Bent, a szobában: a vizes Lambyről szétrepülő cseppek, amikor megrázza magát.
 _init 15, burst 38, _process 45
 
+### scripts/sharp_view.gd (91 sor, SharpView < CanvasLayer)
+Éles nagyítás: amíg be van kapcsolva, a pálya térbeli képe egy kisebb, külön nézetbe készül, és a shaders/sharp_view.gdshader nagyítja a kijelzőre.
+_init 21, build 27, set_up 49, _choose 66, active 73, spent 78, measure 86
+
 ### scripts/shield_timer_controller.gd (91 sor, ShieldTimerController < Node)
 Jelek: shield_started, shield_tick, shield_ended
 start_shield 30, cancel_shield 66, _process 72, _end_shield 87
@@ -352,9 +356,9 @@ lamp 16, barrel 52, bucket 62, _same 95, well 103, _well_roof 152, crate 171, _g
 Lassan forgó alkatrész, például a szélmalom vitorlája.
 _process 9
 
-### scripts/washing_line.gd (364 sor, WashingLine < Node3D)
+### scripts/washing_line.gd (365 sor, WashingLine < Node3D)
 Ruhaszárító igazi fizikával: a kötél és a ruhák pontokból állnak, amiket a gravitáció húz és a szél fúj, és a hosszuk tartja össze őket (Verlet-lépés, utána távolsági kényszerek).
-build 63, _room 119, _hang 124, _point 163, _bend 169, _tie 175, poles 182, _exit_tree 192, _wait 196, _process 202, _advance 227, _topology 297, _weave 321, _show 361
+build 63, _room 119, _hang 124, _point 163, _bend 169, _tie 175, poles 182, _exit_tree 192, _wait 196, _process 202, _advance 228, _topology 298, _weave 322, _show 362
 
 ### scripts/water_blast.gd (93 sor, WaterBlast < Node2D)
 A varázslat robbanása a víz alatt: az üreg kitágul, túllendül, a víz nyomása visszaroppantja, aztán még egyet lüktet, ahogy az igazi víz alatti robbanásoknál.

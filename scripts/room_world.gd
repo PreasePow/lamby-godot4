@@ -254,7 +254,7 @@ func _build_all(cover: LoadingScreen) -> void:
 	for i in names.size():
 		var which: String = names[i]
 		# Amíg nincs mit nézni, a takarás mögött ne rajzoljon semmit.
-		get_viewport().disable_3d = true
+		stage.sharp.resting = true
 		while not _works.has(which) or not WorkerThreadPool.is_task_completed(_works[which]):
 			_build_more()
 			# Az első pálya a leghosszabb; utána már csak a végignézés van hátra.
@@ -262,7 +262,7 @@ func _build_all(cover: LoadingScreen) -> void:
 			await get_tree().process_frame
 		WorkerThreadPool.wait_for_task_completion(_works[which])
 		_works.erase(which)
-		get_viewport().disable_3d = false
+		stage.sharp.resting = false
 		var made: LevelRoom = _built[which]
 		enter(which)
 		if made is ShopRoom:

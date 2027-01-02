@@ -28,6 +28,7 @@ fi
 "$godot" --headless --path "$work" -s res://tools/windows/licenc.gd -- "$pack/GODOT_LICENC.txt" >> "$out/build.log" 2>&1
 # A táblák betűje a szabad Milonga módosítása, a licencének a játékkal együtt kell járnia.
 { printf '\n\n----- EaronMese (assets/fonts) -----\n\n'; cat "$root/assets/fonts/OFL.txt"; } >> "$pack/GODOT_LICENC.txt"
+{ printf '\n\n----- Éles nagyítás (shaders/sharp_view.gdshader) -----\n\n'; cat "$root/docs/licencek/FSR.txt"; } >> "$pack/GODOT_LICENC.txt"
 # A zene felvett hangszerhangjainak készítői (CC BY 4.0: kötelező feltüntetni).
 { printf '\n\n----- Zene (assets/audio/bosses) -----\n\n'; cat "$root/assets/audio/bosses/durbincs/HANGOK.txt"; } >> "$pack/GODOT_LICENC.txt"
 { printf '\n\n----- Zene (assets/audio/music) -----\n\n'; cat "$root/assets/audio/music/HANGOK.txt"; } >> "$pack/GODOT_LICENC.txt"

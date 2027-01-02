@@ -26,6 +26,9 @@ var weather: Weather
 var rain := RainView.new()
 
 var _camera := Camera3D.new()
+## Az éles nagyítás; kikapcsolva a gyökérnézet rajzol.
+var sharp := SharpView.new()
+var _sharpen := false
 var _shade := ShadeMap.new()
 # A nap a boltban világít és vet árnyékot; kint a felületek maguk számolják (sunlight.gdshaderinc).
 var _sun := DirectionalLight3D.new()
@@ -102,6 +105,8 @@ func _ready() -> void:
 	add_child(_camera)
 	_camera.cull_mask &= ~ShadeMap.LAYER
 	_camera.make_current()
+	add_child(sharp)
+	sharp.build(_camera, self)
 	add_child(_shade)
 
 	_sun.shadow_enabled = true
@@ -225,9 +230,20 @@ func set_lines(lines: float) -> void:
 func _fit_lines() -> void:
 	var height := maxf(1.0, float(get_window().size.y))
 	var scale_ := clampf((_lines if _lines > 0.0 else PlayerRig3D.TIERS[_quality]) / height, 0.25, 2.0)
+	# Csak akkor nagyít élesen, ha van mit nagyítani.
+	var wanted := _sharpen and scale_ < 0.97
+	sharp.set_up(wanted, Vector2i((Vector2(get_window().size) * scale_).round().max(Vector2(64, 36))))
+	if wanted:
+		scale_ = 1.0
 	if not is_equal_approx(get_viewport().scaling_3d_scale, scale_):
 		get_viewport().scaling_3d_scale = scale_
 	_smooth_edges()
+
+
+## Éles nagyítás, ha a kép kisebb a kijelzőnél (Beállítás, Grafika).
+func set_sharpen(on: bool) -> void:
+	_sharpen = on
+	_fit_lines()
 
 
 ## Árnyékok: 0 = nincs, 1–3 = egyre élesebb. A smoothing az élsimítás (0, 2, 4 vagy 8 minta); telefonon magától dől el.
@@ -259,7 +275,7 @@ func set_raytracing(on: bool) -> void:
 func _smooth_edges() -> void:
 	if not is_inside_tree():
 		return
-	var view := get_viewport()
+	var view := sharp.active()
 	if not OS.has_feature("mobile"):
 		view.msaa_3d = _smoothing as Viewport.MSAA
 		view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED

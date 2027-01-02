@@ -86,7 +86,7 @@ func run(world: RoomWorld) -> void:
 func _show(found: Array[Array], whole: float) -> void:
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
 	var root := _world.get_viewport()
-	var lines := roundi(root.get_visible_rect().size.y * root.get_final_transform().get_scale().y * root.scaling_3d_scale)
+	var lines := roundi(root.get_visible_rect().size.y * root.get_final_transform().get_scale().y * root.scaling_3d_scale) if not _world.stage.sharp.on else _world.stage.sharp.view.size.y
 	var names := "%s, %dp" % [tr("Egy kép összesen"), lines]
 	var values := "%.1f ms" % whole
 	for row in found:
@@ -148,15 +148,16 @@ func _parts() -> Dictionary:
 				stage.rig.rest(off)
 	if stage.has_shade():
 		made["Árnyékok"] = func(off: bool) -> void: stage.shade(not off)
-	var smooth := root.msaa_3d
+	var drawn := stage.sharp.active()
+	var smooth := drawn.msaa_3d
 	if smooth != Viewport.MSAA_DISABLED:
-		made["Élsimítás"] = func(off: bool) -> void: root.msaa_3d = Viewport.MSAA_DISABLED if off else smooth
+		made["Élsimítás"] = func(off: bool) -> void: drawn.msaa_3d = Viewport.MSAA_DISABLED if off else smooth
 	if stage.traced and stage.has_lake:
 		made["Raytracing"] = func(off: bool) -> void:
 			_world.room.set_raytracing(not off)
-	var scale_3d := root.scaling_3d_scale
-	made["Fele akkora felbontás"] = func(off: bool) -> void: root.scaling_3d_scale = scale_3d * 0.5 if off else scale_3d
-	made["Az egész 3D"] = func(off: bool) -> void: root.disable_3d = off
+	var scale_3d := drawn.scaling_3d_scale
+	made["Fele akkora felbontás"] = func(off: bool) -> void: drawn.scaling_3d_scale = scale_3d * 0.5 if off else scale_3d
+	made["Az egész 3D"] = func(off: bool) -> void: stage.sharp.resting = off
 	made["Gombok és feliratok"] = func(off: bool) -> void: _world.hud.visible = not off
 	return made
 

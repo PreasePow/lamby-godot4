@@ -210,6 +210,7 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/sand_spray.gd`, `shaders/sand_spray.gdshader` | a fölvert homok szemcséi és az iszapfelhők |
 | `scripts/claw_jet.gd`, `shaders/claw_jet.gdshader` | az ollócsattintás vízlökése |
 | `scripts/rooms/arena_room.gd`, `scripts/arena_ruins.gd` | az óriási terem és a háttér romos oszlopsora |
+| `scripts/sharp_view.gd`, `shaders/sharp_view.gdshader` | éles nagyítás: a térbeli kép kisebb nézetbe készül, és a shader nagyítja a kijelzőre; a `LevelStage._fit_lines()` kapcsolja, csak ha a kép kisebb a kijelzőnél. Az aktív 3D nézet: `stage.sharp.active()` |
 | `scripts/crablet.gd` | a rákszörny kicsinye: kirepül, odarohan, ráugrik Lambyre és rágja; a Dash lerázza |
 | `shaders/crab.gdshader` | a rákok festett páncélja: domborzat, nedves csillogás, izzó mag és repedések, az utolsó csíkban izzás |
 | `scripts/burst_pod.gd` | durranógubó: nekirohanásra vagy vágásra robban |

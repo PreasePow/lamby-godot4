@@ -200,7 +200,8 @@ func _wait() -> void:
 
 
 func _process(delta: float) -> void:
-	var camera := get_viewport().get_camera_3d()
+	var world := get_tree().get_first_node_in_group("world") as RoomWorld
+	var camera := world.stage.sharp.active().get_camera_3d() if world != null else get_viewport().get_camera_3d()
 	if camera == null:
 		return
 	# A képernyőn kívül nem számol.
