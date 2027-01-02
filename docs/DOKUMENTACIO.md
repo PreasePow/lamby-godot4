@@ -205,7 +205,11 @@ A világ pályái a `scripts/rooms/` mappában vannak, mindegyik kódból épül
 | `scripts/soft_glow.gd`, `shaders/soft_glow.gdshader` | lágy ragyogás a gombák és a slime-ok körül |
 | `ui/bag_panel.gd` | a hátizsák ablaka: rekeszek, bennük amit gyűjtött |
 | `scripts/snare_weed.gd`, `shaders/snare_weed.gdshader` | a rejtőző, rátekeredő hínár: 36 rugós gerincpont, a hálót a shader hajlítja köréjük |
-| `scripts/crab_giant.gd` | a páncélos rákszörny: öt életcsík (`stage`), támadások, gyenge pontok (`face`, `core`, `pincer`, a repülő kövek), megragadás, kulcs; a lábai a talajon állnak és felváltva lépnek, az ollói rugón követik a célt. A testét, a letörő páncélját, a kicsinyeit és a közös 4K-s textúrát a `tools/szornyek/rak.py` készíti (formázás: `agyag.py`, festés: `festo.py`, kell hozzá numba és xatlas), a hálót a `ment_festett.gd`, a körvonalát a `vonal.gd` |
+| `scripts/crab_giant.gd` | a páncélos rákszörny: öt életcsík (`stage`), támadások, gyenge pontok (`face`, `core`, `pincer`), megragadás, kulcs; a lábai a talajon állnak és felváltva lépnek, az ollói rugón követik a célt. A testét, a letörő páncélját, a kicsinyeit és a közös 4K-s textúrát a `tools/szornyek/rak.py` készíti (formázás: `agyag.py`, festés: `festo.py`, kell hozzá numba és xatlas), a hálót a `ment_festett.gd`, a körvonalát a `vonal.gd` |
+| `scripts/sand_bed.gd`, `shaders/sand_bed.gdshader` | az óriási terem homokja: dűnék, a beásott rák dombja és járata, a csapások kráterei; a formáját a shader számolja |
+| `scripts/sand_spray.gd`, `shaders/sand_spray.gdshader` | a fölvert homok szemcséi és az iszapfelhők |
+| `scripts/claw_jet.gd`, `shaders/claw_jet.gdshader` | az ollócsattintás vízlökése |
+| `scripts/rooms/arena_room.gd`, `scripts/arena_ruins.gd` | az óriási terem és a háttér romos oszlopsora |
 | `scripts/crablet.gd` | a rákszörny kicsinye: kirepül, odarohan, ráugrik Lambyre és rágja; a Dash lerázza |
 | `shaders/crab.gdshader` | a rákok festett páncélja: domborzat, nedves csillogás, izzó mag és repedések, az utolsó csíkban izzás |
 | `scripts/burst_pod.gd` | durranógubó: nekirohanásra vagy vágásra robban |

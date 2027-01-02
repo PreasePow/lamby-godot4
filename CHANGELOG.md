@@ -5,6 +5,18 @@ Minden 2026-12-27. és 29. között készült. A 0.18-ig a verziószámok utóla
 (a 0.23 és a 0.24 közös). A 0.37–0.45 képei és rövid videói utólag, a 0.45-ös állapotról
 készültek, ezért mindegyiken látszik már a hátára csatolt szablya.
 
+## 0.152 – Nagyobb terem, homok, új támadások
+
+![A rákszörny előbújik a homokból](docs/media/v0.152_homok.jpg)
+
+- **Nagyobb óriási terem:** majdnem kétszer olyan hosszú és magasabb. A háttérben a víztemplomhoz vezető hajdani oszlopsor romjai és lámpásai állnak.
+- **Vándorló harc:** a rák átszalad máshová, és minden elvesztett életcsík után a terem egy másik részébe menekül.
+- **Durranógubók:** a terem két szélén nőnek, a harc útjából; oda kell csalni a rákot.
+- **Homok:** a terem alját igazi homok borítja. A rák billegve, három nekifeszüléssel fúrja bele magát, a lábai kihányják maga alól. Fölötte domb vándorol, amiből csak a szemei, a csápjai és a hátán lévő romok látszanak ki, mögötte járat marad. A csapásai krátert hagynak, ami lassan visszatelik.
+- **Kődobálás helyett:** *ollócsattintás*, ami vízlökést lő ki, és *ollócsapda*, amikor két oldalról csap össze. Elvétve kifárad vagy összeakad az ollója, olyankor sebezhető.
+- **Pörgés helyett:** *tombolás* váltott ollóval, és *ugrás*, amikor ráveti magát Lambyre. Ha elvéti, féloldalra dől, és kapálózik.
+- **Új mozdulatok:** minden támadásnak van nekikészülése, kitartása, csapása és kifutása. Járás közben ring, elfordul arra, amerre megy, találatkor összerándul, pihenés közben eszik és a szemét törölgeti, ébredéskor egyenként nyitja ki a szemét, és lerázza magáról a homokot.
+
 ## 0.151 – A páncélos rákszörny kidolgozva, öt életcsík
 
 ![A rákszörny kicsinyeket ont magából](docs/media/v0.151_fiokak.jpg)

@@ -3,6 +3,10 @@
 A `tools/terkep.py` írja, kézzel ne szerkeszd. A függvények neve után a sorszám áll: elég azt a részt megnyitni.
 A fájlok szerepe részletesebben: [DOKUMENTACIO.md](DOKUMENTACIO.md).
 
+### scripts/arena_ruins.gd (88 sor, ArenaRuins < RefCounted)
+A víztemplomhoz vezető hajdani oszlopsor maradványa az óriási terem hátterében.
+lights 17, build 26
+
 ### scripts/body_space.gd (151 sor, BodySpace < RefCounted)
 Mennyi hely van a figura körül.
 _init 35, sense 41, _foresee 73, _height 92, _wall 100, _is_one_way 113, is_tight 121, duck 131, rubbing 141, ahead 149
@@ -35,6 +39,10 @@ _init 16, _ready 21, is_alive 25, build 30, hit 64, _burst 79, _fling 91, _physi
 Egy barlang alakja a játék síkjában: járatokból és termekből összeolvasztott üreg, benne sziklatömbökkel.
 _init 13, _within 34, corner 42, at 47, away 56, clear 62, reach 71, piece 79
 
+### scripts/claw_jet.gd (69 sor, ClawJet < Node2D)
+A páncélos rákszörny csattintása: az ollója olyan gyorsan csukódik, hogy habos vízlökést lő ki.
+fire 18, head 39, tail 43, _show 47, _physics_process 53
+
 ### scripts/clock_hands.gd (26 sor, ClockHands < Node3D)
 Az óratorony mutatói: a játékvilág idejét mutatják.
 build 10, _process 20
@@ -43,9 +51,9 @@ build 10, _process 20
 Egy mozgó figura árnyéka a földön.
 under 7
 
-### scripts/crab_giant.gd (1512 sor, CrabGiant < RailEnemy)
+### scripts/crab_giant.gd (2036 sor, CrabGiant < RailEnemy)
 A páncélos rákszörny, az óriási terem főnöke.
-_ready 159, settle 164, begin 172, is_awake 213, is_alive 217, hit 221, is_open 226, status 231, _haste 237, _cut 243, _cut_core 260, _cut_pincer 266, _wound 270, _lose 284, _break_plate 310, blasted 326, _daze 340, _free_lamby 345, _do 350, _roar 377, _floor 383, _spot_of 388, claw 394, _to_body 399, _physics_process 405, _wake 484, _stalk 511, _walk 547, _shoulder 551, _raise 556, _slam 567, _squash 589, _warn 619, _brace 624, _charge 638, _reach 669, _squeeze 689, _input 711, press 719, _throw 737, _rest_a_while 760, _tunnel 769, _erupt 788, _spawn 808, _whirl 830, _throw_sand 868, _add_stone 878, _return_stone 899, _fly_stones 908, _drop_stone 939, _clear_stones 945, _fly_plates 950, _leave 967, _drop_key 988, _sink_key 1007, _step 1022, _bubbles 1039, _foot_home 1052, _pose 1058, _set_moved 1148, _turned 1154, _reach_out 1160, _arms 1180, _legs 1311, _face 1348, _build 1387, _unboned 1462, _piece 1471, _shiny 1480, key_model 1489
+_ready 168, settle 173, begin 181, is_awake 224, is_alive 228, hit 232, is_open 237, status 242, _haste 248, _cut 254, _cut_core 274, _cut_pincer 280, _wound 284, _lose 302, _run_to 331, _break_plate 339, blasted 355, _daze 369, _free_lamby 374, _do 379, _roar 418, _floor 424, _spot_of 429, claw 435, claw_tip 441, _to_body 447, _physics_process 453, _wake 558, _stalk 600, _walk 644, _shoulder 648, _raise 653, _slam 664, _squash 688, _warn 731, _brace 736, _charge 751, _reach 786, _squeeze 806, _input 830, press 838, _snap 856, _clasp 890, _scuttle 920, _rest_a_while 935, _burrow 944, _tunnel 960, _erupt 991, _land 1007, _floor_at 1019, _burst_sand 1023, _dig_spray 1032, _trickle 1039, _spawn 1047, _frenzy 1069, _pounce 1104, _throw_sand 1150, _fly_plates 1157, _leave 1175, _drop_key 1196, _sink_key 1215, _step 1230, _bubbles 1247, _foot_home 1260, _pose 1268, weary 1517, _set_moved 1521, _turned 1527, _reach_out 1533, _arms 1553, _legs 1803, _face 1865, _build 1911, _unboned 1986, _piece 1995, _shiny 2004, key_model 2013
 
 ### scripts/crablet.gd (245 sor, Crablet < RailEnemy)
 A páncélos rákszörny kicsinye: kirepül az anyja alól, oldalazva Lambyhez rohan, ráugrik, belecsípődik és rágja.
@@ -214,9 +222,9 @@ A játékvilág: betölti a pályákat, és átviszi közöttük a játékost.
 Jelek: loaded
 _ready 97, _on_struck 124, _on_drained 129, _fall 135, mend 159, _on_heal_requested 164, _recover 171, _load_all 190, tune 200, _tune 213, _cover 222, _uncover 233, _build_all 245, _build_more 284, _look 294, probe 301, _exit_tree 310, enter 323, _place 354, _physics_process 364, _mind_signs 425, _mind_folk 444, _mind_finds 461, _end_talk 476, _talk_on 485, act 499, _near_exit 537, _outside 545, _cross 550, _surface 578, _on_scene 590, _bars 615, _climb 635, _come_down 644, _start_walk 656, _follow_path 663, _end_walk 692, steer 700, _go_in 707, _on_left 729, _go_out 736, _settle 759, _process 769
 
-### scripts/rooms/arena_room.gd (85 sor, ArenaRoom < CaveRoom)
+### scripts/rooms/arena_room.gd (109 sor, ArenaRoom < CaveRoom)
 Az óriási terem a barlang végén: itt él a páncélos rákszörny (CrabGiant), nála van a víztemplom kulcsa.
-_plan 16, _has_well 39, _landmarks 43, _obstacles 52, _frogs 56, _siege 64, _notification 70, foe 75, blasted 79, company 83
+_plan 18, _has_well 46, _place_lights 50, _landmarks 57, _obstacles 76, _frogs 80, _siege 88, _notification 94, foe 99, blasted 103, company 107
 
 ### scripts/rooms/cave_room.gd (1462 sor, CaveRoom < LevelRoom)
 Víz alatti barlang a falu alatt; a tó fenekéről vezet ide az út, és a falu kútjának az aljánál ér véget.
@@ -259,6 +267,14 @@ put 36, _trim 43, _build 69, _plan 108, _level 157, _slope 162, _ground_height 1
 ### scripts/sabre_guard.gd (166 sor, SabreGuard < RefCounted)
 A szablya szilárd tárgyként viselkedik: a penge kikerüli a figura testét, a puha füleket pedig eltolja az útjából.
 clear 27, add 34, settle 43, clear_ear 92, ear_free 126, _ear_rods 130, _mirror 139, _ear_depth 144, clear_point 161
+
+### scripts/sand_bed.gd (86 sor, SandBed < MeshInstance3D)
+Az óriási terem homokja.
+build 20, begin 60, dent 69, _physics_process 79
+
+### scripts/sand_spray.gd (93 sor, SandSpray < MultiMeshInstance3D)
+A fölvert homok: csomók, amiket a rák lába és teste kihány, és iszapfelhők, amik utána még sokáig állnak a vízben.
+_init 13, begin 32, lit 37, fling 42, haze 51, _physics_process 58
 
 ### scripts/screen_iris.gd (60 sor, ScreenIris < CanvasLayer)
 Az egész képernyőt eltakaró fekete, amin egy kör alakú nyílás szűkül vagy tágul.

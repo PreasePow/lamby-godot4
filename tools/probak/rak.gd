@@ -39,10 +39,10 @@ func watch(stage: int, needed: Array) -> void:
 	giant._do(A.STALK)
 	giant._cool = 0.0
 	var seen := {}
-	for i in 3600:
+	for i in 4800:
 		heal()
 		if i % 30 == 0 and not player.is_held():
-			player.global_position = Vector2(clampf(giant.position.x + 420.0, 2300, 4500), 1440)
+			player.global_position = Vector2(clampf(giant.position.x + 420.0, 2300, 8600), 1440)
 			player.velocity = Vector2.ZERO
 		seen[giant.act] = true
 		if giant.act == A.GRAB:
@@ -93,29 +93,48 @@ func techniques() -> void:
 		if sat and giant.act != A.SQUASH:
 			break
 	check("aki sokáig alatta marad, arra ráül", sat and world.health.current < before - 5.0, world.health.current - before)
-	# 1: a követ vissza lehet ütni.
-	giant.stage = 1
-	await at(Vector2(3650, 1450))
-	ready_at(3000, A.THROW)
-	life = giant.life
-	var flew := await until(func() -> bool: return not giant._stones.is_empty() and not giant._stones[0].held, 120)
-	check("követ hajít", flew)
-	if flew:
-		var stone: Dictionary = giant._stones[0]
-		var swung := false
-		for i in 120:
-			player.global_position = Vector2(3650, 1450)
+	# 1: a csattintás lökése elől ki lehet térni, utána az ollója védtelen.
+	for dodge in [false, true]:
+		heal()
+		giant.stage = 1
+		await at(Vector2(5750, 1450))
+		ready_at(5000, A.SNAP)
+		before = world.health.current
+		for i in 150:
 			player.velocity = Vector2.ZERO
-			if not swung and player.global_position.distance_to(stone.at) < 230.0:
-				swung = true
-				rig.attack((stone.at - player.global_position).normalized())
+			if giant._struck and giant.act == A.SNAP and dodge:
+				player.global_position = Vector2(5750, 1000)
+			elif not giant._struck:
+				player.global_position = Vector2(5750, 1450)
 			await steps(1)
-			if stone.back or giant._stones.is_empty():
+			if giant.act == A.SPENT:
 				break
-		check("a kő karddal visszaüthető", stone.back)
-		check("a visszaütött kő elkábítja, és sebzi", await until(func() -> bool: return giant.act == A.DAZED, 90) and giant.life < life, giant.life)
+		await steps(20)
+		var lost: float = before - world.health.current
+		check("a vízlökés elől ki lehet térni" if dodge else "a csattintás vízlökése eltalálja", lost < 1.0 if dodge else lost > 10.0, lost)
+	life = giant.life
+	check("a csattintás után kifárad az ollója", giant.act == A.SPENT)
+	giant.pincer.hit()
+	check("a kifáradt olló megvágható", giant.life < life, giant.life)
+	# Az ollócsapda: elvétve összeakad.
+	heal()
+	await at(Vector2(5150, 1500))
+	ready_at(5000, A.CLASP)
+	before = world.health.current
+	for i in 200:
+		player.velocity = Vector2.ZERO
+		player.global_position = Vector2(5150, 1500) if giant._a < 0.75 else Vector2(5150, 900)
+		await steps(1)
+		if giant.act != A.CLASP:
+			break
+	check("az elvétett ollócsapda után összeakadnak az ollói", giant.act == A.LOCKED and world.health.current > before - 1.0, A.keys()[giant.act])
+	life = giant.life
+	await steps(15)
+	giant.pincer.hit()
+	check("az összeakadt olló megvágható", giant.life < life, giant.life)
+	await until(func() -> bool: return giant.act != A.LOCKED, 400)
+	check("végül kiszabadítja magát", giant.act == A.STALK, A.keys()[giant.act])
 	# 2: fiókák.
-	giant._clear_stones()
 	giant.stage = 2
 	await at(Vector2(3750, 1400))
 	ready_at(3000, A.BROOD)
@@ -152,40 +171,51 @@ func techniques() -> void:
 	for one in giant.brood:
 		if is_instance_valid(one):
 			one.leave()
-	# 4: pörög, a végén hanyatt esik.
+	# 3: beássa magát: a teste eltűnik, a homok fölpúposodik, aztán visszasimul.
+	giant.stage = 3
+	heal()
+	await at(Vector2(5600, 1200))
+	ready_at(5000, A.DIG)
+	check("beássa magát", await until(func() -> bool: return giant.act == A.UNDER, 200) and giant.lift < -180.0 and world.room.sand.heap.z > 90.0, [giant.lift, world.room.sand.heap])
+	check("a homokból előtör, és a halom eltűnik", await until(func() -> bool: return giant.act == A.DAZED, 600) and world.room.sand.heap.z == 0.0 and giant.lift == 0.0, giant.lift)
+	# 4: ráveti magát; elvétve féloldalra dől, és védtelen a magja.
 	giant.stage = 4
 	heal()
-	await at(Vector2(3600, 1150))
-	ready_at(3000, A.WHIRL)
-	var turned := false
+	await at(Vector2(5500, 1500))
+	ready_at(5000, A.POUNCE)
 	before = world.health.current
-	for i in 900:
+	for i in 300:
 		player.velocity = Vector2.ZERO
-		player.global_position = Vector2(3600, 1150)
+		player.global_position = Vector2(5500, 1500) if not giant._leapt else Vector2(6300, 1100)
 		await steps(1)
-		turned = turned or giant._bounces > 1
-		if giant.act == A.FLIPPED:
+		if giant.act != A.POUNCE:
 			break
-	check("pörögve pattog, és a végén a hátára esik", turned and giant.act == A.FLIPPED, [giant._bounces, A.keys()[giant.act]])
-	check("fölötte maradva nem éri el", world.health.current > before - 1.0, world.health.current - before)
-	check("végig a teremben marad", giant.position.x > ArenaRoom.LEFT - 200.0 and giant.position.x < ArenaRoom.RIGHT + 200.0, giant.position.x)
-	await until(func() -> bool: return giant.act != A.FLIPPED, 600)
+	check("ráveti magát, elvétve féloldalra dől", giant.act == A.SPRAWL and giant.position.x > 5150.0 and world.health.current > before - 1.0, [A.keys()[giant.act], giant.position.x])
+	life = giant.life
+	giant.core.hit()
+	check("féloldalra dőlve a legtöbbet sebzi a mag", life - giant.life > CrabGiant.TODO_CORE * 1.3, life - giant.life)
+	await until(func() -> bool: return giant.act != A.SPRAWL, 600)
 	giant._cool = 30.0
-	await steps(90)
-	check("utána szembefordul", absf(giant._yaw) < 0.25, giant._yaw)
+	await steps(120)
+	check("utána visszaáll a lábára", absf(giant._roll.x) < 0.3 and absf(giant._tip.x) < 0.3, [giant._roll.x, giant._tip.x])
+	# A tombolás végén kifullad.
+	heal()
+	ready_at(5000, A.FRENZY)
+	await at(Vector2(5300, 1000))
+	check("a tombolás végén kifullad", await until(func() -> bool: return giant.act == A.DAZED, 500), A.keys()[giant.act])
 	giant.begin()
 	giant._do(A.STALK)
 
 
 func run() -> void:
 	check("a játék nem átvezetővel indul", world._stage == RoomWorld.Stage.PLAY and world.get_node_or_null("Bars") == null, stage_name())
-	await put("arena", 5560, 1650)
+	await put("arena", 9760, 1650)
 	giant = world.room.giant
 	for one in world.room.lurkers:
 		one.set_physics_process(false)
 	heal()
 	check("a szörny alszik, nincs életcsíkja", giant.act == A.SLEEP and world.room.foe().is_empty())
-	await at(Vector2(3650, 1600))
+	await at(Vector2(7200, 1600))
 	check("közelről fölébred, átvezetővel", await until(func() -> bool: return giant.act == A.WAKE and world._stage == RoomWorld.Stage.SCENE, 60))
 	check("az átvezető véget ér, és visszaadja az irányítást", await until(func() -> bool: return giant.act == A.STALK and world._stage == RoomWorld.Stage.PLAY, 500))
 	check("látszik az életcsíkja", not world.room.foe().is_empty())
@@ -193,14 +223,13 @@ func run() -> void:
 		pod.mood = BurstPod.Mood.EMPTY
 		pod.set_physics_process(false)
 	await watch(0, [A.SLAM, A.CHARGE, A.CALM])
-	await watch(1, [A.THROW, A.GRAB, A.CALM])
+	await watch(1, [A.SNAP, A.SPENT, A.CLASP, A.GRAB, A.CALM])
 	await watch(2, [A.BROOD, A.SLAM, A.CALM])
-	await watch(3, [A.UNDER, A.ERUPT, A.THROW, A.CALM])
-	await watch(4, [A.WHIRL, A.FLIPPED, A.BROOD, A.CALM])
+	await watch(3, [A.UNDER, A.ERUPT, A.CALM])
+	await watch(4, [A.FRENZY, A.POUNCE, A.BROOD, A.CALM])
 	await techniques()
 	giant.stage = 0
 	giant.life = 100.0
-	giant._clear_stones()
 	# Amíg védekezik, nem fogja a penge; kábultan igen.
 	await at(Vector2(3300, 1500))
 	ready_at(3200, A.STALK)
@@ -293,7 +322,7 @@ func run() -> void:
 	giant._lasts = 9.0
 	giant.life = 1.0
 	giant._cut()
-	check("egy csík elfogytával letörik egy darab páncél, a következő csík tele van, és megnyugszik", giant.stage == 1 and giant.life == 100.0 and world.room.foe().left == 3 and not giant._plates[0].visible and giant.act == A.CALM and giant._lasts > 7.0)
+	check("egy csík elfogytával letörik egy darab páncél, a következő csík tele van, és elmenekül pihenni", giant.stage == 1 and giant.life == 100.0 and world.room.foe().left == 3 and not giant._plates[0].visible and giant.act == A.SCUTTLE and giant._rests)
 	# A vége: az utolsó csík.
 	giant.stage = 4
 	giant.life = 1.0

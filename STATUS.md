@@ -1,6 +1,6 @@
 # Lamby – állapot
 
-Frissítve: 2027-01-02, a 0.151-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
+Frissítve: 2027-01-02, a 0.152-es változatnál. Ez egy élő terv, nem kész játék: a mechanikák,
 a számok, a nevek és a történet is változhat. A verziónkénti részletek: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Ami működik
@@ -38,7 +38,7 @@ Elkészült, de még nincs a játékban:
 
 ## Ismert hiányok
 - A falu alatti barlangban (`cave_room.gd`) a mélységi békák ütése meglöki Lambyt, és 50-et elvesz az 500 életéből. Az ütés ereje, a gyorsaságuk, a találataik száma és a visszatérésük `TODO_` helyőrző, a kút rácsa mögé egyelőre nem lehet jutni.
-- A páncélos rákszörny (`crab_giant.gd`) és a kicsinyei (`crablet.gd`) minden száma `TODO_` helyőrző: a csíkok élete, a vágás, a mag, a visszaütött kő és a gubó sebzése, a nyomkodás ereje, a pihenések hossza, a fiókák száma és rágása. Saját zenéje még nincs. A víztemplom kapuja nyílik, de a belseje még nincs megépítve.
+- A páncélos rákszörny (`crab_giant.gd`) és a kicsinyei (`crablet.gd`) minden száma `TODO_` helyőrző: a csíkok élete, a vágás, a mag és a gubó sebzése, a vízlökés ereje, a nyomkodás ereje, a pihenések hossza, a fiókák száma és rágása. Saját zenéje még nincs. A víztemplom kapuja nyílik, de a belseje még nincs megépítve.
 - Az árok a dombtetőn zsákutca: a polgármester és a papírok folytatása nyitott.
 - Ha Lamby élete elfogy, még nem történik semmi (`PlayerHealth.emptied`). A GYÓGYÍTÁS gomb működik: előbb az életet tölti, a maradék a pajzsba megy (`RoomWorld.mend`); hogy mennyit ad, az helyőrző (`TODO_HEAL`).
 - A támadások csak a próbacélpontokra hatnak, és nincs köztük várakozás (csak a Dashnek van).
